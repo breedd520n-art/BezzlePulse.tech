@@ -1,0 +1,236 @@
+{
+  "users": {
+    "usr_33c2b3d5fd2f": {
+      "id": "usr_33c2b3d5fd2f",
+      "username": "testuser123",
+      "displayName": "Test User",
+      "balance": 5000,
+      "bonusBalance": 0,
+      "totalWagered": 0,
+      "totalWon": 0,
+      "vipLevel": 1,
+      "checkInStreak": 0,
+      "lastCheckInDate": null,
+      "claimedPromos": [],
+      "favorites": [
+        "aviator-888"
+      ],
+      "createdAt": "2026-12-13T11:31:27.568Z",
+      "passwordHash": "daddaee5ba0416f2704312e722f418caafb2404bfc918eda7646fdcb7fac11fe267d601c3c26d97b4be58fd38286ff70d02ac77b8d1c027dbd384984e3b52482",
+      "salt": "36ea4a1b244498ea5ee26fc21190e3cc"
+    },
+    "usr_b1153de6b69e": {
+      "id": "usr_b1153de6b69e",
+      "username": "player.demo@example.com",
+      "displayName": "player.demo@example.com",
+      "balance": 5000,
+      "bonusBalance": 0,
+      "totalWagered": 0,
+      "totalWon": 0,
+      "vipLevel": 1,
+      "checkInStreak": 0,
+      "lastCheckInDate": null,
+      "claimedPromos": [],
+      "favorites": [
+        "aviator-888"
+      ],
+      "createdAt": "2026-12-13T11:31:53.368Z",
+      "passwordHash": "f630ef4c09f2d28839b2af8d397c45bc2a0f81122e709cd0f3a684dd1aeec68eb20b7362e47853c9ce26be5f681e409df088c91bedb34aad38bb8d5eefa74f60",
+      "salt": "deb6fb52f59f72281a450fd6e9e99d2c"
+    }
+  },
+  "sessions": {
+    "6d5bb4fc6534fd9ead7157b7ea887248a175589876044793": "usr_33c2b3d5fd2f",
+    "df531217383bb59af5c78ef9dec578ffd7a1e902e7986bc5": "usr_b1153de6b69e"
+  },
+  "transactions": [
+    {
+      "id": "tx_502fbcb09d62",
+      "userId": "usr_b1153de6b69e",
+      "type": "bonus",
+      "channel": "Sauce.0 Vault",
+      "amount": 5000,
+      "balanceAfter": 5000,
+      "description": "New Member Starting Vault",
+      "createdAt": "2026-12-13T11:31:53.465Z"
+    },
+    {
+      "id": "tx_1f5e96757e3f",
+      "userId": "usr_33c2b3d5fd2f",
+      "type": "bonus",
+      "channel": "Sauce.0 Vault",
+      "amount": 5000,
+      "balanceAfter": 5000,
+      "description": "New Member Starting Vault",
+      "createdAt": "2026-12-13T11:31:27.650Z"
+    }
+  ],
+  "sportsMatches": [
+    {
+      "id": "match-bpl-01",
+      "sport": "Cricket",
+      "league": "Bangladesh Premier League · T20",
+      "homeTeam": "Dhaka Capitals",
+      "awayTeam": "Comilla Victorians",
+      "homeScore": "164/4 (17.2)",
+      "awayScore": "Yet to bat",
+      "status": "LIVE",
+      "clock": "1st Inn · Over 17.2",
+      "markets": [
+        {
+          "id": "home",
+          "label": "Dhaka Capitals",
+          "odds": 1.82
+        },
+        {
+          "id": "away",
+          "label": "Comilla Victorians",
+          "odds": 2.04
+        }
+      ]
+    },
+    {
+      "id": "match-bpl-02",
+      "sport": "Cricket",
+      "league": "Bangladesh Premier League · T20",
+      "homeTeam": "Sylhet Strikers",
+      "awayTeam": "Rangpur Riders",
+      "homeScore": "142/8 (20.0)",
+      "awayScore": "98/3 (12.4)",
+      "status": "LIVE",
+      "clock": "2nd Inn · Need 45 off 44",
+      "markets": [
+        {
+          "id": "home",
+          "label": "Sylhet Strikers",
+          "odds": 2.65
+        },
+        {
+          "id": "away",
+          "label": "Rangpur Riders",
+          "odds": 1.48
+        }
+      ]
+    },
+    {
+      "id": "match-int-03",
+      "sport": "Cricket",
+      "league": "International T20 Series",
+      "homeTeam": "Bangladesh Tigers",
+      "awayTeam": "Sri Lanka Lions",
+      "homeScore": "0/0",
+      "awayScore": "0/0",
+      "status": "UPCOMING",
+      "clock": "Starts in 35m",
+      "markets": [
+        {
+          "id": "home",
+          "label": "Bangladesh Tigers",
+          "odds": 1.92
+        },
+        {
+          "id": "away",
+          "label": "Sri Lanka Lions",
+          "odds": 1.9
+        }
+      ]
+    },
+    {
+      "id": "match-epl-04",
+      "sport": "Football",
+      "league": "English Premier League",
+      "homeTeam": "Arsenal",
+      "awayTeam": "Liverpool",
+      "homeScore": "2",
+      "awayScore": "1",
+      "status": "LIVE",
+      "clock": "68'",
+      "markets": [
+        {
+          "id": "home",
+          "label": "Arsenal",
+          "odds": 1.74
+        },
+        {
+          "id": "draw",
+          "label": "Draw",
+          "odds": 3.45
+        },
+        {
+          "id": "away",
+          "label": "Liverpool",
+          "odds": 4.3
+        }
+      ]
+    },
+    {
+      "id": "match-ucl-05",
+      "sport": "Football",
+      "league": "UEFA Champions League",
+      "homeTeam": "Real Madrid",
+      "awayTeam": "Bayern Munich",
+      "homeScore": "1",
+      "awayScore": "1",
+      "status": "LIVE",
+      "clock": "54'",
+      "markets": [
+        {
+          "id": "home",
+          "label": "Real Madrid",
+          "odds": 2.18
+        },
+        {
+          "id": "draw",
+          "label": "Draw",
+          "odds": 3.25
+        },
+        {
+          "id": "away",
+          "label": "Bayern Munich",
+          "odds": 3.1
+        }
+      ]
+    },
+    {
+      "id": "match-laliga-06",
+      "sport": "Football",
+      "league": "La Liga",
+      "homeTeam": "FC Barcelona",
+      "awayTeam": "Atlético Madrid",
+      "homeScore": "0",
+      "awayScore": "0",
+      "status": "UPCOMING",
+      "clock": "Kickoff 21:00",
+      "markets": [
+        {
+          "id": "home",
+          "label": "FC Barcelona",
+          "odds": 1.85
+        },
+        {
+          "id": "draw",
+          "label": "Draw",
+          "odds": 3.6
+        },
+        {
+          "id": "away",
+          "label": "Atlético Madrid",
+          "odds": 4.1
+        }
+      ]
+    }
+  ],
+  "sportsBets": [],
+  "crashHistory": [
+    2.41,
+    1.14,
+    7.82,
+    1.88,
+    3.56,
+    1.03,
+    14.2,
+    2.09,
+    1.52,
+    4.77
+  ]
+}

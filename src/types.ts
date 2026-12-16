@@ -1,0 +1,246 @@
+export type NavTab =
+  | 'scenes'
+  | 'shuttles'
+  | 'quests'
+  | 'soundtrack'
+  | 'payouts'
+  | 'adsense'
+  | 'creator';
+
+export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
+
+export type InDriveVehicleTier =
+  | 'Economy Sedan'
+  | 'Comfort SUV'
+  | 'Group Minivan (6-Seat)';
+
+export type RidePaymentMethod = 'Cash (JMD / USD)' | 'Card' | 'USDC Wallet';
+
+export interface TouristShuttleRoute {
+  id: string;
+  name: string;
+  corridor: string;
+  category: ShuttleCategory;
+  origin: string;
+  destination: string;
+  pairedSceneId: string;
+  vehicleType: string;
+  operatorName: string;
+  licenseBadge: string;
+  durationMinutes: number;
+  frequencyLabel: string;
+  departureSlots: string[];
+  priceUsd: number;
+  seatsAvailable: number;
+  amenities: string[];
+  imageUrl: string;
+  notes: string;
+}
+
+export interface InDriveDriverOffer {
+  id: string;
+  driverName: string;
+  rating: number;
+  tripsCount: number;
+  vehicleModel: string;
+  plateTag: string;
+  tier: InDriveVehicleTier;
+  etaMinutes: number;
+  offeredUsd: number;
+  acceptsUserOffer: boolean;
+  verifiedArea: string;
+}
+
+export interface TransportBooking {
+  id: string;
+  userId: string;
+  mode: 'shuttle' | 'indrive';
+  title: string;
+  pickup: string;
+  dropoff: string;
+  scheduleLabel: string;
+  passengers: number;
+  fareUsd: number;
+  paymentMethod: RidePaymentMethod;
+  driverOrOperator: string;
+  vehicleLabel: string;
+  confirmationCode: string;
+  status: 'Confirmed' | 'Driver En Route' | 'Completed' | 'Cancelled';
+  sceneId: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type FeedCategory = 'event' | 'party' | 'vacation';
+
+export type SceneEnvironment = 'rural' | 'urban';
+
+export type Web3Network =
+  | 'Base'
+  | 'Polygon'
+  | 'Ethereum'
+  | 'Arbitrum'
+  | 'BEP-20 (BNB Chain)'
+  | 'TRC-20 (USDT)'
+  | 'Solana'
+  | 'Bitcoin (Lightning)'
+  | 'Stripe / Credit Card'
+  | 'PayPal'
+  | 'CashApp'
+  | 'Venmo'
+  | 'Wise'
+  | 'Zelle'
+  | 'Direct Bank'
+  | 'Keep in Balance';
+
+export type MoodTag =
+  | 'Sunset Beach'
+  | 'Sound System'
+  | 'Island Villa'
+  | 'Poolside'
+  | 'Afterparty';
+
+export type SoundProfile =
+  | 'negril_surf'
+  | 'tulum_bonfire'
+  | 'bali_cliff'
+  | 'miami_rooftop'
+  | 'stlucia_lagoon'
+  | 'oahu_luau';
+
+export type AtmosphereEffect =
+  | 'sunset_embers'
+  | 'lantern_glow'
+  | 'sun_motes'
+  | 'water_shimmer'
+  | 'mediterranean_glare'
+  | 'tropical_breeze';
+
+export type RiddimStyle =
+  | 'dancehall_bounce'
+  | 'trap_yard'
+  | 'one_drop_roots'
+  | 'dub_steppers'
+  | 'bashment_pulse';
+
+export interface SoundtrackItem {
+  id: string;
+  artist: string;
+  title: string;
+  parishOrCity: string;
+  genre: string;
+  musicCategory?: 'dancehall' | 'reggae';
+  bpm: number;
+  riddimStyle: RiddimStyle;
+  featuredSpot?: boolean;
+  pairedEnvironment: SceneEnvironment | 'both';
+  vibeNote: string;
+  listenUrl: string;
+  customAudioUrl?: string;
+  previewUrl?: string;
+  artworkUrl?: string;
+}
+
+export interface SceneHotspot {
+  id: string;
+  label: string;
+  personOrSubject: string;
+  story: string;
+  ambientCue: string;
+  xPercent: number;
+  yPercent: number;
+  rewardXp: number;
+  rewardUsd: number;
+}
+
+export interface LiveScene {
+  id: string;
+  title: string;
+  location: string;
+  country: string;
+  category: FeedCategory;
+  environment: SceneEnvironment;
+  eventDateIso: string;
+  scheduleSummary: string;
+  hostLineup: string;
+  capacityLabel: string;
+  timezone: string;
+  coordinates: string;
+  weatherLabel: string;
+  temperatureC: number;
+  windKmh: number;
+  cameraSpec: string;
+  imageUrl: string;
+  summary: string;
+  soundProfile: SoundProfile;
+  atmosphereEffect: AtmosphereEffect;
+  initialWatchers: number;
+  hotspots: SceneHotspot[];
+}
+
+export interface UserProfile {
+  uid: string;
+  displayName: string;
+  walletAddress: string;
+  preferredChain: Web3Network;
+  xp: number;
+  rewardBalanceUsd: number;
+  totalEarnedUsd: number;
+  discoveredMomentIds: string[];
+  adsensePublisherId: string;
+  adsenseSlotId: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface FieldNote {
+  id: string;
+  sceneId: string;
+  authorId: string;
+  authorName: string;
+  authorHandle: string;
+  message: string;
+  moodTag: MoodTag;
+  visibility: 'public';
+  likesCount: number;
+  createdAt?: unknown;
+}
+
+export interface PayoutRequest {
+  id: string;
+  userId: string;
+  walletAddress: string;
+  network: Web3Network;
+  amountUsd: number;
+  source:
+    | 'Explorer Rewards'
+    | 'AdSense 50/50 Creator Share'
+    | 'AdSense 50/50 Community Pool'
+    | 'Sound System Streaming Royalties (+$0.05 USDC)';
+  status: 'Queued' | 'Processing' | 'Settled';
+  txHash: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdsenseLedgerEntry {
+  id: string;
+  userId: string;
+  publisherId: string;
+  slotId: string;
+  impressions: number;
+  grossRevenueUsd: number;
+  ownerShareUsd: number;
+  communityPoolUsd: number;
+  sceneId: string;
+  createdAt?: unknown;
+}
+
+export interface WalletConnection {
+  address: string;
+  chainIdHex: string;
+  networkName: Web3Network;
+  nativeBalanceEth: string;
+  isDemoWallet: boolean;
+  signature?: string;
+}

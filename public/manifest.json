@@ -1,0 +1,16 @@
+{
+  "name": "BezzlePulse — Jamaica & Diaspora Hub",
+  "short_name": "BezzlePulse",
+  "description": "Tropical live event feeds, upcoming parties, Jamaican Sound System streaming royalties, and tourist transport hub.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#0B2523",
+  "icons": [
+    {
+      "src": "/src/assets/images/terrapulse_tropical_logo_1797167164825.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

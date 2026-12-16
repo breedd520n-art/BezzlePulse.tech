@@ -1,11 +1,35 @@
-<div align="center">
+# BezzlePulse (`bezzlepulse.tech`)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**Founded by:** Joel Samuel Oakley — **BEZZLE BEZZLE ENT.** (`uglyhead777@gmail.com`)
 
-  <h1>Built with AI Studio</h2>
+BezzlePulse is a full-stack tropical live events, Jamaican Sound System streaming royalties (+$0.05 USDC per play), tourist shuttle / inDrive booking, Google AdSense 50/50 split, and multi-gateway payout platform.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Hostinger Deployment (From GitHub)
 
-</div>
+### Option 1: Node.js Full-Stack Hosting (Recommended)
+- **Framework / Runtime:** Node.js 20+
+- **Install & Build Command:** `npm install && npm run build`
+- **Start Command:** `npm start`
+- **Port:** `3000`
+- **Environment Variables:**
+  - `NODE_ENV=production`
+  - `PORT=3000`
+
+### Option 2: Docker / VPS Hosting
+Includes `Dockerfile`, `docker-compose.yml`, and `Caddyfile` configured for automatic HTTPS on `bezzlepulse.tech`:
+```bash
+docker compose up -d --build
+```
+
+### Option 3: Static Web Hosting (`public_html`)
+1. Run `npm install && npm run build`
+2. Upload the contents of `dist/` (includes `index.html`, `.htaccess`, `ads.txt`, `manifest.json`, `assets/`) into `public_html/`
+
+---
+
+## Google AdSense Verification
+- **Publisher ID:** `ca-pub-8228982942202142`
+- **Slot ID:** `9989744382`
+- **ads.txt Path:** `/ads.txt` -> `google.com, pub-8228982942202142, DIRECT, f08c47fec0942fa0`

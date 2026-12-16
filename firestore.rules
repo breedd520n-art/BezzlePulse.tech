@@ -1,0 +1,271 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'uglyhead777@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid', 'displayName', 'walletAddress', 'preferredChain',
+        'xp', 'rewardBalanceUsd', 'totalEarnedUsd', 'discoveredMomentIds',
+        'adsensePublisherId', 'adsenseSlotId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'walletAddress', 'preferredChain',
+        'xp', 'rewardBalanceUsd', 'totalEarnedUsd', 'discoveredMomentIds',
+        'adsensePublisherId', 'adsenseSlotId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.uid == request.auth.uid &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+      data.walletAddress is string && data.walletAddress.size() <= 120 &&
+      data.preferredChain in ['Base', 'Polygon', 'Ethereum', 'Arbitrum', 'BEP-20 (BNB Chain)', 'TRC-20 (USDT)', 'Solana', 'Bitcoin (Lightning)', 'Stripe / Credit Card', 'PayPal', 'CashApp', 'Venmo', 'Wise', 'Zelle', 'Direct Bank', 'Keep in Balance'] &&
+      data.xp is number && data.xp >= 0 && data.xp <= 10000000 &&
+      data.rewardBalanceUsd is number && data.rewardBalanceUsd >= 0 && data.rewardBalanceUsd <= 100000 &&
+      data.totalEarnedUsd is number && data.totalEarnedUsd >= 0 && data.totalEarnedUsd <= 1000000 &&
+      data.discoveredMomentIds is list && data.discoveredMomentIds.size() <= 50 &&
+      (data.discoveredMomentIds.size() == 0 || (data.discoveredMomentIds[0] is string && data.discoveredMomentIds[0].size() <= 64)) &&
+      data.adsensePublisherId is string && data.adsensePublisherId.size() <= 40 && data.adsensePublisherId.matches('^(|ca-pub-[0-9]{10,20})$') &&
+      data.adsenseSlotId is string && data.adsenseSlotId.size() <= 30 && data.adsenseSlotId.matches('^[a-zA-Z0-9_\\-]*$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFieldNote(data) {
+      return data.keys().hasAll([
+        'sceneId', 'authorId', 'authorName', 'authorHandle',
+        'message', 'moodTag', 'visibility', 'likesCount', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sceneId', 'authorId', 'authorName', 'authorHandle',
+        'message', 'moodTag', 'visibility', 'likesCount', 'createdAt'
+      ]) &&
+      data.sceneId is string && data.sceneId.size() >= 2 && data.sceneId.size() <= 64 && data.sceneId.matches('^[a-z0-9\\-]+$') &&
+      data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 50 &&
+      data.authorHandle is string && data.authorHandle.size() <= 42 &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 280 &&
+      data.moodTag in ['Sunset Beach', 'Sound System', 'Island Villa', 'Poolside', 'Afterparty'] &&
+      data.visibility == 'public' &&
+      data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 1000000 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPayoutRequest(data) {
+      return data.keys().hasAll([
+        'userId', 'walletAddress', 'network', 'amountUsd',
+        'source', 'status', 'txHash', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'walletAddress', 'network', 'amountUsd',
+        'source', 'status', 'txHash', 'createdAt', 'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.walletAddress is string && data.walletAddress.size() >= 1 && data.walletAddress.size() <= 120 &&
+      data.network in ['Base', 'Polygon', 'Ethereum', 'Arbitrum', 'BEP-20 (BNB Chain)', 'TRC-20 (USDT)', 'Solana', 'Bitcoin (Lightning)', 'Stripe / Credit Card', 'PayPal', 'CashApp', 'Venmo', 'Wise', 'Zelle', 'Direct Bank', 'Keep in Balance'] &&
+      data.amountUsd is number && data.amountUsd > 0 && data.amountUsd <= 10000 &&
+      data.source in ['Explorer Rewards', 'AdSense 50/50 Creator Share', 'AdSense 50/50 Community Pool', 'Sound System Streaming Royalties (+$0.05 USDC)'] &&
+      data.status in ['Queued', 'Processing', 'Settled'] &&
+      data.txHash is string && data.txHash.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdsenseLedgerEntry(data) {
+      return data.keys().hasAll([
+        'userId', 'publisherId', 'slotId', 'impressions',
+        'grossRevenueUsd', 'ownerShareUsd', 'communityPoolUsd', 'sceneId', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'publisherId', 'slotId', 'impressions',
+        'grossRevenueUsd', 'ownerShareUsd', 'communityPoolUsd', 'sceneId', 'createdAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.publisherId is string && data.publisherId.size() >= 1 && data.publisherId.size() <= 40 &&
+      data.slotId is string && data.slotId.size() <= 30 &&
+      data.impressions is number && data.impressions >= 1 && data.impressions <= 1000000 &&
+      data.grossRevenueUsd is number && data.grossRevenueUsd >= 0 && data.grossRevenueUsd <= 50000 &&
+      data.ownerShareUsd is number && data.ownerShareUsd >= 0 && data.ownerShareUsd <= 25000 &&
+      data.communityPoolUsd is number && data.communityPoolUsd >= 0 && data.communityPoolUsd <= 25000 &&
+      data.ownerShareUsd + data.communityPoolUsd <= data.grossRevenueUsd + 0.02 &&
+      data.sceneId is string && data.sceneId.size() >= 2 && data.sceneId.size() <= 64 && data.sceneId.matches('^[a-z0-9\\-]+$') &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidTransportBooking(data) {
+      return data.keys().hasAll([
+        'userId', 'mode', 'title', 'pickup', 'dropoff',
+        'scheduleLabel', 'passengers', 'fareUsd', 'paymentMethod',
+        'driverOrOperator', 'vehicleLabel', 'confirmationCode',
+        'status', 'sceneId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'userId', 'mode', 'title', 'pickup', 'dropoff',
+        'scheduleLabel', 'passengers', 'fareUsd', 'paymentMethod',
+        'driverOrOperator', 'vehicleLabel', 'confirmationCode',
+        'status', 'sceneId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.mode in ['shuttle', 'indrive'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+      data.pickup is string && data.pickup.size() >= 1 && data.pickup.size() <= 140 &&
+      data.dropoff is string && data.dropoff.size() >= 1 && data.dropoff.size() <= 140 &&
+      data.scheduleLabel is string && data.scheduleLabel.size() >= 1 && data.scheduleLabel.size() <= 80 &&
+      data.passengers is number && data.passengers >= 1 && data.passengers <= 12 &&
+      data.fareUsd is number && data.fareUsd >= 1 && data.fareUsd <= 5000 &&
+      data.paymentMethod in ['Cash (JMD / USD)', 'Card', 'USDC Wallet'] &&
+      data.driverOrOperator is string && data.driverOrOperator.size() >= 1 && data.driverOrOperator.size() <= 100 &&
+      data.vehicleLabel is string && data.vehicleLabel.size() >= 1 && data.vehicleLabel.size() <= 120 &&
+      data.confirmationCode is string && data.confirmationCode.size() >= 4 && data.confirmationCode.size() <= 24 && data.confirmationCode.matches('^[A-Z0-9\\-]+$') &&
+      data.status in ['Confirmed', 'Driver En Route', 'Completed', 'Cancelled'] &&
+      data.sceneId is string && data.sceneId.size() >= 2 && data.sceneId.size() <= 64 && data.sceneId.matches('^[a-z0-9\\-]+$') &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // 1. User Profiles (PII Isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() && isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isVerifiedUser() && isValidUserProfile(incoming()) && (
+        isAdmin() || (
+          isOwner(userId) &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'walletAddress', 'preferredChain',
+            'xp', 'rewardBalanceUsd', 'totalEarnedUsd', 'discoveredMomentIds',
+            'adsensePublisherId', 'adsenseSlotId', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 2. Public Field Notes
+    match /fieldNotes/{noteId} {
+      allow get: if isValidId(noteId) && isSignedIn() && existing().visibility == 'public';
+      allow list: if isSignedIn() && resource.data.visibility == 'public';
+      allow create: if isValidId(noteId) && isVerifiedUser() &&
+        isValidFieldNote(incoming()) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().likesCount == 0 &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(noteId) && isVerifiedUser() && isValidFieldNote(incoming()) && (
+        isAdmin() || (
+          incoming().authorId == existing().authorId &&
+          incoming().sceneId == existing().sceneId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().visibility == existing().visibility &&
+          (
+            (existing().authorId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['message', 'moodTag'])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['likesCount']) &&
+              incoming().likesCount == existing().likesCount + 1)
+          )
+        )
+      );
+      allow delete: if isValidId(noteId) && isVerifiedUser() && (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // 3. Web3 Payout Requests
+    match /payoutRequests/{payoutId} {
+      allow get: if isValidId(payoutId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(payoutId) && isVerifiedUser() &&
+        isValidPayoutRequest(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'Queued' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(payoutId) && isVerifiedUser() && isValidPayoutRequest(incoming()) && (
+        isAdmin() || (
+          existing().userId == request.auth.uid &&
+          existing().status != 'Settled' &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'txHash', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(payoutId) && isAdmin();
+    }
+
+    // 4. AdSense 50/50 Revenue Ledger
+    match /adsenseLedger/{entryId} {
+      allow get: if isValidId(entryId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(entryId) && isVerifiedUser() &&
+        isValidAdsenseLedgerEntry(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(entryId) && isAdmin();
+      allow delete: if isValidId(entryId) && isAdmin();
+    }
+
+    // 5. Tourist Shuttles & inDrive Bookings
+    match /transportBookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(bookingId) && isVerifiedUser() &&
+        isValidTransportBooking(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status in ['Confirmed', 'Driver En Route'] &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(bookingId) && isVerifiedUser() && isValidTransportBooking(incoming()) && (
+        isAdmin() || (
+          existing().userId == request.auth.uid &&
+          !(existing().status in ['Completed', 'Cancelled']) &&
+          incoming().userId == existing().userId &&
+          incoming().mode == existing().mode &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+  }
+}

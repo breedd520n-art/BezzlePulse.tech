@@ -1,0 +1,690 @@
+import { useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Coins,
+  Disc3,
+  ExternalLink,
+  Music,
+  Pause,
+  Play,
+  Plus,
+  Search,
+  SkipBack,
+  SkipForward,
+  Upload,
+  Volume2,
+  Wallet,
+} from 'lucide-react';
+import type { RiddimStyle, SceneEnvironment, SoundtrackItem } from '../types';
+
+interface JamaicanSoundDeckProps {
+  tracks: SoundtrackItem[];
+  activeTrack: SoundtrackItem | null;
+  isTrackPlaying: boolean;
+  isTrackLoading: boolean;
+  trackProgress: { currentSec: number; durationSec: number };
+  songVolume: number;
+  onToggleTrack: (track: SoundtrackItem) => void;
+  onChangeVolume: (volume: number) => void;
+  onSeekTrack: (seconds: number) => void;
+  onAddCustomTrack: (track: SoundtrackItem) => void;
+  activeEnvironment: SceneEnvironment;
+  rewardBalanceUsd?: number;
+  totalEarnedUsd?: number;
+  onGoToPayouts?: () => void;
+}
+
+type DeckFilter = 'all' | 'spotlight' | 'dancehall' | 'reggae';
+
+function formatTime(sec: number): string {
+  if (!Number.isFinite(sec) || sec <= 0) return '0:00';
+  const total = Math.floor(sec);
+  const mins = Math.floor(total / 60);
+  const rem = total % 60;
+  return `${mins}:${String(rem).padStart(2, '0')}`;
+}
+
+export function JamaicanSoundDeck({
+  tracks,
+  activeTrack,
+  isTrackPlaying,
+  isTrackLoading,
+  trackProgress,
+  songVolume,
+  onToggleTrack,
+  onChangeVolume,
+  onSeekTrack,
+  onAddCustomTrack,
+  activeEnvironment,
+  rewardBalanceUsd = 0,
+  totalEarnedUsd = 0,
+  onGoToPayouts,
+}: JamaicanSoundDeckProps) {
+  const [filter, setFilter] = useState<DeckFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [artistName, setArtistName] = useState('Bishmeezy');
+  const [trackTitle, setTrackTitle] = useState('');
+  const [bpm, setBpm] = useState('100');
+  const [riddimStyle, setRiddimStyle] =
+    useState<RiddimStyle>('dancehall_bounce');
+  const [audioUrl, setAudioUrl] = useState('');
+  const [formNotice, setFormNotice] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredTracks = tracks.filter((t) => {
+    const isReggae =
+      t.musicCategory === 'reggae' ||
+      t.genre.toLowerCase().includes('reggae') ||
+      t.genre.toLowerCase().includes('lovers rock');
+    const isDancehall =
+      t.musicCategory === 'dancehall' ||
+      t.genre.toLowerCase().includes('dancehall') ||
+      !isReggae;
+
+    const matchesFilter =
+      filter === 'spotlight'
+        ? t.artist.toLowerCase().includes('bishmeezy') ||
+          t.artist.toLowerCase().includes('money pallet') ||
+          t.artist.toLowerCase().includes('short ghad') ||
+          t.artist.toLowerCase().includes('shortghad')
+        : filter === 'reggae'
+          ? isReggae
+          : filter === 'dancehall'
+            ? isDancehall
+            : true;
+
+    if (!matchesFilter) return false;
+    if (!normalizedQuery) return true;
+
+    return (
+      t.artist.toLowerCase().includes(normalizedQuery) ||
+      t.title.toLowerCase().includes(normalizedQuery) ||
+      t.parishOrCity.toLowerCase().includes(normalizedQuery) ||
+      t.genre.toLowerCase().includes(normalizedQuery)
+    );
+  });
+
+  const handleStepTrack = (delta: number) => {
+    const pool = filteredTracks.length > 0 ? filteredTracks : tracks;
+    if (pool.length === 0) return;
+    const currentIndex = activeTrack
+      ? pool.findIndex((t) => t.id === activeTrack.id)
+      : -1;
+    const nextIndex =
+      currentIndex === -1
+        ? 0
+        : (currentIndex + delta + pool.length) % pool.length;
+    onToggleTrack(pool[nextIndex]);
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    const newTrack: SoundtrackItem = {
+      id: `custom-${Date.now()}`,
+      artist: artistName.trim() || 'Bishmeezy',
+      title: trackTitle.trim() || cleanName,
+      parishOrCity: 'Custom Studio Master',
+      genre: 'Loaded Song Master',
+      musicCategory:
+        riddimStyle === 'one_drop_roots' || riddimStyle === 'dub_steppers'
+          ? 'reggae'
+          : 'dancehall',
+      bpm: Number(bpm) || 100,
+      riddimStyle,
+      featuredSpot: true,
+      pairedEnvironment: 'both',
+      vibeNote:
+        'Local song audio master loaded directly into the BezzlePulse Sound System.',
+      listenUrl:
+        'https://www.youtube.com/results?search_query=' +
+        encodeURIComponent(artistName.trim() || 'Bishmeezy'),
+      customAudioUrl: objectUrl,
+    };
+    onAddCustomTrack(newTrack);
+    onToggleTrack(newTrack);
+    setTrackTitle('');
+    setFormNotice(`Loaded "${newTrack.title}" by ${newTrack.artist}.`);
+    e.target.value = '';
+  };
+
+  const handleAddUrlTrack = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!trackTitle.trim()) {
+      setFormNotice('Enter a song title first.');
+      return;
+    }
+    const cleanUrl = audioUrl.trim();
+    const isReggaeStyle =
+      riddimStyle === 'one_drop_roots' || riddimStyle === 'dub_steppers';
+    const newTrack: SoundtrackItem = {
+      id: `custom-${Date.now()}`,
+      artist: artistName.trim() || 'Money Pallet',
+      title: trackTitle.trim(),
+      parishOrCity: 'Jamaica & Diaspora Sound System',
+      genre: isReggaeStyle ? 'Trending Reggae' : 'Trending Dancehall',
+      musicCategory: isReggaeStyle ? 'reggae' : 'dancehall',
+      bpm: Math.max(65, Math.min(140, Number(bpm) || 100)),
+      riddimStyle,
+      featuredSpot: true,
+      pairedEnvironment: 'both',
+      vibeNote: cleanUrl
+        ? 'Streaming custom song audio paired with tropical event feeds.'
+        : 'Featured Dancehall & Reggae song added to the live Sound System playlist.',
+      listenUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${artistName} ${trackTitle}`)}`,
+      customAudioUrl: cleanUrl || undefined,
+    };
+    onAddCustomTrack(newTrack);
+    onToggleTrack(newTrack);
+    setTrackTitle('');
+    setAudioUrl('');
+    setFormNotice(`Added "${newTrack.title}" by ${newTrack.artist}.`);
+  };
+
+  return (
+    <section className="space-y-8">
+      {/* Live Song Streaming Royalty Payments Hub Banner */}
+      <div className="bg-gradient-to-r from-[#071A18] via-[#0B2523] to-[#113B37] text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D97706]/20 text-[#F59E0B] text-xs font-semibold tracking-wide uppercase border border-[#D97706]/30">
+            <Coins className="w-3.5 h-3.5" />
+            Live Web3 Song Streaming Royalty Payments
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight font-serif text-white">
+            Songs Playing Payouts Tracker
+          </h2>
+          <p className="text-xs sm:text-sm text-[#E3DAC9] max-w-xl leading-relaxed">
+            Every song stream from Bishmeezy, Money Pallet, Short Ghad, and trending artists credits <strong className="text-white">+$0.05 USDC</strong> and <strong className="text-white">+10 XP</strong> automatically to your on-chain wallet balance.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 bg-white/5 border border-white/10 rounded-2xl p-4 shrink-0">
+          <div>
+            <p className="text-[11px] text-[#9AC0BA] font-medium">Withdrawable Balance</p>
+            <p className="text-2xl font-bold font-mono-num text-[#F59E0B]">${rewardBalanceUsd.toFixed(2)} USDC</p>
+          </div>
+          <div className="h-10 w-px bg-white/15" />
+          <div>
+            <p className="text-[11px] text-[#9AC0BA] font-medium">Lifetime Earned</p>
+            <p className="text-lg font-bold font-mono-num text-white">${totalEarnedUsd.toFixed(2)} USDC</p>
+          </div>
+          {onGoToPayouts && (
+            <button
+              type="button"
+              onClick={onGoToPayouts}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#D97706] text-white hover:bg-[#B45309] transition-all shadow-sm cursor-pointer whitespace-nowrap ml-2"
+            >
+              <Wallet className="w-4 h-4" />
+              Withdraw Songs Payout
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Header Console */}
+      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#EAF6F4] border border-[#BBE2DC] rounded-full text-xs font-medium text-[#0F766E]">
+              <span className="w-2 h-2 rounded-full bg-[#0F766E] animate-pulse" />
+              Web3 Streaming Royalty & Micropayments Active
+            </div>
+            <h1 className="font-display text-3xl font-semibold text-[#0B2523] tracking-tight">
+              Trending Dancehall & Reggae · Bishmeezy, Money Pallet & Short Ghad
+            </h1>
+            <p className="text-sm text-[#526562] leading-relaxed">
+              Soundtrack your live events, parties, and island vacations with trending Dancehall and Reggae songs. Playing songs automatically streams real-time Web3 micro-payment royalties (+$0.05 USDC per stream) directly to your L2 wallet balance.
+            </p>
+          </div>
+
+          {/* Latest Updates 2026 Banner */}
+          <div className="lg:col-span-2 bg-gradient-to-r from-[#071A18] via-[#0B2523] to-[#113B37] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-white/10 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#D97706] text-white rounded-full text-xs font-bold tracking-wide uppercase">
+                🔥 Latest Song Updates (2026)
+              </span>
+              <span className="text-xs text-[#E3DAC9]">Freshly added Bishmeezy, Money Pallet & Short Ghad masters</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {tracks.slice(0, 3).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => onToggleTrack(t)}
+                  className="text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer space-y-1"
+                >
+                  <p className="text-xs font-bold text-[#F59E0B] truncate">{t.artist}</p>
+                  <p className="text-xs font-semibold text-white truncate">{t.title}</p>
+                  <p className="text-[11px] text-[#9AC0BA]">{t.bpm} BPM · {t.genre}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeTrack && (
+            <div className="p-4 bg-[#071A18] text-[#FAF7F0] rounded-xl space-y-3 shrink-0 border border-[#143B37] w-full lg:w-[370px]">
+              <div className="flex items-center gap-3">
+                {activeTrack.artworkUrl ? (
+                  <img
+                    src={activeTrack.artworkUrl}
+                    alt={`${activeTrack.artist} — ${activeTrack.title}`}
+                    referrerPolicy="no-referrer"
+                    className="w-11 h-11 rounded-lg object-cover border border-[#1C4944] shrink-0"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-lg bg-[#0F2F2B] border border-[#1C4944] flex items-center justify-center shrink-0">
+                    <Disc3
+                      className={`w-6 h-6 text-[#F59E0B] ${
+                        isTrackPlaying ? 'animate-spin' : ''
+                      }`}
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-[#9AC0BA]">
+                    {isTrackLoading
+                      ? 'Loading Song…'
+                      : isTrackPlaying
+                        ? 'Playing Song'
+                        : 'Ready on Deck'}{' '}
+                    · <span className="font-mono-num">{activeTrack.bpm} BPM</span>
+                  </p>
+                  <p className="text-sm font-semibold truncate">
+                    {activeTrack.artist} — {activeTrack.title}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleStepTrack(-1)}
+                    aria-label="Previous song"
+                    className="p-2 rounded-lg bg-[#11302C] text-[#D7E6E2] hover:bg-[#194540] transition-colors cursor-pointer shrink-0"
+                  >
+                    <SkipBack className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleTrack(activeTrack)}
+                    aria-label={isTrackPlaying ? 'Pause song' : 'Play song'}
+                    className="p-2 rounded-lg bg-[#0F766E] text-white hover:bg-[#118C82] transition-colors cursor-pointer shrink-0"
+                  >
+                    {isTrackPlaying ? (
+                      <Pause className="w-4 h-4" />
+                    ) : (
+                      <Play className="w-4 h-4" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStepTrack(1)}
+                    aria-label="Next song"
+                    className="p-2 rounded-lg bg-[#11302C] text-[#D7E6E2] hover:bg-[#194540] transition-colors cursor-pointer shrink-0"
+                  >
+                    <SkipForward className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Progress + Volume */}
+              <div className="space-y-2 pt-1 border-t border-[#143B37]">
+                <div className="flex items-center gap-2 text-[11px] font-mono-num text-[#9AC0BA]">
+                  <span className="w-8">{formatTime(trackProgress.currentSec)}</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={Math.max(1, trackProgress.durationSec || 30)}
+                    step={0.5}
+                    value={Math.min(
+                      trackProgress.currentSec,
+                      trackProgress.durationSec || 30,
+                    )}
+                    onChange={(e) => onSeekTrack(Number(e.target.value))}
+                    aria-label="Song playback position"
+                    className="flex-1 accent-[#F59E0B] cursor-pointer h-1"
+                  />
+                  <span className="w-8 text-right">
+                    {formatTime(trackProgress.durationSec || 30)}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 text-[11px] text-[#9AC0BA]">
+                  <Volume2 className="w-3.5 h-3.5 shrink-0" />
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={songVolume}
+                    onChange={(e) => onChangeVolume(Number(e.target.value))}
+                    aria-label="Song volume"
+                    className="w-24 accent-[#0F766E] cursor-pointer h-1"
+                  />
+                  <span className="font-mono-num">
+                    {Math.round(songVolume * 100)}%
+                  </span>
+                </div>
+
+                {/* Live Streaming Royalty Payout Indicator */}
+                <div
+                  className={`mt-2 p-2.5 rounded-xl border text-xs transition-all ${
+                    isTrackPlaying
+                      ? 'bg-emerald-950/80 border-emerald-500/50 text-emerald-300 shadow-sm'
+                      : 'bg-[#0F2F2B] border-[#1C4944] text-[#9AC0BA]'
+                  } flex items-center justify-between gap-2`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        isTrackPlaying
+                          ? 'bg-emerald-400 animate-ping'
+                          : 'bg-amber-400'
+                      }`}
+                    />
+                    <span className="truncate text-[11px] font-semibold">
+                      {isTrackPlaying
+                        ? 'Web3 Royalty Paid: +$0.05 USDC Credited'
+                        : 'Play song to earn +$0.05 USDC & +10 XP'}
+                    </span>
+                  </div>
+                  <span className="shrink-0 font-mono-num font-bold text-[#F59E0B] text-xs">
+                    ${rewardBalanceUsd.toFixed(2)} Bal
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Filter & Search Bar */}
+        <div className="pt-4 border-t border-[#EFE9DC] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EAE3D4] rounded-lg">
+            {(
+              [
+                { id: 'all', label: `All Trending (${tracks.length})` },
+                { id: 'spotlight', label: 'Bishmeezy, Money Pallet & Short Ghad' },
+                { id: 'dancehall', label: 'Trending Dancehall' },
+                { id: 'reggae', label: 'Trending Reggae' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  filter === tab.id
+                    ? 'bg-white text-[#0B2523] shadow-xs'
+                    : 'text-[#526562] hover:text-[#0B2523]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-3.5 h-3.5 text-[#526562] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search artist, song, or parish..."
+                aria-label="Search songs"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] placeholder:text-[#788A87] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+
+            <span className="text-xs text-[#526562] whitespace-nowrap">
+              Setting:{' '}
+              <span className="font-medium text-[#0B2523]">
+                {activeEnvironment === 'rural' ? 'Island Coast & Villa' : 'City & Beach Party'}
+              </span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Track Grid + Custom Audio Loader */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl divide-y divide-[#EFE9DC]">
+          {filteredTracks.length === 0 ? (
+            <div className="p-8 text-center space-y-2">
+              <p className="text-sm font-medium text-[#0B2523]">
+                No matching songs found
+              </p>
+              <p className="text-xs text-[#526562]">
+                Clear your search or upload a custom MP3/WAV track on the right.
+              </p>
+            </div>
+          ) : (
+            filteredTracks.map((track) => {
+              const isCurrent = activeTrack?.id === track.id;
+              const playingThis = isCurrent && isTrackPlaying;
+              const loadingThis = isCurrent && isTrackLoading;
+
+              return (
+                <div
+                  key={track.id}
+                  className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                    isCurrent ? 'bg-[#FAF8F2]' : 'hover:bg-[#FCFBF8]'
+                  }`}
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#526562]">
+                      <span className="font-semibold text-[#0B2523]">
+                        {track.artist}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{track.parishOrCity}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{track.genre}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-num">{track.bpm} BPM</span>
+                    </div>
+
+                    <h2 className="font-display text-lg font-semibold text-[#0B2523]">
+                      {track.title}
+                    </h2>
+
+                    <p className="text-xs text-[#526562] leading-relaxed max-w-xl">
+                      {track.vibeNote}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onToggleTrack(track)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        playingThis
+                          ? 'bg-[#D97706] text-white'
+                          : 'bg-[#0B2523] text-white hover:bg-[#133B37]'
+                      }`}
+                    >
+                      {loadingThis ? (
+                        'Loading…'
+                      ) : playingThis ? (
+                        <>
+                          <Pause className="w-3.5 h-3.5" />
+                          Pause
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5" />
+                          {track.customAudioUrl ? 'Play Audio' : 'Play Song'}
+                        </>
+                      )}
+                    </button>
+
+                    <span
+                      className={`inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-lg border shrink-0 transition-colors ${
+                        playingThis
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-300 animate-pulse font-bold'
+                          : 'bg-[#FAF7F0] text-[#0F766E] border-[#E3DAC9]'
+                      }`}
+                    >
+                      {playingThis ? '● Paying +$0.05' : '+$0.05 USDC'}
+                    </span>
+
+                    <a
+                      href={track.listenUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      YouTube
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+
+                    <a
+                      href={`https://audiomack.com/search?q=${encodeURIComponent(`${track.artist} ${track.title}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Audiomack
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Add Custom Audio Master */}
+        <div className="lg:col-span-4 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 className="font-display text-xl font-semibold text-[#0B2523]">
+              Load Artist Audio Master
+            </h2>
+            <p className="text-xs text-[#526562] mt-1">
+              Upload local MP3/WAV tracks or audio URLs for Bishmeezy, Money Pallet, Short Ghad, or event DJ sets.
+            </p>
+          </div>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="audio/*"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-medium bg-[#EAF6F4] border border-[#BBE2DC] text-[#0F766E] rounded-lg hover:bg-[#DCF0ED] transition-colors cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            Upload MP3 / WAV from Device
+          </button>
+
+          <form
+            onSubmit={handleAddUrlTrack}
+            className="space-y-3 pt-4 border-t border-[#EFE9DC]"
+          >
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#314744]">
+                Artist
+              </label>
+              <input
+                type="text"
+                value={artistName}
+                onChange={(e) => setArtistName(e.target.value)}
+                placeholder="Bishmeezy, Money Pallet, or Short Ghad"
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#314744]">
+                Track Title
+              </label>
+              <input
+                type="text"
+                value={trackTitle}
+                onChange={(e) => setTrackTitle(e.target.value)}
+                placeholder="Enter track name"
+                className="w-full px-3 py-2 text-sm bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-[#314744]">
+                  BPM
+                </label>
+                <input
+                  type="number"
+                  min="65"
+                  max="140"
+                  value={bpm}
+                  onChange={(e) => setBpm(e.target.value)}
+                  className="w-full px-3 py-2 text-sm font-mono-num bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-[#314744]">
+                  Song Style
+                </label>
+                <select
+                  value={riddimStyle}
+                  onChange={(e) =>
+                    setRiddimStyle(e.target.value as RiddimStyle)
+                  }
+                  className="w-full px-2.5 py-2 text-xs bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+                >
+                  <option value="dancehall_bounce">Dancehall Bounce</option>
+                  <option value="trap_yard">Trap Dancehall</option>
+                  <option value="one_drop_roots">One-Drop Reggae</option>
+                  <option value="dub_steppers">Roots & Dub</option>
+                  <option value="bashment_pulse">Bashment Bounce</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#314744]">
+                Direct Audio Stream URL (Optional)
+              </label>
+              <input
+                type="url"
+                value={audioUrl}
+                onChange={(e) => setAudioUrl(e.target.value)}
+                placeholder="https://.../track.mp3"
+                className="w-full px-3 py-2 text-xs font-mono-num bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+
+            {formNotice && (
+              <p className="text-xs text-[#0F766E] bg-[#EAF6F4] border border-[#BBE2DC] rounded-lg px-3 py-2">
+                {formNotice}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-sm font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] transition-colors cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add & Play on Deck
+            </button>
+          </form>
+
+          <div className="pt-3 border-t border-[#EFE9DC] flex items-center gap-2 text-xs text-[#526562]">
+            <Music className="w-4 h-4 text-[#D97706] shrink-0" />
+            <span>
+              Soundtrack mixes smoothly with live waves, bonfire, and crowd ambience.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,3 @@
+bezzlepulse.tech, www.bezzlepulse.tech {
+    reverse_proxy bezzlepulse:3000
+}

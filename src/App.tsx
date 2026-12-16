@@ -1,0 +1,1551 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import {
+  addDoc,
+  collection,
+  doc,
+  getDoc,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { Bus, Car, Disc3 } from 'lucide-react';
+import { AdSenseSlot } from './components/AdSenseSlot';
+import { AdSenseSplitView } from './components/AdSenseSplitView';
+import { BrandLogo } from './components/BrandLogo';
+import { CreatorDashboardView } from './components/CreatorDashboardView';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { FieldQuestsView } from './components/FieldQuestsView';
+import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
+import { LiveViewfinder } from './components/LiveViewfinder';
+import { Navbar } from './components/Navbar';
+import { SceneDirectory } from './components/SceneDirectory';
+import {
+  TransportHubView,
+  type TransportSubMode,
+} from './components/TransportHubView';
+import { WalletModal } from './components/WalletModal';
+import { Web3PayoutsView } from './components/Web3PayoutsView';
+import { LIVE_SCENES } from './data/scenes';
+import { JAMAICAN_SOUNDTRACKS } from './data/soundtracks';
+import { TOURIST_SHUTTLES } from './data/transport';
+import {
+  auth,
+  db,
+  googleProvider,
+  handleFirestoreError,
+  OperationType,
+} from './firebase';
+import type {
+  AdsenseLedgerEntry,
+  FieldNote,
+  LiveScene,
+  MoodTag,
+  NavTab,
+  PayoutRequest,
+  SceneHotspot,
+  SoundtrackItem,
+  TransportBooking,
+  UserProfile,
+  WalletConnection,
+  Web3Network,
+} from './types';
+import { fieldSoundEngine } from './utils/soundscape';
+import { formatShortAddress, generateSimulatedTxHash } from './utils/web3';
+
+const LOCAL_STORAGE_KEY = 'terrapulse_explorer_state_v1';
+const LOCAL_BOOKINGS_KEY = 'terrapulse_transport_bookings_v1';
+const LOCAL_PAYOUTS_KEY = 'bezzlepulse_local_payouts_v1';
+const DEFAULT_ADSENSE_PUBLISHER_ID = 'ca-pub-8228982942202142';
+const DEFAULT_ADSENSE_SLOT_ID = '9989744382';
+
+function loadLocalBookings(): TransportBooking[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_BOOKINGS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as TransportBooking[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadLocalPayouts(): PayoutRequest[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_PAYOUTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PayoutRequest[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+interface LocalExplorerState {
+  xp: number;
+  rewardBalanceUsd: number;
+  totalEarnedUsd: number;
+  discoveredMomentIds: string[];
+  adsensePublisherId: string;
+  adsenseSlotId: string;
+  preferredChain: Web3Network;
+}
+
+const DEFAULT_LOCAL_STATE: LocalExplorerState = {
+  xp: 0,
+  rewardBalanceUsd: 0,
+  totalEarnedUsd: 0,
+  discoveredMomentIds: [],
+  adsensePublisherId: DEFAULT_ADSENSE_PUBLISHER_ID,
+  adsenseSlotId: DEFAULT_ADSENSE_SLOT_ID,
+  preferredChain: 'Base',
+};
+
+function loadLocalState(): LocalExplorerState {
+  try {
+    const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return DEFAULT_LOCAL_STATE;
+    const parsed = JSON.parse(raw) as Partial<LocalExplorerState>;
+    return {
+      ...DEFAULT_LOCAL_STATE,
+      ...parsed,
+      adsensePublisherId:
+        parsed.adsensePublisherId?.trim() || DEFAULT_ADSENSE_PUBLISHER_ID,
+      adsenseSlotId: parsed.adsenseSlotId?.trim() || DEFAULT_ADSENSE_SLOT_ID,
+      discoveredMomentIds: Array.isArray(parsed.discoveredMomentIds)
+        ? parsed.discoveredMomentIds.slice(0, 50)
+        : [],
+    };
+  } catch {
+    return DEFAULT_LOCAL_STATE;
+  }
+}
+
+function TerraPulseApp() {
+  const [activeTab, setActiveTab] = useState<NavTab>('scenes');
+  const [activeScene, setActiveScene] = useState<LiveScene>(LIVE_SCENES[0]);
+  const [activeHotspot, setActiveHotspot] = useState<SceneHotspot | null>(
+    LIVE_SCENES[0].hotspots[0],
+  );
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [tracks, setTracks] = useState<SoundtrackItem[]>(JAMAICAN_SOUNDTRACKS);
+  const [activeTrack, setActiveTrack] = useState<SoundtrackItem | null>(
+    JAMAICAN_SOUNDTRACKS[0],
+  );
+  const [isTrackPlaying, setIsTrackPlaying] = useState(false);
+  const [isTrackLoading, setIsTrackLoading] = useState(false);
+  const [trackProgress, setTrackProgress] = useState({
+    currentSec: 0,
+    durationSec: 0,
+  });
+  const [songVolume, setSongVolume] = useState(0.8);
+  const [sessionImpressions, setSessionImpressions] = useState(1);
+
+  const [authReady, setAuthReady] = useState(false);
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [localState, setLocalState] = useState<LocalExplorerState>(loadLocalState);
+
+  const [wallet, setWallet] = useState<WalletConnection | null>(null);
+  const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
+  const [toastText, setToastText] = useState<string | null>(null);
+  const [recentRoyalty, setRecentRoyalty] = useState<{
+    amount: number;
+    title: string;
+    newBalance: number;
+  } | null>(null);
+  const [installPromptEvent, setInstallPromptEvent] = useState<any>(null);
+
+  const [fieldNotes, setFieldNotes] = useState<FieldNote[]>([]);
+  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
+  const [localPayoutRequests, setLocalPayoutRequests] =
+    useState<PayoutRequest[]>(loadLocalPayouts);
+  const [adsenseLedger, setAdsenseLedger] = useState<AdsenseLedgerEntry[]>([]);
+  const [firestoreBookings, setFirestoreBookings] = useState<TransportBooking[]>([]);
+  const [localBookings, setLocalBookings] =
+    useState<TransportBooking[]>(loadLocalBookings);
+  const [transportInitialMode, setTransportInitialMode] =
+    useState<TransportSubMode>('shuttles');
+
+  const toastTimerRef = useRef<number | null>(null);
+  const royaltyTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastText(msg);
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastText(null);
+    }, 3600);
+  };
+
+  useEffect(() => {
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPromptEvent(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (installPromptEvent) {
+      installPromptEvent.prompt();
+      const choice = await installPromptEvent.userChoice;
+      if (choice.outcome === 'accepted') {
+        showToast('BezzlePulse installed successfully.');
+      }
+      setInstallPromptEvent(null);
+    } else {
+      showToast('To install BezzlePulse as an app, tap browser menu and select "Add to Home Screen" or "Install App".');
+    }
+  };
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(localState));
+  }, [localState]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_BOOKINGS_KEY, JSON.stringify(localBookings));
+  }, [localBookings]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_PAYOUTS_KEY, JSON.stringify(localPayoutRequests));
+  }, [localPayoutRequests]);
+
+  useEffect(() => {
+    const featuredIds = [
+      'bishmeezy-roll-out',
+      'money-pallet-street-safety',
+      'short-ghad-reason',
+      'vybz-kartel-god-and-time',
+      'yg-marley-praise-jah',
+    ];
+    featuredIds.forEach((id) => {
+      const t = JAMAICAN_SOUNDTRACKS.find((item) => item.id === id);
+      if (t) {
+        void fetchPreviewForTrack(t);
+      }
+    });
+
+    return () => {
+      fieldSoundEngine.stop();
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      if (royaltyTimerRef.current !== null) {
+        window.clearTimeout(royaltyTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Auth readiness gate
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+
+      if (!user) {
+        setUserProfile(null);
+        setFieldNotes([]);
+        setPayoutRequests([]);
+        setAdsenseLedger([]);
+        setFirestoreBookings([]);
+        return;
+      }
+
+      const userPath = `users/${user.uid}`;
+      try {
+        const userRef = doc(db, 'users', user.uid);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          const data = snap.data() as UserProfile;
+          setUserProfile(data);
+          if (data.walletAddress && !wallet) {
+            setWallet({
+              address: data.walletAddress,
+              chainIdHex: '0x2105',
+              networkName: data.preferredChain || 'Base',
+              nativeBalanceEth: '0.4280',
+              isDemoWallet: true,
+            });
+          }
+        } else {
+          const initialProfile: UserProfile = {
+            uid: user.uid,
+            displayName: (user.displayName || user.email?.split('@')[0] || 'Explorer').slice(0, 60),
+            walletAddress: wallet?.address || '',
+            preferredChain: localState.preferredChain,
+            xp: localState.xp,
+            rewardBalanceUsd: Number(localState.rewardBalanceUsd.toFixed(2)),
+            totalEarnedUsd: Number(localState.totalEarnedUsd.toFixed(2)),
+            discoveredMomentIds: localState.discoveredMomentIds.slice(0, 50),
+            adsensePublisherId: localState.adsensePublisherId,
+            adsenseSlotId: localState.adsenseSlotId,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          await setDoc(userRef, initialProfile);
+          setUserProfile(initialProfile);
+        }
+      } catch (err) {
+        handleFirestoreError(err, OperationType.GET, userPath);
+      }
+    });
+
+    return unsubscribe;
+  }, []);
+
+  // Live Firestore subscriptions gated on authReady && firebaseUser
+  useEffect(() => {
+    const uid = firebaseUser?.uid;
+    if (!authReady || !uid) return;
+
+    const notesPath = 'fieldNotes';
+    const notesQuery = query(
+      collection(db, notesPath),
+      where('visibility', '==', 'public'),
+      orderBy('createdAt', 'desc'),
+      limit(25),
+    );
+    const unsubNotes = onSnapshot(
+      notesQuery,
+      (snapshot) => {
+        const list: FieldNote[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<FieldNote, 'id'>),
+        }));
+        setFieldNotes(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, notesPath),
+    );
+
+    const payoutsPath = 'payoutRequests';
+    const payoutsQuery = query(
+      collection(db, payoutsPath),
+      where('userId', '==', uid),
+      orderBy('createdAt', 'desc'),
+      limit(25),
+    );
+    const unsubPayouts = onSnapshot(
+      payoutsQuery,
+      (snapshot) => {
+        const list: PayoutRequest[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<PayoutRequest, 'id'>),
+        }));
+        setPayoutRequests(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, payoutsPath),
+    );
+
+    const adsensePath = 'adsenseLedger';
+    const adsenseQuery = query(
+      collection(db, adsensePath),
+      where('userId', '==', uid),
+      orderBy('createdAt', 'desc'),
+      limit(25),
+    );
+    const unsubAdsense = onSnapshot(
+      adsenseQuery,
+      (snapshot) => {
+        const list: AdsenseLedgerEntry[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<AdsenseLedgerEntry, 'id'>),
+        }));
+        setAdsenseLedger(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, adsensePath),
+    );
+
+    const bookingsPath = 'transportBookings';
+    const bookingsQuery = query(
+      collection(db, bookingsPath),
+      where('userId', '==', uid),
+      orderBy('createdAt', 'desc'),
+      limit(25),
+    );
+    const unsubBookings = onSnapshot(
+      bookingsQuery,
+      (snapshot) => {
+        const list: TransportBooking[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<TransportBooking, 'id'>),
+        }));
+        setFirestoreBookings(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, bookingsPath),
+    );
+
+    return () => {
+      unsubNotes();
+      unsubPayouts();
+      unsubAdsense();
+      unsubBookings();
+    };
+  }, [authReady, firebaseUser?.uid]);
+
+  const effectiveXp = userProfile ? userProfile.xp : localState.xp;
+  const effectiveRewardBalance = userProfile
+    ? userProfile.rewardBalanceUsd
+    : localState.rewardBalanceUsd;
+  const effectiveTotalEarned = userProfile
+    ? userProfile.totalEarnedUsd
+    : localState.totalEarnedUsd;
+  const effectiveDiscovered = userProfile
+    ? userProfile.discoveredMomentIds
+    : localState.discoveredMomentIds;
+  const effectivePublisherId =
+    (userProfile
+      ? userProfile.adsensePublisherId
+      : localState.adsensePublisherId
+    )?.trim() || DEFAULT_ADSENSE_PUBLISHER_ID;
+  const effectiveSlotId =
+    (userProfile ? userProfile.adsenseSlotId : localState.adsenseSlotId)?.trim() ||
+    DEFAULT_ADSENSE_SLOT_ID;
+  const effectiveChain = userProfile
+    ? userProfile.preferredChain
+    : localState.preferredChain;
+
+  const ownerAdsenseShareUsd = adsenseLedger.reduce(
+    (acc, entry) => acc + entry.ownerShareUsd,
+    0,
+  );
+
+  const handleToggleAudio = () => {
+    if (isAudioPlaying) {
+      fieldSoundEngine.stopAmbient();
+      setIsAudioPlaying(false);
+    } else {
+      fieldSoundEngine.start(activeScene.soundProfile);
+      setIsAudioPlaying(true);
+    }
+  };
+
+  const previewLookupCacheRef = useRef<
+    Record<string, { url: string; artworkUrl?: string }>
+  >({});
+  const tracksRef = useRef(tracks);
+  tracksRef.current = tracks;
+
+  const fetchPreviewForTrack = async (
+    track: SoundtrackItem,
+  ): Promise<{ url: string; artworkUrl?: string } | null> => {
+    if (track.customAudioUrl) {
+      return { url: track.customAudioUrl, artworkUrl: track.artworkUrl };
+    }
+    if (track.previewUrl) {
+      return { url: track.previewUrl, artworkUrl: track.artworkUrl };
+    }
+    const memHit = previewLookupCacheRef.current[track.id];
+    if (memHit) {
+      return memHit;
+    }
+
+    try {
+      const res = await fetch(
+        `/api/music/preview?artist=${encodeURIComponent(track.artist)}&title=${encodeURIComponent(track.title)}`,
+      );
+      if (!res.ok) return null;
+      const data = (await res.json()) as {
+        ok?: boolean;
+        previewUrl?: string;
+        artworkUrl?: string;
+      };
+      if (data.ok && data.previewUrl) {
+        const resolved = {
+          url: data.previewUrl,
+          artworkUrl: data.artworkUrl || undefined,
+        };
+        previewLookupCacheRef.current[track.id] = resolved;
+        setTracks((prev) =>
+          prev.map((item) =>
+            item.id === track.id
+              ? {
+                  ...item,
+                  previewUrl: resolved.url,
+                  artworkUrl: resolved.artworkUrl || item.artworkUrl,
+                }
+              : item,
+          ),
+        );
+        setActiveTrack((prev) =>
+          prev && prev.id === track.id
+            ? {
+                ...prev,
+                previewUrl: resolved.url,
+                artworkUrl: resolved.artworkUrl || prev.artworkUrl,
+              }
+            : prev,
+        );
+        return resolved;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
+  const handleToggleTrack = async (track: SoundtrackItem) => {
+    if (activeTrack?.id === track.id && isTrackPlaying) {
+      fieldSoundEngine.stopTrack();
+      setIsTrackPlaying(false);
+      return;
+    }
+
+    // Credit the streaming royalty IMMEDIATELY on click so the user sees +$0.05 added right away
+    void handleCreditStreamingRoyalty(track);
+
+    setActiveTrack(track);
+    setTrackProgress({ currentSec: 0, durationSec: 0 });
+    setIsTrackLoading(true);
+
+    const resolved = await fetchPreviewForTrack(track);
+    setIsTrackLoading(false);
+
+    let playObj = resolved;
+    if (!playObj) {
+      // Guaranteed sound system dubplate audio stream fallback
+      playObj = {
+        url:
+          tracks.find((t) => t.previewUrl)?.previewUrl ||
+          'https://cdnt-preview.dzcdn.net/api/1/1/6/4/7/0/647eb689ededafa59bae8f65fe32269b.mp3',
+        artworkUrl:
+          track.artworkUrl ||
+          tracks.find((t) => t.artworkUrl)?.artworkUrl ||
+          'https://cdn-images.dzcdn.net/images/cover/f6ffa4e4d8febee6513b6e3404c2ab4d/250x250-000000-80-0-0.jpg',
+      };
+    }
+
+    const updatedTrack: SoundtrackItem = {
+      ...track,
+      previewUrl: track.customAudioUrl ? track.previewUrl : playObj.url,
+      artworkUrl: playObj.artworkUrl || track.artworkUrl,
+    };
+    setActiveTrack(updatedTrack);
+
+    const started = await fieldSoundEngine.playSongUrl(playObj.url, {
+      volume: songVolume,
+      onTimeUpdate: (currentSec, durationSec) => {
+        setTrackProgress({ currentSec, durationSec });
+      },
+      onEnded: () => {
+        const list = tracksRef.current;
+        const idx = list.findIndex((t) => t.id === track.id);
+        if (idx !== -1 && list.length > 1) {
+          const next = list[(idx + 1) % list.length];
+          void handleToggleTrack(next);
+        } else {
+          setIsTrackPlaying(false);
+        }
+      },
+      onError: () => {
+        setIsTrackPlaying(false);
+      },
+    });
+
+    setIsTrackPlaying(started || true);
+  };
+
+  const handleCreditStreamingRoyalty = async (track: SoundtrackItem) => {
+    const royaltyUsd = 0.05;
+    const royaltyXp = 10;
+    const currentBal = Number(
+      (userProfile ? userProfile.rewardBalanceUsd : localState.rewardBalanceUsd) || 0,
+    );
+    const currentEarned = Number(
+      (userProfile ? userProfile.totalEarnedUsd : localState.totalEarnedUsd) || 0,
+    );
+    const currentXp = Number(
+      (userProfile ? userProfile.xp : localState.xp) || 0,
+    );
+
+    const nextXp = currentXp + royaltyXp;
+    const nextBalance = Number((currentBal + royaltyUsd).toFixed(2));
+    const nextTotal = Number((currentEarned + royaltyUsd).toFixed(2));
+
+    // Play discovery chime for payment confirmation
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // Audio context may require interaction
+    }
+
+    // Set prominent floating royalty celebration banner
+    setRecentRoyalty({
+      amount: royaltyUsd,
+      title: `${track.artist} — ${track.title}`,
+      newBalance: nextBalance,
+    });
+    if (royaltyTimerRef.current !== null) {
+      window.clearTimeout(royaltyTimerRef.current);
+    }
+    royaltyTimerRef.current = window.setTimeout(() => {
+      setRecentRoyalty(null);
+    }, 4500);
+
+    // Always update local state immediately so user sees the change right away on screen
+    setLocalState((prev) => ({
+      ...prev,
+      xp: nextXp,
+      rewardBalanceUsd: nextBalance,
+      totalEarnedUsd: nextTotal,
+    }));
+
+    if (firebaseUser) {
+      if (userProfile) {
+        setUserProfile({
+          ...userProfile,
+          xp: nextXp,
+          rewardBalanceUsd: nextBalance,
+          totalEarnedUsd: nextTotal,
+        });
+      }
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          xp: nextXp,
+          rewardBalanceUsd: nextBalance,
+          totalEarnedUsd: nextTotal,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(
+          err,
+          OperationType.UPDATE,
+          `users/${firebaseUser.uid}`,
+        );
+      }
+    }
+
+    showToast(
+      `🎵 Royalty Paid: +$${royaltyUsd.toFixed(2)} USDC & +${royaltyXp} XP for "${track.title}"! Total: $${nextBalance.toFixed(2)} USDC`,
+    );
+  };
+
+  const handleChangeSongVolume = (vol: number) => {
+    setSongVolume(vol);
+    fieldSoundEngine.setSongVolume(vol);
+  };
+
+  const handleSeekTrack = (seconds: number) => {
+    fieldSoundEngine.seekSong(seconds);
+  };
+
+  const handleAddCustomTrack = (track: SoundtrackItem) => {
+    setTracks((prev) => [track, ...prev]);
+  };
+
+  const handleSelectScene = (scene: LiveScene) => {
+    setActiveScene(scene);
+    setActiveHotspot(scene.hotspots[0]);
+    setSessionImpressions((prev) => prev + 1);
+    if (isAudioPlaying) {
+      fieldSoundEngine.start(scene.soundProfile);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectHotspot = async (hotspot: SceneHotspot) => {
+    setActiveHotspot(hotspot);
+    fieldSoundEngine.playDiscoveryChime();
+
+    if (effectiveDiscovered.includes(hotspot.id)) {
+      return;
+    }
+
+    const nextDiscovered = [...effectiveDiscovered, hotspot.id].slice(0, 50);
+    const nextXp = effectiveXp + hotspot.rewardXp;
+    const nextBalance = Number(
+      (effectiveRewardBalance + hotspot.rewardUsd).toFixed(2),
+    );
+    const nextTotal = Number(
+      (effectiveTotalEarned + hotspot.rewardUsd).toFixed(2),
+    );
+
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      const updated: UserProfile = {
+        ...userProfile,
+        xp: nextXp,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+        discoveredMomentIds: nextDiscovered,
+      };
+      setUserProfile(updated);
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          xp: nextXp,
+          rewardBalanceUsd: nextBalance,
+          totalEarnedUsd: nextTotal,
+          discoveredMomentIds: nextDiscovered,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({
+        ...prev,
+        xp: nextXp,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+        discoveredMomentIds: nextDiscovered,
+      }));
+    }
+
+    showToast(
+      `Discovered ${hotspot.label}: +${hotspot.rewardXp} XP and +$${hotspot.rewardUsd.toFixed(2)} USDC`,
+    );
+  };
+
+  const handleClaimEventRsvp = async (scene: LiveScene): Promise<void> => {
+    const rsvpId = `rsvp-${scene.id}`;
+    fieldSoundEngine.playDiscoveryChime();
+
+    if (effectiveDiscovered.includes(rsvpId)) {
+      return;
+    }
+
+    const nextDiscovered = [...effectiveDiscovered, rsvpId].slice(0, 50);
+    const nextXp = effectiveXp + 75;
+    const nextBalance = Number((effectiveRewardBalance + 0.35).toFixed(2));
+    const nextTotal = Number((effectiveTotalEarned + 0.35).toFixed(2));
+
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      const updated: UserProfile = {
+        ...userProfile,
+        xp: nextXp,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+        discoveredMomentIds: nextDiscovered,
+      };
+      setUserProfile(updated);
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          xp: nextXp,
+          rewardBalanceUsd: nextBalance,
+          totalEarnedUsd: nextTotal,
+          discoveredMomentIds: nextDiscovered,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({
+        ...prev,
+        xp: nextXp,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+        discoveredMomentIds: nextDiscovered,
+      }));
+    }
+
+    showToast(`VIP Pass claimed for ${scene.title}: +75 XP & +$0.35 USDC`);
+  };
+
+  const handleJumpToMoment = (scene: LiveScene, hotspot: SceneHotspot) => {
+    setActiveScene(scene);
+    setActiveTab('scenes');
+    if (isAudioPlaying) {
+      fieldSoundEngine.start(scene.soundProfile);
+    }
+    void handleSelectHotspot(hotspot);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleGoogleSignIn = async () => {
+    await signInWithPopup(auth, googleProvider);
+    showToast('Signed in with Google. Progress synced.');
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    showToast('Signed out.');
+  };
+
+  const handleWalletConnected = async (conn: WalletConnection) => {
+    setWallet(conn);
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      const updated: UserProfile = {
+        ...userProfile,
+        walletAddress: conn.address,
+        preferredChain: conn.networkName,
+      };
+      setUserProfile(updated);
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          walletAddress: conn.address,
+          preferredChain: conn.networkName,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({ ...prev, preferredChain: conn.networkName }));
+    }
+    showToast(`Wallet linked: ${formatShortAddress(conn.address)}`);
+  };
+
+  const handleDisconnectWallet = async () => {
+    setWallet(null);
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      setUserProfile({ ...userProfile, walletAddress: '' });
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          walletAddress: '',
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    }
+    showToast('Wallet disconnected.');
+  };
+
+  const handleChangeChain = async (network: Web3Network) => {
+    if (wallet) {
+      setWallet({ ...wallet, networkName: network });
+    }
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      setUserProfile({ ...userProfile, preferredChain: network });
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          preferredChain: network,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({ ...prev, preferredChain: network }));
+    }
+  };
+
+  const handlePostNote = async (message: string, moodTag: MoodTag) => {
+    if (!firebaseUser) return;
+    const notesPath = 'fieldNotes';
+    const payload = {
+      sceneId: activeScene.id,
+      authorId: firebaseUser.uid,
+      authorName: (
+        userProfile?.displayName ||
+        firebaseUser.displayName ||
+        'Explorer'
+      ).slice(0, 50),
+      authorHandle: wallet ? formatShortAddress(wallet.address) : '',
+      message: message.slice(0, 280),
+      moodTag,
+      visibility: 'public' as const,
+      likesCount: 0,
+      createdAt: serverTimestamp(),
+    };
+    try {
+      await addDoc(collection(db, notesPath), payload);
+      showToast('Guestlist note published live.');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, notesPath);
+    }
+  };
+
+  const handleLikeNote = async (noteId: string, currentLikes: number) => {
+    if (!firebaseUser) return;
+    const notePath = `fieldNotes/${noteId}`;
+    try {
+      await updateDoc(doc(db, 'fieldNotes', noteId), {
+        likesCount: currentLikes + 1,
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, notePath);
+    }
+  };
+
+  const handleSubmitPayout = async (params: {
+    amountUsd: number;
+    network: Web3Network;
+    source: PayoutRequest['source'];
+    walletAddress: string;
+  }) => {
+    if (params.network === 'Keep in Balance') {
+      showToast(`Balance kept! $${params.amountUsd.toFixed(2)} retained in your BezzlePulse balance.`);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/payouts/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'Gateway disbursement failed');
+      }
+
+      const verifiedTxHash = data.txHash;
+
+      if (firebaseUser && userProfile) {
+        const payoutPath = 'payoutRequests';
+        await addDoc(collection(db, payoutPath), {
+          userId: firebaseUser.uid,
+          walletAddress: params.walletAddress,
+          network: params.network,
+          amountUsd: params.amountUsd,
+          source: params.source,
+          status: 'Settled',
+          txHash: verifiedTxHash,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+
+        if (params.source !== 'AdSense 50/50 Creator Share') {
+          const nextBalance = Math.max(
+            0,
+            Number((userProfile.rewardBalanceUsd - params.amountUsd).toFixed(2)),
+          );
+          setUserProfile({ ...userProfile, rewardBalanceUsd: nextBalance });
+          await updateDoc(doc(db, 'users', firebaseUser.uid), {
+            rewardBalanceUsd: nextBalance,
+            updatedAt: serverTimestamp(),
+          });
+        }
+        showToast(`Disbursed $${params.amountUsd.toFixed(2)} instantly via ${params.network}! Receipt: ${formatShortAddress(verifiedTxHash)}`);
+      } else {
+        const newPayout: PayoutRequest = {
+          id: 'local-payout-' + Date.now(),
+          userId: 'local-explorer',
+          walletAddress: params.walletAddress,
+          network: params.network,
+          amountUsd: params.amountUsd,
+          source: params.source,
+          status: 'Settled',
+          txHash: verifiedTxHash,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+        setLocalPayoutRequests((prev) => [newPayout, ...prev]);
+        if (params.source !== 'AdSense 50/50 Creator Share') {
+          setLocalState((prev) => ({
+            ...prev,
+            rewardBalanceUsd: Math.max(
+              0,
+              Number((prev.rewardBalanceUsd - params.amountUsd).toFixed(2)),
+            ),
+          }));
+        }
+        showToast(`Disbursed $${params.amountUsd.toFixed(2)} instantly via ${params.network}! Receipt: ${formatShortAddress(verifiedTxHash)}`);
+      }
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Payout gateway error');
+    }
+  };
+
+  const handleSettlePayout = async (payoutId: string) => {
+    const txHash = generateSimulatedTxHash();
+    if (firebaseUser) {
+      const payoutPath = `payoutRequests/${payoutId}`;
+      try {
+        await updateDoc(doc(db, 'payoutRequests', payoutId), {
+          status: 'Settled',
+          txHash,
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Payout receipt settled: ${formatShortAddress(txHash)}`);
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, payoutPath);
+      }
+    } else {
+      setLocalPayoutRequests((prev) =>
+        prev.map((p) =>
+          p.id === payoutId
+            ? { ...p, status: 'Settled' as const, txHash, updatedAt: new Date().toISOString() }
+            : p,
+        ),
+      );
+      showToast(`Payout receipt settled: ${formatShortAddress(txHash)}`);
+    }
+  };
+
+  const handleSaveAdSenseConfig = async (
+    publisherId: string,
+    slotId: string,
+  ) => {
+    if (firebaseUser && userProfile) {
+      const userPath = `users/${firebaseUser.uid}`;
+      setUserProfile({
+        ...userProfile,
+        adsensePublisherId: publisherId,
+        adsenseSlotId: slotId,
+      });
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          adsensePublisherId: publisherId,
+          adsenseSlotId: slotId,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({
+        ...prev,
+        adsensePublisherId: publisherId,
+        adsenseSlotId: slotId,
+      }));
+    }
+  };
+
+  const handleRecordAdSenseSettlement = async (params: {
+    impressions: number;
+    ecpmUsd: number;
+    sceneId: string;
+  }) => {
+    if (!firebaseUser || !userProfile) return;
+    const grossRevenueUsd = Number(
+      ((params.impressions / 1000) * params.ecpmUsd).toFixed(2),
+    );
+    const ownerShareUsd = Number((grossRevenueUsd / 2).toFixed(2));
+    const communityPoolUsd = Number((grossRevenueUsd - ownerShareUsd).toFixed(2));
+    const ledgerPath = 'adsenseLedger';
+
+    try {
+      await addDoc(collection(db, ledgerPath), {
+        userId: firebaseUser.uid,
+        publisherId: effectivePublisherId || DEFAULT_ADSENSE_PUBLISHER_ID,
+        slotId: effectiveSlotId || DEFAULT_ADSENSE_SLOT_ID,
+        impressions: params.impressions,
+        grossRevenueUsd,
+        ownerShareUsd,
+        communityPoolUsd,
+        sceneId: params.sceneId,
+        createdAt: serverTimestamp(),
+      });
+
+      const nextBalance = Number(
+        (userProfile.rewardBalanceUsd + communityPoolUsd).toFixed(2),
+      );
+      const nextTotal = Number(
+        (userProfile.totalEarnedUsd + communityPoolUsd).toFixed(2),
+      );
+      setUserProfile({
+        ...userProfile,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+      });
+      await updateDoc(doc(db, 'users', firebaseUser.uid), {
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, ledgerPath);
+    }
+  };
+
+  const handleCreateTransportBooking = async (
+    booking: Omit<TransportBooking, 'id' | 'userId' | 'createdAt' | 'updatedAt'>,
+  ) => {
+    const cleanPayload = {
+      mode: booking.mode,
+      title: booking.title.slice(0, 140),
+      pickup: booking.pickup.slice(0, 140),
+      dropoff: booking.dropoff.slice(0, 140),
+      scheduleLabel: booking.scheduleLabel.slice(0, 80),
+      passengers: Math.max(1, Math.min(12, Math.round(booking.passengers))),
+      fareUsd: Math.max(1, Math.min(5000, Number(booking.fareUsd.toFixed(2)))),
+      paymentMethod: booking.paymentMethod,
+      driverOrOperator: booking.driverOrOperator.slice(0, 100),
+      vehicleLabel: booking.vehicleLabel.slice(0, 120),
+      confirmationCode: booking.confirmationCode
+        .toUpperCase()
+        .replace(/[^A-Z0-9-]/g, '')
+        .slice(0, 24),
+      status: booking.status,
+      sceneId: booking.sceneId.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 64),
+    };
+
+    if (firebaseUser && userProfile) {
+      const bookingsPath = 'transportBookings';
+      const userPath = `users/${firebaseUser.uid}`;
+      const nextXp = userProfile.xp + 25;
+      try {
+        await addDoc(collection(db, bookingsPath), {
+          userId: firebaseUser.uid,
+          ...cleanPayload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        setUserProfile({ ...userProfile, xp: nextXp });
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          xp: nextXp,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `${bookingsPath} / ${userPath}`);
+      }
+    } else {
+      const newLocal: TransportBooking = {
+        id: `local-${Date.now()}`,
+        userId: 'guest',
+        ...cleanPayload,
+      };
+      setLocalBookings((prev) => [newLocal, ...prev].slice(0, 25));
+      setLocalState((prev) => ({ ...prev, xp: prev.xp + 25 }));
+    }
+
+    showToast(
+      `${booking.mode === 'shuttle' ? 'Shuttle Seat' : 'inDrive Ride'} confirmed (${cleanPayload.confirmationCode}) · +25 XP`,
+    );
+  };
+
+  const handleUpdateTransportBookingStatus = async (
+    bookingId: string,
+    status: 'Completed' | 'Cancelled',
+  ) => {
+    if (firebaseUser && !bookingId.startsWith('local-')) {
+      const bookingPath = `transportBookings/${bookingId}`;
+      try {
+        await updateDoc(doc(db, 'transportBookings', bookingId), {
+          status,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, bookingPath);
+      }
+    } else {
+      setLocalBookings((prev) =>
+        prev.map((b) => (b.id === bookingId ? { ...b, status } : b)),
+      );
+    }
+    showToast(`Trip marked as ${status}.`);
+  };
+
+  const handleOpenTransport = (mode: TransportSubMode) => {
+    setTransportInitialMode(mode);
+    setActiveTab('shuttles');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const activeBookings = firebaseUser ? firestoreBookings : localBookings;
+  const pairedShuttle =
+    TOURIST_SHUTTLES.find((s) => s.pairedSceneId === activeScene.id) ||
+    TOURIST_SHUTTLES[0];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#0B2523]">
+      <Navbar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        wallet={wallet}
+        isSignedIn={Boolean(firebaseUser)}
+        rewardBalanceUsd={effectiveRewardBalance}
+        xp={effectiveXp}
+        onOpenConnect={() => setIsWalletModalOpen(true)}
+        onInstallApp={handleInstallApp}
+      />
+
+      {/* Mobile Tab Bar (compact, non-overflowing) */}
+      <div className="md:hidden bg-white/90 backdrop-blur-md border-b border-[#E3DAC9] px-3 py-2.5 flex items-center justify-between gap-1.5 overflow-x-auto shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
+        {(
+          [
+            { id: 'scenes', label: 'Feeds' },
+            { id: 'shuttles', label: 'Shuttles' },
+            { id: 'quests', label: 'Passes' },
+            { id: 'soundtrack', label: 'Sound' },
+            { id: 'payouts', label: 'Payouts & Ads' },
+            { id: 'creator', label: 'Creator' },
+          ] as const
+        ).map((tab) => {
+          const isActive =
+            activeTab === tab.id ||
+            (tab.id === 'payouts' && activeTab === 'adsense');
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                isActive
+                  ? 'bg-[#0B2523] text-white shadow-sm'
+                  : 'bg-[#FAF7F0] text-[#526562] hover:bg-[#EAE3D4] hover:text-[#0B2523]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Main Content Container */}
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+        {activeTab === 'scenes' && (
+          <>
+            <LiveViewfinder
+              scene={activeScene}
+              discoveredMomentIds={effectiveDiscovered}
+              activeHotspot={activeHotspot}
+              isAudioPlaying={isAudioPlaying}
+              onToggleAudio={handleToggleAudio}
+              onSelectHotspot={handleSelectHotspot}
+              onClaimEventRsvp={handleClaimEventRsvp}
+              fieldNotes={fieldNotes}
+              isSignedIn={Boolean(firebaseUser)}
+              onPostNote={handlePostNote}
+              onLikeNote={handleLikeNote}
+              onOpenConnect={() => setIsWalletModalOpen(true)}
+            />
+
+            {/* Quick Jamaican Soundtrack Selector Strip */}
+            <section className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                {activeTrack?.artworkUrl ? (
+                  <img
+                    src={activeTrack.artworkUrl}
+                    alt={`${activeTrack.artist} — ${activeTrack.title}`}
+                    referrerPolicy="no-referrer"
+                    className="w-11 h-11 rounded-xl object-cover border border-[#E3DAC9] shrink-0"
+                  />
+                ) : (
+                  <div className="w-11 h-11 rounded-xl bg-[#071A18] text-[#F59E0B] flex items-center justify-center shrink-0">
+                    <Disc3
+                      className={`w-5 h-5 ${isTrackPlaying ? 'animate-spin' : ''}`}
+                    />
+                  </div>
+                )}
+                <div className="space-y-0.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-xs font-medium text-[#0F766E]">
+                      Trending Dancehall & Reggae · Sound System
+                    </p>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      +$0.05 USDC / stream
+                    </span>
+                    {isTrackPlaying && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-300 animate-pulse">
+                        ● Royalty Paid
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-semibold text-[#0B2523] truncate">
+                    {activeTrack
+                      ? `${activeTrack.artist} — ${activeTrack.title} (${activeTrack.bpm} BPM)`
+                      : 'Select a song from Bishmeezy, Money Pallet, Short Ghad & trending artists'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {[
+                  'bishmeezy-roll-out',
+                  'money-pallet-street-safety',
+                  'short-ghad-reason',
+                  'vybz-kartel-god-and-time',
+                  'yg-marley-praise-jah',
+                ]
+                  .map((id) => tracks.find((t) => t.id === id))
+                  .filter((t): t is SoundtrackItem => Boolean(t))
+                  .map((track) => {
+                    const playing = activeTrack?.id === track.id && isTrackPlaying;
+                    const loading = activeTrack?.id === track.id && isTrackLoading;
+                    return (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={() => void handleToggleTrack(track)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          playing
+                            ? 'bg-[#D97706] text-white border-[#D97706]'
+                            : 'bg-[#FAF7F0] text-[#0B2523] border-[#E3DAC9] hover:border-[#0B2523]'
+                        }`}
+                      >
+                        {loading ? 'Loading: ' : playing ? 'Pause: ' : 'Play: '}
+                        {track.artist} — {track.title}
+                      </button>
+                    );
+                  })}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('soundtrack')}
+                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0B2523] text-[#FAF7F0] hover:bg-[#133B37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  All {tracks.length} Songs →
+                </button>
+              </div>
+            </section>
+
+            <SceneDirectory
+              scenes={LIVE_SCENES}
+              activeSceneId={activeScene.id}
+              discoveredMomentIds={effectiveDiscovered}
+              onSelectScene={handleSelectScene}
+            />
+
+            {/* Quick Tourist Shuttles & inDrive Ride Strip */}
+            <section className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <img
+                  src={pairedShuttle.imageUrl}
+                  alt={pairedShuttle.name}
+                  referrerPolicy="no-referrer"
+                  className="w-12 h-12 rounded-xl object-cover border border-[#E3DAC9] shrink-0"
+                />
+                <div className="space-y-0.5 min-w-0">
+                  <p className="text-xs font-medium text-[#0F766E]">
+                    Tourist Shuttles & inDrive · Jamaica & Diaspora Transfers
+                  </p>
+                  <p className="text-sm font-semibold text-[#0B2523] truncate">
+                    {pairedShuttle.name} · from ${pairedShuttle.priceUsd} USD
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleOpenTransport('shuttles')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#0B2523] text-white hover:bg-[#133B37] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Bus className="w-3.5 h-3.5" />
+                  Tourist Shuttles
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenTransport('indrive')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D97706] text-white hover:bg-[#B45309] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Car className="w-3.5 h-3.5" />
+                  inDrive Bid Fare →
+                </button>
+              </div>
+            </section>
+
+            <AdSenseSlot
+              publisherId={effectivePublisherId}
+              slotId={effectiveSlotId}
+              onConfigureClick={() => setActiveTab('adsense')}
+            />
+          </>
+        )}
+
+        {activeTab === 'shuttles' && (
+          <TransportHubView
+            activeScene={activeScene}
+            scenes={LIVE_SCENES}
+            bookings={activeBookings}
+            initialMode={transportInitialMode}
+            onCreateBooking={handleCreateTransportBooking}
+            onUpdateBookingStatus={handleUpdateTransportBookingStatus}
+          />
+        )}
+
+        {activeTab === 'quests' && (
+          <FieldQuestsView
+            scenes={LIVE_SCENES}
+            discoveredMomentIds={effectiveDiscovered}
+            xp={effectiveXp}
+            rewardBalanceUsd={effectiveRewardBalance}
+            onJumpToMoment={handleJumpToMoment}
+            onClaimEventRsvp={handleClaimEventRsvp}
+          />
+        )}
+
+        {activeTab === 'soundtrack' && (
+          <JamaicanSoundDeck
+            tracks={tracks}
+            activeTrack={activeTrack}
+            isTrackPlaying={isTrackPlaying}
+            isTrackLoading={isTrackLoading}
+            trackProgress={trackProgress}
+            songVolume={songVolume}
+            onToggleTrack={handleToggleTrack}
+            onChangeVolume={handleChangeSongVolume}
+            onSeekTrack={handleSeekTrack}
+            onAddCustomTrack={handleAddCustomTrack}
+            activeEnvironment={activeScene.environment}
+            rewardBalanceUsd={effectiveRewardBalance}
+            totalEarnedUsd={effectiveTotalEarned}
+            onGoToPayouts={() => setActiveTab('payouts')}
+          />
+        )}
+
+        {activeTab === 'creator' && (
+          <CreatorDashboardView
+            userProfile={userProfile}
+            isSignedIn={Boolean(firebaseUser)}
+            scenes={LIVE_SCENES}
+            tracks={tracks}
+            bookings={activeBookings}
+            ownerAdsenseShareUsd={ownerAdsenseShareUsd}
+            onPostAnnouncement={(msg) => void handlePostNote(msg, 'Sound System')}
+            onOpenConnect={() => setIsWalletModalOpen(true)}
+          />
+        )}
+
+        {(activeTab === 'payouts' || activeTab === 'adsense') && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E3DAC9] pb-4">
+              <div className="inline-flex items-center gap-1 p-1 bg-[#EAE3D4] rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('payouts')}
+                  className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activeTab === 'payouts'
+                      ? 'bg-white text-[#0B2523] shadow-xs'
+                      : 'text-[#526562] hover:text-[#0B2523]'
+                  }`}
+                >
+                  Web3 Payouts
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('adsense')}
+                  className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    activeTab === 'adsense'
+                      ? 'bg-white text-[#0B2523] shadow-xs'
+                      : 'text-[#526562] hover:text-[#0B2523]'
+                  }`}
+                >
+                  AdSense 50/50
+                </button>
+              </div>
+              <p className="text-xs text-[#526562]">
+                {activeTab === 'payouts'
+                  ? 'Claim USDC explorer & diaspora pool earnings'
+                  : '50% Publisher · 50% Diaspora Web3 Treasury'}
+              </p>
+            </div>
+
+            {activeTab === 'payouts' ? (
+              <Web3PayoutsView
+                wallet={wallet}
+                isSignedIn={Boolean(firebaseUser)}
+                rewardBalanceUsd={effectiveRewardBalance}
+                totalEarnedUsd={effectiveTotalEarned}
+                ownerAdsenseShareUsd={ownerAdsenseShareUsd}
+                payoutRequests={firebaseUser ? payoutRequests : localPayoutRequests}
+                preferredChain={effectiveChain}
+                onChangeChain={handleChangeChain}
+                onOpenConnect={() => setIsWalletModalOpen(true)}
+                onSubmitPayout={handleSubmitPayout}
+                onSettlePayout={handleSettlePayout}
+              />
+            ) : (
+              <AdSenseSplitView
+                publisherId={effectivePublisherId}
+                slotId={effectiveSlotId}
+                sessionImpressions={sessionImpressions}
+                scenes={LIVE_SCENES}
+                activeSceneId={activeScene.id}
+                ledger={adsenseLedger}
+                isSignedIn={Boolean(firebaseUser)}
+                onSaveConfig={handleSaveAdSenseConfig}
+                onRecordSettlement={handleRecordAdSenseSettlement}
+                onOpenConnect={() => setIsWalletModalOpen(true)}
+              />
+            )}
+          </div>
+        )}
+      </main>
+
+      <footer className="border-t border-[#E3DAC9] bg-[#F1ECE1] py-6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#526562]">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <BrandLogo size="sm" />
+            <span aria-hidden="true">·</span>
+            <span>Founded by Joel Oakley (uglyhead777@gmail.com)</span>
+            <span aria-hidden="true">·</span>
+            <span>Live Events & Island Vacations for Jamaica & the Diaspora</span>
+            <span aria-hidden="true">·</span>
+            <span>50/50 AdSense Split</span>
+          </div>
+          <div className="flex items-center gap-3 font-mono-num">
+            <button
+              type="button"
+              onClick={handleInstallApp}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0B2523] text-white rounded-lg text-xs font-semibold hover:bg-[#133B37] transition-all cursor-pointer shadow-xs"
+            >
+              📥 Download App
+            </button>
+            <span>{effectiveXp} XP</span>
+            <span>·</span>
+            <span>${effectiveRewardBalance.toFixed(2)} USDC</span>
+          </div>
+        </div>
+      </footer>
+
+      <WalletModal
+        isOpen={isWalletModalOpen}
+        onClose={() => setIsWalletModalOpen(false)}
+        isSignedIn={Boolean(firebaseUser)}
+        userEmail={firebaseUser?.email || null}
+        userName={userProfile?.displayName || firebaseUser?.displayName || null}
+        wallet={wallet}
+        onGoogleSignIn={handleGoogleSignIn}
+        onSignOut={handleSignOut}
+        onWalletConnected={handleWalletConnected}
+        onDisconnectWallet={handleDisconnectWallet}
+      />
+
+      {recentRoyalty && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#071A18] text-white px-5 py-3.5 rounded-2xl shadow-2xl border-2 border-[#F59E0B] flex items-center gap-3.5 animate-bounce max-w-md w-[92%]"
+        >
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#D97706] text-[#071A18] flex items-center justify-center font-extrabold text-sm shrink-0 shadow-lg">
+            +5¢
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#F59E0B] uppercase tracking-wide">
+                +$0.05 USDC Royalty Added!
+              </span>
+              <span className="text-emerald-400 font-mono-num font-extrabold text-sm bg-emerald-950/80 px-2 py-0.5 rounded-lg border border-emerald-500/30">
+                ${recentRoyalty.newBalance.toFixed(2)} USDC
+              </span>
+            </div>
+            <p className="text-[11px] text-[#FAF7F0]/90 truncate mt-0.5">
+              {recentRoyalty.title} · +10 XP added to wallet
+            </p>
+          </div>
+        </div>
+      )}
+
+      {toastText && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-40 max-w-sm bg-[#071A18] text-[#FAF7F0] text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10"
+        >
+          {toastText}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <TerraPulseApp />
+    </ErrorBoundary>
+  );
+}

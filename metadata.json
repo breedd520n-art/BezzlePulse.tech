@@ -1,0 +1,6 @@
+{
+  "name": "TerraPulse",
+  "description": "Live rural and urban real-life scenes with real people, interactive environmental moments, Web3 wallet payouts, and 50/50 AdSense revenue sharing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

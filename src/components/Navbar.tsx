@@ -1,0 +1,125 @@
+import type { NavTab, WalletConnection } from '../types';
+import { formatShortAddress } from '../utils/web3';
+import { BrandLogo } from './BrandLogo';
+
+interface NavbarProps {
+  activeTab: NavTab;
+  onSelectTab: (tab: NavTab) => void;
+  wallet: WalletConnection | null;
+  isSignedIn: boolean;
+  rewardBalanceUsd: number;
+  xp: number;
+  onOpenConnect: () => void;
+  onInstallApp?: () => void;
+}
+
+const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
+  { id: 'scenes', label: 'Live Feeds' },
+  { id: 'shuttles', label: 'Shuttles' },
+  { id: 'quests', label: 'VIP Passes' },
+  { id: 'soundtrack', label: 'Sound System' },
+  { id: 'payouts', label: 'Payouts & Ads', alsoActiveFor: ['adsense'] },
+  { id: 'creator', label: 'Creator Dashboard' },
+];
+
+export function Navbar({
+  activeTab,
+  onSelectTab,
+  wallet,
+  isSignedIn,
+  rewardBalanceUsd,
+  xp,
+  onOpenConnect,
+  onInstallApp,
+}: NavbarProps) {
+  const ctaLabel = wallet
+    ? formatShortAddress(wallet.address)
+    : isSignedIn
+      ? 'Connect Wallet'
+      : 'Sign In & Wallet';
+
+  return (
+    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/95 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-8">
+        <button
+          type="button"
+          onClick={() => onSelectTab('scenes')}
+          aria-label="BezzlePulse Home"
+          className="group whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] rounded-xl p-1 -m-1 transition-transform active:scale-98"
+        >
+          <BrandLogo size="lg" subtitle="Jamaica & Diaspora Hub" />
+        </button>
+
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-7 text-sm font-medium"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              activeTab === item.id ||
+              Boolean(item.alsoActiveFor?.includes(activeTab));
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                className={`py-2 px-1 relative transition-all duration-200 cursor-pointer text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] ${
+                  isActive
+                    ? 'text-[#0B2523] font-semibold'
+                    : 'text-[#526562] hover:text-[#0B2523]'
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#0F766E] rounded-full" />
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 flex items-center gap-2 sm:gap-3">
+          {onInstallApp && (
+            <button
+              type="button"
+              onClick={onInstallApp}
+              title="Download or install BezzlePulse on your phone or computer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer"
+            >
+              <span>📥</span>
+              <span>Download App</span>
+            </button>
+          )}
+
+          {/* Live Earnings & Streaming Payout Badge */}
+          <button
+            type="button"
+            onClick={() => onSelectTab('payouts')}
+            title="Click to view and withdraw your song streaming and explorer rewards"
+            className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer group"
+          >
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <div className="text-left font-mono-num text-xs">
+              <span className="font-bold text-[#0F766E] block sm:inline group-hover:underline">
+                ${rewardBalanceUsd.toFixed(2)} USDC
+              </span>
+              <span className="hidden sm:inline text-[#526562] mx-1.5">·</span>
+              <span className="text-[#D97706] font-semibold text-[11px] sm:text-xs">
+                {xp} XP
+              </span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenConnect}
+            className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4.5 sm:py-2.5 text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-200 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+            {ctaLabel}
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
