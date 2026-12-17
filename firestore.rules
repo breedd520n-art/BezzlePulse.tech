@@ -159,6 +159,25 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidReferralRecord(data) {
+      return data.keys().hasAll([
+        'referrerUid', 'referrerCode', 'referredUid', 'referredName',
+        'rewardUsd', 'status', 'source', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'referrerUid', 'referrerCode', 'referredUid', 'referredName',
+        'rewardUsd', 'status', 'source', 'createdAt'
+      ]) &&
+      data.referrerUid is string && data.referrerUid.size() >= 1 && data.referrerUid.size() <= 128 && data.referrerUid.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.referrerCode is string && data.referrerCode.size() >= 4 && data.referrerCode.size() <= 32 && data.referrerCode.matches('^[A-Z0-9\\-]+$') &&
+      data.referredUid is string && data.referredUid.size() <= 128 &&
+      data.referredName is string && data.referredName.size() >= 1 && data.referredName.size() <= 60 &&
+      data.rewardUsd is number && data.rewardUsd >= 0 && data.rewardUsd <= 500 &&
+      data.status in ['Joined', 'Explored', 'Rewarded'] &&
+      data.source in ['direct', 'whatsapp', 'twitter', 'link'] &&
+      data.createdAt is timestamp;
+    }
+
     // 1. User Profiles (PII Isolated to owner or admin)
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -176,7 +195,8 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'displayName', 'walletAddress', 'preferredChain',
             'xp', 'rewardBalanceUsd', 'totalEarnedUsd', 'discoveredMomentIds',
-            'adsensePublisherId', 'adsenseSlotId', 'updatedAt'
+            'adsensePublisherId', 'adsenseSlotId', 'referralCode', 'referredBy',
+            'referralCount', 'referralEarningsUsd', 'updatedAt'
           ])
         )
       );
@@ -267,5 +287,26 @@ service cloud.firestore {
       );
       allow delete: if isValidId(bookingId) && isAdmin();
     }
+
+    // 6. Community Explorer Referrals
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && isSignedIn() && (existing().referrerUid == request.auth.uid || existing().referredUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.referrerUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(referralId) && isSignedIn() &&
+        isValidReferralRecord(incoming()) &&
+        (incoming().referrerUid == request.auth.uid || incoming().referredUid == request.auth.uid || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(referralId) && isSignedIn() && isValidReferralRecord(incoming()) && (
+        isAdmin() || (
+          existing().referrerUid == request.auth.uid &&
+          incoming().referrerUid == existing().referrerUid &&
+          incoming().referrerCode == existing().referrerCode &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rewardUsd'])
+        )
+      );
+      allow delete: if isValidId(referralId) && isAdmin();
+    }
   }
 }
+

@@ -165,137 +165,191 @@ export function CreatorDashboardView({
         </div>
 
         {/* Live Domain URL Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border-2 border-[#0F766E]/40 space-y-2 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider">
-                🌟 BezzlePulse Live App (Production)
+              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                ▲ Vercel Production (Live)
               </span>
               <button
                 type="button"
-                onClick={() => handleCopy('BezzlePulse — https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'prodDomain')}
+                onClick={() => handleCopy('https://bezzlepulse.vercel.app', 'vercelDomain')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
               >
-                {copiedKey === 'prodDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey === 'prodDomain' ? 'Copied!' : 'Copy BezzlePulse Link'}
+                {copiedKey === 'vercelDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'vercelDomain' ? 'Copied!' : 'Copy'}
               </button>
             </div>
             <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
-              <span className="text-[#0F766E] font-sans font-extrabold mr-1">BezzlePulse:</span>
+              https://bezzlepulse.vercel.app
+            </p>
+            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
+              <span>Edge CDN & Serverless API</span>
+              <a
+                href="https://bezzlepulse.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
+              >
+                Visit Site <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border-2 border-[#D97706]/40 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#D97706]" />
+                🌐 Hostinger Custom Domain
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy('https://bezzlepulse.tech', 'customDomain')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#D97706] cursor-pointer"
+              >
+                {copiedKey === 'customDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'customDomain' ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
+              https://bezzlepulse.tech
+            </p>
+            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
+              <span>Pending DNS propagation</span>
+              <a
+                href="https://bezzlepulse.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#D97706] hover:underline inline-flex items-center gap-1"
+              >
+                Check Domain <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider">
+                🌟 Cloud Run Mirror
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'prodDomain')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
+              >
+                {copiedKey === 'prodDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'prodDomain' ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+            <p className="text-sm font-bold font-mono text-[#0B2523] break-all truncate">
               https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app
             </p>
             <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Google AdSense & Web3 Live</span>
+              <span>Google Cloud Mirror</span>
               <a
                 href="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
               >
-                Launch BezzlePulse <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider">
-                ⚡ Development Domain
-              </span>
-              <button
-                type="button"
-                onClick={() => handleCopy('https://ais-dev-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'devDomain')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#D97706] cursor-pointer"
-              >
-                {copiedKey === 'devDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey === 'devDomain' ? 'Copied!' : 'Copy Domain'}
-              </button>
-            </div>
-            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
-              https://ais-dev-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app
-            </p>
-            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Fast preview & testing</span>
-              <a
-                href="https://ais-dev-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#D97706] hover:underline inline-flex items-center gap-1"
-              >
-                Open Dev Domain <ExternalLink className="w-3 h-3" />
+                Launch <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Hostinger Mobile / Android 1-Tap Deployment Panel */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-3">
+        {/* Vercel + Hostinger Domain Linking Instructions Panel */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FAF7F0] to-[#F3EEE2] border-2 border-[#0F766E]/40 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-[#0B2523]">
-                📦 Hostinger Custom Domain Setup (bezzlepulse.tech)
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mb-1">
+                ✓ Deployed to Vercel · Production Ready
+              </div>
+              <h3 className="text-base font-bold text-[#0B2523]">
+                Connect Hostinger Domain (bezzlepulse.tech) to Vercel
               </h3>
               <p className="text-xs text-[#526562]">
-                Download the complete full project (backend + frontend + Docker + pre-built public_html) or just the public_html bundle directly from Android.
+                Your app is deployed on Vercel at <strong className="text-[#0B2523]">bezzlepulse.vercel.app</strong>. Complete the 1-minute DNS link in your Hostinger control panel:
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={downloadingZip !== null}
-                onClick={() => void handleDownloadZip('/bezzlepulse_full_project.zip', 'bezzlepulse_full_project.zip')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0B2523] hover:bg-[#133B37] disabled:opacity-60 text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
+              <a
+                href="https://vercel.com/smart-trackerv8/bezzlepulse"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                <Download className="w-4 h-4" />
-                {downloadingZip === 'bezzlepulse_full_project.zip' ? 'Downloading...' : 'Full Project (.ZIP)'}
-              </button>
-              <button
-                type="button"
-                disabled={downloadingZip !== null}
-                onClick={() => void handleDownloadZip('/api/hostinger-package.zip', 'bezzlepulse_hostinger_upload.zip')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#0D625B] disabled:opacity-60 text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                {downloadingZip === 'bezzlepulse_hostinger_upload.zip' ? 'Downloading...' : 'public_html Only (.ZIP)'}
-              </button>
-            </div>
-          </div>
-          {downloadStatus && (
-            <p className="text-xs font-medium text-[#0F766E] bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
-              {downloadStatus}
-            </p>
-          )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E3DAC9]/70 text-xs">
-            <div className="bg-white p-3 rounded-xl border border-[#E3DAC9] flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-[#0B2523]">Option A: CNAME Target (No File Upload)</p>
-                <p className="font-mono text-[11px] text-[#526562] truncate">
-                  ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleCopy('ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'cnameTarget')}
-                className="px-2.5 py-1.5 rounded-lg bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] font-semibold hover:border-[#0F766E] shrink-0 cursor-pointer"
-              >
-                {copiedKey === 'cnameTarget' ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-            <div className="bg-white p-3 rounded-xl border border-[#E3DAC9] flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-semibold text-[#0B2523]">Option B: Hostinger HPanel</p>
-                <p className="text-[11px] text-[#526562] truncate">
-                  Upload .zip into public_html → Extract
-                </p>
-              </div>
+                <span>▲ Vercel Project</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
               <a
                 href="https://hpanel.hostinger.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-lg bg-[#0B2523] text-white font-semibold hover:bg-[#133B37] shrink-0 inline-flex items-center gap-1"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#673DE6] hover:bg-[#5229D2] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                HPanel <ExternalLink className="w-3 h-3" />
+                <span>Hostinger hPanel</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
+            </div>
+          </div>
+
+          {/* DNS Records Table */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <div className="bg-white p-3.5 rounded-xl border border-[#E3DAC9] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0B2523]">1. Root Domain Record (Type: A)</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('76.76.21.21', 'dnsA')}
+                  className="px-2 py-1 rounded-md bg-[#FAF7F0] border border-[#E3DAC9] text-[11px] font-semibold text-[#0B2523] hover:border-[#0F766E] cursor-pointer"
+                >
+                  {copiedKey === 'dnsA' ? 'Copied!' : 'Copy IP'}
+                </button>
+              </div>
+              <div className="text-xs font-mono bg-[#FAF7F0] p-2 rounded-lg border border-[#E3DAC9]/60 text-[#0B2523]">
+                <div><span className="text-[#526562]">Type:</span> <strong>A</strong></div>
+                <div><span className="text-[#526562]">Name:</span> <strong>@</strong></div>
+                <div><span className="text-[#526562]">Points to:</span> <strong>76.76.21.21</strong></div>
+                <div><span className="text-[#526562]">TTL:</span> <strong>300</strong></div>
+              </div>
+            </div>
+
+            <div className="bg-white p-3.5 rounded-xl border border-[#E3DAC9] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0B2523]">2. Subdomain Record (Type: CNAME)</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('cname.vercel-dns.com', 'dnsCname')}
+                  className="px-2 py-1 rounded-md bg-[#FAF7F0] border border-[#E3DAC9] text-[11px] font-semibold text-[#0B2523] hover:border-[#0F766E] cursor-pointer"
+                >
+                  {copiedKey === 'dnsCname' ? 'Copied!' : 'Copy CNAME'}
+                </button>
+              </div>
+              <div className="text-xs font-mono bg-[#FAF7F0] p-2 rounded-lg border border-[#E3DAC9]/60 text-[#0B2523]">
+                <div><span className="text-[#526562]">Type:</span> <strong>CNAME</strong></div>
+                <div><span className="text-[#526562]">Name:</span> <strong>www</strong></div>
+                <div><span className="text-[#526562]">Points to:</span> <strong>cname.vercel-dns.com</strong></div>
+                <div><span className="text-[#526562]">TTL:</span> <strong>300</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E3DAC9] text-xs text-[#526562]">
+            <p>
+              💡 <strong>Alternative (Nameservers):</strong> Change Hostinger nameservers to <code className="bg-white px-1.5 py-0.5 rounded border border-[#E3DAC9] text-[#0B2523]">ns1.vercel-dns.com</code> & <code className="bg-white px-1.5 py-0.5 rounded border border-[#E3DAC9] text-[#0B2523]">ns2.vercel-dns.com</code> for automatic SSL & DNS.
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                disabled={downloadingZip !== null}
+                onClick={() => void handleDownloadZip('/bezzlepulse_full_project.zip', 'bezzlepulse_full_project.zip')}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2523] text-white font-semibold text-xs hover:bg-[#133B37] cursor-pointer disabled:opacity-60"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {downloadingZip === 'bezzlepulse_full_project.zip' ? 'Downloading...' : 'Backup Project ZIP'}
+              </button>
             </div>
           </div>
         </div>

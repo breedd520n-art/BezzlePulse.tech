@@ -8,7 +8,7 @@
   "theme_color": "#0B2523",
   "icons": [
     {
-      "src": "/src/assets/images/terrapulse_tropical_logo_1797167164825.jpg",
+      "src": "/icon.jpg",
       "sizes": "192x192 512x512",
       "type": "image/jpeg"
     }

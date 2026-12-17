@@ -1,0 +1,9 @@
+*.zip
+*.tar.gz
+node_modules
+.git
+.aistudio
+/data
+Dockerfile
+docker-compose.yml
+Caddyfile

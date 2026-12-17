@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ExternalLink, ShieldCheck, Wallet, X } from 'lucide-react';
 import type { WalletConnection } from '../types';
 import { BrandLogo } from './BrandLogo';
 import {
@@ -31,17 +31,32 @@ export function WalletModal({
   userName,
   wallet,
   onGoogleSignIn,
-  onSignOut,
   onWalletConnected,
   onDisconnectWallet,
 }: WalletModalProps) {
   const [customAddress, setCustomAddress] = useState('');
   const [busy, setBusy] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const injectedAvailable = hasInjectedWallet();
+
+  const handleSignInClick = async () => {
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      await onGoogleSignIn();
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to sign in with Google.',
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleBrowserWallet = async () => {
     setError(null);
@@ -76,6 +91,11 @@ export function WalletModal({
     }
   };
 
+  const currentHost =
+    typeof window !== 'undefined' ? window.location.hostname : '';
+  const needsDomainAuth =
+    Boolean(authError) && authError!.includes('Authorized Domains');
+
   return (
     <div
       role="dialog"
@@ -83,7 +103,7 @@ export function WalletModal({
       aria-label="Account and Web3 Wallet"
       className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div className="w-full max-w-md bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-6 shadow-xl">
+      <div className="w-full max-w-md bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-6 shadow-xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <BrandLogo size="md" showWordmark={false} />
@@ -109,9 +129,9 @@ export function WalletModal({
         {/* Google Account Section */}
         <div className="p-4 bg-[#FAF7F0] border border-[#EFE9DC] rounded-xl space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs text-[#526562]">Diaspora Account</p>
-              <p className="text-sm font-semibold text-[#0B2523] mt-0.5">
+            <div className="min-w-0">
+              <p className="text-xs text-[#526562]">Diaspora Gmail Account</p>
+              <p className="text-sm font-semibold text-[#0B2523] mt-0.5 truncate">
                 {isSignedIn
                   ? userEmail === 'uglyhead777@gmail.com'
                     ? 'Joel Oakley (Founder & Admin)'
@@ -119,28 +139,50 @@ export function WalletModal({
                   : 'Not signed in'}
               </p>
               {isSignedIn && userEmail && (
-                <p className="text-xs text-[#526562]">{userEmail}</p>
+                <p className="text-xs text-[#526562] truncate">{userEmail}</p>
               )}
             </div>
             {isSignedIn ? (
-              <button
-                type="button"
-                onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                Sign Out
-              </button>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg shrink-0">
+                ✓ Connected & Synced
+              </span>
             ) : (
               <button
                 type="button"
-                onClick={onGoogleSignIn}
-                className="px-3.5 py-2 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] transition-colors cursor-pointer"
+                disabled={authBusy}
+                onClick={handleSignInClick}
+                className="px-3.5 py-2 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] disabled:opacity-60 transition-colors shrink-0 cursor-pointer"
               >
-                Sign In with Google
+                {authBusy ? 'Connecting...' : 'Sign In with Google'}
               </button>
             )}
           </div>
+
+          {authError && !isSignedIn && (
+            <div className="text-xs text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-3 py-2.5 space-y-2">
+              <p>{authError}</p>
+              {needsDomainAuth && currentHost && (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <a
+                    href="https://console.firebase.google.com/project/adroit-philosophy-ppjks/authentication/settings"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#0B2523] text-white font-semibold hover:bg-[#133B37]"
+                  >
+                    Add "{currentHost}" in Firebase <ExternalLink className="w-3 h-3" />
+                  </a>
+                  <a
+                    href="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E3DAC9] text-[#0B2523] font-semibold hover:border-[#0F766E]"
+                  >
+                    Or Sign In via Mirror <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Web3 Wallet Section */}
