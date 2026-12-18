@@ -13,7 +13,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/|__/auth/|ads\\.txt|manifest\\.json|assets/).*)",
+      "source": "/((?!api/|__/auth/|ads\\.txt|manifest\\.json|assets/|src/|CNAME|icon\\.jpg).*)",
       "destination": "/index.html"
     }
   ],
