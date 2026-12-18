@@ -133,9 +133,9 @@ export function VideoReelsSection({
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-xs font-semibold text-[#0F766E] uppercase tracking-wider flex items-center gap-1.5">
+          <p className="text-xs font-semibold text-[#0F766E] flex items-center gap-1.5">
             <Film className="w-3.5 h-3.5 text-[#D97706]" />
-            BezzlePulse Watch · HD Video Reels
+            Short Clips · HD Video Reels
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0B2523] tracking-tight">
             Playable Tropical Clips & Party Replays
@@ -209,6 +209,7 @@ export function VideoReelsSection({
               <img
                 src={activeReel.posterUrl}
                 alt={activeReel.title}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
             )}
@@ -326,6 +327,7 @@ export function VideoReelsSection({
                   <img
                     src={reel.posterUrl}
                     alt={reel.title}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute inset-0 flex items-center justify-center bg-black/25">

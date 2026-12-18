@@ -17,11 +17,12 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
   { id: 'scenes', label: 'Live Feeds' },
+  { id: 'tv', label: 'TV & Videos' },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
   { id: 'soundtrack', label: 'Sound System' },
   { id: 'payouts', label: 'Payouts & Ads', alsoActiveFor: ['adsense'] },
-  { id: 'creator', label: 'Creator Dashboard' },
+  { id: 'creator', label: 'Creator' },
 ];
 
 export function Navbar({
@@ -49,7 +50,7 @@ export function Navbar({
         aria-hidden="true"
         className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-auto object-contain opacity-[0.09] mix-blend-multiply"
       />
-      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-8">
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-6">
         <button
           type="button"
           onClick={() => onSelectTab('scenes')}
@@ -61,7 +62,7 @@ export function Navbar({
 
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium"
+          className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium"
         >
           {NAV_ITEMS.map((item) => {
             const isActive =
@@ -72,7 +73,7 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`py-2 px-1 relative transition-all duration-200 cursor-pointer text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] ${
+                className={`py-2 px-1 relative transition-all duration-200 cursor-pointer text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] ${
                   isActive
                     ? 'text-[#0B2523] font-semibold'
                     : 'text-[#526562] hover:text-[#0B2523]'

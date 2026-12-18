@@ -21,9 +21,10 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { ArrowDown, Bus, Car, Disc3 } from 'lucide-react';
+import { ArrowDown, Bus, Car, Disc3, Play, Tv } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdSenseSplitView } from './components/AdSenseSplitView';
+import { BezzleTvHub } from './components/BezzleTvHub';
 import { BrandLogo } from './components/BrandLogo';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -37,10 +38,14 @@ import {
   TransportHubView,
   type TransportSubMode,
 } from './components/TransportHubView';
-import { VideoReelsSection } from './components/VideoReelsSection';
 import { WalletModal } from './components/WalletModal';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
+import {
+  TV_CATALOG,
+  type TvCategory,
+  type TvVideoItem,
+} from './data/tvCatalog';
 import type { VideoReelItem } from './data/videoReels';
 import { JAMAICAN_SOUNDTRACKS } from './data/soundtracks';
 import { TOURIST_SHUTTLES } from './data/transport';
@@ -142,7 +147,22 @@ function loadLocalState(): LocalExplorerState {
 }
 
 function TerraPulseApp() {
-  const [activeTab, setActiveTab] = useState<NavTab>('scenes');
+  const [activeTab, setActiveTab] = useState<NavTab>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('video') ? 'tv' : 'scenes';
+    } catch {
+      return 'scenes';
+    }
+  });
+  const [tvInitialCategory, setTvInitialCategory] = useState<TvCategory>('all');
+  const [tvInitialVideoId, setTvInitialVideoId] = useState<string | undefined>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('video') || undefined;
+    } catch {
+      return undefined;
+    }
+  });
   const [scenes, setScenes] = useState<LiveScene[]>(() =>
     alignAndRefreshScenes(LIVE_SCENES, Date.now(), 0),
   );
@@ -1046,14 +1066,131 @@ function TerraPulseApp() {
       rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + reel.rewardUsd).toFixed(2)),
       totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + reel.rewardUsd).toFixed(2)),
     }));
+    setUserProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            xp: (prev.xp || 0) + reel.rewardXp,
+            rewardBalanceUsd: Number(
+              ((prev.rewardBalanceUsd || 0) + reel.rewardUsd).toFixed(2),
+            ),
+            totalEarnedUsd: Number(
+              ((prev.totalEarnedUsd || 0) + reel.rewardUsd).toFixed(2),
+            ),
+          }
+        : prev,
+    );
     try {
       fieldSoundEngine.playDiscoveryChime();
     } catch {
       // ignore
     }
     showToast(
-      `🎬 Watched "${reel.title}": +$${reel.rewardUsd.toFixed(2)} USDC & +${reel.rewardXp} XP!`,
+      `Watched "${reel.title}": +$${reel.rewardUsd.toFixed(2)} USDC & +${reel.rewardXp} XP!`,
     );
+  };
+
+  const handleOpenTv = (category: TvCategory = 'all', videoId?: string) => {
+    setTvInitialCategory(category);
+    setTvInitialVideoId(videoId);
+    setActiveTab('tv');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleTvWatchReward = (video: TvVideoItem) => {
+    setLocalState((prev) => ({
+      ...prev,
+      xp: (prev.xp || 0) + video.rewardXp,
+      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + video.rewardUsd).toFixed(2)),
+      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + video.rewardUsd).toFixed(2)),
+    }));
+    setUserProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            xp: (prev.xp || 0) + video.rewardXp,
+            rewardBalanceUsd: Number(
+              ((prev.rewardBalanceUsd || 0) + video.rewardUsd).toFixed(2),
+            ),
+            totalEarnedUsd: Number(
+              ((prev.totalEarnedUsd || 0) + video.rewardUsd).toFixed(2),
+            ),
+          }
+        : prev,
+    );
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    showToast(
+      `Watched "${video.title}": +$${video.rewardUsd.toFixed(2)} USDC & +${video.rewardXp} XP!`,
+    );
+  };
+
+  const handleTvSubscribe = (channelId: string, channelName: string) => {
+    const key = 'bezzlepulse_tv_sub_rewards_v1';
+    let rewarded: string[] = [];
+    try {
+      const raw = localStorage.getItem(key);
+      rewarded = raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      rewarded = [];
+    }
+    if (rewarded.includes(channelId)) {
+      showToast(`Subscribed to ${channelName}.`);
+      return;
+    }
+    rewarded = [...rewarded, channelId];
+    try {
+      localStorage.setItem(key, JSON.stringify(rewarded));
+    } catch {
+      // ignore
+    }
+    setLocalState((prev) => ({
+      ...prev,
+      xp: (prev.xp || 0) + 10,
+      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.05).toFixed(2)),
+      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.05).toFixed(2)),
+    }));
+    setUserProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            xp: (prev.xp || 0) + 10,
+            rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.05).toFixed(2)),
+            totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.05).toFixed(2)),
+          }
+        : prev,
+    );
+    showToast(`Subscribed to ${channelName}: +$0.05 USDC & +10 XP!`);
+  };
+
+  const handleTvTipCreator = (video: TvVideoItem, amountUsd: number) => {
+    setLocalState((prev) => ({
+      ...prev,
+      rewardBalanceUsd: Math.max(
+        0,
+        Number(((prev.rewardBalanceUsd || 0) - amountUsd).toFixed(2)),
+      ),
+    }));
+    setUserProfile((prev) =>
+      prev
+        ? {
+            ...prev,
+            rewardBalanceUsd: Math.max(
+              0,
+              Number(((prev.rewardBalanceUsd || 0) - amountUsd).toFixed(2)),
+            ),
+          }
+        : prev,
+    );
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    showToast(`Tipped ${video.channelName} $${amountUsd.toFixed(2)} USDC!`);
   };
 
   const handleDeleteVideoFeed = async (sceneId: string) => {
@@ -1707,10 +1844,11 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: 'Feeds' },
+            { id: 'tv', label: 'TV' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
             { id: 'soundtrack', label: 'Sound' },
-            { id: 'payouts', label: 'Payouts & Ads' },
+            { id: 'payouts', label: 'Payouts' },
             { id: 'creator', label: 'Creator' },
           ] as const
         ).map((tab) => {
@@ -1922,24 +2060,92 @@ function TerraPulseApp() {
               </div>
             </section>
 
-            <VideoReelsSection
-              userVideoScenes={scenes.filter((s) => s.isUserUpload && s.videoUrl)}
-              onClaimReelReward={handleClaimReelReward}
-              claimedReelIds={claimedReelIds}
-              onOpenUploader={() => {
-                setIsMp4UploaderOpen(true);
-                document
-                  .getElementById('mp4-feed-directory')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              onShareToast={showToast}
-              userDisplayName={
-                userProfile?.displayName ||
-                activeUser?.displayName ||
-                activeUser?.email?.split('@')[0] ||
-                'Island Explorer'
-              }
-            />
+            {/* Compact Launch Strip into the Dedicated TV & Videos Slot */}
+            <section
+              aria-label="BezzlePulse TV Preview"
+              className="bg-gradient-to-br from-[#071D1A] via-[#0B2523] to-[#113A35] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(7,29,26,0.45)] space-y-5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-xs font-medium text-[#FDE68A] flex items-center gap-1.5">
+                    <Tv className="w-3.5 h-3.5 shrink-0" />
+                    BezzlePulse TV · Dedicated Video Hub
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight">
+                    Music Videos, Full Movies &amp; Cartoons
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#D1E7E3]">
+                    Watch, subscribe, tip creators, and earn USDC in our dedicated video screen.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenTv('all')}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Open TV &amp; Videos →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {(
+                  [
+                    {
+                      cat: 'music_video' as TvCategory,
+                      label: 'Music Videos',
+                      item: TV_CATALOG.find((v) => v.category === 'music_video')!,
+                    },
+                    {
+                      cat: 'movies' as TvCategory,
+                      label: 'Movies & Cinema',
+                      item: TV_CATALOG.find((v) => v.category === 'movies')!,
+                    },
+                    {
+                      cat: 'cartoons' as TvCategory,
+                      label: 'Cartoons & Animation',
+                      item: TV_CATALOG.find((v) => v.category === 'cartoons')!,
+                    },
+                  ]
+                ).map(({ cat, label, item }) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleOpenTv(cat, item.id)}
+                    className="group text-left rounded-2xl overflow-hidden bg-white/8 hover:bg-white/12 border border-white/12 transition-colors cursor-pointer"
+                  >
+                    <div className="relative aspect-[16/9] bg-[#041412] overflow-hidden">
+                      <img
+                        src={item.posterUrl}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="w-11 h-11 rounded-full bg-[#D97706]/95 text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                          <Play className="w-4 h-4 ml-0.5 fill-white" />
+                        </span>
+                      </span>
+                      <span className="absolute bottom-2 left-3 text-xs font-semibold text-white">
+                        {label}
+                      </span>
+                      <span className="absolute bottom-2 right-3 text-[11px] font-mono-num text-[#FDE68A]">
+                        +${item.rewardUsd.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="p-3.5 space-y-0.5">
+                      <p className="text-sm font-semibold text-white truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-xs text-[#BFD9D4] truncate">
+                        {item.channelName} · {item.durationLabel}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </section>
 
             <LivePulseFeed
               tracks={tracks}
@@ -2014,6 +2220,37 @@ function TerraPulseApp() {
               onConfigureClick={() => setActiveTab('adsense')}
             />
           </>
+        )}
+
+        {activeTab === 'tv' && (
+          <BezzleTvHub
+            userVideoScenes={scenes.filter((s) => s.isUserUpload && s.videoUrl)}
+            rewardBalanceUsd={effectiveRewardBalance}
+            userDisplayName={
+              userProfile?.displayName ||
+              activeUser?.displayName ||
+              activeUser?.email?.split('@')[0] ||
+              'Island Explorer'
+            }
+            initialCategory={tvInitialCategory}
+            initialVideoId={tvInitialVideoId}
+            claimedReelIds={claimedReelIds}
+            onClaimReelReward={handleClaimReelReward}
+            onWatchReward={handleTvWatchReward}
+            onSubscribeChannel={handleTvSubscribe}
+            onTipCreator={handleTvTipCreator}
+            onOpenUploader={() => {
+              setActiveTab('scenes');
+              setIsMp4UploaderOpen(true);
+              window.setTimeout(() => {
+                document
+                  .getElementById('mp4-feed-directory')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 120);
+            }}
+            onGoToPayouts={() => setActiveTab('payouts')}
+            onToast={showToast}
+          />
         )}
 
         {activeTab === 'shuttles' && (
