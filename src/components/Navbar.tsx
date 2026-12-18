@@ -13,6 +13,7 @@ interface NavbarProps {
   onOpenConnect: () => void;
   onSignOut?: () => void | Promise<void>;
   onInstallApp?: () => void;
+  isFounderVerified?: boolean;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
@@ -35,6 +36,7 @@ export function Navbar({
   onOpenConnect,
   onSignOut,
   onInstallApp,
+  isFounderVerified = false,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -64,7 +66,7 @@ export function Navbar({
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium"
         >
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.filter((item) => item.id !== 'creator' || isFounderVerified).map((item) => {
             const isActive =
               activeTab === item.id ||
               Boolean(item.alsoActiveFor?.includes(activeTab));

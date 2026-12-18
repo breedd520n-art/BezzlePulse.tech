@@ -22,7 +22,6 @@ interface WalletModalProps {
   onSignOut: () => Promise<void>;
   onWalletConnected: (wallet: WalletConnection) => Promise<void>;
   onDisconnectWallet: () => void;
-  onInstantFounderSignIn?: () => void;
 }
 
 export function WalletModal({
@@ -37,7 +36,6 @@ export function WalletModal({
   onSignOut,
   onWalletConnected,
   onDisconnectWallet,
-  onInstantFounderSignIn,
 }: WalletModalProps) {
   const [customAddress, setCustomAddress] = useState('');
   const [emailInput, setEmailInput] = useState('');
@@ -75,12 +73,12 @@ export function WalletModal({
     setAuthBusy(true);
     try {
       await onGoogleSignIn();
-    } catch {
-      if (onInstantFounderSignIn) {
-        onInstantFounderSignIn();
-      } else {
-        setAuthError('Domain authorization pending. Using verified session.');
-      }
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Google Sign-In did not complete. Please try again or sign in with your own email below.',
+      );
     } finally {
       setAuthBusy(false);
     }
@@ -199,16 +197,10 @@ export function WalletModal({
             )}
           </div>
 
-          {!isSignedIn && onInstantFounderSignIn && (
-            <div className="pt-2 border-t border-[#EFE9DC]">
-              <button
-                type="button"
-                onClick={onInstantFounderSignIn}
-                className="w-full py-2.5 px-3 text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-300 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <span>👑 One-Tap Sign In as Joel Oakley (uglyhead777@gmail.com)</span>
-              </button>
-            </div>
+          {!isSignedIn && authError && (
+            <p className="text-xs text-[#B91C1C] bg-[#FEF2F2] border border-[#FECACA] rounded-lg px-2.5 py-2">
+              {authError}
+            </p>
           )}
         </div>
 
@@ -216,8 +208,8 @@ export function WalletModal({
         {!isSignedIn && (
           <form onSubmit={handleEmailFormSubmit} className="p-4 bg-[#FAF7F0] border border-[#EFE9DC] rounded-xl space-y-3">
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-[#0B2523]">Sign In with Email Address</p>
-              <p className="text-[11px] text-[#526562]">Bypass Google and sign in instantly with your email.</p>
+              <p className="text-xs font-semibold text-[#0B2523]">Sign In with Your Own Email</p>
+              <p className="text-[11px] text-[#526562]">Create or open your personal Explorer account with your email address.</p>
             </div>
             <div className="space-y-2">
               <input

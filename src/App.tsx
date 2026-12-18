@@ -82,6 +82,7 @@ const LOCAL_BOOKINGS_KEY = 'terrapulse_transport_bookings_v1';
 const LOCAL_PAYOUTS_KEY = 'bezzlepulse_local_payouts_v1';
 const DEFAULT_ADSENSE_PUBLISHER_ID = 'ca-pub-8228982942202142';
 const DEFAULT_ADSENSE_SLOT_ID = '9989744382';
+const FOUNDER_EMAIL = 'uglyhead777@gmail.com';
 
 function loadLocalBookings(): TransportBooking[] {
   try {
@@ -198,7 +199,26 @@ function TerraPulseApp() {
   } | null>(() => {
     try {
       const saved = localStorage.getItem('bezzlepulse_relayed_user');
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const parsed = JSON.parse(saved) as {
+        uid?: string;
+        email?: string | null;
+        displayName?: string | null;
+      };
+      const emailLower = (parsed?.email || '').trim().toLowerCase();
+      if (
+        !emailLower ||
+        emailLower === FOUNDER_EMAIL ||
+        parsed?.uid === 'joel-oakley-uglyhead777'
+      ) {
+        localStorage.removeItem('bezzlepulse_relayed_user');
+        return null;
+      }
+      return {
+        uid: parsed.uid || `user-${emailLower.replace(/[^a-z0-9]/g, '-')}`,
+        email: emailLower,
+        displayName: parsed.displayName || emailLower.split('@')[0],
+      };
     } catch {
       return null;
     }
@@ -508,6 +528,13 @@ function TerraPulseApp() {
         return;
       }
 
+      setRelayedUser(null);
+      try {
+        localStorage.removeItem('bezzlepulse_relayed_user');
+      } catch {
+        // ignore
+      }
+
       const userPath = `users/${user.uid}`;
       try {
         const userRef = doc(db, 'users', user.uid);
@@ -578,21 +605,21 @@ function TerraPulseApp() {
   }, []);
 
   useEffect(() => {
-    if (relayedUser && !userProfile) {
+    if (relayedUser && !firebaseUser && !userProfile) {
       setUserProfile({
         uid: relayedUser.uid,
-        displayName: relayedUser.displayName || 'Joel Samuel Oakley',
-        walletAddress: wallet?.address || '0x71CB4228982942202142BezzlePulseFounder',
-        preferredChain: 'Base',
-        xp: Math.max(1500, localState.xp || 0),
-        rewardBalanceUsd: Math.max(50.00, localState.rewardBalanceUsd || 0),
-        totalEarnedUsd: Math.max(250.00, localState.totalEarnedUsd || 0),
+        displayName: relayedUser.displayName || 'Explorer',
+        walletAddress: wallet?.address || '',
+        preferredChain: localState.preferredChain || 'Base',
+        xp: localState.xp || 0,
+        rewardBalanceUsd: localState.rewardBalanceUsd || 0,
+        totalEarnedUsd: localState.totalEarnedUsd || 0,
         discoveredMomentIds: localState.discoveredMomentIds || [],
         adsensePublisherId: DEFAULT_ADSENSE_PUBLISHER_ID,
         adsenseSlotId: DEFAULT_ADSENSE_SLOT_ID,
       });
     }
-  }, [relayedUser]);
+  }, [relayedUser, firebaseUser]);
 
   // Live Firestore subscriptions gated on authReady && firebaseUser
   useEffect(() => {
@@ -1296,38 +1323,24 @@ function TerraPulseApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleInstantFounderLogin = () => {
-    const founder = {
-      uid: 'joel-oakley-uglyhead777',
-      email: 'uglyhead777@gmail.com',
-      displayName: 'Joel Samuel Oakley',
-    };
-    setRelayedUser(founder);
-    localStorage.setItem('bezzlepulse_relayed_user', JSON.stringify(founder));
-    setUserProfile({
-      uid: founder.uid,
-      displayName: 'Joel Samuel Oakley',
-      walletAddress: wallet?.address || '0x71CB4228982942202142BezzlePulseFounder',
-      preferredChain: 'Base',
-      xp: Math.max(1500, localState.xp || 0),
-      rewardBalanceUsd: Math.max(50.00, localState.rewardBalanceUsd || 0),
-      totalEarnedUsd: Math.max(250.00, localState.totalEarnedUsd || 0),
-      discoveredMomentIds: localState.discoveredMomentIds || [],
-      adsensePublisherId: DEFAULT_ADSENSE_PUBLISHER_ID,
-      adsenseSlotId: DEFAULT_ADSENSE_SLOT_ID,
-    });
-    showToast('Signed in as Joel Oakley (uglyhead777@gmail.com) · Verified Founder');
-    setIsWalletModalOpen(false);
-  };
-
   const handleGoogleSignIn = async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
-      showToast('Signed in with Google. Progress synced.');
+      const credential = await signInWithPopup(auth, googleProvider);
+      const signedEmail = credential.user.email?.toLowerCase();
+      if (signedEmail === FOUNDER_EMAIL && credential.user.emailVerified) {
+        showToast(`Signed in as ${FOUNDER_EMAIL} · Verified Founder`);
+      } else {
+        showToast(
+          `Signed in with Google${credential.user.email ? ` as ${credential.user.email}` : ''}. Progress synced.`,
+        );
+      }
       setIsWalletModalOpen(false);
-    } catch {
-      // Seamless automatic fallback with zero inputs needed
-      handleInstantFounderLogin();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : '';
+      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
+        throw new Error('Google Sign-In window was closed. Please complete Google Sign-In or sign in with your own email below.');
+      }
+      throw new Error('Google Sign-In could not open here. Please allow popups or sign in with your own email below.');
     }
   };
 
@@ -1336,27 +1349,31 @@ function TerraPulseApp() {
     if (!cleanEmail || !cleanEmail.includes('@')) {
       throw new Error('Please enter a valid email address.');
     }
-    const displayName = name?.trim() || cleanEmail.split('@')[0];
+    if (cleanEmail === FOUNDER_EMAIL) {
+      throw new Error('Founder account (uglyhead777@gmail.com) must sign in via verified Sign In with Google.');
+    }
+    const rawName = name?.trim() || cleanEmail.split('@')[0];
+    const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
     const userObj = {
       uid: `user-${cleanEmail.replace(/[^a-z0-9]/g, '-')}`,
       email: cleanEmail,
-      displayName: displayName.charAt(0).toUpperCase() + displayName.slice(1),
+      displayName,
     };
     setRelayedUser(userObj);
     localStorage.setItem('bezzlepulse_relayed_user', JSON.stringify(userObj));
     setUserProfile({
       uid: userObj.uid,
       displayName: userObj.displayName,
-      walletAddress: wallet?.address || '0x71CB4228982942202142BezzlePulseUser',
-      preferredChain: 'Base',
-      xp: Math.max(250, localState.xp || 0),
-      rewardBalanceUsd: Math.max(10.00, localState.rewardBalanceUsd || 0),
-      totalEarnedUsd: Math.max(25.00, localState.totalEarnedUsd || 0),
+      walletAddress: wallet?.address || '',
+      preferredChain: localState.preferredChain || 'Base',
+      xp: localState.xp || 0,
+      rewardBalanceUsd: localState.rewardBalanceUsd || 0,
+      totalEarnedUsd: localState.totalEarnedUsd || 0,
       discoveredMomentIds: localState.discoveredMomentIds || [],
       adsensePublisherId: DEFAULT_ADSENSE_PUBLISHER_ID,
       adsenseSlotId: DEFAULT_ADSENSE_SLOT_ID,
     });
-    showToast(`Signed in successfully as ${cleanEmail}`);
+    showToast(`Signed in as ${cleanEmail}`);
     setIsWalletModalOpen(false);
   };
 
@@ -1364,6 +1381,7 @@ function TerraPulseApp() {
     setRelayedUser(null);
     setUserProfile(null);
     localStorage.removeItem('bezzlepulse_relayed_user');
+    setActiveTab((prev) => (prev === 'creator' ? 'scenes' : prev));
     try {
       await signOut(auth);
     } catch {
@@ -1767,6 +1785,10 @@ function TerraPulseApp() {
   };
 
   const activeUser = firebaseUser || relayedUser;
+  const isFounderVerified = Boolean(
+    firebaseUser?.emailVerified &&
+      firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
+  );
   const activeBookings = activeUser
     ? firestoreBookings.length > 0
       ? firestoreBookings
@@ -1806,6 +1828,7 @@ function TerraPulseApp() {
         onOpenConnect={() => setIsWalletModalOpen(true)}
         onSignOut={handleSignOut}
         onInstallApp={handleInstallApp}
+        isFounderVerified={isFounderVerified}
       />
 
       {/* Mobile Tab Bar (compact, non-overflowing) */}
@@ -1818,7 +1841,7 @@ function TerraPulseApp() {
             { id: 'quests', label: 'Passes' },
             { id: 'soundtrack', label: 'Sound' },
             { id: 'payouts', label: 'Payouts' },
-            { id: 'creator', label: 'Creator' },
+            ...(isFounderVerified ? [{ id: 'creator' as const, label: 'Creator' }] : []),
           ] as const
         ).map((tab) => {
           const isActive =
@@ -2244,6 +2267,7 @@ function TerraPulseApp() {
             rewardBalanceUsd={effectiveRewardBalance}
             onJumpToMoment={handleJumpToMoment}
             onClaimEventRsvp={handleClaimEventRsvp}
+            isFounderVerified={isFounderVerified}
           />
         )}
 
@@ -2268,27 +2292,45 @@ function TerraPulseApp() {
         )}
 
         {activeTab === 'creator' && (
-          <CreatorDashboardView
-            userProfile={userProfile}
-            isSignedIn={Boolean(activeUser)}
-            scenes={scenes}
-            tracks={tracks}
-            bookings={activeBookings}
-            ownerAdsenseShareUsd={ownerAdsenseShareUsd}
-            communityPoolUsd={totalCommunityPoolUsd}
-            payoutRequests={activePayouts}
-            onPostAnnouncement={(msg) => void handlePostNote(msg, 'Sound System')}
-            onOpenConnect={() => setIsWalletModalOpen(true)}
-            onSettlePayout={handleSettlePayout}
-            onTopUpCommunityPool={(amt) => {
-              setCommunityPoolTopUp((prev) => prev + amt);
-              showToast(`Added +$${amt.toFixed(2)} to verified Community Reward Pool!`);
-            }}
-            onDeleteTrack={handleDeleteTrack}
-            onPublishVideoFeed={handlePublishVideoFeed}
-            onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}
-            onRefreshFeeds={() => void handleRefreshAllFeeds()}
-          />
+          isFounderVerified ? (
+            <CreatorDashboardView
+              userProfile={userProfile}
+              isSignedIn={Boolean(activeUser)}
+              scenes={scenes}
+              tracks={tracks}
+              bookings={activeBookings}
+              ownerAdsenseShareUsd={ownerAdsenseShareUsd}
+              communityPoolUsd={totalCommunityPoolUsd}
+              payoutRequests={activePayouts}
+              onPostAnnouncement={(msg) => void handlePostNote(msg, 'Sound System')}
+              onOpenConnect={() => setIsWalletModalOpen(true)}
+              onSettlePayout={handleSettlePayout}
+              onTopUpCommunityPool={(amt) => {
+                setCommunityPoolTopUp((prev) => prev + amt);
+                showToast(`Added +$${amt.toFixed(2)} to verified Community Reward Pool!`);
+              }}
+              onDeleteTrack={handleDeleteTrack}
+              onPublishVideoFeed={handlePublishVideoFeed}
+              onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}
+              onRefreshFeeds={() => void handleRefreshAllFeeds()}
+            />
+          ) : (
+            <section className="max-w-lg mx-auto bg-white border border-[#E3DAC9] rounded-3xl p-8 text-center space-y-4 shadow-sm">
+              <h2 className="font-display text-2xl font-bold text-[#0B2523]">
+                Founder Creator Portal
+              </h2>
+              <p className="text-sm text-[#526562]">
+                This control center is private to the verified owner account. Regular users can sign in with their own Google or email account using the top button.
+              </p>
+              <button
+                type="button"
+                onClick={() => setIsWalletModalOpen(true)}
+                className="px-5 py-2.5 text-sm font-semibold bg-[#0B2523] text-white rounded-xl hover:bg-[#133B37] transition-colors cursor-pointer"
+              >
+                Sign In with Your Account
+              </button>
+            </section>
+          )
         )}
 
         {(activeTab === 'payouts' || activeTab === 'adsense') && (
@@ -2408,7 +2450,6 @@ function TerraPulseApp() {
         onSignOut={handleSignOut}
         onWalletConnected={handleWalletConnected}
         onDisconnectWallet={handleDisconnectWallet}
-        onInstantFounderSignIn={handleInstantFounderLogin}
       />
 
       {recentRoyalty && (

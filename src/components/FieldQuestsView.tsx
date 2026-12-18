@@ -8,6 +8,7 @@ interface FieldQuestsViewProps {
   rewardBalanceUsd: number;
   onJumpToMoment: (scene: LiveScene, hotspot: SceneHotspot) => void;
   onClaimEventRsvp: (scene: LiveScene) => Promise<void>;
+  isFounderVerified?: boolean;
 }
 
 function getDiasporaRank(xp: number): string {
@@ -24,6 +25,7 @@ export function FieldQuestsView({
   rewardBalanceUsd,
   onJumpToMoment,
   onClaimEventRsvp,
+  isFounderVerified = false,
 }: FieldQuestsViewProps) {
   const totalCheckpoints = scenes.reduce(
     (acc, s) => acc + s.hotspots.length + 1,
@@ -99,7 +101,8 @@ export function FieldQuestsView({
         </div>
       </div>
 
-      {/* Official Founder & Creator Certificate */}
+      {/* Official Founder & Creator Certificate (Verified Founder Only) */}
+      {isFounderVerified && (
       <div className="panel-watermark bg-gradient-to-br from-white via-[#FAF7F0] to-[#FFF9E6] border-2 border-[#D97706]/50 rounded-2xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(217,119,6,0.18)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E3DAC9] pb-4">
           <div className="space-y-1">
@@ -136,6 +139,7 @@ export function FieldQuestsView({
           <span className="font-mono-num text-[#0F766E]">ID: CERT-FOUNDER-JOEL-OAKLEY-777</span>
         </div>
       </div>
+      )}
 
       {/* Per-Event Checklist Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
