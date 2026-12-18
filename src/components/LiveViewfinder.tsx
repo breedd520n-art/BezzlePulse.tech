@@ -4,8 +4,10 @@ import {
   Camera,
   Check,
   Compass,
+  Film,
   Heart,
   MapPin,
+  RefreshCw,
   Send,
   Sparkles,
   Ticket,
@@ -14,6 +16,7 @@ import {
   Wind,
 } from 'lucide-react';
 import type { FieldNote, LiveScene, MoodTag, SceneHotspot } from '../types';
+import { formatRelativeSyncAge } from '../utils/feedUpdater';
 import { AtmosphereCanvas } from './AtmosphereCanvas';
 
 interface LiveViewfinderProps {
@@ -29,6 +32,9 @@ interface LiveViewfinderProps {
   onPostNote: (message: string, moodTag: MoodTag) => Promise<void>;
   onLikeNote: (noteId: string, currentLikes: number) => Promise<void>;
   onOpenConnect: () => void;
+  onRefreshFeeds?: () => void;
+  isRefreshingFeeds?: boolean;
+  onOpenMp4Uploader?: () => void;
 }
 
 type LensMode = 'wide' | 'people' | 'detail';
@@ -66,6 +72,9 @@ export function LiveViewfinder({
   onPostNote,
   onLikeNote,
   onOpenConnect,
+  onRefreshFeeds,
+  isRefreshingFeeds = false,
+  onOpenMp4Uploader,
 }: LiveViewfinderProps) {
   const [lensMode, setLensMode] = useState<LensMode>('wide');
   const [atmosphereOn, setAtmosphereOn] = useState(true);
@@ -177,24 +186,44 @@ export function LiveViewfinder({
             </span>
           </div>
 
-          <div className="flex items-center gap-4 font-mono-num text-[#314744]">
+          <div className="flex flex-wrap items-center gap-4 font-mono-num text-[#314744]">
             <span className="inline-flex items-center gap-1.5 text-[#D97706] font-semibold">
               <Calendar className="w-3.5 h-3.5" />
-              Starts in {countdown}
+              {countdown === 'Live Now' ? (scene.liveStatus || 'Live Now') : `Starts in ${countdown}`}
             </span>
             <span aria-hidden="true" className="text-[#8DA29E] hidden md:inline">·</span>
             <span className="hidden md:inline font-semibold text-[#0B2523]">{localTime}</span>
             <span aria-hidden="true" className="text-[#8DA29E] hidden lg:inline">·</span>
             <span className="hidden lg:inline-flex items-center gap-1 text-[#526562]">
               <Wind className="w-3.5 h-3.5" />
-              {scene.temperatureC}°C · {scene.weatherLabel}
+              {scene.temperatureC}°C · {scene.windKmh} km/h · {scene.weatherLabel}
             </span>
+            {scene.lastUpdatedIso && (
+              <>
+                <span aria-hidden="true" className="text-[#8DA29E] hidden xl:inline">·</span>
+                <span className="hidden xl:inline text-[#0F766E]">
+                  {formatRelativeSyncAge(scene.lastUpdatedIso, now.getTime())}
+                </span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Live Camera Viewport */}
+        {/* Live Camera / MP4 Video Viewport */}
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#071A18] select-none">
-          {!imgError ? (
+          {scene.videoUrl ? (
+            <video
+              key={scene.videoUrl}
+              src={scene.videoUrl}
+              poster={scene.imageUrl}
+              controls
+              autoPlay
+              loop
+              muted={!isAudioPlaying}
+              playsInline
+              className="w-full h-full object-cover"
+            />
+          ) : !imgError ? (
             <img
               src={scene.imageUrl}
               alt={`${scene.title} in ${scene.location}, ${scene.country}`}
@@ -378,6 +407,26 @@ export function LiveViewfinder({
             <span className="font-mono-num font-semibold text-[#0B2523]">
               {discoveredInScene}/{scene.hotspots.length} Venue Spots Checked
             </span>
+            {onRefreshFeeds && (
+              <button
+                type="button"
+                onClick={onRefreshFeeds}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E3DAC9] hover:border-[#0F766E] text-xs font-medium text-[#0B2523] transition-colors cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-[#0F766E] ${isRefreshingFeeds ? 'animate-spin' : ''}`} />
+                Sync Feeds
+              </button>
+            )}
+            {onOpenMp4Uploader && (
+              <button
+                type="button"
+                onClick={onOpenMp4Uploader}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Film className="w-3.5 h-3.5" />
+                Upload MP4
+              </button>
+            )}
           </div>
         </div>
       </div>

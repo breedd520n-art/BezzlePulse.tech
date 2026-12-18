@@ -173,6 +173,10 @@ export interface LiveScene {
   windKmh: number;
   cameraSpec: string;
   imageUrl: string;
+  videoUrl?: string;
+  isUserUpload?: boolean;
+  liveStatus?: string;
+  lastUpdatedIso?: string;
   summary: string;
   soundProfile: SoundProfile;
   atmosphereEffect: AtmosphereEffect;

@@ -62,6 +62,11 @@ import type {
   WalletConnection,
   Web3Network,
 } from './types';
+import {
+  alignAndRefreshScenes,
+  fetchLiveWeatherUpdates,
+} from './utils/feedUpdater';
+import { deleteMp4Feed, loadAllMp4Feeds } from './utils/mediaStorage';
 import { fieldSoundEngine } from './utils/soundscape';
 import { formatShortAddress, generateSimulatedTxHash } from './utils/web3';
 
@@ -135,7 +140,16 @@ function loadLocalState(): LocalExplorerState {
 
 function TerraPulseApp() {
   const [activeTab, setActiveTab] = useState<NavTab>('scenes');
-  const [activeScene, setActiveScene] = useState<LiveScene>(LIVE_SCENES[0]);
+  const [scenes, setScenes] = useState<LiveScene[]>(() =>
+    alignAndRefreshScenes(LIVE_SCENES, Date.now(), 0),
+  );
+  const [activeSceneId, setActiveSceneId] = useState<string>(LIVE_SCENES[0].id);
+  const activeScene = scenes.find((s) => s.id === activeSceneId) || scenes[0];
+  const [isRefreshingFeeds, setIsRefreshingFeeds] = useState(false);
+  const [lastFeedSyncIso, setLastFeedSyncIso] = useState<string>(() =>
+    new Date().toISOString(),
+  );
+  const [isMp4UploaderOpen, setIsMp4UploaderOpen] = useState(false);
   const [activeHotspot, setActiveHotspot] = useState<SceneHotspot | null>(
     LIVE_SCENES[0].hotspots[0],
   );
@@ -262,7 +276,119 @@ function TerraPulseApp() {
     localStorage.setItem(LOCAL_PAYOUTS_KEY, JSON.stringify(localPayoutRequests));
   }, [localPayoutRequests]);
 
+  const feedTickRef = useRef(0);
+  const playedTrackIdsRef = useRef<Set<string>>(new Set());
+
+  const applyLiveWeather = async () => {
+    const weatherMap = await fetchLiveWeatherUpdates(LIVE_SCENES);
+    if (Object.keys(weatherMap).length === 0) return;
+    const nowIso = new Date().toISOString();
+    setScenes((prev) =>
+      prev.map((scene) => {
+        const update = weatherMap[scene.id];
+        if (!update) return scene;
+        return {
+          ...scene,
+          temperatureC: update.temperatureC,
+          windKmh: update.windKmh,
+          weatherLabel: update.weatherLabel,
+          lastUpdatedIso: nowIso,
+        };
+      }),
+    );
+    setLastFeedSyncIso(nowIso);
+  };
+
+  const handleRefreshAllFeeds = async () => {
+    setIsRefreshingFeeds(true);
+    try {
+      feedTickRef.current += 1;
+      const nowMs = Date.now();
+      setScenes((prev) =>
+        alignAndRefreshScenes(prev, nowMs, feedTickRef.current),
+      );
+      await applyLiveWeather();
+      setLastFeedSyncIso(new Date().toISOString());
+      showToast('All live feeds updated with current schedules, watchers & island weather.');
+    } finally {
+      setIsRefreshingFeeds(false);
+    }
+  };
+
   useEffect(() => {
+    let active = true;
+    void loadAllMp4Feeds().then((savedFeeds) => {
+      if (!active || savedFeeds.length === 0) return;
+      const restoredScenes: LiveScene[] = savedFeeds.map((item) => ({
+        id: item.id,
+        title: item.title,
+        location: item.location,
+        country: item.country,
+        category: item.category,
+        environment: item.category === 'vacation' ? 'rural' : 'urban',
+        eventDateIso: item.createdAtIso,
+        scheduleSummary: 'Creator MP4 Feed · Live Streaming',
+        hostLineup: item.hostLineup,
+        capacityLabel:
+          item.durationSec > 0
+            ? `MP4 HD · ${item.durationSec}s Loop`
+            : 'MP4 HD · Live Feed',
+        timezone: 'America/Jamaica',
+        coordinates: '18.1096° N, 77.2975° W',
+        weatherLabel: 'Crystal Clear',
+        temperatureC: 29,
+        windKmh: 12,
+        cameraSpec: 'MP4 Upload · HD',
+        imageUrl:
+          item.posterDataUrl ||
+          '/src/assets/images/jamaica_overhead_beach_attraction_1797516418996.jpg',
+        videoUrl: item.videoBlob
+          ? URL.createObjectURL(item.videoBlob)
+          : item.remoteVideoUrl,
+        isUserUpload: true,
+        liveStatus: 'Uploaded MP4 Active',
+        lastUpdatedIso: new Date().toISOString(),
+        summary: item.summary,
+        soundProfile: 'negril_surf',
+        atmosphereEffect: 'sun_motes',
+        initialWatchers: 128,
+        hotspots: [
+          {
+            id: `${item.id}-spot-1`,
+            label: 'Main MP4 Stage View',
+            personOrSubject: item.hostLineup,
+            story: item.summary,
+            ambientCue: 'Live uploaded MP4 audio & tropical ambience',
+            xPercent: 50,
+            yPercent: 54,
+            rewardXp: 50,
+            rewardUsd: 0.25,
+          },
+        ],
+      }));
+
+      setScenes((prev) => {
+        const existingIds = new Set(prev.map((s) => s.id));
+        const fresh = restoredScenes.filter((s) => !existingIds.has(s.id));
+        return fresh.length > 0 ? [...fresh, ...prev] : prev;
+      });
+    });
+
+    void applyLiveWeather();
+
+    const feedRefreshTimer = window.setInterval(() => {
+      feedTickRef.current += 1;
+      const nowMs = Date.now();
+      setScenes((prev) =>
+        alignAndRefreshScenes(prev, nowMs, feedTickRef.current),
+      );
+      setLastFeedSyncIso(new Date(nowMs).toISOString());
+    }, 30_000);
+
+    const weatherRefreshTimer = window.setInterval(() => {
+      void applyLiveWeather();
+    }, 180_000);
+
     const featuredIds = [
       'bishmeezy-roll-out',
       'money-pallet-street-safety',
@@ -278,6 +404,9 @@ function TerraPulseApp() {
     });
 
     return () => {
+      active = false;
+      window.clearInterval(feedRefreshTimer);
+      window.clearInterval(weatherRefreshTimer);
       fieldSoundEngine.stop();
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
@@ -614,6 +743,8 @@ function TerraPulseApp() {
       return;
     }
 
+    playedTrackIdsRef.current.add(track.id);
+
     // Credit the streaming royalty IMMEDIATELY on click so the user sees +$0.05 added right away
     void handleCreditStreamingRoyalty(track);
 
@@ -624,48 +755,81 @@ function TerraPulseApp() {
     const resolved = await fetchPreviewForTrack(track);
     setIsTrackLoading(false);
 
-    let playObj = resolved;
-    if (!playObj) {
-      // Guaranteed sound system dubplate audio stream fallback
-      playObj = {
-        url:
-          tracks.find((t) => t.previewUrl)?.previewUrl ||
-          'https://cdnt-preview.dzcdn.net/api/1/1/6/4/7/0/647eb689ededafa59bae8f65fe32269b.mp3',
-        artworkUrl:
-          track.artworkUrl ||
-          tracks.find((t) => t.artworkUrl)?.artworkUrl ||
-          'https://cdn-images.dzcdn.net/images/cover/f6ffa4e4d8febee6513b6e3404c2ab4d/250x250-000000-80-0-0.jpg',
-      };
-    }
+    // Ensure no two different tracks reuse the exact same preview MP3 URL
+    const duplicateUrlAssignedElsewhere =
+      Boolean(resolved?.url) &&
+      !track.customAudioUrl &&
+      tracksRef.current.some(
+        (t) => t.id !== track.id && t.previewUrl === resolved?.url,
+      );
 
     const updatedTrack: SoundtrackItem = {
       ...track,
-      previewUrl: track.customAudioUrl ? track.previewUrl : playObj.url,
-      artworkUrl: playObj.artworkUrl || track.artworkUrl,
+      previewUrl:
+        resolved && !duplicateUrlAssignedElsewhere && !track.customAudioUrl
+          ? resolved.url
+          : track.previewUrl,
+      artworkUrl: resolved?.artworkUrl || track.artworkUrl,
     };
     setActiveTrack(updatedTrack);
 
-    const started = await fieldSoundEngine.playSongUrl(playObj.url, {
+    const advanceToNextUnplayed = () => {
+      const list = tracksRef.current;
+      if (list.length <= 1) {
+        setIsTrackPlaying(false);
+        return;
+      }
+      const currentIdx = list.findIndex((t) => t.id === track.id);
+      let candidate: SoundtrackItem | undefined;
+
+      for (let step = 1; step <= list.length; step++) {
+        const item = list[(Math.max(0, currentIdx) + step) % list.length];
+        if (!playedTrackIdsRef.current.has(item.id)) {
+          candidate = item;
+          break;
+        }
+      }
+
+      if (!candidate) {
+        playedTrackIdsRef.current.clear();
+        playedTrackIdsRef.current.add(track.id);
+        candidate = list[(Math.max(0, currentIdx) + 1) % list.length];
+      }
+
+      void handleToggleTrack(candidate);
+    };
+
+    const playbackCallbacks = {
       volume: songVolume,
-      onTimeUpdate: (currentSec, durationSec) => {
+      onTimeUpdate: (currentSec: number, durationSec: number) => {
         setTrackProgress({ currentSec, durationSec });
       },
-      onEnded: () => {
-        const list = tracksRef.current;
-        const idx = list.findIndex((t) => t.id === track.id);
-        if (idx !== -1 && list.length > 1) {
-          const next = list[(idx + 1) % list.length];
-          void handleToggleTrack(next);
-        } else {
-          setIsTrackPlaying(false);
-        }
-      },
+      onEnded: advanceToNextUnplayed,
       onError: () => {
-        setIsTrackPlaying(false);
+        const synthOk = fieldSoundEngine.playSynthesizedTrack(
+          updatedTrack,
+          playbackCallbacks,
+        );
+        setIsTrackPlaying(synthOk);
       },
-    });
+    };
 
-    setIsTrackPlaying(started || true);
+    if (resolved?.url && !duplicateUrlAssignedElsewhere) {
+      const started = await fieldSoundEngine.playSongUrl(
+        resolved.url,
+        playbackCallbacks,
+      );
+      if (started) {
+        setIsTrackPlaying(true);
+        return;
+      }
+    }
+
+    const synthStarted = fieldSoundEngine.playSynthesizedTrack(
+      updatedTrack,
+      playbackCallbacks,
+    );
+    setIsTrackPlaying(synthStarted);
   };
 
   const handleCreditStreamingRoyalty = async (track: SoundtrackItem) => {
@@ -753,7 +917,16 @@ function TerraPulseApp() {
   };
 
   const handleAddCustomTrack = (track: SoundtrackItem) => {
-    setTracks((prev) => [track, ...prev]);
+    setTracks((prev) => {
+      const normalizedNew = `${track.artist.trim().toLowerCase()}::${track.title.trim().toLowerCase()}`;
+      const filtered = prev.filter(
+        (item) =>
+          item.id !== track.id &&
+          `${item.artist.trim().toLowerCase()}::${item.title.trim().toLowerCase()}` !==
+            normalizedNew,
+      );
+      return [track, ...filtered];
+    });
   };
 
   const handleDeleteTrack = (trackId: string) => {
@@ -768,13 +941,52 @@ function TerraPulseApp() {
   };
 
   const handleSelectScene = (scene: LiveScene) => {
-    setActiveScene(scene);
+    setActiveSceneId(scene.id);
     setActiveHotspot(scene.hotspots[0]);
     setSessionImpressions((prev) => prev + 1);
     if (isAudioPlaying) {
       fieldSoundEngine.start(scene.soundProfile);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePublishVideoFeed = (newScene: LiveScene) => {
+    setScenes((prev) => [newScene, ...prev]);
+    setActiveSceneId(newScene.id);
+    setActiveHotspot(newScene.hotspots[0] || null);
+    setActiveTab('scenes');
+    setIsMp4UploaderOpen(false);
+    setLocalState((prev) => ({
+      ...prev,
+      xp: (prev.xp || 0) + 100,
+      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.5).toFixed(2)),
+      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.5).toFixed(2)),
+    }));
+    showToast(
+      `Published MP4 feed "${newScene.title}" (+100 XP & +$0.50 USDC reward!)`,
+    );
+    window.setTimeout(() => {
+      document
+        .getElementById('live-viewfinder-anchor')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+
+  const handleDeleteVideoFeed = async (sceneId: string) => {
+    const target = scenes.find((s) => s.id === sceneId);
+    if (target?.videoUrl && target.videoUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(target.videoUrl);
+    }
+    await deleteMp4Feed(sceneId);
+    setScenes((prev) => {
+      const remaining = prev.filter((s) => s.id !== sceneId);
+      if (activeSceneId === sceneId && remaining.length > 0) {
+        setActiveSceneId(remaining[0].id);
+        setActiveHotspot(remaining[0].hotspots[0] || null);
+      }
+      return remaining;
+    });
+    showToast('Removed uploaded MP4 feed.');
   };
 
   const handleSelectHotspot = async (hotspot: SceneHotspot) => {
@@ -878,7 +1090,7 @@ function TerraPulseApp() {
   };
 
   const handleJumpToMoment = (scene: LiveScene, hotspot: SceneHotspot) => {
-    setActiveScene(scene);
+    setActiveSceneId(scene.id);
     setActiveTab('scenes');
     if (isAudioPlaying) {
       fieldSoundEngine.start(scene.soundProfile);
@@ -1536,6 +1748,14 @@ function TerraPulseApp() {
               onPostNote={handlePostNote}
               onLikeNote={handleLikeNote}
               onOpenConnect={() => setIsWalletModalOpen(true)}
+              onRefreshFeeds={() => void handleRefreshAllFeeds()}
+              isRefreshingFeeds={isRefreshingFeeds}
+              onOpenMp4Uploader={() => {
+                setIsMp4UploaderOpen(true);
+                document
+                  .getElementById('mp4-feed-directory')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
             />
 
             {/* Quick Jamaican Soundtrack Selector Strip */}
@@ -1617,10 +1837,17 @@ function TerraPulseApp() {
             </section>
 
             <SceneDirectory
-              scenes={LIVE_SCENES}
+              scenes={scenes}
               activeSceneId={activeScene.id}
               discoveredMomentIds={effectiveDiscovered}
               onSelectScene={handleSelectScene}
+              onPublishVideoFeed={handlePublishVideoFeed}
+              onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}
+              onRefreshFeeds={() => void handleRefreshAllFeeds()}
+              isRefreshingFeeds={isRefreshingFeeds}
+              lastSyncIso={lastFeedSyncIso}
+              isUploaderOpen={isMp4UploaderOpen}
+              onToggleUploader={setIsMp4UploaderOpen}
             />
 
             {/* Quick Tourist Shuttles & inDrive Ride Strip */}
@@ -1673,7 +1900,7 @@ function TerraPulseApp() {
         {activeTab === 'shuttles' && (
           <TransportHubView
             activeScene={activeScene}
-            scenes={LIVE_SCENES}
+            scenes={scenes}
             bookings={activeBookings}
             initialMode={transportInitialMode}
             onCreateBooking={handleCreateTransportBooking}
@@ -1683,7 +1910,7 @@ function TerraPulseApp() {
 
         {activeTab === 'quests' && (
           <FieldQuestsView
-            scenes={LIVE_SCENES}
+            scenes={scenes}
             discoveredMomentIds={effectiveDiscovered}
             xp={effectiveXp}
             rewardBalanceUsd={effectiveRewardBalance}
@@ -1716,7 +1943,7 @@ function TerraPulseApp() {
           <CreatorDashboardView
             userProfile={userProfile}
             isSignedIn={Boolean(activeUser)}
-            scenes={LIVE_SCENES}
+            scenes={scenes}
             tracks={tracks}
             bookings={activeBookings}
             ownerAdsenseShareUsd={ownerAdsenseShareUsd}
@@ -1730,6 +1957,9 @@ function TerraPulseApp() {
               showToast(`Added +$${amt.toFixed(2)} to verified Community Reward Pool!`);
             }}
             onDeleteTrack={handleDeleteTrack}
+            onPublishVideoFeed={handlePublishVideoFeed}
+            onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}
+            onRefreshFeeds={() => void handleRefreshAllFeeds()}
           />
         )}
 
@@ -1787,7 +2017,7 @@ function TerraPulseApp() {
                 publisherId={effectivePublisherId}
                 slotId={effectiveSlotId}
                 sessionImpressions={sessionImpressions}
-                scenes={LIVE_SCENES}
+                scenes={scenes}
                 activeSceneId={activeScene.id}
                 ledger={adsenseLedger}
                 isSignedIn={Boolean(activeUser)}

@@ -2,7 +2,7 @@ import type { SoundtrackItem } from '../types';
 
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
-    id: 'bishmeezy-roll-out-vip-2026',
+    id: 'bishmeezy-roll-out',
     artist: 'Bishmeezy',
     title: 'Roll Out (2026 VIP Dubplate Master)',
     parishOrCity: 'Kingston / Negril, Jamaica',
@@ -13,11 +13,11 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     featuredSpot: true,
     pairedEnvironment: 'both',
     vibeNote:
-      'Brand new 2026 VIP Dubplate master update featuring heavy sub-bass and sunset cliffside party energy.',
+      'Lead Bishmeezy 2026 VIP Dubplate master bringing heavy Kingston sub-bass and sunset cliffside party momentum.',
     listenUrl: 'https://www.youtube.com/results?search_query=Bishmeezy+Roll+Out+VIP+2026',
   },
   {
-    id: 'money-pallet-street-safety-remix',
+    id: 'money-pallet-street-safety',
     artist: 'Money Pallet',
     title: 'Street Safety (2026 Sound System Mix)',
     parishOrCity: 'Kingston / Portmore, Jamaica',
@@ -32,10 +32,10 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     listenUrl: 'https://www.youtube.com/results?search_query=Money+Pallet+Street+Safety+Remix+2026',
   },
   {
-    id: 'short-ghad-feel-nice-dub',
+    id: 'short-ghad-feel-nice',
     artist: 'Short Ghad',
     title: 'Feel Nice (2026 Island Anthem)',
-    parishOrCity: 'St. Elizabeth, Jamaica',
+    parishOrCity: 'St. Elizabeth / Diaspora',
     genre: 'Trending Reggae / Dancehall (2026 Update)',
     musicCategory: 'reggae',
     bpm: 96,
@@ -43,7 +43,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     featuredSpot: true,
     pairedEnvironment: 'both',
     vibeNote:
-      'Fresh 2026 update single from Short Ghad dominating beach clubs, pool parties, and yacht sessions.',
+      'Chart-topping 2026 anthem from Short Ghad dominating sunlit beach clubs, pool parties, and yacht sessions.',
     listenUrl: 'https://www.youtube.com/results?search_query=Short+Ghad+Feel+Nice+2026',
   },
   {
@@ -75,38 +75,6 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     vibeNote:
       'New 2026 street single pairing Dizzle JA and Short Ghad for late-night coastal drives.',
     listenUrl: 'https://www.youtube.com/results?search_query=Dizzle+JA+Short+Ghad+New+Wave+2026',
-  },
-  {
-    id: 'bishmeezy-roll-out',
-    artist: 'Bishmeezy',
-    title: 'Roll Out',
-    parishOrCity: 'Kingston / Negril, Jamaica',
-    genre: 'Dancehall',
-    musicCategory: 'dancehall',
-    bpm: 101,
-    riddimStyle: 'dancehall_bounce',
-    featuredSpot: true,
-    pairedEnvironment: 'urban',
-    vibeNote:
-      'Lead Bishmeezy release bringing heavy Kingston bass and sunset cliffside party momentum.',
-    listenUrl:
-      'https://www.youtube.com/results?search_query=Bishmeezy+Roll+Out',
-  },
-  {
-    id: 'money-pallet-street-safety',
-    artist: 'Money Pallet',
-    title: 'Street Safety',
-    parishOrCity: 'Kingston, Jamaica',
-    genre: 'Dancehall',
-    musicCategory: 'dancehall',
-    bpm: 98,
-    riddimStyle: 'trap_yard',
-    featuredSpot: true,
-    pairedEnvironment: 'urban',
-    vibeNote:
-      'Gritty Money Pallet street single released with Multi Music & DJ Treasure Music.',
-    listenUrl:
-      'https://www.youtube.com/results?search_query=Money+Pallet+Street+Safety',
   },
   {
     id: 'bishmeezy-money-pallet-i95',
@@ -283,22 +251,6 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
       'Breakout St. Elizabeth storytelling anthem by Short Ghad blending real-life grit with modern Dancehall melody.',
     listenUrl:
       'https://www.youtube.com/results?search_query=Short+Ghad+Reason',
-  },
-  {
-    id: 'short-ghad-feel-nice',
-    artist: 'Short Ghad',
-    title: 'Feel Nice',
-    parishOrCity: 'St. Elizabeth / Diaspora',
-    genre: 'Trending Dancehall / Reggae',
-    musicCategory: 'reggae',
-    bpm: 98,
-    riddimStyle: 'dancehall_bounce',
-    featuredSpot: true,
-    pairedEnvironment: 'both',
-    vibeNote:
-      'Chart-topping Short Ghad title track built for sunlit beach clubs, yacht decks, and diaspora pool parties.',
-    listenUrl:
-      'https://www.youtube.com/results?search_query=Short+Ghad+Feel+Nice',
   },
   {
     id: 'short-ghad-right-type-a-luv',

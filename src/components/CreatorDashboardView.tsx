@@ -30,6 +30,8 @@ import type {
   UserProfile,
 } from '../types';
 
+import { Mp4FeedUploader } from './Mp4FeedUploader';
+
 interface CreatorDashboardViewProps {
   userProfile: UserProfile | null;
   isSignedIn: boolean;
@@ -44,6 +46,9 @@ interface CreatorDashboardViewProps {
   onSettlePayout?: (payoutId: string, verifiedTxHash?: string) => Promise<void>;
   onTopUpCommunityPool?: (amountUsd: number) => void;
   onDeleteTrack?: (trackId: string) => void;
+  onPublishVideoFeed?: (scene: LiveScene) => void;
+  onDeleteVideoFeed?: (sceneId: string) => void;
+  onRefreshFeeds?: () => void;
 }
 
 export function CreatorDashboardView({
@@ -60,6 +65,9 @@ export function CreatorDashboardView({
   onSettlePayout,
   onTopUpCommunityPool,
   onDeleteTrack,
+  onPublishVideoFeed,
+  onDeleteVideoFeed,
+  onRefreshFeeds,
 }: CreatorDashboardViewProps) {
   const [announcementText, setAnnouncementText] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -775,13 +783,28 @@ export function CreatorDashboardView({
         </form>
       </div>
 
+      {onPublishVideoFeed && (
+        <Mp4FeedUploader onPublishVideoFeed={onPublishVideoFeed} />
+      )}
+
       {/* Managed Catalog Summary (Feeds & Sound System) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Managed Live Feeds */}
         <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-base font-bold text-[#0B2523]">Live Feeds & Upcoming Parties ({scenes.length})</h3>
-            <span className="text-xs font-semibold text-[#0F766E] bg-[#0F766E]/10 px-3 py-1 rounded-full">Jamaica & Diaspora</span>
+            <div className="flex items-center gap-2">
+              {onRefreshFeeds && (
+                <button
+                  type="button"
+                  onClick={onRefreshFeeds}
+                  className="text-xs font-semibold text-[#0F766E] bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] px-2.5 py-1 rounded-lg cursor-pointer"
+                >
+                  Sync All Feeds
+                </button>
+              )}
+              <span className="text-xs font-semibold text-[#0F766E] bg-[#0F766E]/10 px-3 py-1 rounded-full">Jamaica & Diaspora</span>
+            </div>
           </div>
 
           <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
@@ -796,12 +819,26 @@ export function CreatorDashboardView({
                   />
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-sm font-semibold text-[#0B2523] truncate">{scene.title}</p>
-                    <p className="text-xs text-[#526562] truncate">{scene.location} · {scene.weatherLabel}</p>
+                    <p className="text-xs text-[#526562] truncate">
+                      {scene.location} · {scene.temperatureC}°C {scene.weatherLabel}
+                    </p>
                   </div>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="text-xs font-bold text-[#0F766E]">{scene.initialWatchers} online</p>
-                  <p className="text-[11px] text-[#526562]">{scene.category}</p>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="text-right">
+                    <p className="text-xs font-bold text-[#0F766E]">{scene.initialWatchers} online</p>
+                    <p className="text-[11px] text-[#526562]">{scene.videoUrl ? 'MP4 Video' : scene.category}</p>
+                  </div>
+                  {scene.isUserUpload && onDeleteVideoFeed && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteVideoFeed(scene.id)}
+                      title={`Remove ${scene.title}`}
+                      className="p-1.5 rounded-lg text-[#B91C1C] hover:bg-white border border-transparent hover:border-[#FECACA] transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             ))}

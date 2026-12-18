@@ -127,12 +127,13 @@ export function JamaicanSoundDeck({
     if (!file) return;
     const objectUrl = URL.createObjectURL(file);
     const cleanName = file.name.replace(/\.[^/.]+$/, '');
+    const isMp4 = file.type.includes('mp4') || /\.mp4$/i.test(file.name);
     const newTrack: SoundtrackItem = {
       id: `custom-${Date.now()}`,
       artist: artistName.trim() || 'Bishmeezy',
       title: trackTitle.trim() || cleanName,
-      parishOrCity: 'Custom Studio Master',
-      genre: 'Loaded Song Master',
+      parishOrCity: isMp4 ? 'MP4 Master Upload' : 'Custom Studio Master',
+      genre: isMp4 ? 'MP4 Video / Audio Master' : 'Loaded Song Master',
       musicCategory:
         riddimStyle === 'one_drop_roots' || riddimStyle === 'dub_steppers'
           ? 'reggae'
@@ -141,8 +142,9 @@ export function JamaicanSoundDeck({
       riddimStyle,
       featuredSpot: true,
       pairedEnvironment: 'both',
-      vibeNote:
-        'Local song audio master loaded directly into the BezzlePulse Sound System.',
+      vibeNote: isMp4
+        ? 'MP4 media master loaded directly into the BezzlePulse Sound System.'
+        : 'Local song audio master loaded directly into the BezzlePulse Sound System.',
       listenUrl:
         'https://www.youtube.com/results?search_query=' +
         encodeURIComponent(artistName.trim() || 'Bishmeezy'),
@@ -579,17 +581,17 @@ export function JamaicanSoundDeck({
         <div className="panel-watermark lg:col-span-4 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
           <div>
             <h2 className="font-display text-xl font-semibold text-[#0B2523]">
-              Load Artist Audio Master
+              Load Artist Audio / MP4 Master
             </h2>
             <p className="text-xs text-[#526562] mt-1">
-              Upload local MP3/WAV tracks or audio URLs for Bishmeezy, Money Pallet, Short Ghad, or event DJ sets.
+              Upload local MP3, WAV, or MP4 tracks or stream URLs for Bishmeezy, Money Pallet, Short Ghad, or event DJ sets.
             </p>
           </div>
 
           <input
             ref={fileInputRef}
             type="file"
-            accept="audio/*"
+            accept="audio/*,video/mp4,.mp4"
             onChange={handleFileUpload}
             className="hidden"
           />
@@ -600,7 +602,7 @@ export function JamaicanSoundDeck({
             className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 text-xs font-medium bg-[#EAF6F4] border border-[#BBE2DC] text-[#0F766E] rounded-lg hover:bg-[#DCF0ED] transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
-            Upload MP3 / WAV from Device
+            Upload MP3 / WAV / MP4 from Device
           </button>
 
           <form
