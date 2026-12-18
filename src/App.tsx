@@ -21,11 +21,12 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { ArrowDown, Bus, Car, Disc3, Play, Tv } from 'lucide-react';
+import { ArrowDown, Bus, Car, Disc3, MessageCircle, Phone, Play, Tv, Users, Video } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdSenseSplitView } from './components/AdSenseSplitView';
 import { BezzleTvHub } from './components/BezzleTvHub';
 import { BrandLogo } from './components/BrandLogo';
+import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
@@ -35,12 +36,18 @@ import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { SceneDirectory } from './components/SceneDirectory';
 import {
+  SocialConnectHub,
+  type SocialSubTab,
+} from './components/SocialConnectHub';
+import { TikTokFeedHub } from './components/TikTokFeedHub';
+import {
   TransportHubView,
   type TransportSubMode,
 } from './components/TransportHubView';
 import { WalletModal } from './components/WalletModal';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
+import { TIKTOK_SHORTS_CATALOG } from './data/tiktokShorts';
 import {
   TV_CATALOG,
   type TvCategory,
@@ -57,13 +64,19 @@ import {
 } from './firebase';
 import type {
   AdsenseLedgerEntry,
+  CallSession,
+  ChatThread,
   FieldNote,
+  Friendship,
   LiveScene,
   MoodTag,
   NavTab,
   PayoutRequest,
+  PublicProfile,
   SceneHotspot,
+  SocialPost,
   SoundtrackItem,
+  StoryItem,
   TransportBooking,
   UserProfile,
   WalletConnection,
@@ -83,6 +96,24 @@ const LOCAL_PAYOUTS_KEY = 'bezzlepulse_local_payouts_v1';
 const DEFAULT_ADSENSE_PUBLISHER_ID = 'ca-pub-8228982942202142';
 const DEFAULT_ADSENSE_SLOT_ID = '9989744382';
 const FOUNDER_EMAIL = 'uglyhead777@gmail.com';
+const FIRESTORE_ALLOWED_CHAINS = new Set<string>([
+  'Base',
+  'Polygon',
+  'Ethereum',
+  'Arbitrum',
+  'BEP-20 (BNB Chain)',
+  'TRC-20 (USDT)',
+  'Solana',
+  'Bitcoin (Lightning)',
+  'Stripe / Credit Card',
+  'PayPal',
+  'CashApp',
+  'Venmo',
+  'Wise',
+  'Zelle',
+  'Direct Bank',
+  'Keep in Balance',
+]);
 
 function loadLocalBookings(): TransportBooking[] {
   try {
@@ -246,7 +277,29 @@ function TerraPulseApp() {
     useState<TransportBooking[]>(loadLocalBookings);
   const [transportInitialMode, setTransportInitialMode] =
     useState<TransportSubMode>('shuttles');
-  const [communityPoolTopUp, setCommunityPoolTopUp] = useState(0);
+
+  // Social, Messaging & Calling real-time state
+  const [publicProfiles, setPublicProfiles] = useState<PublicProfile[]>([]);
+  const [stories, setStories] = useState<StoryItem[]>([]);
+  const [socialPosts, setSocialPosts] = useState<SocialPost[]>([]);
+  const [friendships, setFriendships] = useState<Friendship[]>([]);
+  const [publicChannels, setPublicChannels] = useState<ChatThread[]>([]);
+  const [privateThreads, setPrivateThreads] = useState<ChatThread[]>([]);
+  const [callSessions, setCallSessions] = useState<CallSession[]>([]);
+  const [outgoingCallTarget, setOutgoingCallTarget] =
+    useState<OutgoingCallTarget | null>(null);
+  const [activeCallSession, setActiveCallSession] = useState<CallSession | null>(null);
+  const [socialInitialSubTab, setSocialInitialSubTab] =
+    useState<SocialSubTab>('feed');
+  const [communityPoolTopUp, setCommunityPoolTopUp] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('bezzlepulse_founder_pool_topup_v1');
+      const num = saved ? Number(saved) : 0;
+      return Number.isFinite(num) && num >= 0 ? Number(num.toFixed(2)) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [heroBackdropError, setHeroBackdropError] = useState(false);
   const [heroLogoError, setHeroLogoError] = useState(false);
 
@@ -295,13 +348,16 @@ function TerraPulseApp() {
       const ref = params.get('ref');
       if (ref) {
         localStorage.setItem('bezzlepulse_referred_by', ref);
-        setLocalState((prev) => ({
-          ...prev,
-          xp: (prev.xp || 0) + 50,
-          rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.50).toFixed(2)),
-          totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.50).toFixed(2)),
-        }));
-        showToast(`Referral credit applied from affiliate: ${ref} (+50 XP & +$0.50 USDC bonus!)`);
+        if (!localStorage.getItem('bezzlepulse_ref_credited_v1')) {
+          localStorage.setItem('bezzlepulse_ref_credited_v1', ref);
+          setLocalState((prev) => ({
+            ...prev,
+            xp: (prev.xp || 0) + 50,
+            rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.50).toFixed(2)),
+            totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.50).toFixed(2)),
+          }));
+          showToast(`Referral credit applied from affiliate: ${ref} (+50 XP & +$0.50 USDC bonus!)`);
+        }
       }
     } catch {
       // ignore
@@ -525,6 +581,15 @@ function TerraPulseApp() {
         setPayoutRequests([]);
         setAdsenseLedger([]);
         setFirestoreBookings([]);
+        setPublicProfiles([]);
+        setStories([]);
+        setSocialPosts([]);
+        setFriendships([]);
+        setPublicChannels([]);
+        setPrivateThreads([]);
+        setCallSessions([]);
+        setOutgoingCallTarget(null);
+        setActiveCallSession(null);
         return;
       }
 
@@ -572,11 +637,17 @@ function TerraPulseApp() {
             .filter((id) => typeof id === 'string' && id.length > 0 && id.length <= 64)
             .slice(0, 50);
 
+          const safePreferredChain = FIRESTORE_ALLOWED_CHAINS.has(
+            curLocal.preferredChain || '',
+          )
+            ? curLocal.preferredChain
+            : 'Base';
+
           const initialProfile: UserProfile = {
             uid: user.uid,
             displayName: safeName,
             walletAddress: (curWallet?.address || '').slice(0, 120),
-            preferredChain: curLocal.preferredChain || 'Base',
+            preferredChain: safePreferredChain,
             xp: Math.max(0, Math.min(10000000, Math.round(Number(curLocal.xp) || 0))),
             rewardBalanceUsd: Math.max(
               0,
@@ -594,6 +665,38 @@ function TerraPulseApp() {
           };
           await setDoc(userRef, initialProfile);
           setUserProfile(initialProfile);
+        }
+
+        // Sync non-PII public social directory profile
+        const pubRef = doc(db, 'publicProfiles', user.uid);
+        const pubSnap = await getDoc(pubRef);
+        if (!pubSnap.exists()) {
+          const baseName =
+            (user.displayName || user.email?.split('@')[0] || 'Explorer')
+              .trim()
+              .slice(0, 60) || 'Explorer';
+          const cleanHandle =
+            baseName
+              .toLowerCase()
+              .replace(/[^a-z0-9_.-]/g, '')
+              .slice(0, 26) || `member_${user.uid.slice(0, 6)}`;
+          await setDoc(pubRef, {
+            uid: user.uid,
+            displayName: baseName,
+            handle: `${cleanHandle}_${user.uid.slice(0, 4)}`,
+            bio: '',
+            parishOrCity: '',
+            avatarUrl: (user.photoURL || '').slice(0, 59000),
+            statusNote: 'On BezzlePulse',
+            visibility: 'public',
+            isOnline: true,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await updateDoc(pubRef, {
+            isOnline: true,
+            updatedAt: serverTimestamp(),
+          });
         }
       } catch (err) {
         console.error('Profile sync failed for', userPath, err);
@@ -624,6 +727,10 @@ function TerraPulseApp() {
   // Live Firestore subscriptions gated on authReady && firebaseUser
   useEffect(() => {
     const uid = firebaseUser?.uid;
+    const isFounderAdmin = Boolean(
+      firebaseUser?.emailVerified &&
+        firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
+    );
     if (!authReady || !uid) return;
 
     const notesPath = 'fieldNotes';
@@ -646,12 +753,18 @@ function TerraPulseApp() {
     );
 
     const payoutsPath = 'payoutRequests';
-    const payoutsQuery = query(
-      collection(db, payoutsPath),
-      where('userId', '==', uid),
-      orderBy('createdAt', 'desc'),
-      limit(25),
-    );
+    const payoutsQuery = isFounderAdmin
+      ? query(
+          collection(db, payoutsPath),
+          orderBy('createdAt', 'desc'),
+          limit(50),
+        )
+      : query(
+          collection(db, payoutsPath),
+          where('userId', '==', uid),
+          orderBy('createdAt', 'desc'),
+          limit(25),
+        );
     const unsubPayouts = onSnapshot(
       payoutsQuery,
       (snapshot) => {
@@ -665,12 +778,18 @@ function TerraPulseApp() {
     );
 
     const adsensePath = 'adsenseLedger';
-    const adsenseQuery = query(
-      collection(db, adsensePath),
-      where('userId', '==', uid),
-      orderBy('createdAt', 'desc'),
-      limit(25),
-    );
+    const adsenseQuery = isFounderAdmin
+      ? query(
+          collection(db, adsensePath),
+          orderBy('createdAt', 'desc'),
+          limit(50),
+        )
+      : query(
+          collection(db, adsensePath),
+          where('userId', '==', uid),
+          orderBy('createdAt', 'desc'),
+          limit(25),
+        );
     const unsubAdsense = onSnapshot(
       adsenseQuery,
       (snapshot) => {
@@ -702,13 +821,149 @@ function TerraPulseApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, bookingsPath),
     );
 
+    const sortDescByTime = <T extends { createdAt?: unknown; updatedAt?: unknown }>(
+      arr: T[],
+    ) =>
+      [...arr].sort((a, b) => {
+        const getMs = (v: unknown) => {
+          if (!v) return Date.now();
+          if (typeof v === 'object' && v !== null && 'toMillis' in v) {
+            return (v as { toMillis: () => number }).toMillis();
+          }
+          if (typeof v === 'object' && v !== null && 'seconds' in v) {
+            return (v as { seconds: number }).seconds * 1000;
+          }
+          return 0;
+        };
+        return getMs(b.updatedAt || b.createdAt) - getMs(a.updatedAt || a.createdAt);
+      });
+
+    const unsubProfiles = onSnapshot(
+      query(
+        collection(db, 'publicProfiles'),
+        where('visibility', '==', 'public'),
+        limit(60),
+      ),
+      (snapshot) => {
+        setPublicProfiles(
+          snapshot.docs.map((d) => d.data() as PublicProfile),
+        );
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'publicProfiles'),
+    );
+
+    const unsubStories = onSnapshot(
+      query(
+        collection(db, 'stories'),
+        where('visibility', '==', 'public'),
+        limit(40),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<StoryItem, 'id'>),
+        }));
+        setStories(sortDescByTime(list));
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'stories'),
+    );
+
+    const unsubPosts = onSnapshot(
+      query(
+        collection(db, 'socialPosts'),
+        where('visibility', '==', 'public'),
+        limit(40),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<SocialPost, 'id'>),
+        }));
+        setSocialPosts(sortDescByTime(list));
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'socialPosts'),
+    );
+
+    const unsubFriendships = onSnapshot(
+      query(
+        collection(db, 'friendships'),
+        where('users', 'array-contains', uid),
+        limit(60),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<Friendship, 'id'>),
+        }));
+        setFriendships(sortDescByTime(list));
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'friendships'),
+    );
+
+    const unsubPublicChannels = onSnapshot(
+      query(
+        collection(db, 'chatThreads'),
+        where('visibility', '==', 'public'),
+        limit(30),
+      ),
+      (snapshot) => {
+        setPublicChannels(
+          snapshot.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ChatThread, 'id'>),
+          })),
+        );
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'chatThreads(public)'),
+    );
+
+    const unsubPrivateThreads = onSnapshot(
+      query(
+        collection(db, 'chatThreads'),
+        where('memberIds', 'array-contains', uid),
+        limit(40),
+      ),
+      (snapshot) => {
+        setPrivateThreads(
+          snapshot.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ChatThread, 'id'>),
+          })),
+        );
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'chatThreads(member)'),
+    );
+
+    const unsubCalls = onSnapshot(
+      query(
+        collection(db, 'callSessions'),
+        where('participantIds', 'array-contains', uid),
+        limit(20),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<CallSession, 'id'>),
+        }));
+        setCallSessions(sortDescByTime(list));
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'callSessions'),
+    );
+
     return () => {
       unsubNotes();
       unsubPayouts();
       unsubAdsense();
       unsubBookings();
+      unsubProfiles();
+      unsubStories();
+      unsubPosts();
+      unsubFriendships();
+      unsubPublicChannels();
+      unsubPrivateThreads();
+      unsubCalls();
     };
-  }, [authReady, firebaseUser?.uid]);
+  }, [authReady, firebaseUser?.uid, firebaseUser?.email, firebaseUser?.emailVerified]);
 
   const effectiveXp = userProfile ? userProfile.xp : localState.xp;
   const effectiveRewardBalance = userProfile
@@ -732,15 +987,49 @@ function TerraPulseApp() {
     ? userProfile.preferredChain
     : localState.preferredChain;
 
-  const ownerAdsenseShareUsd = adsenseLedger.reduce(
+  const isFounderVerified = Boolean(
+    firebaseUser?.emailVerified &&
+      firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
+  );
+  const userScopedPayouts = firebaseUser
+    ? payoutRequests.filter((p) => p.userId === firebaseUser.uid)
+    : relayedUser
+      ? localPayoutRequests
+      : localPayoutRequests;
+
+  const grossOwnerAdsenseUsd = adsenseLedger.reduce(
     (acc, entry) => acc + entry.ownerShareUsd,
     0,
+  );
+  const claimedOwnerAdsenseUsd = userScopedPayouts
+    .filter((p) => p.source === 'AdSense 50/50 Creator Share')
+    .reduce((acc, p) => acc + p.amountUsd, 0);
+  const ownerAdsenseShareUsd = Math.max(
+    0,
+    Number((grossOwnerAdsenseUsd - claimedOwnerAdsenseUsd).toFixed(2)),
   );
   const communityAdsenseShareUsd = adsenseLedger.reduce(
     (acc, entry) => acc + entry.communityPoolUsd,
     0,
   );
-  const totalCommunityPoolUsd = 50.0 + communityAdsenseShareUsd + communityPoolTopUp;
+  const settledPoolPayoutsUsd = payoutRequests
+    .filter(
+      (p) =>
+        p.status === 'Settled' && p.source !== 'AdSense 50/50 Creator Share',
+    )
+    .reduce((acc, p) => acc + p.amountUsd, 0);
+  const totalCommunityPoolUsd = isFounderVerified
+    ? Math.max(
+        0,
+        Number(
+          (
+            communityAdsenseShareUsd +
+            communityPoolTopUp -
+            settledPoolPayoutsUsd
+          ).toFixed(2),
+        ),
+      )
+    : 0;
 
   const handleToggleAudio = () => {
     if (isAudioPlaying) {
@@ -952,60 +1241,42 @@ function TerraPulseApp() {
     setIsTrackPlaying(synthStarted);
   };
 
-  const handleCreditStreamingRoyalty = async (track: SoundtrackItem) => {
-    const royaltyUsd = 0.05;
-    const royaltyXp = 10;
-    const currentBal = Number(
+  const applyRewardDelta = async (params: {
+    deltaXp: number;
+    deltaBalanceUsd: number;
+    deltaEarnedUsd?: number;
+  }): Promise<{ nextXp: number; nextBalance: number; nextTotal: number }> => {
+    const curBalance = Number(
       (userProfile ? userProfile.rewardBalanceUsd : localState.rewardBalanceUsd) || 0,
     );
-    const currentEarned = Number(
+    const curEarned = Number(
       (userProfile ? userProfile.totalEarnedUsd : localState.totalEarnedUsd) || 0,
     );
-    const currentXp = Number(
+    const curXp = Number(
       (userProfile ? userProfile.xp : localState.xp) || 0,
     );
 
-    const nextXp = currentXp + royaltyXp;
-    const nextBalance = Number((currentBal + royaltyUsd).toFixed(2));
-    const nextTotal = Number((currentEarned + royaltyUsd).toFixed(2));
-
-    // Play discovery chime for payment confirmation
-    try {
-      fieldSoundEngine.playDiscoveryChime();
-    } catch {
-      // Audio context may require interaction
-    }
-
-    // Set prominent floating royalty celebration banner
-    setRecentRoyalty({
-      amount: royaltyUsd,
-      title: `${track.artist} — ${track.title}`,
-      newBalance: nextBalance,
-    });
-    if (royaltyTimerRef.current !== null) {
-      window.clearTimeout(royaltyTimerRef.current);
-    }
-    royaltyTimerRef.current = window.setTimeout(() => {
-      setRecentRoyalty(null);
-    }, 4500);
-
-    // Always update local state immediately so user sees the change right away on screen
-    setLocalState((prev) => ({
-      ...prev,
-      xp: nextXp,
-      rewardBalanceUsd: nextBalance,
-      totalEarnedUsd: nextTotal,
-    }));
+    const nextXp = Math.max(0, Math.round(curXp + params.deltaXp));
+    const nextBalance = Math.max(
+      0,
+      Number((curBalance + params.deltaBalanceUsd).toFixed(2)),
+    );
+    const nextTotal = Math.max(
+      0,
+      Number((curEarned + (params.deltaEarnedUsd ?? 0)).toFixed(2)),
+    );
 
     if (firebaseUser) {
-      if (userProfile) {
-        setUserProfile({
-          ...userProfile,
-          xp: nextXp,
-          rewardBalanceUsd: nextBalance,
-          totalEarnedUsd: nextTotal,
-        });
-      }
+      setUserProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              xp: nextXp,
+              rewardBalanceUsd: nextBalance,
+              totalEarnedUsd: nextTotal,
+            }
+          : prev,
+      );
       try {
         await updateDoc(doc(db, 'users', firebaseUser.uid), {
           xp: nextXp,
@@ -1020,7 +1291,55 @@ function TerraPulseApp() {
           `users/${firebaseUser.uid}`,
         );
       }
+    } else {
+      setLocalState((prev) => ({
+        ...prev,
+        xp: nextXp,
+        rewardBalanceUsd: nextBalance,
+        totalEarnedUsd: nextTotal,
+      }));
+      setUserProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              xp: nextXp,
+              rewardBalanceUsd: nextBalance,
+              totalEarnedUsd: nextTotal,
+            }
+          : prev,
+      );
     }
+
+    return { nextXp, nextBalance, nextTotal };
+  };
+
+  const handleCreditStreamingRoyalty = async (track: SoundtrackItem) => {
+    const royaltyUsd = 0.05;
+    const royaltyXp = 10;
+
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // Audio context may require interaction
+    }
+
+    const { nextBalance } = await applyRewardDelta({
+      deltaXp: royaltyXp,
+      deltaBalanceUsd: royaltyUsd,
+      deltaEarnedUsd: royaltyUsd,
+    });
+
+    setRecentRoyalty({
+      amount: royaltyUsd,
+      title: `${track.artist} — ${track.title}`,
+      newBalance: nextBalance,
+    });
+    if (royaltyTimerRef.current !== null) {
+      window.clearTimeout(royaltyTimerRef.current);
+    }
+    royaltyTimerRef.current = window.setTimeout(() => {
+      setRecentRoyalty(null);
+    }, 4500);
 
     showToast(
       `🎵 Royalty Paid: +$${royaltyUsd.toFixed(2)} USDC & +${royaltyXp} XP for "${track.title}"! Total: $${nextBalance.toFixed(2)} USDC`,
@@ -1076,12 +1395,11 @@ function TerraPulseApp() {
     setActiveHotspot(newScene.hotspots[0] || null);
     setActiveTab('scenes');
     setIsMp4UploaderOpen(false);
-    setLocalState((prev) => ({
-      ...prev,
-      xp: (prev.xp || 0) + 100,
-      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.5).toFixed(2)),
-      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.5).toFixed(2)),
-    }));
+    void applyRewardDelta({
+      deltaXp: 100,
+      deltaBalanceUsd: 0.5,
+      deltaEarnedUsd: 0.5,
+    });
     showToast(
       `Published MP4 feed "${newScene.title}" (+100 XP & +$0.50 USDC reward!)`,
     );
@@ -1100,26 +1418,11 @@ function TerraPulseApp() {
   };
 
   const handleTvWatchReward = (video: TvVideoItem) => {
-    setLocalState((prev) => ({
-      ...prev,
-      xp: (prev.xp || 0) + video.rewardXp,
-      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + video.rewardUsd).toFixed(2)),
-      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + video.rewardUsd).toFixed(2)),
-    }));
-    setUserProfile((prev) =>
-      prev
-        ? {
-            ...prev,
-            xp: (prev.xp || 0) + video.rewardXp,
-            rewardBalanceUsd: Number(
-              ((prev.rewardBalanceUsd || 0) + video.rewardUsd).toFixed(2),
-            ),
-            totalEarnedUsd: Number(
-              ((prev.totalEarnedUsd || 0) + video.rewardUsd).toFixed(2),
-            ),
-          }
-        : prev,
-    );
+    void applyRewardDelta({
+      deltaXp: video.rewardXp,
+      deltaBalanceUsd: video.rewardUsd,
+      deltaEarnedUsd: video.rewardUsd,
+    });
     try {
       fieldSoundEngine.playDiscoveryChime();
     } catch {
@@ -1149,44 +1452,24 @@ function TerraPulseApp() {
     } catch {
       // ignore
     }
-    setLocalState((prev) => ({
-      ...prev,
-      xp: (prev.xp || 0) + 10,
-      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.05).toFixed(2)),
-      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.05).toFixed(2)),
-    }));
-    setUserProfile((prev) =>
-      prev
-        ? {
-            ...prev,
-            xp: (prev.xp || 0) + 10,
-            rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.05).toFixed(2)),
-            totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.05).toFixed(2)),
-          }
-        : prev,
-    );
+    void applyRewardDelta({
+      deltaXp: 10,
+      deltaBalanceUsd: 0.05,
+      deltaEarnedUsd: 0.05,
+    });
     showToast(`Subscribed to ${channelName}: +$0.05 USDC & +10 XP!`);
   };
 
   const handleTvTipCreator = (video: TvVideoItem, amountUsd: number) => {
-    setLocalState((prev) => ({
-      ...prev,
-      rewardBalanceUsd: Math.max(
-        0,
-        Number(((prev.rewardBalanceUsd || 0) - amountUsd).toFixed(2)),
-      ),
-    }));
-    setUserProfile((prev) =>
-      prev
-        ? {
-            ...prev,
-            rewardBalanceUsd: Math.max(
-              0,
-              Number(((prev.rewardBalanceUsd || 0) - amountUsd).toFixed(2)),
-            ),
-          }
-        : prev,
-    );
+    if (effectiveRewardBalance < amountUsd) {
+      showToast(`Insufficient balance to tip $${amountUsd.toFixed(2)} USDC.`);
+      return;
+    }
+    void applyRewardDelta({
+      deltaXp: 0,
+      deltaBalanceUsd: -amountUsd,
+      deltaEarnedUsd: 0,
+    });
     try {
       fieldSoundEngine.playDiscoveryChime();
     } catch {
@@ -1335,12 +1618,42 @@ function TerraPulseApp() {
         );
       }
       setIsWalletModalOpen(false);
-    } catch (err) {
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code || '')
+          : '';
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request')) {
-        throw new Error('Google Sign-In window was closed. Please complete Google Sign-In or sign in with your own email below.');
+
+      if (
+        (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) &&
+        typeof window !== 'undefined' &&
+        window.self === window.top
+      ) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
       }
-      throw new Error('Google Sign-In could not open here. Please allow popups or sign in with your own email below.');
+      if (
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request' ||
+        msg.includes('popup-closed-by-user') ||
+        msg.includes('cancelled-popup-request')
+      ) {
+        throw new Error(
+          'Google Sign-In window was closed. Please try again or sign in with your own email below.',
+        );
+      }
+      if (
+        code === 'auth/unauthorized-domain' ||
+        msg.includes('unauthorized-domain')
+      ) {
+        throw new Error(
+          'This domain is waiting on Firebase Authorized Domains approval. Use your own email below or sign in on bezzlepulse.tech.',
+        );
+      }
+      throw new Error(
+        'Google Sign-In could not open here. Please allow popups or sign in with your own email below.',
+      );
     }
   };
 
@@ -1378,9 +1691,24 @@ function TerraPulseApp() {
   };
 
   const handleSignOut = async () => {
+    const wasFirebase = Boolean(firebaseUser);
+    if (firebaseUser) {
+      try {
+        await updateDoc(doc(db, 'publicProfiles', firebaseUser.uid), {
+          isOnline: false,
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // non-blocking
+      }
+    }
     setRelayedUser(null);
     setUserProfile(null);
     localStorage.removeItem('bezzlepulse_relayed_user');
+    if (wasFirebase) {
+      setLocalState(DEFAULT_LOCAL_STATE);
+      setLocalPayoutRequests([]);
+    }
     setActiveTab((prev) => (prev === 'creator' ? 'scenes' : prev));
     try {
       await signOut(auth);
@@ -1436,7 +1764,12 @@ function TerraPulseApp() {
     if (wallet) {
       setWallet({ ...wallet, networkName: network });
     }
-    if (firebaseUser && userProfile) {
+    setLocalState((prev) => ({ ...prev, preferredChain: network }));
+    if (
+      firebaseUser &&
+      userProfile &&
+      FIRESTORE_ALLOWED_CHAINS.has(network)
+    ) {
       const userPath = `users/${firebaseUser.uid}`;
       setUserProfile({ ...userProfile, preferredChain: network });
       try {
@@ -1447,8 +1780,6 @@ function TerraPulseApp() {
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, userPath);
       }
-    } else {
-      setLocalState((prev) => ({ ...prev, preferredChain: network }));
     }
   };
 
@@ -1498,6 +1829,17 @@ function TerraPulseApp() {
   }) => {
     if (params.network === 'Keep in Balance') {
       showToast(`Balance kept! $${params.amountUsd.toFixed(2)} retained in your BezzlePulse balance.`);
+      return;
+    }
+
+    const availableForSource =
+      params.source === 'AdSense 50/50 Creator Share'
+        ? ownerAdsenseShareUsd
+        : effectiveRewardBalance;
+    if (params.amountUsd > availableForSource + 0.001) {
+      showToast(
+        `Requested amount exceeds available ${params.source} balance ($${availableForSource.toFixed(2)}).`,
+      );
       return;
     }
 
@@ -1571,7 +1913,7 @@ function TerraPulseApp() {
       } else {
         const newPayout: PayoutRequest = {
           id: 'local-payout-' + Date.now(),
-          userId: 'local-explorer',
+          userId: relayedUser?.uid || 'local-explorer',
           walletAddress: params.walletAddress,
           network: params.network,
           amountUsd: params.amountUsd,
@@ -1599,6 +1941,10 @@ function TerraPulseApp() {
   };
 
   const handleSettlePayout = async (payoutId: string) => {
+    if (!isFounderVerified) {
+      showToast('Only the verified founder can mark payouts disbursed.');
+      return;
+    }
     const txHash = generateSimulatedTxHash();
     if (firebaseUser) {
       const payoutPath = `payoutRequests/${payoutId}`;
@@ -1612,15 +1958,6 @@ function TerraPulseApp() {
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, payoutPath);
       }
-    } else {
-      setLocalPayoutRequests((prev) =>
-        prev.map((p) =>
-          p.id === payoutId
-            ? { ...p, status: 'Settled' as const, txHash, updatedAt: new Date().toISOString() }
-            : p,
-        ),
-      );
-      showToast(`Payout receipt settled: ${formatShortAddress(txHash)}`);
     }
   };
 
@@ -1677,23 +2014,6 @@ function TerraPulseApp() {
         communityPoolUsd,
         sceneId: params.sceneId,
         createdAt: serverTimestamp(),
-      });
-
-      const nextBalance = Number(
-        (userProfile.rewardBalanceUsd + communityPoolUsd).toFixed(2),
-      );
-      const nextTotal = Number(
-        (userProfile.totalEarnedUsd + communityPoolUsd).toFixed(2),
-      );
-      setUserProfile({
-        ...userProfile,
-        rewardBalanceUsd: nextBalance,
-        totalEarnedUsd: nextTotal,
-      });
-      await updateDoc(doc(db, 'users', firebaseUser.uid), {
-        rewardBalanceUsd: nextBalance,
-        totalEarnedUsd: nextTotal,
-        updatedAt: serverTimestamp(),
       });
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, ledgerPath);
@@ -1785,23 +2105,89 @@ function TerraPulseApp() {
   };
 
   const activeUser = firebaseUser || relayedUser;
-  const isFounderVerified = Boolean(
-    firebaseUser?.emailVerified &&
-      firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
-  );
   const activeBookings = activeUser
     ? firestoreBookings.length > 0
       ? firestoreBookings
       : localBookings
     : localBookings;
-  const activePayouts = activeUser
-    ? payoutRequests.length > 0
-      ? payoutRequests
-      : localPayoutRequests
-    : localPayoutRequests;
+  const activePayouts = firebaseUser ? userScopedPayouts : localPayoutRequests;
   const pairedShuttle =
     TOURIST_SHUTTLES.find((s) => s.pairedSceneId === activeScene.id) ||
     TOURIST_SHUTTLES[0];
+
+  const mergedChatThreads: ChatThread[] = (() => {
+    const map = new Map<string, ChatThread>();
+    for (const ch of publicChannels) map.set(ch.id, ch);
+    for (const priv of privateThreads) map.set(priv.id, priv);
+    return Array.from(map.values()).sort((a, b) => {
+      const getMs = (v: unknown) => {
+        if (!v) return 0;
+        if (typeof v === 'object' && v !== null && 'toMillis' in v) {
+          return (v as { toMillis: () => number }).toMillis();
+        }
+        if (typeof v === 'object' && v !== null && 'seconds' in v) {
+          return (v as { seconds: number }).seconds * 1000;
+        }
+        return 0;
+      };
+      return getMs(b.updatedAt || b.createdAt) - getMs(a.updatedAt || a.createdAt);
+    });
+  })();
+
+  const myPublicProfile =
+    publicProfiles.find((p) => p.uid === firebaseUser?.uid) || null;
+
+  const incomingCallSession =
+    firebaseUser
+      ? callSessions.find(
+          (c) =>
+            c.status === 'ringing' &&
+            c.calleeId === firebaseUser.uid &&
+            activeCallSession?.id !== c.id,
+        ) || null
+      : null;
+
+  const handleStartCall = (target: OutgoingCallTarget) => {
+    if (!firebaseUser) {
+      showToast('Sign in with Google first to make live voice and video calls.');
+      setIsWalletModalOpen(true);
+      return;
+    }
+    setActiveCallSession(null);
+    setOutgoingCallTarget(target);
+  };
+
+  const handleAcceptIncomingCall = (call: CallSession) => {
+    setOutgoingCallTarget(null);
+    setActiveCallSession(call);
+  };
+
+  const handleDeclineIncomingCall = async (call: CallSession) => {
+    try {
+      await updateDoc(doc(db, 'callSessions', call.id), {
+        status: 'declined',
+        answerSdp: '',
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCloseCallOverlay = async (callId?: string) => {
+    if (callId) {
+      try {
+        await updateDoc(doc(db, 'callSessions', callId), {
+          status: 'ended',
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // ignore if already ended/declined
+      }
+    }
+    setOutgoingCallTarget(null);
+    setActiveCallSession(null);
+  };
 
   return (
     <div className="relative isolate min-h-screen flex flex-col bg-[#FAF7F0] text-[#0B2523]">
@@ -1836,10 +2222,12 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: 'Feeds' },
+            { id: 'shorts', label: 'TikTok' },
             { id: 'tv', label: 'TV' },
+            { id: 'social', label: 'Social' },
+            { id: 'soundtrack', label: 'Sound' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
-            { id: 'soundtrack', label: 'Sound' },
             { id: 'payouts', label: 'Payouts' },
             ...(isFounderVerified ? [{ id: 'creator' as const, label: 'Creator' }] : []),
           ] as const
@@ -1942,7 +2330,11 @@ function TerraPulseApp() {
                     </button>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2F2EF] font-mono-num">
-                      <span>${totalCommunityPoolUsd.toFixed(2)} Pool Active</span>
+                      <span>
+                        {activeUser
+                          ? `$${effectiveRewardBalance.toFixed(2)} USDC Balance`
+                          : 'Start Fresh · $0.00 Balance'}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <span>50/50 AdSense Split</span>
                     </div>
@@ -2049,6 +2441,70 @@ function TerraPulseApp() {
                 >
                   All {tracks.length} Songs →
                 </button>
+              </div>
+            </section>
+
+            {/* TikTok Reels & For You Recommendation Strip */}
+            <section
+              aria-label="BezzlePulse TikTok Reels & FYP"
+              className="bg-gradient-to-br from-[#12060A] via-[#1F0A12] to-[#2B0E1B] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(235,16,84,0.35)] space-y-5 border border-rose-950/50"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">
+                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                    TikTok Reels &amp; Shorts · For You Recommendation Engine
+                  </p>
+                  <h2 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-white">
+                    Vertical Reels, Viral Street Dance &amp; Riddims
+                  </h2>
+                  <p className="text-xs sm:text-sm text-rose-100/80">
+                    Smart recommendation algorithm tailored to your music and dance tastes. Swipe up, double-tap to heart, and stream original Jamaican sounds.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('shorts')}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-md"
+                >
+                  Open TikTok FYP →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {TIKTOK_SHORTS_CATALOG.slice(0, 6).map((short) => (
+                  <button
+                    key={short.id}
+                    type="button"
+                    onClick={() => setActiveTab('shorts')}
+                    className="group text-left rounded-2xl overflow-hidden bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer flex flex-col"
+                  >
+                    <div className="relative aspect-[9/16] bg-black overflow-hidden">
+                      <img
+                        src={short.posterUrl}
+                        alt={short.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                      <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/60 text-[#FDE68A] backdrop-blur-xs">
+                        {short.viewsLabel}
+                      </span>
+                      <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white line-clamp-1">
+                        @{short.authorHandle}
+                      </span>
+                    </div>
+                    <div className="p-2 space-y-0.5 bg-[#1F0A12]/90 flex-1">
+                      <p className="text-[11px] font-semibold text-white line-clamp-2 leading-tight">
+                        {short.title}
+                      </p>
+                      <p className="text-[10px] text-rose-300 truncate">
+                        ♫ {short.soundTrackTitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
               </div>
             </section>
 
@@ -2211,12 +2667,115 @@ function TerraPulseApp() {
               </div>
             </section>
 
+            {/* Social, Messaging & Live Calling Launch Strip */}
+            <section className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-medium text-[#0F766E]">
+                  BezzlePulse Social · Stories, DMs, Channels & Live Calls
+                </p>
+                <p className="text-sm font-semibold text-[#0B2523]">
+                  Post photos & 24h stories, join community channels, add friends, and start voice or video calls.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSocialInitialSubTab('chats');
+                    setActiveTab('social');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B2523] text-white hover:bg-[#0F766E] transition-colors cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  Open Social &amp; Chats
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSocialInitialSubTab('friends');
+                    setActiveTab('social');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] hover:border-[#0F766E] transition-colors cursor-pointer"
+                >
+                  <Users className="w-3.5 h-3.5 text-[#0F766E]" />
+                  Friends
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSocialInitialSubTab('friends');
+                    setActiveTab('social');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] hover:border-[#0F766E] transition-colors cursor-pointer"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#D97706]" />
+                  <Video className="w-3.5 h-3.5 text-[#0F766E]" />
+                  Calls
+                </button>
+              </div>
+            </section>
+
             <AdSenseSlot
               publisherId={effectivePublisherId}
               slotId={effectiveSlotId}
               onConfigureClick={() => setActiveTab('adsense')}
             />
           </>
+        )}
+
+        {activeTab === 'shorts' && (
+          <TikTokFeedHub
+            rewardBalanceUsd={effectiveRewardBalance}
+            userDisplayName={
+              userProfile?.displayName ||
+              activeUser?.displayName ||
+              activeUser?.email?.split('@')[0] ||
+              'Explorer'
+            }
+            isFirebaseSignedIn={Boolean(firebaseUser)}
+            onWatchReward={(usd, xp, title) => {
+              handleTvWatchReward({
+                id: `tt-${Date.now()}`,
+                title,
+                rewardUsd: usd,
+                rewardXp: xp,
+              } as any);
+            }}
+            onOpenSoundtrack={(trackId) => {
+              if (trackId) {
+                const found = tracks.find((t) => t.id === trackId);
+                if (found) {
+                  void handleToggleTrack(found);
+                }
+              }
+              setActiveTab('soundtrack');
+            }}
+            onOpenConnect={() => setIsWalletModalOpen(true)}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'social' && (
+          <SocialConnectHub
+            isFirebaseSignedIn={Boolean(firebaseUser)}
+            currentUserId={firebaseUser?.uid || null}
+            currentUserName={
+              userProfile?.displayName ||
+              firebaseUser?.displayName ||
+              firebaseUser?.email?.split('@')[0] ||
+              'Member'
+            }
+            myProfile={myPublicProfile}
+            publicProfiles={publicProfiles}
+            stories={stories}
+            socialPosts={socialPosts}
+            friendships={friendships}
+            chatThreads={mergedChatThreads}
+            initialSubTab={socialInitialSubTab}
+            onOpenConnect={() => setIsWalletModalOpen(true)}
+            onStartCall={handleStartCall}
+            onToast={showToast}
+          />
         )}
 
         {activeTab === 'tv' && (
@@ -2244,6 +2803,7 @@ function TerraPulseApp() {
               }, 120);
             }}
             onGoToPayouts={() => setActiveTab('payouts')}
+            onOpenTikTokShorts={() => setActiveTab('shorts')}
             onToast={showToast}
           />
         )}
@@ -2301,13 +2861,24 @@ function TerraPulseApp() {
               bookings={activeBookings}
               ownerAdsenseShareUsd={ownerAdsenseShareUsd}
               communityPoolUsd={totalCommunityPoolUsd}
-              payoutRequests={activePayouts}
+              payoutRequests={payoutRequests}
               onPostAnnouncement={(msg) => void handlePostNote(msg, 'Sound System')}
               onOpenConnect={() => setIsWalletModalOpen(true)}
               onSettlePayout={handleSettlePayout}
               onTopUpCommunityPool={(amt) => {
-                setCommunityPoolTopUp((prev) => prev + amt);
-                showToast(`Added +$${amt.toFixed(2)} to verified Community Reward Pool!`);
+                setCommunityPoolTopUp((prev) => {
+                  const next = Number((prev + amt).toFixed(2));
+                  try {
+                    localStorage.setItem(
+                      'bezzlepulse_founder_pool_topup_v1',
+                      String(next),
+                    );
+                  } catch {
+                    // ignore
+                  }
+                  return next;
+                });
+                showToast(`Added +$${amt.toFixed(2)} to your recorded Community Pool.`);
               }}
               onDeleteTrack={handleDeleteTrack}
               onPublishVideoFeed={handlePublishVideoFeed}
@@ -2377,6 +2948,7 @@ function TerraPulseApp() {
                 communityPoolUsd={totalCommunityPoolUsd}
                 payoutRequests={activePayouts}
                 preferredChain={effectiveChain}
+                isFounderVerified={isFounderVerified}
                 onChangeChain={handleChangeChain}
                 onOpenConnect={() => setIsWalletModalOpen(true)}
                 onSubmitPayout={handleSubmitPayout}
@@ -2475,6 +3047,30 @@ function TerraPulseApp() {
             </p>
           </div>
         </div>
+      )}
+
+      {firebaseUser && (
+        <CallOverlay
+          currentUserId={firebaseUser.uid}
+          currentUserName={
+            myPublicProfile?.displayName ||
+            userProfile?.displayName ||
+            firebaseUser.displayName ||
+            'Member'
+          }
+          outgoingTarget={outgoingCallTarget}
+          activeCall={activeCallSession}
+          incomingCall={incomingCallSession}
+          onCallCreated={(created) => {
+            setCallSessions((prev) =>
+              prev.some((c) => c.id === created.id) ? prev : [created, ...prev],
+            );
+          }}
+          onAcceptIncoming={handleAcceptIncomingCall}
+          onDeclineIncoming={handleDeclineIncomingCall}
+          onCloseOverlay={handleCloseCallOverlay}
+          onToast={showToast}
+        />
       )}
 
       {toastText && (

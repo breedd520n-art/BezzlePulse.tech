@@ -41,6 +41,7 @@ interface BezzleTvHubProps {
   onTipCreator: (video: TvVideoItem, amountUsd: number) => void;
   onOpenUploader: () => void;
   onGoToPayouts: () => void;
+  onOpenTikTokShorts?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -180,6 +181,7 @@ export function BezzleTvHub({
   onTipCreator,
   onOpenUploader,
   onGoToPayouts,
+  onOpenTikTokShorts,
   onToast,
 }: BezzleTvHubProps) {
   const [category, setCategory] = useState<TvCategory>(initialCategory);
@@ -1101,16 +1103,27 @@ export function BezzleTvHub({
               <section aria-label="Shorts" className="space-y-3">
                 <div className="flex items-center justify-between px-1">
                   <h2 className="font-display text-base font-bold text-[#0B2523] flex items-center gap-1.5">
-                    <Flame className="w-4 h-4 text-[#D97706]" />
-                    Shorts
+                    <Flame className="w-4 h-4 text-rose-500" />
+                    TikTok Reels &amp; Shorts
                   </h2>
-                  <button
-                    type="button"
-                    onClick={() => handleSelectCategory('shorts')}
-                    className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
-                  >
-                    See all Shorts →
-                  </button>
+                  <div className="flex items-center gap-3">
+                    {onOpenTikTokShorts && (
+                      <button
+                        type="button"
+                        onClick={onOpenTikTokShorts}
+                        className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+                      >
+                        Open TikTok FYP →
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCategory('shorts')}
+                      className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+                    >
+                      See all Shorts →
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex gap-3 overflow-x-auto pb-2">

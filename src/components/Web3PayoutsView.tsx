@@ -25,6 +25,7 @@ interface Web3PayoutsViewProps {
   communityPoolUsd?: number;
   payoutRequests: PayoutRequest[];
   preferredChain: Web3Network;
+  isFounderVerified?: boolean;
   onChangeChain: (network: Web3Network) => void;
   onOpenConnect: () => void;
   onSubmitPayout: (params: {
@@ -68,9 +69,10 @@ export function Web3PayoutsView({
   rewardBalanceUsd,
   totalEarnedUsd,
   ownerAdsenseShareUsd,
-  communityPoolUsd = 50.0,
+  communityPoolUsd = 0,
   payoutRequests,
   preferredChain,
+  isFounderVerified = false,
   onChangeChain,
   onOpenConnect,
   onSubmitPayout,
@@ -85,6 +87,9 @@ export function Web3PayoutsView({
     null,
   );
 
+  const queuedClaimsUsd = payoutRequests
+    .filter((p) => p.status !== 'Settled')
+    .reduce((sum, p) => sum + p.amountUsd, 0);
   const destinationAddress = wallet?.address || manualAddress.trim();
   const maxAvailable =
     source === 'AdSense 50/50 Creator Share'
@@ -226,14 +231,18 @@ export function Web3PayoutsView({
 
         <div className="mt-6 pt-6 border-t border-[#EFE9DC] grid grid-cols-2 sm:grid-cols-4 gap-6">
           <div>
-            <p className="text-xs text-[#526562]">Live Verified Reward Pool</p>
+            <p className="text-xs text-[#526562]">
+              {isFounderVerified ? 'Founder Community Pool' : 'Pending Queued Claims'}
+            </p>
             <p className="font-mono-num text-2xl font-bold text-[#0F766E] mt-1 flex items-center gap-1.5">
-              ${communityPoolUsd.toFixed(2)}
+              ${(isFounderVerified ? communityPoolUsd : queuedClaimsUsd).toFixed(2)}
               <span className="text-[10px] font-sans font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
-                Active
+                {isFounderVerified ? 'Founder' : 'Verified'}
               </span>
             </p>
-            <p className="text-[10px] text-[#526562] mt-0.5">50/50 AdSense Seed</p>
+            <p className="text-[10px] text-[#526562] mt-0.5">
+              {isFounderVerified ? '50/50 AdSense & top-ups' : 'In manual review queue'}
+            </p>
           </div>
           <div>
             <p className="text-xs text-[#526562]">Your Explorer Balance</p>
@@ -645,22 +654,28 @@ export function Web3PayoutsView({
                       </td>
                       <td className="py-3 text-right">
                         {req.status !== 'Settled' ? (
-                          <button
-                            type="button"
-                            onClick={() => handleSettle(req.id)}
-                            disabled={settlingId === req.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[#FAF7F0] hover:bg-[#0B2523] hover:text-white rounded-md border border-[#E3DAC9] transition-colors cursor-pointer"
-                          >
-                            <RefreshCw
-                              className={`w-3 h-3 ${
-                                settlingId === req.id ? 'animate-spin' : ''
-                              }`}
-                            />
-                            Settle Tx
-                          </button>
+                          isFounderVerified ? (
+                            <button
+                              type="button"
+                              onClick={() => handleSettle(req.id)}
+                              disabled={settlingId === req.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[#FAF7F0] hover:bg-[#0B2523] hover:text-white rounded-md border border-[#E3DAC9] transition-colors cursor-pointer"
+                            >
+                              <RefreshCw
+                                className={`w-3 h-3 ${
+                                  settlingId === req.id ? 'animate-spin' : ''
+                                }`}
+                              />
+                              Mark Disbursed
+                            </button>
+                          ) : (
+                            <span className="text-xs text-[#D97706] font-medium">
+                              Under Review
+                            </span>
+                          )
                         ) : (
                           <span className="inline-flex items-center gap-1 font-mono-num text-xs text-[#526562]">
-                            {formatShortAddress(req.txHash)}
+                            {req.txHash ? formatShortAddress(req.txHash) : 'Disbursed'}
                             <ArrowUpRight className="w-3 h-3" />
                           </span>
                         )}

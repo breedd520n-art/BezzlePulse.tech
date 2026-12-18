@@ -156,13 +156,13 @@ export function WalletModal({
         <div className="p-4 bg-[#FAF7F0] border border-[#EFE9DC] rounded-xl space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs text-[#526562]">Diaspora Gmail Account</p>
+              <p className="text-xs text-[#526562]">Google Account (Firebase)</p>
               <p className="text-sm font-semibold text-[#0B2523] mt-0.5 truncate">
                 {isSignedIn
                   ? userEmail === 'uglyhead777@gmail.com'
-                    ? 'Joel Oakley (Founder & Admin)'
+                    ? 'Joel Oakley (Verified Founder)'
                     : userName || userEmail || 'Verified Account'
-                  : 'Not signed in'}
+                  : 'Sign in with your Google account'}
               </p>
               {isSignedIn && userEmail && (
                 <p className="text-xs text-[#526562] truncate">{userEmail}</p>
@@ -190,7 +190,7 @@ export function WalletModal({
                 type="button"
                 disabled={authBusy}
                 onClick={handleSignInClick}
-                className="px-3.5 py-2 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] disabled:opacity-60 transition-colors shrink-0 cursor-pointer shadow-xs"
+                className="px-4 py-2.5 text-xs font-semibold bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] disabled:opacity-60 transition-colors shrink-0 cursor-pointer shadow-xs"
               >
                 {authBusy ? 'Connecting...' : 'Sign In with Google'}
               </button>

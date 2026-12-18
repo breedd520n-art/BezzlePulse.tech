@@ -1,6 +1,8 @@
 export type NavTab =
   | 'scenes'
+  | 'shorts'
   | 'tv'
+  | 'social'
   | 'shuttles'
   | 'quests'
   | 'soundtrack'
@@ -251,3 +253,154 @@ export interface WalletConnection {
   isDemoWallet: boolean;
   signature?: string;
 }
+
+export interface PublicProfile {
+  uid: string;
+  displayName: string;
+  handle: string;
+  bio: string;
+  parishOrCity: string;
+  avatarUrl: string;
+  statusNote: string;
+  visibility: 'public';
+  isOnline: boolean;
+  updatedAt?: unknown;
+}
+
+export type StoryBackdropTone = 'sunset' | 'emerald' | 'gold' | 'midnight' | 'coral';
+
+export interface StoryItem {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorAvatarUrl: string;
+  caption: string;
+  mediaUrl: string;
+  backdropTone: StoryBackdropTone;
+  visibility: 'public';
+  viewsCount: number;
+  createdAt?: unknown;
+}
+
+export interface SocialPost {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorAvatarUrl: string;
+  caption: string;
+  mediaUrl: string;
+  mediaType: 'text' | 'photo' | 'video';
+  locationLabel: string;
+  visibility: 'public';
+  likesCount: number;
+  commentsCount: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface SocialComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  text: string;
+  createdAt?: unknown;
+}
+
+export interface Friendship {
+  id: string;
+  users: string[];
+  requesterId: string;
+  recipientId: string;
+  requesterName: string;
+  recipientName: string;
+  status: 'pending' | 'accepted' | 'declined';
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ChatThread {
+  id: string;
+  kind: 'dm' | 'group' | 'channel';
+  title: string;
+  description: string;
+  visibility: 'private' | 'public';
+  createdBy: string;
+  memberIds: string[];
+  lastMessageText: string;
+  lastSenderName: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface ChatMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  mediaUrl: string;
+  replyToText: string;
+  createdAt?: unknown;
+}
+
+export interface CallSession {
+  id: string;
+  callerId: string;
+  callerName: string;
+  calleeId: string;
+  calleeName: string;
+  participantIds: string[];
+  mode: 'audio' | 'video';
+  status: 'ringing' | 'active' | 'ended' | 'declined';
+  offerSdp: string;
+  answerSdp: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type TikTokRecommendationMode =
+  | 'foryou'
+  | 'trending'
+  | 'sounds'
+  | 'following'
+  | 'dancehall';
+
+export interface TikTokShortItem {
+  id: string;
+  title: string;
+  authorName: string;
+  authorHandle: string;
+  authorAvatarUrl: string;
+  verified: boolean;
+  videoUrl?: string;
+  youtubeId?: string;
+  posterUrl: string;
+  caption: string;
+  hashtags: string[];
+  soundTrackTitle: string;
+  soundTrackArtist: string;
+  soundTrackId?: string;
+  likesCount: number;
+  commentsCount: number;
+  sharesCount: number;
+  viewsCount: number;
+  viewsLabel: string;
+  recommendationReason: string;
+  pairedCategory: 'dancehall' | 'comedy' | 'street' | 'island_vibe' | 'sound_system';
+  rewardUsd: number;
+  rewardXp: number;
+  isUserUpload?: boolean;
+}
+
+export interface TikTokShortComment {
+  id: string;
+  shortId: string;
+  authorName: string;
+  authorAvatarUrl?: string;
+  text: string;
+  likesCount: number;
+  createdAt: string;
+}
+
+

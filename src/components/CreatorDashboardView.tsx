@@ -58,7 +58,7 @@ export function CreatorDashboardView({
   tracks,
   bookings,
   ownerAdsenseShareUsd,
-  communityPoolUsd = 50.0,
+  communityPoolUsd = 0,
   payoutRequests = [],
   onPostAnnouncement,
   onOpenConnect,
@@ -567,7 +567,7 @@ export function CreatorDashboardView({
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
             <p className="text-xs font-medium text-emerald-900">Live Community Pool Balance</p>
             <p className="text-2xl font-bold font-mono text-emerald-800 mt-1">
-              ${(communityPoolUsd || 50.0).toFixed(2)} USD
+              ${communityPoolUsd.toFixed(2)} USD
             </p>
             <p className="text-[11px] text-emerald-700 mt-1">Available for visitor crypto, fiat & top-ups</p>
           </div>

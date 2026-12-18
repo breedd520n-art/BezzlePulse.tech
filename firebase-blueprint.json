@@ -5,347 +5,313 @@
       "description": "Explorer profile, Web3 wallet link, discovery progress, and AdSense 50/50 publisher configuration.",
       "type": "object",
       "properties": {
-        "uid": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "displayName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 60
-        },
-        "walletAddress": {
-          "type": "string",
-          "maxLength": 42,
-          "pattern": "^(|0x[a-fA-F0-9]{40})$"
-        },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "walletAddress": { "type": "string", "maxLength": 120 },
         "preferredChain": {
           "type": "string",
-          "enum": ["Base", "Polygon", "Ethereum", "Arbitrum"]
+          "enum": ["Base", "Polygon", "Ethereum", "Arbitrum", "BEP-20 (BNB Chain)", "TRC-20 (USDT)", "Solana", "Bitcoin (Lightning)", "Stripe / Credit Card", "PayPal", "CashApp", "Venmo", "Wise", "Zelle", "Direct Bank", "Keep in Balance"]
         },
-        "xp": {
-          "type": "number"
-        },
-        "rewardBalanceUsd": {
-          "type": "number"
-        },
-        "totalEarnedUsd": {
-          "type": "number"
-        },
-        "discoveredMomentIds": {
-          "type": "array"
-        },
-        "adsensePublisherId": {
-          "type": "string",
-          "maxLength": 40,
-          "pattern": "^(|ca-pub-[0-9]{10,20})$"
-        },
-        "adsenseSlotId": {
-          "type": "string",
-          "maxLength": 30,
-          "pattern": "^[a-zA-Z0-9_\\-]*$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "xp": { "type": "number" },
+        "rewardBalanceUsd": { "type": "number" },
+        "totalEarnedUsd": { "type": "number" },
+        "discoveredMomentIds": { "type": "array" },
+        "adsensePublisherId": { "type": "string", "maxLength": 40, "pattern": "^(|ca-pub-[0-9]{10,20})$" },
+        "adsenseSlotId": { "type": "string", "maxLength": 30, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
-        "uid",
-        "displayName",
-        "walletAddress",
-        "preferredChain",
-        "xp",
-        "rewardBalanceUsd",
-        "totalEarnedUsd",
-        "discoveredMomentIds",
-        "adsensePublisherId",
-        "adsenseSlotId",
-        "createdAt",
-        "updatedAt"
+        "uid", "displayName", "walletAddress", "preferredChain",
+        "xp", "rewardBalanceUsd", "totalEarnedUsd", "discoveredMomentIds",
+        "adsensePublisherId", "adsenseSlotId", "createdAt", "updatedAt"
       ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly discoverable BezzlePulse social profile (zero PII: no email, wallet, or balances).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-zA-Z0-9_.\\-]+$" },
+        "bio": { "type": "string", "maxLength": 160 },
+        "parishOrCity": { "type": "string", "maxLength": 60 },
+        "avatarUrl": { "type": "string", "maxLength": 60000 },
+        "statusNote": { "type": "string", "maxLength": 80 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "isOnline": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "bio", "parishOrCity", "avatarUrl", "statusNote", "visibility", "isOnline", "updatedAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour social story update shared across the BezzlePulse community.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 60000 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mediaUrl": { "type": "string", "maxLength": 120000 },
+        "backdropTone": { "type": "string", "enum": ["sunset", "emerald", "gold", "midnight", "coral"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "viewsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorAvatarUrl", "caption", "mediaUrl", "backdropTone", "visibility", "viewsCount", "createdAt"]
+    },
+    "SocialPost": {
+      "title": "SocialPost",
+      "description": "Community social post with photo/video/text, likes, and threaded comments.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 60000 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaUrl": { "type": "string", "maxLength": 120000 },
+        "mediaType": { "type": "string", "enum": ["text", "photo", "video"] },
+        "locationLabel": { "type": "string", "maxLength": 80 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorAvatarUrl", "caption", "mediaUrl", "mediaType", "locationLabel", "visibility", "likesCount", "commentsCount", "createdAt", "updatedAt"]
+    },
+    "SocialComment": {
+      "title": "SocialComment",
+      "description": "Comment on a community social post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "text", "createdAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Bidirectional friend request and accepted contact link.",
+      "type": "object",
+      "properties": {
+        "users": { "type": "array" },
+        "requesterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "recipientName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["users", "requesterId", "recipientId", "requesterName", "recipientName", "status", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "1-on-1 DM, private group, or public broadcast channel.",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["dm", "group", "channel"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "visibility": { "type": "string", "enum": ["private", "public"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberIds": { "type": "array" },
+        "lastMessageText": { "type": "string", "maxLength": 200 },
+        "lastSenderName": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "title", "description", "visibility", "createdBy", "memberIds", "lastMessageText", "lastSenderName", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a DM, group, or broadcast channel.",
+      "type": "object",
+      "properties": {
+        "threadId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaUrl": { "type": "string", "maxLength": 120000 },
+        "replyToText": { "type": "string", "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["threadId", "senderId", "senderName", "text", "mediaUrl", "replyToText", "createdAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC voice and video call signaling session between two users.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "calleeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "calleeName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "participantIds": { "type": "array" },
+        "mode": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined"] },
+        "offerSdp": { "type": "string", "maxLength": 16000 },
+        "answerSdp": { "type": "string", "maxLength": 16000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "callerName", "calleeId", "calleeName", "participantIds", "mode", "status", "offerSdp", "answerSdp", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate exchanged inside a CallSession.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidate": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "candidate", "createdAt"]
     },
     "FieldNote": {
       "title": "FieldNote",
       "description": "Community live scene observation posted by an authenticated explorer.",
       "type": "object",
       "properties": {
-        "sceneId": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 64,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "authorId": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "authorName": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 50
-        },
-        "authorHandle": {
-          "type": "string",
-          "maxLength": 42
-        },
-        "message": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 280
-        },
-        "moodTag": {
-          "type": "string",
-          "enum": ["Sunset Beach", "Sound System", "Island Villa", "Poolside", "Afterparty"]
-        },
-        "visibility": {
-          "type": "string",
-          "enum": ["public"]
-        },
-        "likesCount": {
-          "type": "number"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "sceneId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "authorHandle": { "type": "string", "maxLength": 42 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "moodTag": { "type": "string", "enum": ["Sunset Beach", "Sound System", "Island Villa", "Poolside", "Afterparty"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "sceneId",
-        "authorId",
-        "authorName",
-        "authorHandle",
-        "message",
-        "moodTag",
-        "visibility",
-        "likesCount",
-        "createdAt"
-      ]
+      "required": ["sceneId", "authorId", "authorName", "authorHandle", "message", "moodTag", "visibility", "likesCount", "createdAt"]
     },
     "PayoutRequest": {
       "title": "PayoutRequest",
       "description": "Web3 payout claim for explorer scene rewards or AdSense 50/50 revenue split.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "walletAddress": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120
-        },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "walletAddress": { "type": "string", "minLength": 1, "maxLength": 120 },
         "network": {
           "type": "string",
           "enum": ["Base", "Polygon", "Ethereum", "Arbitrum", "BEP-20 (BNB Chain)", "TRC-20 (USDT)", "Solana", "Bitcoin (Lightning)", "Stripe / Credit Card", "PayPal", "CashApp", "Venmo", "Wise", "Zelle", "Direct Bank", "Keep in Balance"]
         },
-        "amountUsd": {
-          "type": "number"
-        },
+        "amountUsd": { "type": "number" },
         "source": {
           "type": "string",
-          "enum": [
-            "Explorer Rewards",
-            "AdSense 50/50 Creator Share",
-            "AdSense 50/50 Community Pool",
-            "Sound System Streaming Royalties (+$0.05 USDC)"
-          ]
+          "enum": ["Explorer Rewards", "AdSense 50/50 Creator Share", "AdSense 50/50 Community Pool", "Sound System Streaming Royalties (+$0.05 USDC)"]
         },
-        "status": {
-          "type": "string",
-          "enum": ["Queued", "Processing", "Settled"]
-        },
-        "txHash": {
-          "type": "string",
-          "maxLength": 66,
-          "pattern": "^(|0x[a-fA-F0-9]{64})$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "status": { "type": "string", "enum": ["Queued", "Processing", "Settled"] },
+        "txHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "userId",
-        "walletAddress",
-        "network",
-        "amountUsd",
-        "source",
-        "status",
-        "txHash",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["userId", "walletAddress", "network", "amountUsd", "source", "status", "txHash", "createdAt", "updatedAt"]
     },
     "AdsenseLedgerEntry": {
       "title": "AdsenseLedgerEntry",
       "description": "50/50 AdSense impression and revenue split log entry.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "publisherId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 40
-        },
-        "slotId": {
-          "type": "string",
-          "maxLength": 30
-        },
-        "impressions": {
-          "type": "number"
-        },
-        "grossRevenueUsd": {
-          "type": "number"
-        },
-        "ownerShareUsd": {
-          "type": "number"
-        },
-        "communityPoolUsd": {
-          "type": "number"
-        },
-        "sceneId": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 64,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "publisherId": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "slotId": { "type": "string", "maxLength": 30 },
+        "impressions": { "type": "number" },
+        "grossRevenueUsd": { "type": "number" },
+        "ownerShareUsd": { "type": "number" },
+        "communityPoolUsd": { "type": "number" },
+        "sceneId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "userId",
-        "publisherId",
-        "slotId",
-        "impressions",
-        "grossRevenueUsd",
-        "ownerShareUsd",
-        "communityPoolUsd",
-        "sceneId",
-        "createdAt"
-      ]
+      "required": ["userId", "publisherId", "slotId", "impressions", "grossRevenueUsd", "ownerShareUsd", "communityPoolUsd", "sceneId", "createdAt"]
     },
     "TransportBooking": {
       "title": "TransportBooking",
       "description": "Tourist shuttle reservation or inDrive ride booking scoped to an authenticated traveler.",
       "type": "object",
       "properties": {
-        "userId": {
-          "type": "string",
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "mode": {
-          "type": "string",
-          "enum": ["shuttle", "indrive"]
-        },
-        "title": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 140
-        },
-        "pickup": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 140
-        },
-        "dropoff": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 140
-        },
-        "scheduleLabel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 80
-        },
-        "passengers": {
-          "type": "number"
-        },
-        "fareUsd": {
-          "type": "number"
-        },
-        "paymentMethod": {
-          "type": "string",
-          "enum": ["Cash (JMD / USD)", "Card", "USDC Wallet"]
-        },
-        "driverOrOperator": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 100
-        },
-        "vehicleLabel": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 120
-        },
-        "confirmationCode": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 24,
-          "pattern": "^[A-Z0-9\\-]+$"
-        },
-        "status": {
-          "type": "string",
-          "enum": ["Confirmed", "Driver En Route", "Completed", "Cancelled"]
-        },
-        "sceneId": {
-          "type": "string",
-          "minLength": 2,
-          "maxLength": 64,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "updatedAt": {
-          "type": "string",
-          "format": "date-time"
-        }
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mode": { "type": "string", "enum": ["shuttle", "indrive"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "pickup": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "dropoff": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "scheduleLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "passengers": { "type": "number" },
+        "fareUsd": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["Cash (JMD / USD)", "Card", "USDC Wallet"] },
+        "driverOrOperator": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "vehicleLabel": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "confirmationCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["Confirmed", "Driver En Route", "Completed", "Cancelled"] },
+        "sceneId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "userId",
-        "mode",
-        "title",
-        "pickup",
-        "dropoff",
-        "scheduleLabel",
-        "passengers",
-        "fareUsd",
-        "paymentMethod",
-        "driverOrOperator",
-        "vehicleLabel",
-        "confirmationCode",
-        "status",
-        "sceneId",
-        "createdAt",
-        "updatedAt"
-      ]
+      "required": ["userId", "mode", "title", "pickup", "dropoff", "scheduleLabel", "passengers", "fareUsd", "paymentMethod", "driverOrOperator", "vehicleLabel", "confirmationCode", "status", "sceneId", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Community affiliate referral tracking record.",
+      "type": "object",
+      "properties": {
+        "referrerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "referredUid": { "type": "string", "maxLength": 128 },
+        "referredName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "rewardUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["Joined", "Explored", "Rewarded"] },
+        "source": { "type": "string", "enum": ["direct", "whatsapp", "twitter", "link"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "rewardUsd", "status", "source", "createdAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Private user explorer profile, Web3 wallet address, and AdSense 50/50 publisher configuration."
+    },
+    "/publicProfiles/{uid}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Publicly discoverable BezzlePulse social directory profiles without PII."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "24-hour community stories shared by verified members."
+    },
+    "/socialPosts/{postId}": {
+      "schema": { "$ref": "#/entities/SocialPost" },
+      "description": "Public community social feed posts with likes and comment counters."
+    },
+    "/socialPosts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/SocialComment" },
+      "description": "Comments attached to community social posts."
+    },
+    "/friendships/{pairId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Friend requests and accepted contacts scoped strictly to the two users."
+    },
+    "/chatThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "1-on-1 DMs, private groups, and public community broadcast channels."
+    },
+    "/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages inside a DM, group, or channel."
+    },
+    "/callSessions/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC voice and video call signaling scoped strictly to caller and callee."
+    },
+    "/callSessions/{callId}/candidates/{candId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "ICE candidates for a WebRTC call session."
     },
     "/fieldNotes/{noteId}": {
       "schema": { "$ref": "#/entities/FieldNote" },
@@ -362,6 +328,10 @@
     "/transportBookings/{bookingId}": {
       "schema": { "$ref": "#/entities/TransportBooking" },
       "description": "Tourist shuttle reservations and inDrive ride dispatches scoped to the owning user."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Community referral credits and source attribution."
     }
   }
 }

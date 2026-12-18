@@ -18,11 +18,13 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
   { id: 'scenes', label: 'Live Feeds' },
+  { id: 'shorts', label: 'TikTok Shorts' },
   { id: 'tv', label: 'TV & Videos' },
+  { id: 'social', label: 'Social & Chat' },
+  { id: 'soundtrack', label: 'Sound System' },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
-  { id: 'soundtrack', label: 'Sound System' },
-  { id: 'payouts', label: 'Payouts & Ads', alsoActiveFor: ['adsense'] },
+  { id: 'payouts', label: 'Payouts', alsoActiveFor: ['adsense'] },
   { id: 'creator', label: 'Creator' },
 ];
 
