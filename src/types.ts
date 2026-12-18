@@ -359,14 +359,16 @@ export interface CallSession {
   updatedAt?: unknown;
 }
 
-export type TikTokRecommendationMode =
+export type PulseRecommendationMode =
   | 'foryou'
   | 'trending'
   | 'sounds'
   | 'following'
   | 'dancehall';
 
-export interface TikTokShortItem {
+export type TikTokRecommendationMode = PulseRecommendationMode;
+
+export interface PulseReelItem {
   id: string;
   title: string;
   authorName: string;
@@ -393,7 +395,9 @@ export interface TikTokShortItem {
   isUserUpload?: boolean;
 }
 
-export interface TikTokShortComment {
+export type TikTokShortItem = PulseReelItem;
+
+export interface PulseReelComment {
   id: string;
   shortId: string;
   authorName: string;
@@ -402,5 +406,7 @@ export interface TikTokShortComment {
   likesCount: number;
   createdAt: string;
 }
+
+export type TikTokShortComment = PulseReelComment;
 
 

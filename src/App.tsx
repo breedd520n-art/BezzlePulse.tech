@@ -21,7 +21,26 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { ArrowDown, Bus, Car, Disc3, MessageCircle, Phone, Play, Tv, Users, Video } from 'lucide-react';
+import {
+  ArrowDown,
+  Bus,
+  Car,
+  Disc3,
+  Flame,
+  Heart,
+  MessageCircle,
+  Music2,
+  Phone,
+  Play,
+  Radio,
+  Sparkles,
+  Tv,
+  Users,
+  Video,
+  Volume2,
+  VolumeX,
+  Zap,
+} from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdSenseSplitView } from './components/AdSenseSplitView';
 import { BezzleTvHub } from './components/BezzleTvHub';
@@ -34,12 +53,12 @@ import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
+import { PulseReelsHub } from './components/PulseReelsHub';
 import { SceneDirectory } from './components/SceneDirectory';
 import {
   SocialConnectHub,
   type SocialSubTab,
 } from './components/SocialConnectHub';
-import { TikTokFeedHub } from './components/TikTokFeedHub';
 import {
   TransportHubView,
   type TransportSubMode,
@@ -47,7 +66,7 @@ import {
 import { WalletModal } from './components/WalletModal';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
-import { TIKTOK_SHORTS_CATALOG } from './data/tiktokShorts';
+import { PULSE_REELS_CATALOG } from './data/pulseReels';
 import {
   TV_CATALOG,
   type TvCategory,
@@ -220,6 +239,14 @@ function TerraPulseApp() {
   });
   const [songVolume, setSongVolume] = useState(0.8);
   const [sessionImpressions, setSessionImpressions] = useState(1);
+  const [frontStageReelIndex, setFrontStageReelIndex] = useState(0);
+  const [frontStageMuted, setFrontStageMuted] = useState(true);
+  const [frontStageLikes, setFrontStageLikes] = useState<Record<string, number>>({});
+  const [frontStageUserLiked, setFrontStageUserLiked] = useState<Record<string, boolean>>({});
+  const [frontStageFloatingHearts, setFrontStageFloatingHearts] = useState<
+    { id: number; x: number; y: number }[]
+  >([]);
+  const [selectedPulseReelId, setSelectedPulseReelId] = useState<string | undefined>(undefined);
 
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -2222,7 +2249,7 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: 'Feeds' },
-            { id: 'shorts', label: 'TikTok' },
+            { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
             { id: 'soundtrack', label: 'Sound' },
@@ -2256,6 +2283,61 @@ function TerraPulseApp() {
       <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
         {activeTab === 'scenes' && (
           <>
+            {/* Front Page Vibration Switcher Bar */}
+            <div className="bg-gradient-to-r from-[#031714] via-[#062621] to-[#0A1F1B] border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 text-white shadow-lg flex items-center justify-between gap-3 overflow-x-auto">
+              <div className="flex items-center gap-2 shrink-0 px-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+                <span className="w-2.5 h-2.5 -ml-4.5 rounded-full bg-amber-400" />
+                <span className="text-xs font-bold text-amber-300 uppercase tracking-wider hidden sm:inline">Vibe Switcher</span>
+              </div>
+              <div className="flex items-center gap-2 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('pulsereels-front-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-emerald-600 text-white shadow-xs hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-200" />
+                  🔥 PulseReels Stage
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('live-viewfinder-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Radio className="w-3.5 h-3.5 text-emerald-400" />
+                  🌴 Live Viewfinder
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('social')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-teal-300" />
+                  💬 Social Lounge &amp; DMs
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenTv('all')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5 text-amber-300" />
+                  📺 Cinema &amp; TV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('soundtrack')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Music2 className="w-3.5 h-3.5 text-emerald-300" />
+                  🔊 Heavy Sound System
+                </button>
+              </div>
+            </div>
+
             {/* First Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
             <section
               aria-label="BezzlePulse AI Tropical Welcome"
@@ -2444,67 +2526,381 @@ function TerraPulseApp() {
               </div>
             </section>
 
-            {/* TikTok Reels & For You Recommendation Strip */}
+            {/* PulseReels Live Stage & Island Social Studio */}
             <section
-              aria-label="BezzlePulse TikTok Reels & FYP"
-              className="bg-gradient-to-br from-[#12060A] via-[#1F0A12] to-[#2B0E1B] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(235,16,84,0.35)] space-y-5 border border-rose-950/50"
+              id="pulsereels-front-stage"
+              aria-label="BezzlePulse PulseReels Live Stage"
+              className="relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white rounded-3xl p-5 sm:p-7 shadow-[0_24px_64px_-20px_rgba(2,19,16,0.65)] space-y-6 border border-emerald-500/30"
             >
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-bold text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                    TikTok Reels &amp; Shorts · For You Recommendation Engine
-                  </p>
-                  <h2 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight text-white">
-                    Vertical Reels, Viral Street Dance &amp; Riddims
+              {/* Ambient Radiant Lighting Orbs */}
+              <div className="pointer-events-none absolute -right-20 -top-20 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl" />
+              <div className="pointer-events-none absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl" />
+
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping" />
+                    <span className="w-2.5 h-2.5 -ml-4.5 rounded-full bg-amber-400" />
+                    <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wider">
+                      <Flame className="w-3.5 h-3.5 text-amber-400" />
+                      PulseReels Live Stage · Vertical Social Video &amp; Riddims
+                    </p>
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    Experience Island Vibrations &amp; Street Dance Live
                   </h2>
-                  <p className="text-xs sm:text-sm text-rose-100/80">
-                    Smart recommendation algorithm tailored to your music and dance tastes. Swipe up, double-tap to heart, and stream original Jamaican sounds.
+                  <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
+                    Watch trending street battles, double-tap to heart, sync official sound system soundtracks, and earn +$0.05 USDC per stream right from the front page.
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('shorts')}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-md"
-                >
-                  Open TikTok FYP →
-                </button>
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedPulseReelId(PULSE_REELS_CATALOG[frontStageReelIndex]?.id);
+                      setActiveTab('shorts');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-lg shadow-emerald-950/40"
+                  >
+                    Open Full PulseReels Feed →
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {TIKTOK_SHORTS_CATALOG.slice(0, 6).map((short) => (
-                  <button
-                    key={short.id}
-                    type="button"
-                    onClick={() => setActiveTab('shorts')}
-                    className="group text-left rounded-2xl overflow-hidden bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer flex flex-col"
-                  >
-                    <div className="relative aspect-[9/16] bg-black overflow-hidden">
-                      <img
-                        src={short.posterUrl}
-                        alt={short.title}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
-                      <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-black/60 text-[#FDE68A] backdrop-blur-xs">
-                        {short.viewsLabel}
+              {/* Front Page Interactive Stage: 2-Column Responsive Layout */}
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+                {/* Left Column: Interactive 9:16 Vertical Reel Player */}
+                <div className="lg:col-span-5 flex flex-col items-center">
+                  {(() => {
+                    const currentReel =
+                      PULSE_REELS_CATALOG[frontStageReelIndex] || PULSE_REELS_CATALOG[0];
+                    const reelLikeCount =
+                      (currentReel.likesCount || 0) +
+                      (frontStageLikes[currentReel.id] || 0) +
+                      (frontStageUserLiked[currentReel.id] ? 1 : 0);
+                    const isLiked = Boolean(frontStageUserLiked[currentReel.id]);
+
+                    return (
+                      <div className="relative w-full max-w-[340px] aspect-[9/16] bg-black rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-400/40 select-none group">
+                        {/* Video Frame */}
+                        {currentReel.videoUrl ? (
+                          <video
+                            key={currentReel.videoUrl}
+                            src={currentReel.videoUrl}
+                            autoPlay
+                            loop
+                            playsInline
+                            muted={frontStageMuted}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : currentReel.youtubeId ? (
+                          <iframe
+                            key={currentReel.youtubeId}
+                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=${
+                              frontStageMuted ? 1 : 0
+                            }&loop=1&playlist=${currentReel.youtubeId}&controls=0&modestbranding=1&rel=0&playsinline=1`}
+                            title={currentReel.title}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            className="w-full h-full object-cover pointer-events-auto"
+                          />
+                        ) : (
+                          <img
+                            src={currentReel.posterUrl}
+                            alt={currentReel.title}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+
+                        {/* Scrims */}
+                        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/80 via-black/30 to-transparent" />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
+
+                        {/* Top Bar on Stage */}
+                        <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 z-20">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/60 text-amber-300 backdrop-blur-md border border-white/15 truncate max-w-[200px]">
+                            {currentReel.recommendationReason}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setFrontStageMuted((prev) => !prev);
+                            }}
+                            title={frontStageMuted ? 'Unmute' : 'Mute'}
+                            className="w-8 h-8 rounded-full bg-black/60 text-white flex items-center justify-center backdrop-blur-md hover:bg-black cursor-pointer border border-white/20"
+                          >
+                            {frontStageMuted ? (
+                              <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+                            ) : (
+                              <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Floating Hearts Animation */}
+                        {frontStageFloatingHearts.map((h) => (
+                          <div
+                            key={h.id}
+                            style={{ left: `${h.x}px`, top: `${h.y}px` }}
+                            className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 animate-ping text-rose-500 font-extrabold text-4xl"
+                          >
+                            ❤️
+                          </div>
+                        ))}
+
+                        {/* Stage Vertical Reaction Sidebar */}
+                        <div className="absolute right-2.5 bottom-14 flex flex-col items-center gap-3 z-20">
+                          {/* Heart */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFrontStageUserLiked((prev) => ({
+                                ...prev,
+                                [currentReel.id]: !prev[currentReel.id],
+                              }));
+                              const heartId = Date.now();
+                              setFrontStageFloatingHearts((prev) => [
+                                ...prev,
+                                { id: heartId, x: 170, y: 280 },
+                              ]);
+                              setTimeout(() => {
+                                setFrontStageFloatingHearts((prev) =>
+                                  prev.filter((item) => item.id !== heartId),
+                                );
+                              }, 800);
+                              showToast(
+                                isLiked
+                                  ? 'Unliked'
+                                  : '❤️ Liked! Tailoring your PulseReels recommendations.',
+                              );
+                            }}
+                            className="flex flex-col items-center gap-0.5 text-white cursor-pointer hover:scale-110 transition-transform"
+                          >
+                            <div
+                              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur-md ${
+                                isLiked
+                                  ? 'bg-rose-500 text-white'
+                                  : 'bg-black/60 text-white border border-white/20'
+                              }`}
+                            >
+                              <Heart
+                                className={`w-4 h-4 ${isLiked ? 'fill-white' : ''}`}
+                              />
+                            </div>
+                            <span className="text-[10px] font-bold text-white drop-shadow">
+                              {reelLikeCount.toLocaleString()}
+                            </span>
+                          </button>
+
+                          {/* Sound System Vinyl Disc Link */}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const paired = tracks.find(
+                                (t) => t.id === currentReel.soundTrackId,
+                              );
+                              if (paired) {
+                                void handleToggleTrack(paired);
+                              } else if (tracks[0]) {
+                                void handleToggleTrack(tracks[0]);
+                              }
+                            }}
+                            title="Play full track in Sound System & collect +$0.05 USDC"
+                            className="flex flex-col items-center gap-0.5 text-white cursor-pointer group/spin"
+                          >
+                            <div className="w-9 h-9 rounded-full bg-black border-2 border-amber-400 flex items-center justify-center animate-spin [animation-duration:5s] shadow-lg">
+                              <Disc3 className="w-4 h-4 text-amber-300" />
+                            </div>
+                            <span className="text-[9px] font-bold text-amber-300">
+                              +$0.05
+                            </span>
+                          </button>
+                        </div>
+
+                        {/* Stage Bottom Info */}
+                        <div className="absolute inset-x-3 bottom-3 space-y-1.5 z-20 pr-14 text-left">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-bold text-white drop-shadow">
+                              @{currentReel.authorHandle}
+                            </span>
+                            <span className="inline-flex items-center px-1.5 py-0.2 rounded-full text-[8px] font-bold bg-amber-400 text-black">
+                              VERIFIED
+                            </span>
+                          </div>
+
+                          <p className="text-[11px] text-white/95 line-clamp-2 leading-tight drop-shadow font-medium">
+                            {currentReel.title}
+                          </p>
+
+                          <div className="flex items-center gap-1.5 text-[10px] text-amber-300 font-semibold truncate">
+                            <Music2 className="w-3 h-3 text-amber-400 shrink-0" />
+                            <span className="truncate">
+                              {currentReel.soundTrackArtist} — {currentReel.soundTrackTitle}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Stage Up / Down Controls */}
+                  <div className="flex items-center gap-3 pt-3">
+                    <button
+                      type="button"
+                      disabled={frontStageReelIndex <= 0}
+                      onClick={() =>
+                        setFrontStageReelIndex((prev) => Math.max(0, prev - 1))
+                      }
+                      title="Previous Reel"
+                      className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold disabled:opacity-30 cursor-pointer transition-all"
+                    >
+                      ← Previous
+                    </button>
+                    <span className="text-xs font-bold font-mono-num text-amber-300">
+                      {frontStageReelIndex + 1} of {PULSE_REELS_CATALOG.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={frontStageReelIndex >= PULSE_REELS_CATALOG.length - 1}
+                      onClick={() =>
+                        setFrontStageReelIndex((prev) =>
+                          Math.min(PULSE_REELS_CATALOG.length - 1, prev + 1),
+                        )
+                      }
+                      title="Next Reel"
+                      className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 text-white text-xs font-semibold disabled:opacity-30 cursor-pointer transition-all"
+                    >
+                      Next Reel →
+                    </button>
+                  </div>
+                </div>
+
+                {/* Right Column: Trending Caribbean Reels Queue & Social Vibe Controls */}
+                <div className="lg:col-span-7 space-y-4 text-left">
+                  {/* Live Activity & Sound Royalty Banner */}
+                  <div className="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                        <Zap className="w-5 h-5 text-amber-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-white">
+                          Live Caribbean Social Vibration
+                        </p>
+                        <p className="text-[11px] text-emerald-200">
+                          Synced with Kingston Sound Systems · 4,820 live listeners
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right font-mono-num">
+                      <span className="text-xs font-bold text-amber-300 block">
+                        +$0.05 USDC / stream
                       </span>
-                      <span className="absolute bottom-2 left-2 text-[10px] font-bold text-white line-clamp-1">
-                        @{short.authorHandle}
+                      <span className="text-[10px] text-emerald-300/80">
+                        50/50 Verified Pool
                       </span>
                     </div>
-                    <div className="p-2 space-y-0.5 bg-[#1F0A12]/90 flex-1">
-                      <p className="text-[11px] font-semibold text-white line-clamp-2 leading-tight">
-                        {short.title}
-                      </p>
-                      <p className="text-[10px] text-rose-300 truncate">
-                        ♫ {short.soundTrackTitle}
-                      </p>
+                  </div>
+
+                  {/* 1-Tap Reaction Barrage Bar */}
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-semibold text-emerald-200">
+                      Send Instant Reaction to this Reel:
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {[
+                        { emoji: '🔥', label: 'Fiyaah' },
+                        { emoji: '🦁', label: 'Lion Pride' },
+                        { emoji: '❤️', label: 'One Love' },
+                        { emoji: '🌴', label: 'Yard Vibe' },
+                        { emoji: '🔊', label: 'Heavy Sub' },
+                        { emoji: '💯', label: 'Real Bad' },
+                      ].map((rx) => (
+                        <button
+                          key={rx.label}
+                          type="button"
+                          onClick={() => {
+                            const current = PULSE_REELS_CATALOG[frontStageReelIndex];
+                            if (current) {
+                              setFrontStageLikes((prev) => ({
+                                ...prev,
+                                [current.id]: (prev[current.id] || 0) + 1,
+                              }));
+                            }
+                            showToast(`${rx.emoji} Sent "${rx.label}" reaction!`);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/10 hover:border-amber-400 transition-all cursor-pointer active:scale-95"
+                        >
+                          <span>{rx.emoji}</span>
+                          <span>{rx.label}</span>
+                        </button>
+                      ))}
                     </div>
-                  </button>
-                ))}
+                  </div>
+
+                  {/* Trending Reels Grid */}
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-bold text-amber-300 uppercase tracking-wider">
+                        Trending Caribbean Reels Catalog
+                      </p>
+                      <span className="text-[11px] text-emerald-300 font-mono-num">
+                        Tap any to play on stage
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      {PULSE_REELS_CATALOG.map((reel, idx) => {
+                        const isCurrent = idx === frontStageReelIndex;
+                        return (
+                          <button
+                            key={reel.id}
+                            type="button"
+                            onClick={() => setFrontStageReelIndex(idx)}
+                            className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer flex flex-col ${
+                              isCurrent
+                                ? 'bg-emerald-950/80 border-amber-400 shadow-md ring-2 ring-amber-400/30'
+                                : 'bg-black/40 hover:bg-black/60 border-white/10 hover:border-emerald-400/50'
+                            }`}
+                          >
+                            <div className="relative aspect-[9/16] bg-black overflow-hidden">
+                              <img
+                                src={reel.posterUrl}
+                                alt={reel.title}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                              <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-black/70 text-[#FDE68A] backdrop-blur-xs">
+                                {reel.viewsLabel}
+                              </span>
+                              {isCurrent && (
+                                <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-500 text-black animate-pulse">
+                                  PLAYING
+                                </span>
+                              )}
+                              <span className="absolute bottom-1.5 left-1.5 text-[9px] font-bold text-white line-clamp-1">
+                                @{reel.authorHandle}
+                              </span>
+                            </div>
+                            <div className="p-2 space-y-0.5 flex-1">
+                              <p className="text-[11px] font-semibold text-white line-clamp-2 leading-tight">
+                                {reel.title}
+                              </p>
+                              <p className="text-[10px] text-amber-300 truncate">
+                                ♫ {reel.soundTrackTitle}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -2724,7 +3120,7 @@ function TerraPulseApp() {
         )}
 
         {activeTab === 'shorts' && (
-          <TikTokFeedHub
+          <PulseReelsHub
             rewardBalanceUsd={effectiveRewardBalance}
             userDisplayName={
               userProfile?.displayName ||
@@ -2733,9 +3129,10 @@ function TerraPulseApp() {
               'Explorer'
             }
             isFirebaseSignedIn={Boolean(firebaseUser)}
+            initialReelId={selectedPulseReelId}
             onWatchReward={(usd, xp, title) => {
               handleTvWatchReward({
-                id: `tt-${Date.now()}`,
+                id: `pulse-${Date.now()}`,
                 title,
                 rewardUsd: usd,
                 rewardXp: xp,
@@ -2803,6 +3200,7 @@ function TerraPulseApp() {
               }, 120);
             }}
             onGoToPayouts={() => setActiveTab('payouts')}
+            onOpenPulseReels={() => setActiveTab('shorts')}
             onOpenTikTokShorts={() => setActiveTab('shorts')}
             onToast={showToast}
           />

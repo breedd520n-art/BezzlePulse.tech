@@ -18,7 +18,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
   { id: 'scenes', label: 'Live Feeds' },
-  { id: 'shorts', label: 'TikTok Shorts' },
+  { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
   { id: 'social', label: 'Social & Chat' },
   { id: 'soundtrack', label: 'Sound System' },

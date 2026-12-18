@@ -35,9 +35,23 @@
   }
 }
 
+@keyframes soundwavePulse {
+  0%, 100% { height: 6px; }
+  50% { height: 18px; }
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .scene-live-motion {
   animation: subtlePan 26s ease-in-out infinite;
   will-change: transform;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 6s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

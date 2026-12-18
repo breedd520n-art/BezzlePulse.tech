@@ -41,6 +41,7 @@ interface BezzleTvHubProps {
   onTipCreator: (video: TvVideoItem, amountUsd: number) => void;
   onOpenUploader: () => void;
   onGoToPayouts: () => void;
+  onOpenPulseReels?: () => void;
   onOpenTikTokShorts?: () => void;
   onToast: (msg: string) => void;
 }
@@ -181,6 +182,7 @@ export function BezzleTvHub({
   onTipCreator,
   onOpenUploader,
   onGoToPayouts,
+  onOpenPulseReels,
   onOpenTikTokShorts,
   onToast,
 }: BezzleTvHubProps) {
@@ -1103,17 +1105,17 @@ export function BezzleTvHub({
               <section aria-label="Shorts" className="space-y-3">
                 <div className="flex items-center justify-between px-1">
                   <h2 className="font-display text-base font-bold text-[#0B2523] flex items-center gap-1.5">
-                    <Flame className="w-4 h-4 text-rose-500" />
-                    TikTok Reels &amp; Shorts
+                    <Flame className="w-4 h-4 text-amber-500" />
+                    PulseReels · Vertical Vibes
                   </h2>
                   <div className="flex items-center gap-3">
-                    {onOpenTikTokShorts && (
+                    {(onOpenPulseReels || onOpenTikTokShorts) && (
                       <button
                         type="button"
-                        onClick={onOpenTikTokShorts}
-                        className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
+                        onClick={onOpenPulseReels || onOpenTikTokShorts}
+                        className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-xs font-semibold shadow-xs cursor-pointer"
                       >
-                        Open TikTok FYP →
+                        Open PulseReels FYP →
                       </button>
                     )}
                     <button
@@ -1121,7 +1123,7 @@ export function BezzleTvHub({
                       onClick={() => handleSelectCategory('shorts')}
                       className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
                     >
-                      See all Shorts →
+                      See all Reels →
                     </button>
                   </div>
                 </div>
