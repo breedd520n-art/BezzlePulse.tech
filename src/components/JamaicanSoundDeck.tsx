@@ -17,6 +17,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { RiddimStyle, SceneEnvironment, SoundtrackItem } from '../types';
+import { SocialActionBar } from './SocialActionBar';
 
 interface JamaicanSoundDeckProps {
   tracks: SoundtrackItem[];
@@ -475,10 +476,11 @@ export function JamaicanSoundDeck({
               return (
                 <div
                   key={track.id}
-                  className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                  className={`p-5 space-y-3 transition-colors ${
                     isCurrent ? 'bg-[#FAF8F2]' : 'hover:bg-[#FCFBF8]'
                   }`}
                 >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#526562]">
                       <span className="font-semibold text-[#0B2523]">
@@ -571,6 +573,14 @@ export function JamaicanSoundDeck({
                       </button>
                     )}
                   </div>
+                  </div>
+                  <SocialActionBar
+                    targetId={`track-${track.id}`}
+                    shareTitle={`${track.artist} — ${track.title}`}
+                    baseLikes={110 + ((track.bpm * 7) % 240)}
+                    baseShares={14 + ((track.bpm * 3) % 38)}
+                    compact
+                  />
                 </div>
               );
             })

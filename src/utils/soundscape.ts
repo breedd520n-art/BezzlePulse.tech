@@ -44,22 +44,29 @@ class FieldSoundEngine {
   private synthActive = false;
 
   private ensureContext() {
-    if (!this.ctx) {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
-          .webkitAudioContext;
-      this.ctx = new AudioCtx();
-    }
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
+    try {
+      if (!this.ctx || this.ctx.state === 'closed') {
+        const AudioCtx =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => {
+          // Autoplay policy may keep context suspended until user gesture
+        });
+      }
+    } catch {
+      this.ctx = null;
     }
   }
 
   private ensureSongElement(): HTMLAudioElement {
     if (!this.songAudio) {
       const el = new Audio();
-      el.preload = 'auto';
+      el.preload = 'metadata';
       el.volume = this.songVolume;
       el.addEventListener('timeupdate', () => {
         this.activeCallbacks.onTimeUpdate?.(
@@ -71,6 +78,8 @@ class FieldSoundEngine {
         this.activeCallbacks.onEnded?.();
       });
       el.addEventListener('error', () => {
+        // Ignore spurious errors fired when src is empty or cleared
+        if (!el.getAttribute('src')) return;
         this.activeCallbacks.onError?.();
       });
       this.songAudio = el;
@@ -192,24 +201,28 @@ class FieldSoundEngine {
   }
 
   public playDiscoveryChime() {
-    this.ensureContext();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99];
-    notes.forEach((freq, idx) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
-      gain.gain.setValueAtTime(0.001, now + idx * 0.07);
-      gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.07 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now + idx * 0.07);
-      osc.stop(now + idx * 0.07 + 0.38);
-    });
+    try {
+      this.ensureContext();
+      if (!this.ctx || this.ctx.state === 'closed') return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+        gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.38);
+      });
+    } catch {
+      // Non-fatal in restricted audio environments
+    }
   }
 
   public async playSongUrl(
@@ -226,7 +239,12 @@ class FieldSoundEngine {
 
     if (audio.src !== url) {
       audio.src = url;
-      audio.currentTime = 0;
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Ignore before metadata loads
+      }
+      audio.load();
     }
 
     try {
@@ -273,58 +291,66 @@ class FieldSoundEngine {
     this.synthActive = true;
 
     const triggerStep = () => {
-      if (!this.synthActive || !this.ctx || !this.synthGain) return;
-      const now = this.ctx.currentTime;
-      const s = this.synthStep % 8;
-
-      // Sub-bass / Dancehall-Reggae kick & bass hit
-      if (s === 0 || s === 3 || s === 4 || (track.riddimStyle === 'bashment_pulse' && s === 6)) {
-        const bassOsc = this.ctx.createOscillator();
-        const bassEnv = this.ctx.createGain();
-        bassOsc.type = track.riddimStyle === 'one_drop_roots' ? 'sine' : 'triangle';
-        bassOsc.frequency.setValueAtTime(pattern[s], now);
-        bassEnv.gain.setValueAtTime(0.001, now);
-        bassEnv.gain.linearRampToValueAtTime(0.55, now + 0.015);
-        bassEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        bassOsc.connect(bassEnv);
-        bassEnv.connect(this.synthGain);
-        bassOsc.start(now);
-        bassOsc.stop(now + 0.26);
+      if (!this.synthActive || !this.ctx || !this.synthGain || this.ctx.state === 'closed') {
+        this.stopSynthTrack();
+        return;
       }
+      try {
+        const now = this.ctx.currentTime;
+        const s = this.synthStep % 8;
 
-      // Off-beat Reggae / Dancehall chord skank
-      if (s === 2 || s === 6) {
-        const root = pattern[s] * 4;
-        [root, root * 1.2, root * 1.5].forEach((freq) => {
-          if (!this.ctx || !this.synthGain) return;
-          const chordOsc = this.ctx.createOscillator();
-          const chordEnv = this.ctx.createGain();
-          chordOsc.type = 'triangle';
-          chordOsc.frequency.setValueAtTime(freq, now);
-          chordEnv.gain.setValueAtTime(0.001, now);
-          chordEnv.gain.linearRampToValueAtTime(0.11, now + 0.01);
-          chordEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-          chordOsc.connect(chordEnv);
-          chordEnv.connect(this.synthGain);
-          chordOsc.start(now);
-          chordOsc.stop(now + 0.16);
-        });
-      }
+        // Sub-bass / Dancehall-Reggae kick & bass hit
+        if (s === 0 || s === 3 || s === 4 || (track.riddimStyle === 'bashment_pulse' && s === 6)) {
+          const bassOsc = this.ctx.createOscillator();
+          const bassEnv = this.ctx.createGain();
+          bassOsc.type = track.riddimStyle === 'one_drop_roots' ? 'sine' : 'triangle';
+          bassOsc.frequency.setValueAtTime(pattern[s], now);
+          bassEnv.gain.setValueAtTime(0.001, now);
+          bassEnv.gain.linearRampToValueAtTime(0.55, now + 0.015);
+          bassEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          bassOsc.connect(bassEnv);
+          bassEnv.connect(this.synthGain);
+          bassOsc.start(now);
+          bassOsc.stop(now + 0.26);
+        }
 
-      // Snare / rimshot accent on Dancehall "dem bow" beat (3 and 6)
-      if ((track.riddimStyle !== 'one_drop_roots' && (s === 3 || s === 6)) || (track.riddimStyle === 'one_drop_roots' && s === 4)) {
-        const snareOsc = this.ctx.createOscillator();
-        const snareEnv = this.ctx.createGain();
-        snareOsc.type = 'square';
-        snareOsc.frequency.setValueAtTime(210 + (seed % 70), now);
-        snareOsc.frequency.exponentialRampToValueAtTime(95, now + 0.06);
-        snareEnv.gain.setValueAtTime(0.001, now);
-        snareEnv.gain.linearRampToValueAtTime(0.18, now + 0.005);
-        snareEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        snareOsc.connect(snareEnv);
-        snareEnv.connect(this.synthGain);
-        snareOsc.start(now);
-        snareOsc.stop(now + 0.09);
+        // Off-beat Reggae / Dancehall chord skank
+        if (s === 2 || s === 6) {
+          const root = pattern[s] * 4;
+          [root, root * 1.2, root * 1.5].forEach((freq) => {
+            if (!this.ctx || !this.synthGain) return;
+            const chordOsc = this.ctx.createOscillator();
+            const chordEnv = this.ctx.createGain();
+            chordOsc.type = 'triangle';
+            chordOsc.frequency.setValueAtTime(freq, now);
+            chordEnv.gain.setValueAtTime(0.001, now);
+            chordEnv.gain.linearRampToValueAtTime(0.11, now + 0.01);
+            chordEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            chordOsc.connect(chordEnv);
+            chordEnv.connect(this.synthGain);
+            chordOsc.start(now);
+            chordOsc.stop(now + 0.16);
+          });
+        }
+
+        // Snare / rimshot accent on Dancehall "dem bow" beat (3 and 6)
+        if ((track.riddimStyle !== 'one_drop_roots' && (s === 3 || s === 6)) || (track.riddimStyle === 'one_drop_roots' && s === 4)) {
+          const snareOsc = this.ctx.createOscillator();
+          const snareEnv = this.ctx.createGain();
+          snareOsc.type = 'square';
+          snareOsc.frequency.setValueAtTime(210 + (seed % 70), now);
+          snareOsc.frequency.exponentialRampToValueAtTime(95, now + 0.06);
+          snareEnv.gain.setValueAtTime(0.001, now);
+          snareEnv.gain.linearRampToValueAtTime(0.18, now + 0.005);
+          snareEnv.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          snareOsc.connect(snareEnv);
+          snareEnv.connect(this.synthGain);
+          snareOsc.start(now);
+          snareOsc.stop(now + 0.09);
+        }
+      } catch {
+        this.stopSynthTrack();
+        return;
       }
 
       this.synthStep += 1;

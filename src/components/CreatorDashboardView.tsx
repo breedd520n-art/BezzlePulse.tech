@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Award,
   Building2,
@@ -87,10 +87,25 @@ export function CreatorDashboardView({
   const totalBookingsCount = bookings.length;
   const totalBookingRevenue = bookings.reduce((sum, b) => sum + b.fareUsd, 0);
 
+  const copyTimerRef = useRef<number | null>(null);
+  const statusTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      if (statusTimerRef.current !== null) window.clearTimeout(statusTimerRef.current);
+    };
+  }, []);
+
   const handleCopy = (text: string, label: string) => {
-    void navigator.clipboard.writeText(text);
+    try {
+      void navigator.clipboard?.writeText(text).catch(() => undefined);
+    } catch {
+      // Clipboard API unavailable
+    }
     setCopiedKey(label);
-    setTimeout(() => setCopiedKey(null), 2500);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedKey(null), 2500);
   };
 
   const handleDownloadZip = async (url: string, filename: string) => {
@@ -111,13 +126,14 @@ export function CreatorDashboardView({
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
       setDownloadStatus(`Saved ${filename} to Downloads!`);
     } catch {
       setDownloadStatus('Use the Download / Export icon at the top-right of AI Studio to save the full project ZIP.');
     } finally {
       setDownloadingZip(null);
-      setTimeout(() => setDownloadStatus(null), 6000);
+      if (statusTimerRef.current !== null) window.clearTimeout(statusTimerRef.current);
+      statusTimerRef.current = window.setTimeout(() => setDownloadStatus(null), 6000);
     }
   };
 
@@ -299,7 +315,7 @@ export function CreatorDashboardView({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=whatsapp_diaspora')}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse&utm_source=whatsapp_diaspora')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -307,7 +323,7 @@ export function CreatorDashboardView({
               💬 WhatsApp Broadcast
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse&utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -315,7 +331,7 @@ export function CreatorDashboardView({
               🐦 X / Twitter Post
             </a>
             <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=facebook_campaign')}`}
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse&utm_source=facebook_campaign')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -323,7 +339,7 @@ export function CreatorDashboardView({
               📘 Facebook Diaspora
             </a>
             <a
-              href={`https://t.me/share/url?url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
+              href={`https://t.me/share/url?url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse&utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"

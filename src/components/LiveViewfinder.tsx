@@ -59,36 +59,12 @@ function formatCountdown(targetIso: string, nowMs: number): string {
   return `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
 }
 
-export function LiveViewfinder({
+function LiveTelemetryClock({
   scene,
-  discoveredMomentIds,
-  activeHotspot,
-  isAudioPlaying,
-  onToggleAudio,
-  onSelectHotspot,
-  onClaimEventRsvp,
-  fieldNotes,
-  isSignedIn,
-  onPostNote,
-  onLikeNote,
-  onOpenConnect,
-  onRefreshFeeds,
-  isRefreshingFeeds = false,
-  onOpenMp4Uploader,
-}: LiveViewfinderProps) {
-  const [lensMode, setLensMode] = useState<LensMode>('wide');
-  const [atmosphereOn, setAtmosphereOn] = useState(true);
+}: {
+  scene: LiveScene;
+}) {
   const [now, setNow] = useState(() => new Date());
-  const [noteInput, setNoteInput] = useState('');
-  const [selectedMood, setSelectedMood] = useState<MoodTag>('Sunset Beach');
-  const [posting, setPosting] = useState(false);
-  const [rsvping, setRsvping] = useState(false);
-  const [imgError, setImgError] = useState(false);
-  const [feedLogoError, setFeedLogoError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [scene.id]);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
@@ -109,10 +85,64 @@ export function LiveViewfinder({
     }
   }, [now, scene.timezone]);
 
-  const countdown = useMemo(
-    () => formatCountdown(scene.eventDateIso, now.getTime()),
-    [scene.eventDateIso, now],
+  const countdown = formatCountdown(scene.eventDateIso, now.getTime());
+
+  return (
+    <div className="flex flex-wrap items-center gap-4 font-mono-num text-[#314744]">
+      <span className="inline-flex items-center gap-1.5 text-[#D97706] font-semibold">
+        <Calendar className="w-3.5 h-3.5" />
+        {countdown === 'Live Now' ? (scene.liveStatus || 'Live Now') : `Starts in ${countdown}`}
+      </span>
+      <span aria-hidden="true" className="text-[#8DA29E] hidden md:inline">·</span>
+      <span className="hidden md:inline font-semibold text-[#0B2523]">{localTime}</span>
+      <span aria-hidden="true" className="text-[#8DA29E] hidden lg:inline">·</span>
+      <span className="hidden lg:inline-flex items-center gap-1 text-[#526562]">
+        <Wind className="w-3.5 h-3.5" />
+        {scene.temperatureC}°C · {scene.windKmh} km/h · {scene.weatherLabel}
+      </span>
+      {scene.lastUpdatedIso && (
+        <>
+          <span aria-hidden="true" className="text-[#8DA29E] hidden xl:inline">·</span>
+          <span className="hidden xl:inline text-[#0F766E]">
+            {formatRelativeSyncAge(scene.lastUpdatedIso, now.getTime())}
+          </span>
+        </>
+      )}
+    </div>
   );
+}
+
+export function LiveViewfinder({
+  scene,
+  discoveredMomentIds,
+  activeHotspot,
+  isAudioPlaying,
+  onToggleAudio,
+  onSelectHotspot,
+  onClaimEventRsvp,
+  fieldNotes,
+  isSignedIn,
+  onPostNote,
+  onLikeNote,
+  onOpenConnect,
+  onRefreshFeeds,
+  isRefreshingFeeds = false,
+  onOpenMp4Uploader,
+}: LiveViewfinderProps) {
+  const [lensMode, setLensMode] = useState<LensMode>('wide');
+  const [atmosphereOn, setAtmosphereOn] = useState(true);
+  const [noteInput, setNoteInput] = useState('');
+  const [selectedMood, setSelectedMood] = useState<MoodTag>('Sunset Beach');
+  const [posting, setPosting] = useState(false);
+  const [rsvping, setRsvping] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [feedLogoError, setFeedLogoError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+    setVideoError(false);
+  }, [scene.id, scene.videoUrl]);
 
   const cameraTransform = useMemo(() => {
     if (lensMode === 'wide') {
@@ -186,32 +216,12 @@ export function LiveViewfinder({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 font-mono-num text-[#314744]">
-            <span className="inline-flex items-center gap-1.5 text-[#D97706] font-semibold">
-              <Calendar className="w-3.5 h-3.5" />
-              {countdown === 'Live Now' ? (scene.liveStatus || 'Live Now') : `Starts in ${countdown}`}
-            </span>
-            <span aria-hidden="true" className="text-[#8DA29E] hidden md:inline">·</span>
-            <span className="hidden md:inline font-semibold text-[#0B2523]">{localTime}</span>
-            <span aria-hidden="true" className="text-[#8DA29E] hidden lg:inline">·</span>
-            <span className="hidden lg:inline-flex items-center gap-1 text-[#526562]">
-              <Wind className="w-3.5 h-3.5" />
-              {scene.temperatureC}°C · {scene.windKmh} km/h · {scene.weatherLabel}
-            </span>
-            {scene.lastUpdatedIso && (
-              <>
-                <span aria-hidden="true" className="text-[#8DA29E] hidden xl:inline">·</span>
-                <span className="hidden xl:inline text-[#0F766E]">
-                  {formatRelativeSyncAge(scene.lastUpdatedIso, now.getTime())}
-                </span>
-              </>
-            )}
-          </div>
+          <LiveTelemetryClock scene={scene} />
         </div>
 
         {/* Live Camera / MP4 Video Viewport */}
         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#071A18] select-none">
-          {scene.videoUrl ? (
+          {scene.videoUrl && !videoError ? (
             <video
               key={scene.videoUrl}
               src={scene.videoUrl}
@@ -221,6 +231,8 @@ export function LiveViewfinder({
               loop
               muted={!isAudioPlaying}
               playsInline
+              preload="metadata"
+              onError={() => setVideoError(true)}
               className="w-full h-full object-cover"
             />
           ) : !imgError ? (

@@ -3,6 +3,7 @@ import { Camera, Film, RefreshCw, Trash2 } from 'lucide-react';
 import type { FeedCategory, LiveScene } from '../types';
 import { formatRelativeSyncAge } from '../utils/feedUpdater';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
+import { SocialActionBar } from './SocialActionBar';
 
 interface SceneDirectoryProps {
   scenes: LiveScene[];
@@ -45,6 +46,7 @@ export function SceneDirectory({
 }: SceneDirectoryProps) {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedVideos, setFailedVideos] = useState<Record<string, boolean>>({});
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [localUploaderOpen, setLocalUploaderOpen] = useState(false);
 
@@ -58,7 +60,7 @@ export function SceneDirectory({
   };
 
   useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 5000);
+    const id = window.setInterval(() => setNowMs(Date.now()), 15000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -182,13 +184,16 @@ export function SceneDirectory({
                 className="w-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
               >
                 <div className="relative aspect-[16/9] bg-[#071A18] overflow-hidden">
-                  {scene.videoUrl ? (
+                  {scene.videoUrl && !failedVideos[scene.id] ? (
                     <video
                       src={scene.videoUrl}
                       poster={scene.imageUrl}
                       muted
                       playsInline
                       preload="metadata"
+                      onError={() =>
+                        setFailedVideos((prev) => ({ ...prev, [scene.id]: true }))
+                      }
                       className="w-full h-full object-cover"
                     />
                   ) : !failedImages[scene.id] ? (
@@ -249,6 +254,16 @@ export function SceneDirectory({
                   </div>
                 </div>
               </button>
+
+              <div className="px-5 sm:px-6 pb-4">
+                <SocialActionBar
+                  targetId={`scene-${scene.id}`}
+                  shareTitle={`${scene.title} — ${scene.location}`}
+                  baseLikes={Math.max(40, Math.round(scene.initialWatchers * 1.6))}
+                  baseShares={Math.max(8, Math.round(scene.initialWatchers * 0.25))}
+                  compact
+                />
+              </div>
 
               {scene.isUserUpload && onDeleteVideoFeed && (
                 <div className="px-5 sm:px-6 pb-4 flex items-center justify-between text-xs text-[#526562]">

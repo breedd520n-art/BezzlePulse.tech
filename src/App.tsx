@@ -29,6 +29,7 @@ import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
+import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { SceneDirectory } from './components/SceneDirectory';
@@ -36,9 +37,11 @@ import {
   TransportHubView,
   type TransportSubMode,
 } from './components/TransportHubView';
+import { VideoReelsSection } from './components/VideoReelsSection';
 import { WalletModal } from './components/WalletModal';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
+import type { VideoReelItem } from './data/videoReels';
 import { JAMAICAN_SOUNDTRACKS } from './data/soundtracks';
 import { TOURIST_SHUTTLES } from './data/transport';
 import {
@@ -208,8 +211,18 @@ function TerraPulseApp() {
   const [heroBackdropError, setHeroBackdropError] = useState(false);
   const [heroLogoError, setHeroLogoError] = useState(false);
 
+  const [claimedReelIds, setClaimedReelIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('bezzlepulse_claimed_reels_v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
   const toastTimerRef = useRef<number | null>(null);
   const royaltyTimerRef = useRef<number | null>(null);
+  const createdBlobUrlsRef = useRef<Set<string>>(new Set());
 
   const showToast = (msg: string) => {
     setToastText(msg);
@@ -226,11 +239,24 @@ function TerraPulseApp() {
       e.preventDefault();
       setInstallPromptEvent(e);
     };
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reason = String(event.reason || '');
+      if (
+        reason.includes('AbortError') ||
+        reason.includes('NotAllowedError') ||
+        reason.includes('interrupted by a call to pause')
+      ) {
+        event.preventDefault();
+      }
+    };
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
   }, []);
+
 
   useEffect(() => {
     try {
@@ -343,7 +369,11 @@ function TerraPulseApp() {
           item.posterDataUrl ||
           '/src/assets/images/jamaica_overhead_beach_attraction_1797516418996.jpg',
         videoUrl: item.videoBlob
-          ? URL.createObjectURL(item.videoBlob)
+          ? (() => {
+              const url = URL.createObjectURL(item.videoBlob);
+              createdBlobUrlsRef.current.add(url);
+              return url;
+            })()
           : item.remoteVideoUrl,
         isUserUpload: true,
         liveStatus: 'Uploaded MP4 Active',
@@ -372,6 +402,8 @@ function TerraPulseApp() {
         const fresh = restoredScenes.filter((s) => !existingIds.has(s.id));
         return fresh.length > 0 ? [...fresh, ...prev] : prev;
       });
+    }).catch(() => {
+      // IndexedDB unavailable in restricted browsing modes
     });
 
     void applyLiveWeather();
@@ -396,17 +428,31 @@ function TerraPulseApp() {
       'vybz-kartel-god-and-time',
       'yg-marley-praise-jah',
     ];
-    featuredIds.forEach((id) => {
-      const t = JAMAICAN_SOUNDTRACKS.find((item) => item.id === id);
-      if (t) {
-        void fetchPreviewForTrack(t);
-      }
+    const prefetchTimers: number[] = [];
+    featuredIds.forEach((id, index) => {
+      const timerId = window.setTimeout(() => {
+        if (!active) return;
+        const t = JAMAICAN_SOUNDTRACKS.find((item) => item.id === id);
+        if (t) {
+          void fetchPreviewForTrack(t);
+        }
+      }, index * 800);
+      prefetchTimers.push(timerId);
     });
 
     return () => {
       active = false;
       window.clearInterval(feedRefreshTimer);
       window.clearInterval(weatherRefreshTimer);
+      prefetchTimers.forEach((tId) => window.clearTimeout(tId));
+      createdBlobUrlsRef.current.forEach((url) => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // ignore
+        }
+      });
+      createdBlobUrlsRef.current.clear();
       fieldSoundEngine.stop();
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
@@ -690,12 +736,23 @@ function TerraPulseApp() {
 
     try {
       const queryParams = `artist=${encodeURIComponent(track.artist)}&title=${encodeURIComponent(track.title)}`;
-      let res = await fetch(`/api/music/preview?${queryParams}`);
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 4500);
+      let res = await fetch(`/api/music/preview?${queryParams}`, {
+        signal: controller.signal,
+      });
       let contentType = res.headers.get('content-type') || '';
-      if (!res.ok || !contentType.includes('application/json')) {
-        res = await fetch(`https://bezzlepulse.vercel.app/api/music/preview?${queryParams}`);
+      const host = typeof window !== 'undefined' ? window.location.hostname : '';
+      if (
+        (!res.ok || !contentType.includes('application/json')) &&
+        !host.includes('bezzlepulse.')
+      ) {
+        res = await fetch(`https://bezzlepulse.vercel.app/api/music/preview?${queryParams}`, {
+          signal: controller.signal,
+        });
         contentType = res.headers.get('content-type') || '';
       }
+      window.clearTimeout(timeout);
       if (!res.ok || !contentType.includes('application/json')) return null;
       const data = (await res.json()) as {
         ok?: boolean;
@@ -972,10 +1029,38 @@ function TerraPulseApp() {
     }, 100);
   };
 
+  const handleClaimReelReward = (reel: VideoReelItem) => {
+    setClaimedReelIds((prev) => {
+      if (prev.includes(reel.id)) return prev;
+      const next = [...prev, reel.id];
+      try {
+        localStorage.setItem('bezzlepulse_claimed_reels_v1', JSON.stringify(next));
+      } catch {
+        // ignore quota errors
+      }
+      return next;
+    });
+    setLocalState((prev) => ({
+      ...prev,
+      xp: (prev.xp || 0) + reel.rewardXp,
+      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + reel.rewardUsd).toFixed(2)),
+      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + reel.rewardUsd).toFixed(2)),
+    }));
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    showToast(
+      `🎬 Watched "${reel.title}": +$${reel.rewardUsd.toFixed(2)} USDC & +${reel.rewardXp} XP!`,
+    );
+  };
+
   const handleDeleteVideoFeed = async (sceneId: string) => {
     const target = scenes.find((s) => s.id === sceneId);
     if (target?.videoUrl && target.videoUrl.startsWith('blob:')) {
       URL.revokeObjectURL(target.videoUrl);
+      createdBlobUrlsRef.current.delete(target.videoUrl);
     }
     await deleteMp4Feed(sceneId);
     setScenes((prev) => {
@@ -1836,6 +1921,39 @@ function TerraPulseApp() {
                 </button>
               </div>
             </section>
+
+            <VideoReelsSection
+              userVideoScenes={scenes.filter((s) => s.isUserUpload && s.videoUrl)}
+              onClaimReelReward={handleClaimReelReward}
+              claimedReelIds={claimedReelIds}
+              onOpenUploader={() => {
+                setIsMp4UploaderOpen(true);
+                document
+                  .getElementById('mp4-feed-directory')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              onShareToast={showToast}
+              userDisplayName={
+                userProfile?.displayName ||
+                activeUser?.displayName ||
+                activeUser?.email?.split('@')[0] ||
+                'Island Explorer'
+              }
+            />
+
+            <LivePulseFeed
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              userDisplayName={
+                userProfile?.displayName ||
+                activeUser?.displayName ||
+                activeUser?.email?.split('@')[0] ||
+                'Island Explorer'
+              }
+              onToast={showToast}
+            />
 
             <SceneDirectory
               scenes={scenes}
