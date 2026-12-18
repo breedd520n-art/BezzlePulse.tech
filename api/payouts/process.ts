@@ -49,6 +49,9 @@ export default async function handler(
         Math.floor(Math.random() * 16).toString(16),
       ).join('');
       gatewayRef = `0x${randomHex}`;
+    } else if (network === 'Digicel (Jamaica Top-Up)' || network === 'Flow (Jamaica Top-Up)') {
+      const carrier = network.startsWith('Digicel') ? 'digi_jm' : 'flow_jm';
+      gatewayRef = `${carrier}_topup_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     } else if (network === 'Stripe / Credit Card') {
       const stripeKey = process.env.STRIPE_SECRET_KEY;
       gatewayRef = stripeKey

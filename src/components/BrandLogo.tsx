@@ -26,11 +26,11 @@ export function BrandLogo({
       >
         {!imgFailed ? (
           <img
-            src="/src/assets/images/terrapulse_tropical_logo_1797167164825.jpg"
-            alt="BezzlePulse tropical emblem"
+            src="/assets/aistudio/logo_dd1cb3d5.png"
+            alt="BezzlePulse AI emblem"
             referrerPolicy="no-referrer"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover scale-125"
+            className="w-full h-full object-contain p-0.5 mix-blend-multiply"
           />
         ) : (
           <svg

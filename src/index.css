@@ -68,3 +68,24 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #0f766e;
 }
+
+.panel-watermark {
+  position: relative;
+  isolation: isolate;
+}
+
+.panel-watermark::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url('/assets/aistudio/logo_dd1cb3d5.png');
+  background-repeat: no-repeat;
+  background-position: right 1rem bottom 0.75rem;
+  background-size: clamp(96px, 22%, 185px);
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+  z-index: 1;
+}
+

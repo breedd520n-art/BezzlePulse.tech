@@ -44,7 +44,7 @@ export function FieldQuestsView({
   return (
     <section className="space-y-8">
       {/* VIP Pass & Rewards Header */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-medium text-[#0F766E]">
@@ -100,7 +100,7 @@ export function FieldQuestsView({
       </div>
 
       {/* Official Founder & Creator Certificate */}
-      <div className="bg-gradient-to-br from-white via-[#FAF7F0] to-[#FFF9E6] border-2 border-[#D97706]/50 rounded-2xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(217,119,6,0.18)] space-y-6">
+      <div className="panel-watermark bg-gradient-to-br from-white via-[#FAF7F0] to-[#FFF9E6] border-2 border-[#D97706]/50 rounded-2xl p-6 sm:p-8 shadow-[0_8px_30px_-10px_rgba(217,119,6,0.18)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E3DAC9] pb-4">
           <div className="space-y-1">
             <p className="text-xs font-semibold text-[#D97706] uppercase tracking-wider">
@@ -148,7 +148,7 @@ export function FieldQuestsView({
           return (
             <div
               key={scene.id}
-              className="bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
+              className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
             >
               <div className="flex items-start justify-between gap-4 border-b border-[#EFE9DC] pb-4">
                 <div>

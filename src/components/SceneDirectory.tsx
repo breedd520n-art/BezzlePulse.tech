@@ -41,7 +41,7 @@ export function SceneDirectory({
 
   return (
     <section className="space-y-6">
-      <div className="bg-gradient-to-r from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div className="panel-watermark bg-gradient-to-r from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
           <p className="text-xs font-medium text-[#0F766E]">
             Jamaica & Diaspora Live Index
@@ -105,7 +105,7 @@ export function SceneDirectory({
               key={scene.id}
               type="button"
               onClick={() => onSelectScene(scene)}
-              className={`group text-left bg-gradient-to-b from-white via-[#FCFBF8] to-[#F7F2E8] rounded-2xl overflow-hidden border transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+              className={`panel-watermark group text-left bg-gradient-to-b from-white via-[#FCFBF8] to-[#F7F2E8] rounded-2xl overflow-hidden border transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
                 isCurrent
                   ? 'border-[#0F766E] ring-2 ring-[#0F766E]/25 shadow-[0_16px_38px_-14px_rgba(15,118,110,0.3)]'
                   : 'border-[#E3DAC9] shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] hover:-translate-y-1 hover:border-[#0F766E] hover:shadow-[0_18px_36px_-14px_rgba(11,37,35,0.18)]'

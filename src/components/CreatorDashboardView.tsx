@@ -4,6 +4,8 @@ import {
   Building2,
   CheckCircle2,
   Check,
+  Clock,
+  Coins,
   Copy,
   DollarSign,
   Download,
@@ -15,10 +17,18 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  Smartphone,
+  Trash2,
   TrendingUp,
   Users,
 } from 'lucide-react';
-import type { LiveScene, SoundtrackItem, TransportBooking, UserProfile } from '../types';
+import type {
+  LiveScene,
+  PayoutRequest,
+  SoundtrackItem,
+  TransportBooking,
+  UserProfile,
+} from '../types';
 
 interface CreatorDashboardViewProps {
   userProfile: UserProfile | null;
@@ -27,8 +37,13 @@ interface CreatorDashboardViewProps {
   tracks: SoundtrackItem[];
   bookings: TransportBooking[];
   ownerAdsenseShareUsd: number;
+  communityPoolUsd?: number;
+  payoutRequests?: PayoutRequest[];
   onPostAnnouncement: (message: string) => void;
   onOpenConnect: () => void;
+  onSettlePayout?: (payoutId: string, verifiedTxHash?: string) => Promise<void>;
+  onTopUpCommunityPool?: (amountUsd: number) => void;
+  onDeleteTrack?: (trackId: string) => void;
 }
 
 export function CreatorDashboardView({
@@ -38,8 +53,13 @@ export function CreatorDashboardView({
   tracks,
   bookings,
   ownerAdsenseShareUsd,
+  communityPoolUsd = 50.0,
+  payoutRequests = [],
   onPostAnnouncement,
   onOpenConnect,
+  onSettlePayout,
+  onTopUpCommunityPool,
+  onDeleteTrack,
 }: CreatorDashboardViewProps) {
   const [announcementText, setAnnouncementText] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -144,7 +164,7 @@ export function CreatorDashboardView({
       </div>
 
       {/* Worldwide Live Domains & Global Ad Campaign Syndication */}
-      <div className="bg-white border-2 border-[#0F766E]/30 rounded-3xl p-6 sm:p-8 shadow-[0_4px_24px_-6px_rgba(15,118,110,0.12)] space-y-6">
+      <div className="panel-watermark bg-white border-2 border-[#0F766E]/30 rounded-3xl p-6 sm:p-8 shadow-[0_4px_24px_-6px_rgba(15,118,110,0.12)] space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E3DAC9] pb-5">
           <div className="flex items-center gap-3.5">
             <div className="w-12 h-12 rounded-2xl bg-[#0F766E] text-white flex items-center justify-center shadow-md shrink-0">
@@ -231,11 +251,11 @@ export function CreatorDashboardView({
           <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider">
-                🌟 Cloud Run Mirror
+                🌐 Live Production Domain
               </span>
               <button
                 type="button"
-                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'prodDomain')}
+                onClick={() => handleCopy('https://bezzlepulse.tech', 'prodDomain')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
               >
                 {copiedKey === 'prodDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
@@ -243,12 +263,12 @@ export function CreatorDashboardView({
               </button>
             </div>
             <p className="text-sm font-bold font-mono text-[#0B2523] break-all truncate">
-              https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app
+              https://bezzlepulse.tech
             </p>
             <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Google Cloud Mirror</span>
+              <span>Official Custom Domain</span>
               <a
-                href="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app"
+                href="https://bezzlepulse.tech"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
@@ -368,7 +388,7 @@ export function CreatorDashboardView({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app?utm_source=whatsapp_diaspora')}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://bezzlepulse.tech?utm_source=whatsapp_diaspora')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -376,7 +396,7 @@ export function CreatorDashboardView({
               💬 WhatsApp Broadcast
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app?utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://bezzlepulse.tech?utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -384,7 +404,7 @@ export function CreatorDashboardView({
               🐦 X / Twitter Post
             </a>
             <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app?utm_source=facebook_campaign')}`}
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://bezzlepulse.tech?utm_source=facebook_campaign')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -392,7 +412,7 @@ export function CreatorDashboardView({
               📘 Facebook Diaspora
             </a>
             <a
-              href={`https://t.me/share/url?url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app?utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
+              href={`https://t.me/share/url?url=${encodeURIComponent('https://bezzlepulse.tech?utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -402,15 +422,25 @@ export function CreatorDashboardView({
           </div>
 
           <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#E3DAC9]">
-            <span>Universal Ad Campaign Link with UTM tracking:</span>
-            <button
-              type="button"
-              onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app?utm_source=worldwide_ad_campaign&utm_medium=cpc&utm_campaign=bezzle_bezzle_ent', 'utmLink')}
-              className="inline-flex items-center gap-1.5 font-bold text-[#F59E0B] hover:text-white cursor-pointer transition-colors"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              {copiedKey === 'utmLink' ? 'Copied Campaign Link!' : 'Copy UTM Campaign Link'}
-            </button>
+            <span>Official Affiliate Link (<code className="text-white">https://bezzlepulse.tech/?ref=BezzlePulse</code>):</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={() => handleCopy('https://bezzlepulse.tech/?ref=BezzlePulse', 'affiliateRef')}
+                className="inline-flex items-center gap-1.5 font-bold text-emerald-300 hover:text-white cursor-pointer transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copiedKey === 'affiliateRef' ? 'Copied Affiliate Link!' : 'Copy Affiliate Link'}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopy('https://bezzlepulse.tech?utm_source=worldwide_ad_campaign&utm_medium=cpc&utm_campaign=bezzle_bezzle_ent', 'utmLink')}
+                className="inline-flex items-center gap-1.5 font-bold text-[#F59E0B] hover:text-white cursor-pointer transition-colors"
+              >
+                <Copy className="w-3.5 h-3.5" />
+                {copiedKey === 'utmLink' ? 'Copied Campaign Link!' : 'Copy UTM Campaign Link'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -418,7 +448,7 @@ export function CreatorDashboardView({
       {/* Grid: Business Registration & Key Metrics */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Registration Credentials Card */}
-        <div className="lg:col-span-2 bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-6">
+        <div className="panel-watermark lg:col-span-2 bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -495,7 +525,7 @@ export function CreatorDashboardView({
         </div>
 
         {/* Quick KPI Stats Card */}
-        <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-6">
+        <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-6">
           <div>
             <h3 className="text-base font-bold text-[#0B2523] mb-4">Platform Performance</h3>
             <div className="space-y-4">
@@ -574,8 +604,143 @@ export function CreatorDashboardView({
         </div>
       </div>
 
+      {/* Founder Real Reward Pool & Payout Approvals Desk */}
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-700 flex items-center justify-center">
+              <Coins className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-[#0B2523]">
+                Founder Payout Approvals & Real Community Pool
+              </h3>
+              <p className="text-xs text-[#526562]">
+                Funded by AdSense 50/50 Split (ca-pub-8228982942202142) & BEZZLE BEZZLE ENT.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-[#526562]">Seed / Top-up:</span>
+            {[10, 25, 50].map((amt) => (
+              <button
+                key={amt}
+                type="button"
+                onClick={() => onTopUpCommunityPool && onTopUpCommunityPool(amt)}
+                className="px-2.5 py-1 text-xs font-semibold bg-[#FAF7F0] border border-[#E3DAC9] hover:border-emerald-500 hover:text-emerald-700 rounded-lg transition-colors cursor-pointer"
+              >
+                +${amt}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p className="text-xs font-medium text-emerald-900">Live Community Pool Balance</p>
+            <p className="text-2xl font-bold font-mono text-emerald-800 mt-1">
+              ${(communityPoolUsd || 50.0).toFixed(2)} USD
+            </p>
+            <p className="text-[11px] text-emerald-700 mt-1">Available for visitor crypto, fiat & top-ups</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9]">
+            <p className="text-xs font-medium text-[#526562]">AdSense 50% Owner Share</p>
+            <p className="text-2xl font-bold font-mono text-[#0B2523] mt-1">
+              ${ownerAdsenseShareUsd.toFixed(2)} USD
+            </p>
+            <p className="text-[11px] text-[#526562] mt-1">Google payment threshold: $100.00</p>
+          </div>
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9]">
+            <p className="text-xs font-medium text-[#526562]">Total Requests Managed</p>
+            <p className="text-2xl font-bold font-mono text-[#0B2523] mt-1">
+              {payoutRequests.length} Requests
+            </p>
+            <p className="text-[11px] text-[#526562] mt-1">
+              {payoutRequests.filter((p) => p.status === 'Queued').length} pending approval
+            </p>
+          </div>
+        </div>
+
+        {/* Requests Table / Cards */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-bold text-[#0B2523]">Explorer Payout Requests & Mobile Top-ups</h4>
+            <span className="text-[11px] text-[#526562]">Review and settle real user payouts</span>
+          </div>
+
+          {payoutRequests.length === 0 ? (
+            <div className="p-8 text-center bg-[#FAF7F0] border border-[#E3DAC9] rounded-2xl text-xs text-[#526562]">
+              No payout requests submitted yet. When explorers earn and withdraw on bezzlepulse.tech, their requests will appear here for your review and disbursement.
+            </div>
+          ) : (
+            <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+              {payoutRequests.map((req) => (
+                <div
+                  key={req.id}
+                  className="p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] flex flex-wrap items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-[#0B2523]">
+                        ${req.amountUsd.toFixed(2)} USD
+                      </span>
+                      <span className="px-2 py-0.5 rounded font-semibold text-[10px] bg-white border border-[#E3DAC9] text-[#0F766E]">
+                        {req.network}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          req.status === 'Settled'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {req.status}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[#526562] text-[11px]">
+                      <span>Destination:</span>
+                      <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-[#E3DAC9] text-[#0B2523]">
+                        {req.walletAddress}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(req.walletAddress, `payout-${req.id}`)}
+                        className="text-[#0F766E] hover:underline cursor-pointer flex items-center gap-0.5"
+                      >
+                        {copiedKey === `payout-${req.id}` ? (
+                          <Check className="w-3 h-3 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                        Copy
+                      </button>
+                    </div>
+                    {req.txHash && (
+                      <p className="text-[10px] text-[#526562] font-mono truncate">
+                        Receipt: {req.txHash}
+                      </p>
+                    )}
+                  </div>
+
+                  {req.status !== 'Settled' && onSettlePayout && (
+                    <button
+                      type="button"
+                      onClick={() => void onSettlePayout(req.id)}
+                      className="px-3.5 py-1.5 text-xs font-semibold bg-[#0F766E] text-white rounded-lg hover:bg-[#0D625B] transition-colors cursor-pointer shrink-0"
+                    >
+                      Mark Disbursed
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
       {/* Broadcast Creator Announcement */}
-      <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-6">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-6">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#D97706]/10 text-[#D97706] flex items-center justify-center">
             <Award className="w-5 h-5" />
@@ -613,7 +778,7 @@ export function CreatorDashboardView({
       {/* Managed Catalog Summary (Feeds & Sound System) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Managed Live Feeds */}
-        <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
+        <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[#0B2523]">Live Feeds & Upcoming Parties ({scenes.length})</h3>
             <span className="text-xs font-semibold text-[#0F766E] bg-[#0F766E]/10 px-3 py-1 rounded-full">Jamaica & Diaspora</span>
@@ -644,7 +809,7 @@ export function CreatorDashboardView({
         </div>
 
         {/* Managed Sound System Tracks */}
-        <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
+        <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[#0B2523]">Sound System Catalog ({tracks.length} Songs)</h3>
             <span className="text-xs font-semibold text-[#D97706] bg-[#D97706]/10 px-3 py-1 rounded-full">+$0.05 USDC Royalty</span>
@@ -671,9 +836,21 @@ export function CreatorDashboardView({
                     <p className="text-xs text-[#526562] truncate">{track.genre} · {track.bpm} BPM</p>
                   </div>
                 </div>
-                <span className="text-xs font-medium text-[#0F766E] bg-white px-2.5 py-1 rounded-lg border border-[#E3DAC9] shrink-0">
-                  Active
-                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-medium text-[#0F766E] bg-white px-2.5 py-1 rounded-lg border border-[#E3DAC9]">
+                    Active
+                  </span>
+                  {onDeleteTrack && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteTrack(track.id)}
+                      title={`Delete ${track.title} from catalog`}
+                      className="p-1.5 rounded-lg text-[#B91C1C] hover:bg-white border border-transparent hover:border-[#FECACA] transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
           </div>

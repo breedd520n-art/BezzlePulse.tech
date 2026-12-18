@@ -84,6 +84,8 @@ export type Web3Network =
   | 'TRC-20 (USDT)'
   | 'Solana'
   | 'Bitcoin (Lightning)'
+  | 'Digicel (Jamaica Top-Up)'
+  | 'Flow (Jamaica Top-Up)'
   | 'Stripe / Credit Card'
   | 'PayPal'
   | 'CashApp'

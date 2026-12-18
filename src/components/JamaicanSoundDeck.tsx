@@ -11,6 +11,7 @@ import {
   Search,
   SkipBack,
   SkipForward,
+  Trash2,
   Upload,
   Volume2,
   Wallet,
@@ -28,6 +29,7 @@ interface JamaicanSoundDeckProps {
   onChangeVolume: (volume: number) => void;
   onSeekTrack: (seconds: number) => void;
   onAddCustomTrack: (track: SoundtrackItem) => void;
+  onDeleteTrack?: (trackId: string) => void;
   activeEnvironment: SceneEnvironment;
   rewardBalanceUsd?: number;
   totalEarnedUsd?: number;
@@ -55,6 +57,7 @@ export function JamaicanSoundDeck({
   onChangeVolume,
   onSeekTrack,
   onAddCustomTrack,
+  onDeleteTrack,
   activeEnvironment,
   rewardBalanceUsd = 0,
   totalEarnedUsd = 0,
@@ -227,7 +230,7 @@ export function JamaicanSoundDeck({
       </div>
 
       {/* Header Console */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#EAF6F4] border border-[#BBE2DC] rounded-full text-xs font-medium text-[#0F766E]">
@@ -451,7 +454,7 @@ export function JamaicanSoundDeck({
 
       {/* Track Grid + Custom Audio Loader */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl divide-y divide-[#EFE9DC]">
+        <div className="panel-watermark lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl divide-y divide-[#EFE9DC]">
           {filteredTracks.length === 0 ? (
             <div className="p-8 text-center space-y-2">
               <p className="text-sm font-medium text-[#0B2523]">
@@ -550,6 +553,21 @@ export function JamaicanSoundDeck({
                       Audiomack
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
+
+                    {onDeleteTrack && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDeleteTrack(track.id);
+                        }}
+                        title={`Delete ${track.title} from list`}
+                        className="inline-flex items-center justify-center p-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#B91C1C] hover:bg-[#FEF2F2] hover:border-[#FECACA] rounded-lg transition-colors cursor-pointer shrink-0"
+                        aria-label={`Delete ${track.title} from list`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -558,7 +576,7 @@ export function JamaicanSoundDeck({
         </div>
 
         {/* Add Custom Audio Master */}
-        <div className="lg:col-span-4 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
+        <div className="panel-watermark lg:col-span-4 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
           <div>
             <h2 className="font-display text-xl font-semibold text-[#0B2523]">
               Load Artist Audio Master

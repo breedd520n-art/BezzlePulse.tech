@@ -173,7 +173,7 @@ export function AdSenseSplitView({
   return (
     <section className="space-y-8">
       {/* 50/50 Summary Header */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-medium text-[#0F766E]">
@@ -242,7 +242,7 @@ export function AdSenseSplitView({
           {/* Publisher Config Form */}
           <form
             onSubmit={handleSaveConfig}
-            className="bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
+            className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
           >
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0B2523]">
@@ -292,7 +292,7 @@ export function AdSenseSplitView({
           {/* 50/50 Revenue Settlement Calculator */}
           <form
             onSubmit={handleLogSplit}
-            className="bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
+            className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4"
           >
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0B2523]">
@@ -398,7 +398,7 @@ export function AdSenseSplitView({
         </div>
 
         {/* 50/50 Ledger Table */}
-        <div className="lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
+        <div className="panel-watermark lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0B2523]">

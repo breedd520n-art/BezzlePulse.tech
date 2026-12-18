@@ -57,7 +57,7 @@ export function AdSenseSlot({
 
   if (!validPublisher || !validSlot) {
     return (
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-0.5">
           <p className="text-xs font-medium text-[#526562]">
             AdSense 50/50 Placement
@@ -80,7 +80,7 @@ export function AdSenseSlot({
   }
 
   return (
-    <div className="bg-white border border-[#E3DAC9] rounded-2xl p-4 space-y-2">
+    <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-4 space-y-2">
       <div className="flex items-center justify-between text-xs text-[#526562]">
         <span>Sponsored · 50/50 Creator & Diaspora Pool Revenue Split</span>
         <span className="font-mono-num">

@@ -39,8 +39,14 @@ export function Navbar({
       : 'Sign In & Wallet';
 
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/95 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-8">
+    <header className="sticky top-0 z-30 overflow-hidden bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/95 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
+      <img
+        src="/assets/aistudio/logo_dd1cb3d5.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-auto object-contain opacity-[0.09] mix-blend-multiply"
+      />
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-8">
         <button
           type="button"
           onClick={() => onSelectTab('scenes')}

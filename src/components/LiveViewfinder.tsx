@@ -75,6 +75,7 @@ export function LiveViewfinder({
   const [posting, setPosting] = useState(false);
   const [rsvping, setRsvping] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [feedLogoError, setFeedLogoError] = useState(false);
 
   useEffect(() => {
     setImgError(false);
@@ -158,33 +159,33 @@ export function LiveViewfinder({
         : 'Upcoming Cultural Event';
 
   return (
-    <section className="space-y-6">
-      {/* Main Tropical Live Event Viewfinder */}
-      <div className="bg-gradient-to-br from-[#072521] via-[#051714] to-[#0A2E28] rounded-2xl overflow-hidden border border-[#1B524B] shadow-[0_28px_60px_-20px_rgba(5,35,30,0.6)]">
+    <section id="live-viewfinder-anchor" className="space-y-6">
+      {/* Crystal Clear Luxury Live Event Viewfinder */}
+      <div className="bg-white border border-[#E3DAC9] rounded-3xl overflow-hidden shadow-[0_16px_40px_-16px_rgba(11,37,35,0.12)]">
         {/* Top Telemetry Strip */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-[#11312D] flex flex-wrap items-center justify-between gap-4 text-xs text-[#C4DDD9]">
+        <div className="px-5 sm:px-8 py-4 border-b border-[#E3DAC9] bg-[#FAF7F0] flex flex-wrap items-center justify-between gap-4 text-xs text-[#526562]">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-medium text-[#FAF7F0]">{categoryLabel}</span>
-            <span aria-hidden="true" className="text-[#4B746F]">·</span>
-            <span className="inline-flex items-center gap-1.5 text-[#E2F2EF]">
-              <MapPin className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span className="font-semibold text-[#0B2523] uppercase tracking-wider">{categoryLabel}</span>
+            <span aria-hidden="true" className="text-[#8DA29E]">·</span>
+            <span className="inline-flex items-center gap-1.5 text-[#0F766E] font-medium">
+              <MapPin className="w-3.5 h-3.5 text-[#D97706]" />
               {scene.location}, {scene.country}
             </span>
-            <span aria-hidden="true" className="text-[#4B746F] hidden sm:inline">·</span>
-            <span className="font-mono-num text-[#9AC0BA] hidden sm:inline">
+            <span aria-hidden="true" className="text-[#8DA29E] hidden sm:inline">·</span>
+            <span className="font-mono-num text-[#526562] hidden sm:inline">
               {scene.coordinates}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 font-mono-num text-[#E2F2EF]">
-            <span className="inline-flex items-center gap-1.5 text-[#FBBF24]">
+          <div className="flex items-center gap-4 font-mono-num text-[#314744]">
+            <span className="inline-flex items-center gap-1.5 text-[#D97706] font-semibold">
               <Calendar className="w-3.5 h-3.5" />
               Starts in {countdown}
             </span>
-            <span aria-hidden="true" className="text-[#4B746F] hidden md:inline">·</span>
-            <span className="hidden md:inline text-[#FAF7F0]">{localTime}</span>
-            <span aria-hidden="true" className="text-[#4B746F] hidden lg:inline">·</span>
-            <span className="hidden lg:inline-flex items-center gap-1 text-[#9AC0BA]">
+            <span aria-hidden="true" className="text-[#8DA29E] hidden md:inline">·</span>
+            <span className="hidden md:inline font-semibold text-[#0B2523]">{localTime}</span>
+            <span aria-hidden="true" className="text-[#8DA29E] hidden lg:inline">·</span>
+            <span className="hidden lg:inline-flex items-center gap-1 text-[#526562]">
               <Wind className="w-3.5 h-3.5" />
               {scene.temperatureC}°C · {scene.weatherLabel}
             </span>
@@ -192,7 +193,7 @@ export function LiveViewfinder({
         </div>
 
         {/* Live Camera Viewport */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B221F] select-none">
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#071A18] select-none">
           {!imgError ? (
             <img
               src={scene.imageUrl}
@@ -216,13 +217,22 @@ export function LiveViewfinder({
 
           <AtmosphereCanvas effect={scene.atmosphereEffect} enabled={atmosphereOn} />
 
-          {/* Optical Frame Guides */}
-          <div className="pointer-events-none absolute inset-4 sm:inset-6 z-10">
-            <div className="absolute top-0 left-0 w-5 h-5 border-t border-l border-white/45" />
-            <div className="absolute top-0 right-0 w-5 h-5 border-t border-r border-white/45" />
-            <div className="absolute bottom-0 left-0 w-5 h-5 border-b border-l border-white/45" />
-            <div className="absolute bottom-0 right-0 w-5 h-5 border-b border-r border-white/45" />
-          </div>
+          {/* Featured BezzlePulse AI Logo Overlay Blended Over Live Tropical Feed */}
+          {!feedLogoError && (
+            <div className="pointer-events-none absolute top-4 right-4 sm:top-6 sm:right-7 z-20 w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 flex items-center justify-center">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-2.5 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.94)_52%,rgba(254,249,231,0.82)_70%,rgba(253,230,138,0.2)_86%,transparent_100%)] shadow-[0_0_40px_rgba(253,230,138,0.32)]"
+              />
+              <img
+                src="/assets/aistudio/logo_dd1cb3d5.png"
+                alt="BezzlePulse AI live feed emblem"
+                referrerPolicy="no-referrer"
+                onError={() => setFeedLogoError(true)}
+                className="relative z-10 w-[86%] h-[86%] object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_78%,transparent_100%)] drop-shadow-[0_8px_18px_rgba(7,26,24,0.3)]"
+              />
+            </div>
+          )}
 
           {/* Interactive VIP Venue & Crowd Hotspots */}
           {scene.hotspots.map((hotspot, index) => {
@@ -245,48 +255,48 @@ export function LiveViewfinder({
                     isSelected
                       ? 'bg-[#D97706] border-white text-white scale-110 ring-4 ring-white/25'
                       : isDiscovered
-                        ? 'bg-[#0F766E]/90 border-white/85 text-white hover:scale-105'
-                        : 'bg-[#071A18]/85 border-white/85 text-white hover:bg-[#0F766E] hover:scale-110'
+                        ? 'bg-[#0F766E]/95 border-white/90 text-white hover:scale-105'
+                        : 'bg-[#0B2523]/90 border-white/90 text-white hover:bg-[#0F766E] hover:scale-110'
                   }`}
                 >
                   <span className="font-mono-num text-xs font-semibold">
                     {isDiscovered ? '✓' : index + 1}
                   </span>
                 </span>
-                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-11 whitespace-nowrap px-2.5 py-1 rounded-md bg-[#071A18]/92 text-[#FAF7F0] text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity border border-white/15">
+                <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-11 whitespace-nowrap px-3 py-1 rounded-md bg-[#0B2523] text-white text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity border border-white/15 shadow-md">
                   {hotspot.label}
                 </span>
               </button>
             );
           })}
 
-          {/* Contrast Scrim & Event Headline */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-60 bg-gradient-to-t from-[#020E0C] via-[#041E1A]/85 to-transparent z-10" />
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 z-20 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2F2EF] mb-1.5">
-                <span>{scene.scheduleSummary}</span>
+          {/* Crystal Clear Contrast Scrim & Event Headline */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-black/85 via-black/45 to-transparent z-10" />
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 z-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="max-w-2xl space-y-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2F2EF]">
+                <span className="font-semibold text-amber-300">{scene.scheduleSummary}</span>
                 <span aria-hidden="true">·</span>
                 <span>{scene.hostLineup}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-num">
+                <span className="font-mono-num text-[#9AC0BA]">
                   {scene.initialWatchers + sceneNotes.length} tuned in
                 </span>
               </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-semibold text-white tracking-tight text-balance">
+              <h1 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight text-balance">
                 {scene.title}
               </h1>
-              <p className="text-sm text-[#E7EFED] mt-1.5 line-clamp-2">
+              <p className="text-sm text-[#F0FDF4] font-normal leading-relaxed max-w-xl">
                 {scene.summary}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={handleRsvpClick}
                 disabled={isRsvped || rsvping}
-                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-md ${
                   isRsvped
                     ? 'bg-[#0F766E] text-white border border-[#14B8A6]/40'
                     : 'bg-[#D97706] text-white hover:bg-[#B45309]'
@@ -308,14 +318,14 @@ export function LiveViewfinder({
               <button
                 type="button"
                 onClick={onToggleAudio}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   isAudioPlaying
                     ? 'bg-[#0F766E] border-[#2DD4BF]/50 text-white'
-                    : 'bg-[#071A18]/85 border-white/25 text-white hover:bg-[#11312D]'
+                    : 'bg-black/45 border-white/25 text-white hover:bg-black/65'
                 }`}
               >
                 {isAudioPlaying ? (
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-4 h-4 text-emerald-300" />
                 ) : (
                   <VolumeX className="w-4 h-4" />
                 )}
@@ -325,9 +335,9 @@ export function LiveViewfinder({
               <button
                 type="button"
                 onClick={() => setAtmosphereOn((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-[#071A18]/85 border border-white/25 text-white hover:bg-[#11312D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium bg-black/45 border border-white/25 text-white hover:bg-black/65 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 {atmosphereOn ? 'Atmosphere' : 'Clean Lens'}
               </button>
             </div>
@@ -335,11 +345,11 @@ export function LiveViewfinder({
         </div>
 
         {/* Camera Angle & Check-In Strip */}
-        <div className="px-4 sm:px-6 py-3.5 bg-[#0B221F] border-t border-[#143B37] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1.5 bg-[#071A18] p-1 rounded-lg border border-[#143B37]">
+        <div className="px-5 sm:px-8 py-4 bg-[#FAF7F0] border-t border-[#E3DAC9] flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#E3DAC9]">
             {(
               [
-                { id: 'wide', label: 'Wide Venue' },
+                { id: 'wide', label: 'Wide View' },
                 { id: 'people', label: 'Crowd & Stage' },
                 { id: 'detail', label: 'Close Detail' },
               ] as const
@@ -348,10 +358,10 @@ export function LiveViewfinder({
                 key={mode.id}
                 type="button"
                 onClick={() => setLensMode(mode.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   lensMode === mode.id
-                    ? 'bg-[#FAF7F0] text-[#0B2523]'
-                    : 'text-[#9AC0BA] hover:text-white'
+                    ? 'bg-[#0B2523] text-white shadow-xs'
+                    : 'text-[#526562] hover:text-[#0B2523]'
                 }`}
               >
                 {mode.label}
@@ -359,13 +369,13 @@ export function LiveViewfinder({
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#C4DDD9]">
-            <span className="inline-flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-[#F59E0B]" />
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#526562]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F766E]">
+              <Compass className="w-3.5 h-3.5 text-[#D97706]" />
               {scene.capacityLabel}
             </span>
-            <span aria-hidden="true" className="text-[#4B746F]">·</span>
-            <span className="font-mono-num text-[#FAF7F0]">
+            <span aria-hidden="true" className="text-[#8DA29E]">·</span>
+            <span className="font-mono-num font-semibold text-[#0B2523]">
               {discoveredInScene}/{scene.hotspots.length} Venue Spots Checked
             </span>
           </div>
@@ -375,7 +385,7 @@ export function LiveViewfinder({
       {/* Two-Column Venue Spotlight + Live Diaspora Guestlist Chatter */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Venue Spotlight Card */}
-        <div className="lg:col-span-5 bg-gradient-to-br from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col justify-between">
+        <div className="panel-watermark lg:col-span-5 bg-gradient-to-br from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col justify-between">
           {activeHotspot ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3 text-xs text-[#526562]">
@@ -437,7 +447,7 @@ export function LiveViewfinder({
         </div>
 
         {/* Live Guestlist & Diaspora Feed Chatter */}
-        <div className="lg:col-span-7 bg-gradient-to-br from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-5">
+        <div className="panel-watermark lg:col-span-7 bg-gradient-to-br from-white via-[#FAF7F0] to-[#F5EFE6] border border-[#E3DAC9] rounded-2xl p-6 sm:p-7 shadow-[0_6px_24px_-8px_rgba(11,37,35,0.08)] flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0B2523]">

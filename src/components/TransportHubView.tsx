@@ -223,7 +223,7 @@ export function TransportHubView({
   return (
     <section className="space-y-8">
       {/* Split Hero Header */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_8px_28px_-14px_rgba(11,37,35,0.12)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_8px_28px_-14px_rgba(11,37,35,0.12)] grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between space-y-6">
           <div className="space-y-3">
             <p className="text-xs font-medium text-[#0F766E]">
@@ -324,7 +324,7 @@ export function TransportHubView({
       </div>
 
       {/* Full-Width 4-Column Summary Metrics Row */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl px-6 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl px-6 py-5 grid grid-cols-2 lg:grid-cols-4 gap-6">
         <div>
           <p className="text-xs text-[#526562]">Verified Shuttle Corridors</p>
           <p className="font-mono-num text-xl font-semibold text-[#0B2523] mt-1">
@@ -413,7 +413,7 @@ export function TransportHubView({
               return (
                 <article
                   key={route.id}
-                  className={`bg-white rounded-2xl overflow-hidden border flex flex-col justify-between transition-all ${
+                  className={`panel-watermark bg-white rounded-2xl overflow-hidden border flex flex-col justify-between transition-all ${
                     isPairedWithActive
                       ? 'border-[#0F766E] ring-2 ring-[#0F766E]/15 shadow-[0_12px_30px_-14px_rgba(15,118,110,0.24)]'
                       : 'border-[#E3DAC9] shadow-[0_2px_10px_-4px_rgba(11,37,35,0.06)]'
@@ -571,7 +571,7 @@ export function TransportHubView({
       {mode === 'indrive' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: inDrive Offer Form */}
-          <div className="lg:col-span-5 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
+          <div className="panel-watermark lg:col-span-5 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#0B2523]">
@@ -767,7 +767,7 @@ export function TransportHubView({
           </div>
 
           {/* Right: Driver Responses & Counter-Offers */}
-          <div className="lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
+          <div className="panel-watermark lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE9DC] pb-4">
               <div>
                 <h2 className="font-display text-xl font-semibold text-[#0B2523]">
@@ -879,7 +879,7 @@ export function TransportHubView({
       )}
 
       {/* Booked Shuttles & Active inDrive Rides Ledger */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-semibold text-[#0B2523]">

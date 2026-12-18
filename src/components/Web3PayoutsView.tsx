@@ -9,6 +9,8 @@ import {
   PiggyBank,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
+  Sparkles,
   Wallet,
 } from 'lucide-react';
 import type { PayoutRequest, WalletConnection, Web3Network } from '../types';
@@ -20,6 +22,7 @@ interface Web3PayoutsViewProps {
   rewardBalanceUsd: number;
   totalEarnedUsd: number;
   ownerAdsenseShareUsd: number;
+  communityPoolUsd?: number;
   payoutRequests: PayoutRequest[];
   preferredChain: Web3Network;
   onChangeChain: (network: Web3Network) => void;
@@ -54,12 +57,18 @@ const DIGITAL_NETWORKS: Web3Network[] = [
   'Direct Bank',
 ];
 
+const CARIBBEAN_NETWORKS: Web3Network[] = [
+  'Digicel (Jamaica Top-Up)',
+  'Flow (Jamaica Top-Up)',
+];
+
 export function Web3PayoutsView({
   wallet,
   isSignedIn,
   rewardBalanceUsd,
   totalEarnedUsd,
   ownerAdsenseShareUsd,
+  communityPoolUsd = 50.0,
   payoutRequests,
   preferredChain,
   onChangeChain,
@@ -107,8 +116,17 @@ export function Web3PayoutsView({
     }
 
     let finalAddress = destinationAddress;
+    const isCaribbean = CARIBBEAN_NETWORKS.includes(preferredChain);
     if (isHoldInBalance) {
       finalAddress = 'in-app:balance-hold';
+    } else if (isCaribbean) {
+      if (!destinationAddress || destinationAddress.replace(/[^0-9]/g, '').length < 7) {
+        setFeedback({
+          type: 'err',
+          text: `Please enter a valid 10-digit Jamaican mobile number (e.g., 876-555-0199) for ${preferredChain}.`,
+        });
+        return;
+      }
     } else if (isCrypto && preferredChain !== 'Bitcoin (Lightning)' && preferredChain !== 'Solana' && preferredChain !== 'BEP-20 (BNB Chain)' && preferredChain !== 'TRC-20 (USDT)') {
       if (!isValidEvmAddress(destinationAddress)) {
         setFeedback({
@@ -171,7 +189,7 @@ export function Web3PayoutsView({
   return (
     <section className="space-y-8">
       {/* Header & Balances */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex items-center gap-2">
@@ -208,28 +226,35 @@ export function Web3PayoutsView({
 
         <div className="mt-6 pt-6 border-t border-[#EFE9DC] grid grid-cols-2 sm:grid-cols-4 gap-6">
           <div>
-            <p className="text-xs text-[#526562]">Song & Scene Rewards</p>
-            <p className="font-mono-num text-2xl font-bold text-[#0F766E] mt-1">
-              ${rewardBalanceUsd.toFixed(2)}
+            <p className="text-xs text-[#526562]">Live Verified Reward Pool</p>
+            <p className="font-mono-num text-2xl font-bold text-[#0F766E] mt-1 flex items-center gap-1.5">
+              ${communityPoolUsd.toFixed(2)}
+              <span className="text-[10px] font-sans font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded-full">
+                Active
+              </span>
             </p>
+            <p className="text-[10px] text-[#526562] mt-0.5">50/50 AdSense Seed</p>
           </div>
           <div>
-            <p className="text-xs text-[#526562]">AdSense 50% Owner Share</p>
+            <p className="text-xs text-[#526562]">Your Explorer Balance</p>
             <p className="font-mono-num text-2xl font-bold text-[#0B2523] mt-1">
-              ${ownerAdsenseShareUsd.toFixed(2)}
+              ${rewardBalanceUsd.toFixed(2)}
             </p>
+            <p className="text-[10px] text-[#526562] mt-0.5">Songs, quests & referrals</p>
           </div>
           <div>
             <p className="text-xs text-[#526562]">Total Lifetime Earned</p>
             <p className="font-mono-num text-2xl font-bold text-[#0B2523] mt-1">
               ${totalEarnedUsd.toFixed(2)}
             </p>
+            <p className="text-[10px] text-[#526562] mt-0.5">All-time rewards</p>
           </div>
           <div>
             <p className="text-xs text-[#526562]">Selected Gateway</p>
             <p className="text-base sm:text-lg font-semibold text-[#0B2523] mt-1 truncate">
               {preferredChain}
             </p>
+            <p className="text-[10px] text-[#526562] mt-0.5">Zero network fees</p>
           </div>
         </div>
       </div>
@@ -239,7 +264,7 @@ export function Web3PayoutsView({
         {/* Request Form */}
         <form
           onSubmit={handleRequestPayout}
-          className="lg:col-span-5 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5"
+          className="panel-watermark lg:col-span-5 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-5"
         >
           <div>
             <div className="flex items-center justify-between">
@@ -317,7 +342,34 @@ export function Web3PayoutsView({
               </div>
             </div>
 
-            {/* 3. Global & Digital Fiat Gateways (Stripe, PayPal, CashApp, Venmo, Wise, Zelle, Bank) */}
+            {/* 3. Caribbean Mobile Airtime Top-Up (Digicel & Flow Jamaica) */}
+            <div className="p-3 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#0B2523] flex items-center gap-1.5">
+                  <Smartphone className="w-3.5 h-3.5 text-[#DC2626]" />
+                  🇯🇲 Jamaica Mobile Airtime (Digicel & Flow)
+                </span>
+                <span className="text-[10px] text-[#0F766E] font-medium">$1 USD ≈ $155 JMD credit</span>
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {CARIBBEAN_NETWORKS.map((net) => (
+                  <button
+                    key={net}
+                    type="button"
+                    onClick={() => onChangeChain(net)}
+                    className={`py-1.5 px-2 text-[11px] font-medium rounded-lg transition-colors cursor-pointer truncate ${
+                      preferredChain === net
+                        ? 'bg-[#DC2626] text-white shadow-xs font-semibold'
+                        : 'bg-white text-[#526562] border border-[#E3DAC9] hover:text-[#0B2523]'
+                    }`}
+                  >
+                    {net}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* 4. Global & Digital Fiat Gateways (Stripe, PayPal, CashApp, Venmo, Wise, Zelle, Bank) */}
             <div className="p-3 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#0B2523] flex items-center gap-1.5">
@@ -385,7 +437,9 @@ export function Web3PayoutsView({
           ) : (
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-[#314744]">
-                {isCrypto
+                {CARIBBEAN_NETWORKS.includes(preferredChain)
+                  ? `Jamaican Phone Number for ${preferredChain} Top-Up`
+                  : isCrypto
                   ? preferredChain === 'BEP-20 (BNB Chain)'
                     ? 'BEP-20 Wallet Address (0x...)'
                     : preferredChain === 'TRC-20 (USDT)'
@@ -419,11 +473,13 @@ export function Web3PayoutsView({
                 </div>
               ) : (
                 <input
-                  type="text"
+                  type={CARIBBEAN_NETWORKS.includes(preferredChain) ? 'tel' : 'text'}
                   value={manualAddress}
                   onChange={(e) => setManualAddress(e.target.value)}
                   placeholder={
-                    isCrypto
+                    CARIBBEAN_NETWORKS.includes(preferredChain)
+                      ? 'e.g. 876-555-0199'
+                      : isCrypto
                       ? preferredChain === 'BEP-20 (BNB Chain)'
                         ? '0x... (BNB Smart Chain address)'
                         : preferredChain === 'TRC-20 (USDT)'
@@ -445,6 +501,11 @@ export function Web3PayoutsView({
                   }
                   className="w-full px-3 py-2.5 text-sm bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
                 />
+              )}
+              {CARIBBEAN_NETWORKS.includes(preferredChain) && (
+                <p className="text-[11px] text-[#526562]">
+                  Top-up airtime is funded from the BezzlePulse Community Pool and credited to your Jamaican number.
+                </p>
               )}
             </div>
           )}
@@ -513,7 +574,7 @@ export function Web3PayoutsView({
         </form>
 
         {/* Payout Ledger Table */}
-        <div className="lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
+        <div className="panel-watermark lg:col-span-7 bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-xl font-semibold text-[#0B2523]">
