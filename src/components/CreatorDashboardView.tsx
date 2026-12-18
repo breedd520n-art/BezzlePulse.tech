@@ -188,192 +188,95 @@ export function CreatorDashboardView({
             </div>
           </div>
           <p className="text-xs text-[#526562] max-w-sm">
-            Live worldwide address for <strong>BEZZLE BEZZLE ENT.</strong> Use these verified domains to run Google Ads, Meta Ads, and diaspora broadcast campaigns.
+            Live worldwide address for <strong>BEZZLE BEZZLE ENT.</strong> No paid custom domain required — share your free published Studio link for ads, social broadcasts, and diaspora campaigns.
           </p>
         </div>
 
         {/* Live Domain URL Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-[#FAF7F0] border-2 border-[#0F766E]/40 space-y-2 relative overflow-hidden">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                ▲ Vercel Production (Live)
+                Studio Published Domain (Live · Free)
               </span>
               <button
                 type="button"
-                onClick={() => handleCopy('https://bezzlepulse.vercel.app', 'vercelDomain')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
-              >
-                {copiedKey === 'vercelDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey === 'vercelDomain' ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
-              https://bezzlepulse.vercel.app
-            </p>
-            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Edge CDN & Serverless API</span>
-              <a
-                href="https://bezzlepulse.vercel.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
-              >
-                Visit Site <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border-2 border-[#D97706]/40 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#D97706] uppercase tracking-wider flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#D97706]" />
-                🌐 Hostinger Custom Domain
-              </span>
-              <button
-                type="button"
-                onClick={() => handleCopy('https://bezzlepulse.tech', 'customDomain')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#D97706] cursor-pointer"
-              >
-                {copiedKey === 'customDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey === 'customDomain' ? 'Copied!' : 'Copy'}
-              </button>
-            </div>
-            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
-              https://bezzlepulse.tech
-            </p>
-            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Pending DNS propagation</span>
-              <a
-                href="https://bezzlepulse.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#D97706] hover:underline inline-flex items-center gap-1"
-              >
-                Check Domain <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider">
-                🌐 Live Production Domain
-              </span>
-              <button
-                type="button"
-                onClick={() => handleCopy('https://bezzlepulse.tech', 'prodDomain')}
+                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app', 'prodDomain')}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
               >
                 {copiedKey === 'prodDomain' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedKey === 'prodDomain' ? 'Copied!' : 'Copy'}
               </button>
             </div>
-            <p className="text-sm font-bold font-mono text-[#0B2523] break-all truncate">
-              https://bezzlepulse.tech
+            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
+              https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app
             </p>
             <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
-              <span>Official Custom Domain</span>
+              <span>Included free · SSL & global HTTPS enabled</span>
               <a
-                href="https://bezzlepulse.tech"
+                href="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
               >
-                Launch <ExternalLink className="w-3 h-3" />
+                Launch Site <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#0B2523] uppercase tracking-wider flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#0F766E]" />
+                Affiliate Referral Link (Ready to Share)
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse', 'topAffiliate')}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B2523] hover:text-[#0F766E] cursor-pointer"
+              >
+                {copiedKey === 'topAffiliate' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'topAffiliate' ? 'Copied!' : 'Copy'}
+              </button>
+            </div>
+            <p className="text-sm font-bold font-mono text-[#0B2523] break-all">
+              https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse
+            </p>
+            <div className="flex items-center justify-between text-xs text-[#526562] pt-1">
+              <span>No custom domain needed to earn referrals</span>
+              <a
+                href="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
+              >
+                Open Link <ExternalLink className="w-3 h-3" />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Vercel + Hostinger Domain Linking Instructions Panel */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FAF7F0] to-[#F3EEE2] border-2 border-[#0F766E]/40 space-y-4">
+        {/* Free Studio Hosting & Export Summary */}
+        <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#FAF7F0] to-[#F3EEE2] border border-[#0F766E]/30 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 mb-1">
-                ✓ Deployed to Vercel · Production Ready
+                ✓ Free Studio Hosting · No Custom Domain Required
               </div>
               <h3 className="text-base font-bold text-[#0B2523]">
-                Connect Hostinger Domain (bezzlepulse.tech) to Vercel
+                Live on Your AI Studio Published URL
               </h3>
-              <p className="text-xs text-[#526562]">
-                Your app is deployed on Vercel at <strong className="text-[#0B2523]">bezzlepulse.vercel.app</strong>. Complete the 1-minute DNS link in your Hostinger control panel:
+              <p className="text-xs text-[#526562] max-w-2xl">
+                Your app works worldwide right now on your free AI Studio link with automatic HTTPS. Custom domains aren&apos;t required to run feeds, MP4 uploads, playlists, or referral links—and if you ever want to connect your own domain for free later, you can export the project to GitHub Pages or Vercel&apos;s free tier.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <a
-                href="https://vercel.com/smart-trackerv8/bezzlepulse"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
-              >
-                <span>▲ Vercel Project</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-              <a
-                href="https://hpanel.hostinger.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#673DE6] hover:bg-[#5229D2] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
-              >
-                <span>Hostinger hPanel</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          </div>
-
-          {/* DNS Records Table */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-            <div className="bg-white p-3.5 rounded-xl border border-[#E3DAC9] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0B2523]">1. Root Domain Record (Type: A)</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('76.76.21.21', 'dnsA')}
-                  className="px-2 py-1 rounded-md bg-[#FAF7F0] border border-[#E3DAC9] text-[11px] font-semibold text-[#0B2523] hover:border-[#0F766E] cursor-pointer"
-                >
-                  {copiedKey === 'dnsA' ? 'Copied!' : 'Copy IP'}
-                </button>
-              </div>
-              <div className="text-xs font-mono bg-[#FAF7F0] p-2 rounded-lg border border-[#E3DAC9]/60 text-[#0B2523]">
-                <div><span className="text-[#526562]">Type:</span> <strong>A</strong></div>
-                <div><span className="text-[#526562]">Name:</span> <strong>@</strong></div>
-                <div><span className="text-[#526562]">Points to:</span> <strong>76.76.21.21</strong></div>
-                <div><span className="text-[#526562]">TTL:</span> <strong>300</strong></div>
-              </div>
-            </div>
-
-            <div className="bg-white p-3.5 rounded-xl border border-[#E3DAC9] space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0B2523]">2. Subdomain Record (Type: CNAME)</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('cname.vercel-dns.com', 'dnsCname')}
-                  className="px-2 py-1 rounded-md bg-[#FAF7F0] border border-[#E3DAC9] text-[11px] font-semibold text-[#0B2523] hover:border-[#0F766E] cursor-pointer"
-                >
-                  {copiedKey === 'dnsCname' ? 'Copied!' : 'Copy CNAME'}
-                </button>
-              </div>
-              <div className="text-xs font-mono bg-[#FAF7F0] p-2 rounded-lg border border-[#E3DAC9]/60 text-[#0B2523]">
-                <div><span className="text-[#526562]">Type:</span> <strong>CNAME</strong></div>
-                <div><span className="text-[#526562]">Name:</span> <strong>www</strong></div>
-                <div><span className="text-[#526562]">Points to:</span> <strong>cname.vercel-dns.com</strong></div>
-                <div><span className="text-[#526562]">TTL:</span> <strong>300</strong></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E3DAC9] text-xs text-[#526562]">
-            <p>
-              💡 <strong>Alternative (Nameservers):</strong> Change Hostinger nameservers to <code className="bg-white px-1.5 py-0.5 rounded border border-[#E3DAC9] text-[#0B2523]">ns1.vercel-dns.com</code> & <code className="bg-white px-1.5 py-0.5 rounded border border-[#E3DAC9] text-[#0B2523]">ns2.vercel-dns.com</code> for automatic SSL & DNS.
-            </p>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 disabled={downloadingZip !== null}
                 onClick={() => void handleDownloadZip('/bezzlepulse_full_project.zip', 'bezzlepulse_full_project.zip')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2523] text-white font-semibold text-xs hover:bg-[#133B37] cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0B2523] text-white font-semibold text-xs hover:bg-[#133B37] cursor-pointer disabled:opacity-60"
               >
                 <Download className="w-3.5 h-3.5" />
                 {downloadingZip === 'bezzlepulse_full_project.zip' ? 'Downloading...' : 'Backup Project ZIP'}
@@ -396,7 +299,7 @@ export function CreatorDashboardView({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://bezzlepulse.tech?utm_source=whatsapp_diaspora')}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, tourist shuttles and island vacation guides: https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=whatsapp_diaspora')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -404,7 +307,7 @@ export function CreatorDashboardView({
               💬 WhatsApp Broadcast
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://bezzlepulse.tech?utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Experience beachfront live events, Negril sunsets, & Jamaican Sound System tracks with automatic +$0.05 USDC streaming payouts on BezzlePulse by BEZZLE BEZZLE ENT.')}&url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=twitter_worldwide')}&hashtags=BezzlePulse,Jamaica,Dancehall,Reggae,BezzleBezzle`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -412,7 +315,7 @@ export function CreatorDashboardView({
               🐦 X / Twitter Post
             </a>
             <a
-              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://bezzlepulse.tech?utm_source=facebook_campaign')}`}
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=facebook_campaign')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -420,7 +323,7 @@ export function CreatorDashboardView({
               📘 Facebook Diaspora
             </a>
             <a
-              href={`https://t.me/share/url?url=${encodeURIComponent('https://bezzlepulse.tech?utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
+              href={`https://t.me/share/url?url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=telegram_global')}&text=${encodeURIComponent('BezzlePulse — Jamaica Live Feeds & Sound System Hub')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="p-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
@@ -430,11 +333,11 @@ export function CreatorDashboardView({
           </div>
 
           <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#E3DAC9]">
-            <span>Official Affiliate Link (<code className="text-white">https://bezzlepulse.tech/?ref=BezzlePulse</code>):</span>
-            <div className="flex flex-wrap items-center gap-4">
+            <span className="break-all">Official Affiliate Link (<code className="text-white">https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse</code>):</span>
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
               <button
                 type="button"
-                onClick={() => handleCopy('https://bezzlepulse.tech/?ref=BezzlePulse', 'affiliateRef')}
+                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse', 'affiliateRef')}
                 className="inline-flex items-center gap-1.5 font-bold text-emerald-300 hover:text-white cursor-pointer transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -442,7 +345,7 @@ export function CreatorDashboardView({
               </button>
               <button
                 type="button"
-                onClick={() => handleCopy('https://bezzlepulse.tech?utm_source=worldwide_ad_campaign&utm_medium=cpc&utm_campaign=bezzle_bezzle_ent', 'utmLink')}
+                onClick={() => handleCopy('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?utm_source=worldwide_ad_campaign&utm_medium=cpc&utm_campaign=bezzle_bezzle_ent', 'utmLink')}
                 className="inline-flex items-center gap-1.5 font-bold text-[#F59E0B] hover:text-white cursor-pointer transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
@@ -679,7 +582,7 @@ export function CreatorDashboardView({
 
           {payoutRequests.length === 0 ? (
             <div className="p-8 text-center bg-[#FAF7F0] border border-[#E3DAC9] rounded-2xl text-xs text-[#526562]">
-              No payout requests submitted yet. When explorers earn and withdraw on bezzlepulse.tech, their requests will appear here for your review and disbursement.
+              No payout requests submitted yet. When explorers earn and withdraw on the published BezzlePulse app, their requests will appear here for your review and disbursement.
             </div>
           ) : (
             <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">

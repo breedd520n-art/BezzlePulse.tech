@@ -255,13 +255,13 @@ export function WalletModal({
             <input
               type="text"
               readOnly
-              value="https://bezzlepulse.tech/?ref=BezzlePulse"
+              value="https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse"
               className="flex-1 px-3 py-2 text-xs font-mono bg-white border border-[#E3DAC9] rounded-lg text-[#0B2523] truncate select-all"
             />
             <button
               type="button"
               onClick={() => {
-                const link = 'https://bezzlepulse.tech/?ref=BezzlePulse';
+                const link = 'https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse';
                 navigator.clipboard.writeText(link);
                 setCopiedAffiliate(true);
                 setTimeout(() => setCopiedAffiliate(false), 2500);
@@ -274,7 +274,7 @@ export function WalletModal({
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse — Jamaica live feeds, sunset parties, and instant Web3 rewards: https://bezzlepulse.tech/?ref=BezzlePulse')}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse — Jamaica live feeds, sunset parties, and instant Web3 rewards: https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2.5 py-1 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 font-medium"
@@ -282,7 +282,7 @@ export function WalletModal({
               WhatsApp
             </a>
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Join me on BezzlePulse for Jamaican live feeds & sound systems!')}&url=${encodeURIComponent('https://bezzlepulse.tech/?ref=BezzlePulse')}`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent('Join me on BezzlePulse for Jamaican live feeds & sound systems!')}&url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2.5 py-1 bg-sky-500 text-white rounded-md hover:bg-sky-600 font-medium"
@@ -290,7 +290,7 @@ export function WalletModal({
               X / Twitter
             </a>
             <a
-              href={`https://t.me/share/url?url=${encodeURIComponent('https://bezzlepulse.tech/?ref=BezzlePulse')}&text=${encodeURIComponent('BezzlePulse Jamaica Live Network')}`}
+              href={`https://t.me/share/url?url=${encodeURIComponent('https://ais-pre-xuqrqwlscwnzdfjcabsfc6-816944717123.us-east1.run.app/?ref=BezzlePulse')}&text=${encodeURIComponent('BezzlePulse Jamaica Live Network')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2.5 py-1 bg-cyan-600 text-white rounded-md hover:bg-cyan-700 font-medium"
