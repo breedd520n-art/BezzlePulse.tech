@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BadgeCheck,
@@ -8,8 +8,10 @@ import {
   Coins,
   ExternalLink,
   Film,
+  Flame,
   HeartHandshake,
   History,
+  Loader2,
   Maximize2,
   Minimize2,
   Play,
@@ -42,9 +44,61 @@ interface BezzleTvHubProps {
   onToast: (msg: string) => void;
 }
 
+interface LiveApiVideoItem {
+  id: string;
+  videoId: string;
+  title: string;
+  channelName: string;
+  durationLabel: string;
+  viewsLabel: string;
+  publishedLabel: string;
+  posterUrl: string;
+  isShort: boolean;
+}
+
 const SUBS_KEY = 'bezzlepulse_tv_subs_v1';
 const HISTORY_KEY = 'bezzlepulse_tv_history_v1';
 const REWARDED_KEY = 'bezzlepulse_tv_rewarded_v1';
+const VALID_YT_ID = /^[a-zA-Z0-9_-]{11}$/;
+
+const QUICK_SEARCHES = [
+  'Vybz Kartel',
+  'Shenseea',
+  'Popcaan',
+  'Skillibeng',
+  'Masicka',
+  'Valiant',
+  'Chronic Law',
+  'Alkaline',
+  'Tom and Jerry',
+  'Free Action Movies',
+  'Jamaica Documentary',
+  'Dancehall Shorts',
+];
+
+const CATEGORY_TO_API_MODE: Record<TvCategory, string> = {
+  all: 'all',
+  shorts: 'shorts',
+  dancehall_reggae: 'dancehall',
+  afrobeats: 'afrobeats',
+  hiphop_rnb: 'hiphop',
+  music_video: 'music',
+  movies: 'movies',
+  cartoons: 'cartoons',
+  live_parties: 'live',
+  documentaries: 'docs',
+  sports_travel: 'sports',
+  uploads: 'all',
+};
+
+const CHANNEL_ACCENTS = [
+  'from-[#D97706] to-[#B45309]',
+  'from-[#0F766E] to-[#0B2523]',
+  'from-[#0284C7] to-[#0B2523]',
+  'from-[#059669] to-[#065F46]',
+  'from-[#7C2D12] to-[#0B2523]',
+  'from-[#334155] to-[#0B2523]',
+];
 
 function readArray(key: string): string[] {
   try {
@@ -69,6 +123,50 @@ function formatSubs(count: number): string {
   return String(count);
 }
 
+function initialsFor(name: string): string {
+  const words = name.replace(/[^a-zA-Z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return 'BP';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
+function mapLiveItemToTvVideo(
+  raw: LiveApiVideoItem,
+  category: Exclude<TvCategory, 'all'>,
+): TvVideoItem | null {
+  if (!raw || !VALID_YT_ID.test(raw.videoId)) return null;
+  let hash = 0;
+  for (let i = 0; i < raw.channelName.length; i += 1) {
+    hash = (hash * 31 + raw.channelName.charCodeAt(i)) >>> 0;
+  }
+  const channelId = `yt-ch-${raw.channelName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 24) || raw.videoId}`;
+  return {
+    id: `yt-${raw.videoId}`,
+    title: raw.title,
+    channelId,
+    channelName: raw.channelName || 'Creator Channel',
+    channelInitials: initialsFor(raw.channelName || 'Creator'),
+    channelAccent: CHANNEL_ACCENTS[hash % CHANNEL_ACCENTS.length],
+    verified: true,
+    baseSubscribers: 50000 + (hash % 900000),
+    category: raw.isShort ? 'shorts' : category,
+    description: `${raw.title} — streamed live on BezzlePulse TV from ${raw.channelName}. React, comment, subscribe, share with ?ref=BezzlePulse, and earn USDC rewards on every view.`,
+    tags: [raw.channelName, raw.isShort ? 'Shorts' : 'YouTube', 'BezzlePulseTV'],
+    youtubeId: raw.videoId,
+    posterUrl: `https://i.ytimg.com/vi/${raw.videoId}/hqdefault.jpg`,
+    durationLabel: raw.isShort ? 'SHORT' : raw.durationLabel || 'VIDEO',
+    viewsCount: 10000 + (hash % 500000),
+    viewsLabel: raw.viewsLabel || 'Trending',
+    publishedLabel: raw.publishedLabel || 'Live',
+    baseLikes: 1200 + (hash % 18000),
+    baseShares: 180 + (hash % 2400),
+    rewardXp: raw.isShort ? 10 : 15,
+    rewardUsd: raw.isShort ? 0.05 : 0.1,
+    externalUrl: `https://www.youtube.com/watch?v=${raw.videoId}`,
+    isShort: raw.isShort,
+  };
+}
+
 type LibraryView = 'feed' | 'subscribed' | 'history';
 
 export function BezzleTvHub({
@@ -86,10 +184,17 @@ export function BezzleTvHub({
 }: BezzleTvHubProps) {
   const [category, setCategory] = useState<TvCategory>(initialCategory);
   const [libraryView, setLibraryView] = useState<LibraryView>('feed');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchInput, setSearchInput] = useState('');
+  const [activeSearchQuery, setActiveSearchQuery] = useState('');
+  const [liveResults, setLiveResults] = useState<TvVideoItem[]>([]);
+  const [shortsShelf, setShortsShelf] = useState<TvVideoItem[]>([]);
+  const [relatedVideos, setRelatedVideos] = useState<TvVideoItem[]>([]);
+  const [isLoadingFeed, setIsLoadingFeed] = useState(false);
+  const [feedError, setFeedError] = useState<string | null>(null);
   const [selectedVideoId, setSelectedVideoId] = useState<string | null>(
     initialVideoId || null,
   );
+  const [videoPool, setVideoPool] = useState<Record<string, TvVideoItem>>({});
   const [theaterMode, setTheaterMode] = useState(false);
   const [autoplayNext, setAutoplayNext] = useState(true);
   const [descExpanded, setDescExpanded] = useState(false);
@@ -106,58 +211,190 @@ export function BezzleTvHub({
     readArray(REWARDED_KEY),
   );
   const watchAnchorRef = useRef<HTMLDivElement | null>(null);
+  const fetchSeqRef = useRef(0);
 
+  const registerVideos = useCallback((items: TvVideoItem[]) => {
+    if (items.length === 0) return;
+    setVideoPool((prev) => {
+      const next = { ...prev };
+      for (const item of items) {
+        next[item.id] = item;
+      }
+      return next;
+    });
+  }, []);
+
+  const fetchLiveFeed = useCallback(
+    async (query: string, cat: TvCategory) => {
+      if (cat === 'uploads' && !query.trim()) {
+        setLiveResults([]);
+        setIsLoadingFeed(false);
+        return;
+      }
+      const seq = ++fetchSeqRef.current;
+      setIsLoadingFeed(true);
+      setFeedError(null);
+      const apiMode = CATEGORY_TO_API_MODE[cat] || 'all';
+      const fallbackCat: Exclude<TvCategory, 'all'> =
+        cat === 'all' ? 'music_video' : cat;
+
+      try {
+        const res = await fetch(
+          `/api/video/search?q=${encodeURIComponent(query.trim())}&mode=${encodeURIComponent(apiMode)}`,
+        );
+        if (!res.ok) throw new Error('Search unavailable');
+        const data = (await res.json()) as {
+          ok?: boolean;
+          items?: LiveApiVideoItem[];
+        };
+        if (seq !== fetchSeqRef.current) return;
+        const mapped = (data.items || [])
+          .map((item) => mapLiveItemToTvVideo(item, fallbackCat))
+          .filter((v): v is TvVideoItem => Boolean(v));
+        setLiveResults(mapped);
+        registerVideos(mapped);
+      } catch {
+        if (seq !== fetchSeqRef.current) return;
+        setLiveResults([]);
+        if (query.trim()) {
+          setFeedError(
+            'Live YouTube search is momentarily busy — showing matching videos from your BezzlePulse catalog.',
+          );
+        }
+      } finally {
+        if (seq === fetchSeqRef.current) {
+          setIsLoadingFeed(false);
+        }
+      }
+    },
+    [registerVideos],
+  );
+
+  // Fetch initial live Shorts shelf once for the YouTube home energy
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/video/search?q=trending%20dancehall%20music%20comedy&mode=shorts')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { items?: LiveApiVideoItem[] } | null) => {
+        if (cancelled || !data?.items) return;
+        const mapped = data.items
+          .map((item) => mapLiveItemToTvVideo({ ...item, isShort: true }, 'shorts'))
+          .filter((v): v is TvVideoItem => Boolean(v))
+          .slice(0, 12);
+        setShortsShelf(mapped);
+        registerVideos(mapped);
+      })
+      .catch(() => {
+        // Non-blocking shelf
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [registerVideos]);
+
+  // Sync external initial props (e.g. clicking category or deep-link ?video=)
   useEffect(() => {
     setCategory(initialCategory);
     setLibraryView('feed');
-  }, [initialCategory]);
+    setActiveSearchQuery('');
+    setSearchInput('');
+    void fetchLiveFeed('', initialCategory);
+  }, [initialCategory, fetchLiveFeed]);
 
   useEffect(() => {
-    if (initialVideoId) {
-      setSelectedVideoId(initialVideoId);
+    if (!initialVideoId) return;
+    setSelectedVideoId(initialVideoId);
+    // If deep-linked to a YouTube ID not yet in catalog, register a dynamic playable item
+    const existing = TV_CATALOG.find((v) => v.id === initialVideoId);
+    if (!existing && /^yt-[a-zA-Z0-9_-]{11}$/.test(initialVideoId)) {
+      const ytId = initialVideoId.slice(3);
+      const dynamicItem = mapLiveItemToTvVideo(
+        {
+          id: initialVideoId,
+          videoId: ytId,
+          title: 'Shared Video on BezzlePulse TV',
+          channelName: 'YouTube Creator',
+          durationLabel: 'VIDEO',
+          viewsLabel: 'Shared',
+          publishedLabel: 'Live',
+          posterUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          isShort: false,
+        },
+        'music_video',
+      );
+      if (dynamicItem) registerVideos([dynamicItem]);
     }
-  }, [initialVideoId]);
+  }, [initialVideoId, registerVideos]);
 
-  const allVideos = useMemo<TvVideoItem[]>(() => {
-    const uploads: TvVideoItem[] = userVideoScenes
-      .filter((s) => Boolean(s.videoUrl))
-      .map((s) => ({
-        id: `tv-upload-${s.id}`,
-        title: s.title,
-        channelId: 'ch-user-uploads',
-        channelName: s.hostLineup || 'Community Creator',
-        channelInitials: 'UC',
-        channelAccent: 'from-[#0F766E] to-[#115E59]',
-        verified: false,
-        baseSubscribers: 120,
-        category: 'uploads',
-        description: s.summary,
-        tags: ['MP4 Upload', 'Creator Video', s.location],
-        videoUrl: s.videoUrl!,
-        posterUrl: s.imageUrl,
-        durationLabel: 'MP4',
-        viewsCount: s.initialWatchers,
-        viewsLabel: `${s.initialWatchers}`,
-        publishedLabel: 'Uploaded',
-        baseLikes: 28,
-        baseShares: 6,
-        rewardXp: 20,
-        rewardUsd: 0.12,
-        isUserUpload: true,
-      }));
-    return [...uploads, ...TV_CATALOG];
-  }, [userVideoScenes]);
+  const userUploadVideos = useMemo<TvVideoItem[]>(
+    () =>
+      userVideoScenes
+        .filter((s) => Boolean(s.videoUrl))
+        .map((s) => ({
+          id: `tv-upload-${s.id}`,
+          title: s.title,
+          channelId: 'ch-user-uploads',
+          channelName: s.hostLineup || 'Community Creator',
+          channelInitials: 'UC',
+          channelAccent: 'from-[#0F766E] to-[#115E59]',
+          verified: false,
+          baseSubscribers: 120,
+          category: 'uploads',
+          description: s.summary,
+          tags: ['MP4 Upload', 'Creator Video', s.location],
+          videoUrl: s.videoUrl!,
+          posterUrl: s.imageUrl,
+          durationLabel: 'MP4',
+          viewsCount: s.initialWatchers,
+          viewsLabel: `${s.initialWatchers}`,
+          publishedLabel: 'Uploaded',
+          baseLikes: 28,
+          baseShares: 6,
+          rewardXp: 20,
+          rewardUsd: 0.12,
+          isUserUpload: true,
+        })),
+    [userVideoScenes],
+  );
 
-  const filteredVideos = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return allVideos.filter((v) => {
-      if (libraryView === 'history' && !watchHistory.includes(v.id)) return false;
-      if (libraryView === 'subscribed' && !subscribedChannels.includes(v.channelId)) {
-        return false;
+  const catalogCombined = useMemo(
+    () => [...userUploadVideos, ...TV_CATALOG],
+    [userUploadVideos],
+  );
+
+  // Merge live API results first (real fresh YouTube videos!) + curated HTTP 200 catalog (no duplicate videoIds)
+  const displayVideos = useMemo(() => {
+    const q = (activeSearchQuery || searchInput).trim().toLowerCase();
+
+    if (libraryView === 'history') {
+      return watchHistory
+        .map(
+          (id) =>
+            videoPool[id] || catalogCombined.find((v) => v.id === id) || null,
+        )
+        .filter((v): v is TvVideoItem => Boolean(v));
+    }
+
+    if (libraryView === 'subscribed') {
+      const merged = [
+        ...Object.values(videoPool),
+        ...catalogCombined,
+      ];
+      const seen = new Set<string>();
+      return merged.filter((v) => {
+        if (!subscribedChannels.includes(v.channelId)) return false;
+        const key = v.youtubeId || v.id;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    const matchingCatalog = catalogCombined.filter((v) => {
+      if (!activeSearchQuery && category !== 'all' && category !== 'shorts') {
+        if (v.category !== category) return false;
       }
-      if (libraryView === 'feed' && category !== 'all' && v.category !== category) {
-        return false;
-      }
+      if (category === 'shorts' && !v.isShort) return false;
       if (!q) return true;
       return (
         v.title.toLowerCase().includes(q) ||
@@ -166,21 +403,92 @@ export function BezzleTvHub({
         v.tags.some((t) => t.toLowerCase().includes(q))
       );
     });
-  }, [allVideos, category, libraryView, searchQuery, subscribedChannels, watchHistory]);
+
+    const merged: TvVideoItem[] = [];
+    const seen = new Set<string>();
+    const addUnique = (v: TvVideoItem) => {
+      const key = v.youtubeId || v.id;
+      if (seen.has(key)) return;
+      seen.add(key);
+      merged.push(v);
+    };
+
+    if (activeSearchQuery) {
+      // Live YouTube search results always come FIRST so typing ANY artist/movie/cartoon pops right up!
+      for (const v of liveResults) addUnique(v);
+      for (const v of matchingCatalog) addUnique(v);
+    } else {
+      for (const v of liveResults) addUnique(v);
+      for (const v of matchingCatalog) addUnique(v);
+    }
+
+    return merged;
+  }, [
+    activeSearchQuery,
+    catalogCombined,
+    category,
+    libraryView,
+    liveResults,
+    searchInput,
+    subscribedChannels,
+    videoPool,
+    watchHistory,
+  ]);
 
   const activeVideo = selectedVideoId
-    ? allVideos.find((v) => v.id === selectedVideoId) || null
+    ? videoPool[selectedVideoId] ||
+      displayVideos.find((v) => v.id === selectedVideoId) ||
+      catalogCombined.find((v) => v.id === selectedVideoId) ||
+      null
     : null;
+
+  // Fetch live related videos whenever the active video changes
+  useEffect(() => {
+    if (!activeVideo) {
+      setRelatedVideos([]);
+      return;
+    }
+    let cancelled = false;
+    const topic = `${activeVideo.channelName} ${activeVideo.title.split(/[—\-|()]/)[0]}`.trim();
+    fetch(
+      `/api/video/search?q=${encodeURIComponent(topic)}&mode=${activeVideo.isShort ? 'shorts' : 'all'}`,
+    )
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { items?: LiveApiVideoItem[] } | null) => {
+        if (cancelled || !data?.items) return;
+        const mapped = data.items
+          .map((item) => mapLiveItemToTvVideo(item, activeVideo.category))
+          .filter((v): v is TvVideoItem => v !== null && v.id !== activeVideo.id)
+          .slice(0, 14);
+        setRelatedVideos(mapped);
+        registerVideos(mapped);
+      })
+      .catch(() => {
+        setRelatedVideos([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeVideo?.id, activeVideo?.channelName, activeVideo?.title, activeVideo?.category, activeVideo?.isShort, registerVideos]);
 
   const upNextVideos = useMemo(() => {
     if (!activeVideo) return [];
-    const pool = filteredVideos.length > 1 ? filteredVideos : allVideos;
-    return pool.filter((v) => v.id !== activeVideo.id);
-  }, [allVideos, filteredVideos, activeVideo]);
+    const seen = new Set<string>([activeVideo.youtubeId || activeVideo.id]);
+    const list: TvVideoItem[] = [];
+    for (const v of [...relatedVideos, ...displayVideos, ...catalogCombined]) {
+      const key = v.youtubeId || v.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      list.push(v);
+      if (list.length >= 20) break;
+    }
+    return list;
+  }, [activeVideo, catalogCombined, displayVideos, relatedVideos]);
 
   const markWatchedAndReward = (video: TvVideoItem) => {
+    registerVideos([video]);
     setWatchHistory((prev) => {
-      const next = [video.id, ...prev.filter((id) => id !== video.id)].slice(0, 50);
+      const next = [video.id, ...prev.filter((id) => id !== video.id)].slice(0, 60);
       saveArray(HISTORY_KEY, next);
       return next;
     });
@@ -200,6 +508,27 @@ export function BezzleTvHub({
     window.setTimeout(() => {
       watchAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 30);
+  };
+
+  const handleRunSearch = (e?: React.FormEvent, explicitQuery?: string) => {
+    e?.preventDefault();
+    const q = (explicitQuery ?? searchInput).trim();
+    if (explicitQuery !== undefined) {
+      setSearchInput(explicitQuery);
+    }
+    setActiveSearchQuery(q);
+    setLibraryView('feed');
+    setSelectedVideoId(null);
+    void fetchLiveFeed(q, q ? 'all' : category);
+  };
+
+  const handleSelectCategory = (cat: TvCategory) => {
+    setLibraryView('feed');
+    setCategory(cat);
+    setSelectedVideoId(null);
+    setActiveSearchQuery('');
+    setSearchInput('');
+    void fetchLiveFeed('', cat);
   };
 
   const handlePlayNext = () => {
@@ -227,7 +556,7 @@ export function BezzleTvHub({
     if (!activeVideo) return;
     if (rewardBalanceUsd < amount) {
       onToast(
-        `Need $${amount.toFixed(2)} USDC to tip (balance: $${rewardBalanceUsd.toFixed(2)}). Watch videos or stream songs to earn more!`,
+        `Need $${amount.toFixed(2)} USDC to tip (balance: $${rewardBalanceUsd.toFixed(2)}). Watch videos to earn more!`,
       );
       return;
     }
@@ -241,9 +570,7 @@ export function BezzleTvHub({
 
   const renderPlayer = (video: TvVideoItem) => {
     const mp4Failed = Boolean(failedMp4[video.id]);
-    const useMp4 = Boolean(video.videoUrl && !mp4Failed);
-
-    if (useMp4 && video.videoUrl) {
+    if (video.videoUrl && !mp4Failed) {
       return (
         <video
           key={video.videoUrl}
@@ -264,7 +591,7 @@ export function BezzleTvHub({
       );
     }
 
-    if (video.youtubeId) {
+    if (video.youtubeId && VALID_YT_ID.test(video.youtubeId)) {
       return (
         <iframe
           key={`yt-${video.youtubeId}`}
@@ -303,44 +630,65 @@ export function BezzleTvHub({
 
   return (
     <div ref={watchAnchorRef} className="space-y-5 pb-10">
-      {/* Compact YouTube-Style Top Search & Category Bar */}
+      {/* Compact Live YouTube-Style Search & Category Bar */}
       <div className="bg-white border border-[#E3DAC9] rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleSelectCategory('all')}
+            className="flex items-center gap-2 shrink-0 cursor-pointer"
+          >
             <span className="w-8 h-8 rounded-lg bg-[#0B2523] text-[#FDE68A] flex items-center justify-center">
               <Tv className="w-4 h-4" />
             </span>
             <span className="font-display text-base sm:text-lg font-bold text-[#0B2523] whitespace-nowrap">
               BezzlePulse TV
             </span>
-          </div>
+          </button>
 
-          <div className="relative flex-1 min-w-[200px] max-w-xl order-3 sm:order-2 w-full sm:w-auto">
-            <Search className="w-4 h-4 text-[#6B7E7B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (selectedVideoId && e.target.value.trim()) {
-                  setSelectedVideoId(null);
-                }
-              }}
-              placeholder="Search artists, music videos, movies, cartoons..."
-              aria-label="Search videos"
-              className="w-full pl-10 pr-9 py-2 rounded-full bg-[#FAF7F0] border border-[#E3DAC9] text-sm text-[#0B2523] placeholder:text-[#7B8E8B] focus:outline-2 focus:outline-[#0F766E]"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery('')}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B7E7B] hover:text-[#0B2523] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+          {/* Live Search Form (Searches ALL of YouTube, Movies, Cartoons, Docs & Shorts!) */}
+          <form
+            onSubmit={(e) => handleRunSearch(e)}
+            className="flex items-center flex-1 min-w-[220px] max-w-2xl order-3 sm:order-2 w-full sm:w-auto"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#6B7E7B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Search any artist, movie, cartoon, documentary, or Short..."
+                aria-label="Search any video on BezzlePulse TV"
+                className="w-full pl-10 pr-9 py-2 rounded-l-full bg-[#FAF7F0] border border-[#E3DAC9] border-r-0 text-sm text-[#0B2523] placeholder:text-[#7B8E8B] focus:outline-2 focus:outline-[#0F766E]"
+              />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setActiveSearchQuery('');
+                    void fetchLiveFeed('', category);
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7E7B] hover:text-[#0B2523] cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <button
+              type="submit"
+              disabled={isLoadingFeed}
+              className="px-4 py-2 rounded-r-full bg-[#0B2523] hover:bg-[#0F766E] disabled:opacity-70 text-white text-xs font-semibold border border-[#0B2523] transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5"
+            >
+              {isLoadingFeed ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Search className="w-3.5 h-3.5" />
+              )}
+              Search
+            </button>
+          </form>
 
           <div className="flex items-center gap-2 order-2 sm:order-3 shrink-0">
             <button
@@ -362,24 +710,17 @@ export function BezzleTvHub({
           </div>
         </div>
 
-        {/* Horizontal YouTube Category Chips + Subscribed / History */}
+        {/* Category Chips + Subscribed / History */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {TV_CATEGORIES.map((cat) => {
-            const count =
-              cat.id === 'all'
-                ? allVideos.length
-                : allVideos.filter((v) => v.category === cat.id).length;
-            if (cat.id === 'uploads' && count === 0) return null;
-            const isSelected = libraryView === 'feed' && category === cat.id;
+            if (cat.id === 'uploads' && userUploadVideos.length === 0) return null;
+            const isSelected =
+              libraryView === 'feed' && !activeSearchQuery && category === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
-                onClick={() => {
-                  setLibraryView('feed');
-                  setCategory(cat.id);
-                  setSelectedVideoId(null);
-                }}
+                onClick={() => handleSelectCategory(cat.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-[#0B2523] text-white'
@@ -423,6 +764,25 @@ export function BezzleTvHub({
             History ({watchHistory.length})
           </button>
         </div>
+
+        {/* One-Tap Trending Artist & Topic Discovery */}
+        {!activeVideo && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pt-0.5 text-[11px]">
+            <span className="text-[#6B7E7B] font-medium whitespace-nowrap shrink-0 mr-1">
+              Try live search:
+            </span>
+            {QUICK_SEARCHES.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => handleRunSearch(undefined, term)}
+                className="px-2.5 py-1 rounded-md border border-[#E3DAC9] hover:border-[#0F766E] hover:text-[#0F766E] text-[#455C58] bg-white whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* WATCH MODE */}
@@ -474,7 +834,11 @@ export function BezzleTvHub({
           >
             <div className={theaterMode ? 'space-y-4' : 'lg:col-span-8 space-y-4'}>
               <div className="bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-sm">
-                <div className="relative aspect-[16/9] bg-black">
+                <div
+                  className={`relative bg-black mx-auto ${
+                    activeVideo.isShort ? 'aspect-[9/16] max-h-[640px]' : 'aspect-[16/9]'
+                  }`}
+                >
                   {renderPlayer(activeVideo)}
                 </div>
 
@@ -501,7 +865,6 @@ export function BezzleTvHub({
                     </p>
                   </div>
 
-                  {/* Channel Row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EFE9DC]">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -590,7 +953,6 @@ export function BezzleTvHub({
                     </div>
                   )}
 
-                  {/* Description */}
                   <div className="p-3.5 rounded-xl bg-[#FAF7F0] text-xs text-[#314744] space-y-1.5">
                     <p className={descExpanded ? 'leading-relaxed' : 'line-clamp-2 leading-relaxed'}>
                       {activeVideo.description}
@@ -622,7 +984,7 @@ export function BezzleTvHub({
               </div>
             </div>
 
-            {/* Up Next Queue */}
+            {/* Live Related Up Next Queue */}
             <aside className={theaterMode ? 'space-y-3' : 'lg:col-span-4 space-y-3'}>
               <div className="flex items-center justify-between px-1">
                 <h2 className="text-sm font-bold text-[#0B2523]">Up Next</h2>
@@ -644,7 +1006,7 @@ export function BezzleTvHub({
                     : 'space-y-2.5 max-h-[760px] overflow-y-auto pr-1'
                 }
               >
-                {upNextVideos.slice(0, 18).map((video) => {
+                {upNextVideos.map((video) => {
                   const watched = watchHistory.includes(video.id);
                   return (
                     <button
@@ -696,52 +1058,126 @@ export function BezzleTvHub({
           </div>
         </div>
       ) : (
-        /* YOUTUBE HOME VIDEO WALL (COMPACT, INSTANT, HIGH-ENERGY) */
-        <section aria-label="Video Feed" className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <p className="text-xs text-[#526562] font-mono-num">
-              {filteredVideos.length} {filteredVideos.length === 1 ? 'video' : 'videos'} ready to play · Earn USDC on every stream
+        /* LIVE YOUTUBE FEED + SHORTS SHELF */
+        <div className="space-y-6">
+          {/* Status line */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p className="text-xs text-[#526562] font-mono-num flex items-center gap-2">
+              {isLoadingFeed ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F766E]" />
+                  Loading live results{activeSearchQuery ? ` for "${activeSearchQuery}"` : ''}...
+                </>
+              ) : (
+                <>
+                  {activeSearchQuery
+                    ? `Live results for "${activeSearchQuery}" · ${displayVideos.length} videos`
+                    : `${displayVideos.length} videos · Live YouTube & BezzlePulse Feed`}
+                </>
+              )}
             </p>
-            {(searchQuery || category !== 'all' || libraryView !== 'feed') && (
+            {(activeSearchQuery || category !== 'all' || libraryView !== 'feed') && (
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setCategory('all');
-                  setLibraryView('feed');
-                }}
+                onClick={() => handleSelectCategory('all')}
                 className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
               >
-                Reset filters
+                Reset feed
               </button>
             )}
           </div>
 
-          {filteredVideos.length === 0 ? (
+          {feedError && (
+            <div className="px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-[#78350F]">
+              {feedError}
+            </div>
+          )}
+
+          {/* Vertical YouTube Shorts Shelf (Shown on All Feed when loaded) */}
+          {libraryView === 'feed' &&
+            !activeSearchQuery &&
+            category === 'all' &&
+            shortsShelf.length > 0 && (
+              <section aria-label="Shorts" className="space-y-3">
+                <div className="flex items-center justify-between px-1">
+                  <h2 className="font-display text-base font-bold text-[#0B2523] flex items-center gap-1.5">
+                    <Flame className="w-4 h-4 text-[#D97706]" />
+                    Shorts
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectCategory('shorts')}
+                    className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+                  >
+                    See all Shorts →
+                  </button>
+                </div>
+
+                <div className="flex gap-3 overflow-x-auto pb-2">
+                  {shortsShelf.map((short) => (
+                    <button
+                      key={short.id}
+                      type="button"
+                      onClick={() => handleOpenVideo(short)}
+                      className="w-[155px] sm:w-[172px] shrink-0 text-left group cursor-pointer space-y-1.5"
+                    >
+                      <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-[#071A18]">
+                        {!failedPosters[short.id] ? (
+                          <img
+                            src={short.posterUrl}
+                            alt={short.title}
+                            referrerPolicy="no-referrer"
+                            onError={() => handlePosterError(short.id)}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-gradient-to-br from-[#0F766E] to-[#0B2523] flex items-center justify-center">
+                            <Play className="w-7 h-7 text-white/75" />
+                          </div>
+                        )}
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                        <span className="absolute bottom-2 left-2 right-2 text-[11px] font-semibold text-white line-clamp-2 leading-tight">
+                          {short.title}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#526562] font-mono-num px-0.5 truncate">
+                        {short.viewsLabel} · +${short.rewardUsd.toFixed(2)}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+          {/* Main Video Wall */}
+          {displayVideos.length === 0 && !isLoadingFeed ? (
             <div className="bg-white border border-[#E3DAC9] rounded-2xl p-10 text-center space-y-3">
               <p className="text-sm font-semibold text-[#0B2523]">
                 {libraryView === 'history'
                   ? 'No watch history yet — tap any video to start earning.'
                   : libraryView === 'subscribed'
                     ? 'No subscribed channels yet — open a video and hit Subscribe.'
-                    : 'No videos match your search.'}
+                    : 'No videos found for that search. Try another artist, movie, or cartoon.'}
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setLibraryView('feed');
-                  setCategory('all');
-                  setSearchQuery('');
-                }}
+                onClick={() => handleSelectCategory('all')}
                 className="px-4 py-2 rounded-lg bg-[#0B2523] text-white text-xs font-semibold hover:bg-[#0F766E] transition-colors cursor-pointer"
               >
-                Show All Videos
+                Show Trending Feed
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6">
-              {filteredVideos.map((video) => {
+            <div
+              className={
+                category === 'shorts' && !activeSearchQuery
+                  ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6'
+              }
+            >
+              {displayVideos.map((video) => {
                 const watched = watchHistory.includes(video.id);
+                const useVertical = category === 'shorts' && !activeSearchQuery;
                 return (
                   <button
                     key={video.id}
@@ -749,7 +1185,11 @@ export function BezzleTvHub({
                     onClick={() => handleOpenVideo(video)}
                     className="text-left flex flex-col gap-2.5 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] rounded-xl"
                   >
-                    <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#071A18]">
+                    <div
+                      className={`relative w-full rounded-xl overflow-hidden bg-[#071A18] ${
+                        useVertical ? 'aspect-[9/16]' : 'aspect-[16/9]'
+                      }`}
+                    >
                       {!failedPosters[video.id] ? (
                         <img
                           src={video.posterUrl}
@@ -779,11 +1219,13 @@ export function BezzleTvHub({
                     </div>
 
                     <div className="flex gap-2.5 px-0.5">
-                      <div
-                        className={`w-9 h-9 rounded-full bg-gradient-to-br ${video.channelAccent} text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5`}
-                      >
-                        {video.channelInitials}
-                      </div>
+                      {!useVertical && (
+                        <div
+                          className={`w-9 h-9 rounded-full bg-gradient-to-br ${video.channelAccent} text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5`}
+                        >
+                          {video.channelInitials}
+                        </div>
+                      )}
                       <div className="min-w-0 space-y-0.5">
                         <h3 className="text-[13.5px] font-semibold text-[#0B2523] line-clamp-2 leading-snug group-hover:text-[#0F766E]">
                           {video.title}
@@ -804,7 +1246,7 @@ export function BezzleTvHub({
               })}
             </div>
           )}
-        </section>
+        </div>
       )}
     </div>
   );

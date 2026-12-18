@@ -1,9 +1,10 @@
 export type TvCategory =
   | 'all'
-  | 'music_video'
+  | 'shorts'
   | 'dancehall_reggae'
   | 'afrobeats'
   | 'hiphop_rnb'
+  | 'music_video'
   | 'movies'
   | 'cartoons'
   | 'live_parties'
@@ -18,6 +19,7 @@ export interface TvCategoryMeta {
 
 export const TV_CATEGORIES: TvCategoryMeta[] = [
   { id: 'all', label: 'All' },
+  { id: 'shorts', label: 'Shorts' },
   { id: 'dancehall_reggae', label: 'Dancehall & Reggae' },
   { id: 'afrobeats', label: 'Afrobeats' },
   { id: 'hiphop_rnb', label: 'Hip-Hop & R&B' },
@@ -58,6 +60,7 @@ export interface TvVideoItem {
   externalUrl?: string;
   isFullFeature?: boolean;
   isUserUpload?: boolean;
+  isShort?: boolean;
 }
 
 const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;

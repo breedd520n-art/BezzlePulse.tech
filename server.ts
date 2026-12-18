@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
+import { searchWorldwideMusic } from './api/music/search';
+import { searchLiveVideos } from './api/video/search';
 
 interface PreviewResult {
   ok: true;
@@ -233,6 +235,37 @@ async function startServer() {
       res.json(payload);
     } catch {
       res.status(502).json({ ok: false, error: 'Music preview lookup failed' });
+    }
+  });
+
+  app.get('/api/video/search', async (req, res) => {
+    const q = String(req.query.q || '');
+    const mode = String(req.query.mode || 'all');
+    try {
+      const payload = await searchLiveVideos(q, mode);
+      res.setHeader('Cache-Control', 'public, max-age=180');
+      res.json(payload);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Live video search is temporarily busy. Please try again.',
+        items: [],
+      });
+    }
+  });
+
+  app.get('/api/music/search', async (req, res) => {
+    const q = String(req.query.q || '');
+    try {
+      const payload = await searchWorldwideMusic(q);
+      res.setHeader('Cache-Control', 'public, max-age=180');
+      res.json(payload);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        error: 'Worldwide music search is temporarily busy. Please try again.',
+        items: [],
+      });
     }
   });
 

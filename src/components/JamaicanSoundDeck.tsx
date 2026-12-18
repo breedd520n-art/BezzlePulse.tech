@@ -4,6 +4,8 @@ import {
   Coins,
   Disc3,
   ExternalLink,
+  Globe,
+  Loader2,
   Music,
   Pause,
   Play,
@@ -15,6 +17,7 @@ import {
   Upload,
   Volume2,
   Wallet,
+  X,
 } from 'lucide-react';
 import type { RiddimStyle, SceneEnvironment, SoundtrackItem } from '../types';
 import { SocialActionBar } from './SocialActionBar';
@@ -38,6 +41,55 @@ interface JamaicanSoundDeckProps {
 }
 
 type DeckFilter = 'all' | 'spotlight' | 'dancehall' | 'reggae';
+
+interface LiveMusicResult {
+  id: string;
+  artist: string;
+  title: string;
+  album: string;
+  genre: string;
+  previewUrl: string;
+  artworkUrl: string;
+  durationSec: number;
+  source: 'itunes' | 'deezer';
+  listenUrl: string;
+}
+
+const GLOBAL_ARTIST_CHIPS = [
+  'Vybz Kartel',
+  'Shenseea',
+  'Popcaan',
+  'Skillibeng',
+  'Burna Boy',
+  'Wizkid',
+  'Tems',
+  'Bob Marley',
+  'Sean Paul',
+  'Rihanna',
+  'Drake',
+  'SZA',
+  'Kendrick Lamar',
+];
+
+function toSoundtrackItem(item: LiveMusicResult): SoundtrackItem {
+  const isReggae = item.genre.toLowerCase().includes('reggae');
+  return {
+    id: item.id,
+    artist: item.artist,
+    title: item.title,
+    parishOrCity: item.album || 'Worldwide Release',
+    genre: item.genre || 'Worldwide Music',
+    musicCategory: isReggae ? 'reggae' : 'dancehall',
+    bpm: isReggae ? 82 : 102,
+    riddimStyle: isReggae ? 'one_drop_roots' : 'dancehall_bounce',
+    featuredSpot: false,
+    pairedEnvironment: 'both',
+    vibeNote: `Live worldwide result (${item.source === 'itunes' ? 'Apple Music' : 'Deezer'} preview) — stream instantly or add to your deck.`,
+    listenUrl: item.listenUrl,
+    customAudioUrl: item.previewUrl,
+    artworkUrl: item.artworkUrl || undefined,
+  };
+}
 
 function formatTime(sec: number): string {
   if (!Number.isFinite(sec) || sec <= 0) return '0:00';
@@ -66,6 +118,10 @@ export function JamaicanSoundDeck({
 }: JamaicanSoundDeckProps) {
   const [filter, setFilter] = useState<DeckFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activeWorldQuery, setActiveWorldQuery] = useState('');
+  const [worldResults, setWorldResults] = useState<LiveMusicResult[]>([]);
+  const [isSearchingWorld, setIsSearchingWorld] = useState(false);
+  const [worldError, setWorldError] = useState<string | null>(null);
   const [artistName, setArtistName] = useState('Bishmeezy');
   const [trackTitle, setTrackTitle] = useState('');
   const [bpm, setBpm] = useState('100');
@@ -74,8 +130,46 @@ export function JamaicanSoundDeck({
   const [audioUrl, setAudioUrl] = useState('');
   const [formNotice, setFormNotice] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const searchSeqRef = useRef(0);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const runWorldwideSearch = async (rawTerm?: string) => {
+    const q = (rawTerm ?? searchQuery).trim();
+    if (rawTerm !== undefined) setSearchQuery(rawTerm);
+    if (!q) {
+      setActiveWorldQuery('');
+      setWorldResults([]);
+      setWorldError(null);
+      return;
+    }
+    const seq = ++searchSeqRef.current;
+    setActiveWorldQuery(q);
+    setIsSearchingWorld(true);
+    setWorldError(null);
+    try {
+      const res = await fetch(`/api/music/search?q=${encodeURIComponent(q)}`);
+      if (!res.ok) throw new Error('Search unavailable');
+      const data = (await res.json()) as {
+        ok?: boolean;
+        items?: LiveMusicResult[];
+      };
+      if (seq !== searchSeqRef.current) return;
+      const items = Array.isArray(data.items) ? data.items : [];
+      setWorldResults(items);
+      if (items.length === 0) {
+        setWorldError(`No worldwide songs matched "${q}". Try another artist or song title.`);
+      }
+    } catch {
+      if (seq !== searchSeqRef.current) return;
+      setWorldResults([]);
+      setWorldError('Worldwide music search is momentarily busy. Showing your local deck tracks.');
+    } finally {
+      if (seq === searchSeqRef.current) {
+        setIsSearchingWorld(false);
+      }
+    }
+  };
 
   const filteredTracks = tracks.filter((t) => {
     const isReggae =
@@ -406,46 +500,103 @@ export function JamaicanSoundDeck({
           )}
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="pt-4 border-t border-[#EFE9DC] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EAE3D4] rounded-lg">
-            {(
-              [
-                { id: 'all', label: `All Trending (${tracks.length})` },
-                { id: 'spotlight', label: 'Bishmeezy, Money Pallet & Short Ghad' },
-                { id: 'dancehall', label: 'Trending Dancehall' },
-                { id: 'reggae', label: 'Trending Reggae' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  filter === tab.id
-                    ? 'bg-white text-[#0B2523] shadow-xs'
-                    : 'text-[#526562] hover:text-[#0B2523]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-[#526562] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search artist, song, or parish..."
-                aria-label="Search songs"
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] placeholder:text-[#788A87] focus:outline-none focus:border-[#0F766E]"
-              />
+        {/* Filter & Worldwide Live Search Bar */}
+        <div className="pt-4 border-t border-[#EFE9DC] space-y-3">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#EAE3D4] rounded-lg">
+              {(
+                [
+                  { id: 'all', label: `All Trending (${tracks.length})` },
+                  { id: 'spotlight', label: 'Bishmeezy, Money Pallet & Short Ghad' },
+                  { id: 'dancehall', label: 'Trending Dancehall' },
+                  { id: 'reggae', label: 'Trending Reggae' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    filter === tab.id
+                      ? 'bg-white text-[#0B2523] shadow-xs'
+                      : 'text-[#526562] hover:text-[#0B2523]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <span className="text-xs text-[#526562] whitespace-nowrap">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void runWorldwideSearch();
+              }}
+              className="flex items-center flex-1 lg:max-w-md"
+            >
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 text-[#526562] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search ANY artist or song in the world..."
+                  aria-label="Search worldwide artists and songs"
+                  className="w-full pl-8 pr-8 py-2 text-xs bg-[#FAF7F0] border border-[#E3DAC9] border-r-0 rounded-l-lg text-[#0B2523] placeholder:text-[#788A87] focus:outline-none focus:border-[#0F766E]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setActiveWorldQuery('');
+                      setWorldResults([]);
+                      setWorldError(null);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7E7B] hover:text-[#0B2523] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="submit"
+                disabled={isSearchingWorld}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#0B2523] hover:bg-[#0F766E] disabled:opacity-70 text-white border border-[#0B2523] rounded-r-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {isSearchingWorld ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Globe className="w-3.5 h-3.5" />
+                )}
+                Search World
+              </button>
+            </form>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px]">
+              <span className="text-[#6B7E7B] font-medium whitespace-nowrap shrink-0 mr-1">
+                Search worldwide:
+              </span>
+              {GLOBAL_ARTIST_CHIPS.map((artist) => (
+                <button
+                  key={artist}
+                  type="button"
+                  onClick={() => void runWorldwideSearch(artist)}
+                  className={`px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    activeWorldQuery.toLowerCase() === artist.toLowerCase()
+                      ? 'bg-[#0B2523] text-white border-[#0B2523]'
+                      : 'bg-white border-[#E3DAC9] text-[#455C58] hover:border-[#0F766E] hover:text-[#0F766E]'
+                  }`}
+                >
+                  {artist}
+                </button>
+              ))}
+            </div>
+
+            <span className="text-xs text-[#526562] whitespace-nowrap shrink-0 hidden xl:inline">
               Setting:{' '}
               <span className="font-medium text-[#0B2523]">
                 {activeEnvironment === 'rural' ? 'Island Coast & Villa' : 'City & Beach Party'}
@@ -455,13 +606,157 @@ export function JamaicanSoundDeck({
         </div>
       </div>
 
+      {/* Live Worldwide Results Section */}
+      {(isSearchingWorld || activeWorldQuery || worldError) && (
+        <div className="bg-white border border-[#0F766E]/35 rounded-2xl overflow-hidden shadow-xs">
+          <div className="px-5 py-3.5 bg-[#FAF7F0] border-b border-[#E3DAC9] flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0B2523]">
+              <Globe className="w-4 h-4 text-[#0F766E]" />
+              {isSearchingWorld
+                ? `Searching worldwide catalog for "${activeWorldQuery}"...`
+                : `Worldwide Results for "${activeWorldQuery}" (${worldResults.length})`}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setActiveWorldQuery('');
+                setWorldResults([]);
+                setWorldError(null);
+              }}
+              className="text-xs font-semibold text-[#0F766E] hover:underline cursor-pointer"
+            >
+              Clear results
+            </button>
+          </div>
+
+          {isSearchingWorld ? (
+            <div className="p-8 flex items-center justify-center gap-2 text-xs text-[#526562]">
+              <Loader2 className="w-4 h-4 animate-spin text-[#0F766E]" />
+              Finding playable tracks across Apple Music &amp; Deezer...
+            </div>
+          ) : worldError && worldResults.length === 0 ? (
+            <div className="p-6 text-center text-xs text-[#78350F] bg-amber-50/50">
+              {worldError}
+            </div>
+          ) : (
+            <div className="divide-y divide-[#EFE9DC] max-h-[540px] overflow-y-auto">
+              {worldResults.map((item) => {
+                const trackObj = toSoundtrackItem(item);
+                const isCurrent = activeTrack?.id === trackObj.id;
+                const playingThis = isCurrent && isTrackPlaying;
+                const alreadyInDeck = tracks.some(
+                  (t) =>
+                    t.id === trackObj.id ||
+                    (t.artist.toLowerCase() === item.artist.toLowerCase() &&
+                      t.title.toLowerCase() === item.title.toLowerCase()),
+                );
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`p-4 space-y-2.5 transition-colors ${
+                      isCurrent ? 'bg-[#FAF8F2]' : 'hover:bg-[#FCFBF8]'
+                    }`}
+                  >
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {item.artworkUrl ? (
+                          <img
+                            src={item.artworkUrl}
+                            alt={`${item.artist} — ${item.title}`}
+                            referrerPolicy="no-referrer"
+                            className="w-12 h-12 rounded-lg object-cover border border-[#E3DAC9] shrink-0"
+                          />
+                        ) : (
+                          <div className="w-12 h-12 rounded-lg bg-[#0B2523] text-[#FDE68A] flex items-center justify-center shrink-0">
+                            <Disc3 className="w-5 h-5" />
+                          </div>
+                        )}
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[#0F766E] truncate">
+                            {item.artist} · {item.genre}
+                          </p>
+                          <p className="text-sm font-bold text-[#0B2523] truncate">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-[#526562] truncate">
+                            {item.album}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => onToggleTrack(trackObj)}
+                          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            playingThis
+                              ? 'bg-[#D97706] text-white'
+                              : 'bg-[#0B2523] text-white hover:bg-[#0F766E]'
+                          }`}
+                        >
+                          {playingThis ? (
+                            <>
+                              <Pause className="w-3.5 h-3.5" /> Pause
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-3.5 h-3.5" /> Play Song
+                            </>
+                          )}
+                        </button>
+
+                        {!alreadyInDeck ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onAddCustomTrack(trackObj);
+                              setFormNotice(`Saved "${item.title}" by ${item.artist} to your deck!`);
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#FAF7F0] border border-[#0F766E]/40 text-[#0F766E] hover:bg-[#EAF6F4] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Add to Deck
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-semibold text-emerald-700 px-2">
+                            In Deck
+                          </span>
+                        )}
+
+                        <a
+                          href={item.listenUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] whitespace-nowrap shrink-0"
+                        >
+                          YouTube <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    </div>
+
+                    <SocialActionBar
+                      targetId={`track-${trackObj.id}`}
+                      shareTitle={`${trackObj.artist} — ${trackObj.title}`}
+                      baseLikes={140}
+                      baseShares={22}
+                      compact
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Track Grid + Custom Audio Loader */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="panel-watermark lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl divide-y divide-[#EFE9DC]">
           {filteredTracks.length === 0 ? (
             <div className="p-8 text-center space-y-2">
               <p className="text-sm font-medium text-[#0B2523]">
-                No matching songs found
+                No matching house tracks — click &ldquo;Search World&rdquo; above to find any artist in the world!
               </p>
               <p className="text-xs text-[#526562]">
                 Clear your search or upload a custom MP3/WAV track on the right.
