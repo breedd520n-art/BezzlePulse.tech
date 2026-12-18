@@ -46,7 +46,6 @@ import {
   type TvCategory,
   type TvVideoItem,
 } from './data/tvCatalog';
-import type { VideoReelItem } from './data/videoReels';
 import { JAMAICAN_SOUNDTRACKS } from './data/soundtracks';
 import { TOURIST_SHUTTLES } from './data/transport';
 import {
@@ -230,15 +229,6 @@ function TerraPulseApp() {
   const [communityPoolTopUp, setCommunityPoolTopUp] = useState(0);
   const [heroBackdropError, setHeroBackdropError] = useState(false);
   const [heroLogoError, setHeroLogoError] = useState(false);
-
-  const [claimedReelIds, setClaimedReelIds] = useState<string[]>(() => {
-    try {
-      const raw = localStorage.getItem('bezzlepulse_claimed_reels_v1');
-      return raw ? (JSON.parse(raw) as string[]) : [];
-    } catch {
-      return [];
-    }
-  });
 
   const toastTimerRef = useRef<number | null>(null);
   const royaltyTimerRef = useRef<number | null>(null);
@@ -1047,47 +1037,6 @@ function TerraPulseApp() {
         .getElementById('live-viewfinder-anchor')
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
-  };
-
-  const handleClaimReelReward = (reel: VideoReelItem) => {
-    setClaimedReelIds((prev) => {
-      if (prev.includes(reel.id)) return prev;
-      const next = [...prev, reel.id];
-      try {
-        localStorage.setItem('bezzlepulse_claimed_reels_v1', JSON.stringify(next));
-      } catch {
-        // ignore quota errors
-      }
-      return next;
-    });
-    setLocalState((prev) => ({
-      ...prev,
-      xp: (prev.xp || 0) + reel.rewardXp,
-      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + reel.rewardUsd).toFixed(2)),
-      totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + reel.rewardUsd).toFixed(2)),
-    }));
-    setUserProfile((prev) =>
-      prev
-        ? {
-            ...prev,
-            xp: (prev.xp || 0) + reel.rewardXp,
-            rewardBalanceUsd: Number(
-              ((prev.rewardBalanceUsd || 0) + reel.rewardUsd).toFixed(2),
-            ),
-            totalEarnedUsd: Number(
-              ((prev.totalEarnedUsd || 0) + reel.rewardUsd).toFixed(2),
-            ),
-          }
-        : prev,
-    );
-    try {
-      fieldSoundEngine.playDiscoveryChime();
-    } catch {
-      // ignore
-    }
-    showToast(
-      `Watched "${reel.title}": +$${reel.rewardUsd.toFixed(2)} USDC & +${reel.rewardXp} XP!`,
-    );
   };
 
   const handleOpenTv = (category: TvCategory = 'all', videoId?: string) => {
@@ -2088,22 +2037,27 @@ function TerraPulseApp() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {(
                   [
                     {
-                      cat: 'music_video' as TvCategory,
-                      label: 'Music Videos',
-                      item: TV_CATALOG.find((v) => v.category === 'music_video')!,
+                      cat: 'dancehall_reggae' as TvCategory,
+                      label: 'Dancehall & Reggae',
+                      item: TV_CATALOG.find((v) => v.category === 'dancehall_reggae')!,
+                    },
+                    {
+                      cat: 'afrobeats' as TvCategory,
+                      label: 'Afrobeats & Global',
+                      item: TV_CATALOG.find((v) => v.category === 'afrobeats')!,
                     },
                     {
                       cat: 'movies' as TvCategory,
-                      label: 'Movies & Cinema',
+                      label: 'Full Movies',
                       item: TV_CATALOG.find((v) => v.category === 'movies')!,
                     },
                     {
                       cat: 'cartoons' as TvCategory,
-                      label: 'Cartoons & Animation',
+                      label: 'Cartoons',
                       item: TV_CATALOG.find((v) => v.category === 'cartoons')!,
                     },
                   ]
@@ -2121,25 +2075,25 @@ function TerraPulseApp() {
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-                      <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="w-11 h-11 rounded-full bg-[#D97706]/95 text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                      <span className="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100">
+                        <span className="w-10 h-10 rounded-full bg-[#D97706]/95 text-white flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
                           <Play className="w-4 h-4 ml-0.5 fill-white" />
                         </span>
                       </span>
-                      <span className="absolute bottom-2 left-3 text-xs font-semibold text-white">
+                      <span className="absolute bottom-2 left-2.5 text-[11px] font-semibold text-white">
                         {label}
                       </span>
-                      <span className="absolute bottom-2 right-3 text-[11px] font-mono-num text-[#FDE68A]">
+                      <span className="absolute bottom-2 right-2.5 text-[10px] font-mono-num text-[#FDE68A]">
                         +${item.rewardUsd.toFixed(2)}
                       </span>
                     </div>
-                    <div className="p-3.5 space-y-0.5">
-                      <p className="text-sm font-semibold text-white truncate">
+                    <div className="p-3 space-y-0.5">
+                      <p className="text-xs font-semibold text-white truncate">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#BFD9D4] truncate">
-                        {item.channelName} · {item.durationLabel}
+                      <p className="text-[11px] text-[#BFD9D4] truncate">
+                        {item.channelName} · {item.viewsLabel} views
                       </p>
                     </div>
                   </button>
@@ -2234,8 +2188,6 @@ function TerraPulseApp() {
             }
             initialCategory={tvInitialCategory}
             initialVideoId={tvInitialVideoId}
-            claimedReelIds={claimedReelIds}
-            onClaimReelReward={handleClaimReelReward}
             onWatchReward={handleTvWatchReward}
             onSubscribeChannel={handleTvSubscribe}
             onTipCreator={handleTvTipCreator}
