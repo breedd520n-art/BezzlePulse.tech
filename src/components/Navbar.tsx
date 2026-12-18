@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -10,6 +11,7 @@ interface NavbarProps {
   rewardBalanceUsd: number;
   xp: number;
   onOpenConnect: () => void;
+  onSignOut?: () => void | Promise<void>;
   onInstallApp?: () => void;
 }
 
@@ -30,6 +32,7 @@ export function Navbar({
   rewardBalanceUsd,
   xp,
   onOpenConnect,
+  onSignOut,
   onInstallApp,
 }: NavbarProps) {
   const ctaLabel = wallet
@@ -124,6 +127,18 @@ export function Navbar({
             <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
             {ctaLabel}
           </button>
+
+          {isSignedIn && onSignOut && (
+            <button
+              type="button"
+              onClick={() => void onSignOut()}
+              title="Log out"
+              aria-label="Log out"
+              className="inline-flex items-center justify-center p-2 sm:p-2.5 text-[#526562] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E3DAC9] hover:border-red-300 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
     </header>

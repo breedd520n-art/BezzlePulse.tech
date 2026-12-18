@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ExternalLink, LogOut, ShieldCheck, Wallet, X } from 'lucide-react';
 import type { WalletConnection } from '../types';
 import { BrandLogo } from './BrandLogo';
 import {
@@ -171,9 +171,22 @@ export function WalletModal({
               )}
             </div>
             {isSignedIn ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg shrink-0">
-                ✓ Connected & Synced
-              </span>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg">
+                  ✓ Connected & Synced
+                </span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await onSignOut();
+                    onClose();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold text-red-700 bg-white hover:bg-red-50 border border-red-200 hover:border-red-300 rounded-lg transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Log Out
+                </button>
+              </div>
             ) : (
               <button
                 type="button"

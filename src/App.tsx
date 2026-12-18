@@ -1613,6 +1613,7 @@ function TerraPulseApp() {
         rewardBalanceUsd={effectiveRewardBalance}
         xp={effectiveXp}
         onOpenConnect={() => setIsWalletModalOpen(true)}
+        onSignOut={handleSignOut}
         onInstallApp={handleInstallApp}
       />
 
