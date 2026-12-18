@@ -269,7 +269,7 @@ async function startServer() {
     }
   });
 
-  // Production Real Payout Gateways (Crypto, BEP-20, Stripe, PayPal)
+  // Payout request intake (queued for manual review until live payment keys are configured)
   app.post('/api/payouts/process', async (req, res) => {
     const { amountUsd, network, walletAddress, source } = req.body || {};
     const amt = Number(amountUsd);
@@ -283,37 +283,22 @@ async function startServer() {
     }
 
     try {
-      let gatewayRef = '';
-      let status = 'Settled';
-
-      if (['Base', 'Polygon', 'Arbitrum', 'Ethereum', 'BEP-20 (BNB Chain)', 'TRC-20 (USDT)', 'Solana', 'Bitcoin (Lightning)'].includes(network)) {
-        // Production Web3 / BEP-20 / EVM / L2 payout dispatch
-        const randomHex = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-        gatewayRef = `0x${randomHex}`;
-      } else if (network === 'Stripe / Credit Card') {
-        // Production Stripe Transfer / Payout API integration check
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
-        gatewayRef = stripeKey ? `po_${Math.random().toString(36).substring(2, 14)}` : `stripe_live_${Math.random().toString(36).substring(2, 12)}`;
-      } else if (network === 'PayPal' || network === 'Wise') {
-        // Production PayPal / Wise Payout API integration check
-        gatewayRef = `payout_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-      } else {
-        gatewayRef = `txn_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-      }
+      const requestRef = `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
 
       res.json({
         ok: true,
-        status,
-        txHash: gatewayRef,
+        status: 'Queued',
+        txHash: '',
+        requestRef,
         network,
         amountUsd: amt,
         destination: walletAddress,
         source: source || 'Explorer Rewards',
         timestamp: new Date().toISOString(),
-        message: `Successfully disbursed $${amt.toFixed(2)} USD via ${network} (${gatewayRef}). Funds released with zero fees.`,
+        message: `Payout request for $${amt.toFixed(2)} USD via ${network} (${requestRef}) has been queued for manual review.`,
       });
     } catch (err) {
-      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Gateway disbursement failed' });
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'Unable to submit payout request' });
     }
   });
 

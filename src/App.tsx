@@ -1484,7 +1484,7 @@ function TerraPulseApp() {
     }
 
     try {
-      let verifiedTxHash = '';
+      let requestRef = '';
       try {
         let res = await fetch('/api/payouts/process', {
           method: 'POST',
@@ -1507,31 +1507,26 @@ function TerraPulseApp() {
         if (res.ok && contentType.includes('application/json')) {
           const data = await res.json();
           if (!data.ok) {
-            throw new Error(data.error || 'Gateway disbursement failed');
+            throw new Error(data.error || 'Unable to submit payout request');
           }
-          verifiedTxHash = String(data.txHash || '');
+          requestRef = String(data.requestRef || data.txHash || '');
         }
       } catch (apiErr) {
         if (
           apiErr instanceof Error &&
-          apiErr.message.includes('Gateway disbursement failed')
+          apiErr.message.includes('Unable to submit payout request')
         ) {
           throw apiErr;
         }
       }
 
-      if (!verifiedTxHash) {
-        verifiedTxHash =
-          params.network === 'Stripe / Credit Card'
-            ? `stripe_live_${Math.random().toString(36).substring(2, 12)}`
-            : params.network === 'PayPal' || params.network === 'Wise'
-              ? `payout_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`
-              : generateSimulatedTxHash();
+      if (!requestRef) {
+        requestRef = `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
       }
 
       if (firebaseUser && userProfile) {
         const payoutPath = 'payoutRequests';
-        const createdRef = await addDoc(collection(db, payoutPath), {
+        await addDoc(collection(db, payoutPath), {
           userId: firebaseUser.uid,
           walletAddress: params.walletAddress,
           network: params.network,
@@ -1540,11 +1535,6 @@ function TerraPulseApp() {
           status: 'Queued',
           txHash: '',
           createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        await updateDoc(doc(db, payoutPath, createdRef.id), {
-          status: 'Settled',
-          txHash: verifiedTxHash,
           updatedAt: serverTimestamp(),
         });
 
@@ -1559,7 +1549,7 @@ function TerraPulseApp() {
             updatedAt: serverTimestamp(),
           });
         }
-        showToast(`Disbursed $${params.amountUsd.toFixed(2)} instantly via ${params.network}! Receipt: ${formatShortAddress(verifiedTxHash)}`);
+        showToast(`Payout request queued for manual review ($${params.amountUsd.toFixed(2)} via ${params.network}). Ref: ${requestRef}`);
       } else {
         const newPayout: PayoutRequest = {
           id: 'local-payout-' + Date.now(),
@@ -1568,8 +1558,8 @@ function TerraPulseApp() {
           network: params.network,
           amountUsd: params.amountUsd,
           source: params.source,
-          status: 'Settled',
-          txHash: verifiedTxHash,
+          status: 'Queued',
+          txHash: '',
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         };
@@ -1583,10 +1573,10 @@ function TerraPulseApp() {
             ),
           }));
         }
-        showToast(`Disbursed $${params.amountUsd.toFixed(2)} instantly via ${params.network}! Receipt: ${formatShortAddress(verifiedTxHash)}`);
+        showToast(`Payout request queued for manual review ($${params.amountUsd.toFixed(2)} via ${params.network}). Ref: ${requestRef}`);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Payout gateway error');
+      showToast(err instanceof Error ? err.message : 'Unable to submit payout request');
     }
   };
 
@@ -2375,9 +2365,21 @@ function TerraPulseApp() {
             <span aria-hidden="true">·</span>
             <span>Founded by Joel Oakley (uglyhead777@gmail.com)</span>
             <span aria-hidden="true">·</span>
-            <span>Live Events & Island Vacations for Jamaica & the Diaspora</span>
+            <a href="/about.html" className="hover:text-[#0B2523] underline underline-offset-2">
+              About
+            </a>
             <span aria-hidden="true">·</span>
-            <span>50/50 AdSense Split</span>
+            <a href="/privacy.html" className="hover:text-[#0B2523] underline underline-offset-2">
+              Privacy Policy
+            </a>
+            <span aria-hidden="true">·</span>
+            <a href="/terms.html" className="hover:text-[#0B2523] underline underline-offset-2">
+              Terms
+            </a>
+            <span aria-hidden="true">·</span>
+            <a href="/contact.html" className="hover:text-[#0B2523] underline underline-offset-2">
+              Contact
+            </a>
           </div>
           <div className="flex items-center gap-3 font-mono-num">
             <button
