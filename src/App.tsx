@@ -233,6 +233,7 @@ function TerraPulseApp() {
   const toastTimerRef = useRef<number | null>(null);
   const royaltyTimerRef = useRef<number | null>(null);
   const createdBlobUrlsRef = useRef<Set<string>>(new Set());
+  const trackSelectSeqRef = useRef(0);
 
   const showToast = (msg: string) => {
     setToastText(msg);
@@ -757,7 +758,7 @@ function TerraPulseApp() {
         (!res.ok || !contentType.includes('application/json')) &&
         !host.includes('bezzlepulse.')
       ) {
-        res = await fetch(`https://bezzlepulse.vercel.app/api/music/preview?${queryParams}`, {
+        res = await fetch(`https://bezzlepulse.tech/api/music/preview?${queryParams}`, {
           signal: controller.signal,
         });
         contentType = res.headers.get('content-type') || '';
@@ -805,10 +806,16 @@ function TerraPulseApp() {
 
   const handleToggleTrack = async (track: SoundtrackItem) => {
     if (activeTrack?.id === track.id && isTrackPlaying) {
+      trackSelectSeqRef.current += 1;
       fieldSoundEngine.stopTrack();
+      setIsTrackLoading(false);
       setIsTrackPlaying(false);
       return;
     }
+
+    const seq = ++trackSelectSeqRef.current;
+    fieldSoundEngine.stopTrack();
+    setIsTrackPlaying(false);
 
     playedTrackIdsRef.current.add(track.id);
 
@@ -820,6 +827,7 @@ function TerraPulseApp() {
     setIsTrackLoading(true);
 
     const resolved = await fetchPreviewForTrack(track);
+    if (seq !== trackSelectSeqRef.current) return;
     setIsTrackLoading(false);
 
     // Ensure no two different tracks reuse the exact same preview MP3 URL
@@ -841,6 +849,7 @@ function TerraPulseApp() {
     setActiveTrack(updatedTrack);
 
     const advanceToNextUnplayed = () => {
+      if (seq !== trackSelectSeqRef.current) return;
       const list = tracksRef.current;
       if (list.length <= 1) {
         setIsTrackPlaying(false);
@@ -866,16 +875,31 @@ function TerraPulseApp() {
       void handleToggleTrack(candidate);
     };
 
-    const playbackCallbacks = {
+    const synthCallbacks = {
       volume: songVolume,
       onTimeUpdate: (currentSec: number, durationSec: number) => {
+        if (seq !== trackSelectSeqRef.current) return;
         setTrackProgress({ currentSec, durationSec });
       },
       onEnded: advanceToNextUnplayed,
       onError: () => {
+        if (seq !== trackSelectSeqRef.current) return;
+        setIsTrackPlaying(false);
+      },
+    };
+
+    const playbackCallbacks = {
+      volume: songVolume,
+      onTimeUpdate: (currentSec: number, durationSec: number) => {
+        if (seq !== trackSelectSeqRef.current) return;
+        setTrackProgress({ currentSec, durationSec });
+      },
+      onEnded: advanceToNextUnplayed,
+      onError: () => {
+        if (seq !== trackSelectSeqRef.current) return;
         const synthOk = fieldSoundEngine.playSynthesizedTrack(
           updatedTrack,
-          playbackCallbacks,
+          synthCallbacks,
         );
         setIsTrackPlaying(synthOk);
       },
@@ -886,15 +910,17 @@ function TerraPulseApp() {
         resolved.url,
         playbackCallbacks,
       );
+      if (seq !== trackSelectSeqRef.current) return;
       if (started) {
         setIsTrackPlaying(true);
         return;
       }
     }
 
+    if (seq !== trackSelectSeqRef.current) return;
     const synthStarted = fieldSoundEngine.playSynthesizedTrack(
       updatedTrack,
-      playbackCallbacks,
+      synthCallbacks,
     );
     setIsTrackPlaying(synthStarted);
   };
@@ -1466,8 +1492,12 @@ function TerraPulseApp() {
           body: JSON.stringify(params),
         });
         let contentType = res.headers.get('content-type') || '';
-        if (!res.ok || !contentType.includes('application/json')) {
-          res = await fetch('https://bezzlepulse.vercel.app/api/payouts/process', {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        if (
+          (!res.ok || !contentType.includes('application/json')) &&
+          !host.includes('bezzlepulse.')
+        ) {
+          res = await fetch('https://bezzlepulse.tech/api/payouts/process', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(params),
