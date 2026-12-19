@@ -28,6 +28,7 @@ import {
   type TvCategory,
   type TvVideoItem,
 } from '../data/tvCatalog';
+import { HighResYtImage } from './HighResYtImage';
 import { SocialActionBar } from './SocialActionBar';
 
 interface BezzleTvHubProps {
@@ -155,7 +156,7 @@ function mapLiveItemToTvVideo(
     description: `${raw.title} — streamed live on BezzlePulse TV from ${raw.channelName}. React, comment, subscribe, share with ?ref=BezzlePulse, and earn USDC rewards on every view.`,
     tags: [raw.channelName, raw.isShort ? 'Shorts' : 'YouTube', 'BezzlePulseTV'],
     youtubeId: raw.videoId,
-    posterUrl: `https://i.ytimg.com/vi/${raw.videoId}/hqdefault.jpg`,
+    posterUrl: raw.posterUrl || `https://i.ytimg.com/vi/${raw.videoId}/maxresdefault.jpg`,
     durationLabel: raw.isShort ? 'SHORT' : raw.durationLabel || 'VIDEO',
     viewsCount: 10000 + (hash % 500000),
     viewsLabel: raw.viewsLabel || 'Trending',
@@ -321,7 +322,7 @@ export function BezzleTvHub({
           durationLabel: 'VIDEO',
           viewsLabel: 'Shared',
           publishedLabel: 'Live',
-          posterUrl: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`,
+          posterUrl: `https://i.ytimg.com/vi/${ytId}/maxresdefault.jpg`,
           isShort: false,
         },
         'music_video',
@@ -1021,10 +1022,9 @@ export function BezzleTvHub({
                     >
                       <div className="relative w-32 aspect-[16/10] rounded-lg overflow-hidden bg-[#071A18] shrink-0">
                         {!failedPosters[video.id] ? (
-                          <img
+                          <HighResYtImage
                             src={video.posterUrl}
                             alt={video.title}
-                            referrerPolicy="no-referrer"
                             onError={() => handlePosterError(video.id)}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                           />
@@ -1138,10 +1138,9 @@ export function BezzleTvHub({
                     >
                       <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-[#071A18]">
                         {!failedPosters[short.id] ? (
-                          <img
+                          <HighResYtImage
                             src={short.posterUrl}
                             alt={short.title}
-                            referrerPolicy="no-referrer"
                             onError={() => handlePosterError(short.id)}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                           />
@@ -1206,10 +1205,9 @@ export function BezzleTvHub({
                       }`}
                     >
                       {!failedPosters[video.id] ? (
-                        <img
+                        <HighResYtImage
                           src={video.posterUrl}
                           alt={video.title}
-                          referrerPolicy="no-referrer"
                           onError={() => handlePosterError(video.id)}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />

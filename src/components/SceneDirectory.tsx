@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Camera, Film, RefreshCw, Trash2 } from 'lucide-react';
 import type { FeedCategory, LiveScene } from '../types';
 import { formatRelativeSyncAge } from '../utils/feedUpdater';
+import { HighResYtImage } from './HighResYtImage';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
 import { SocialActionBar } from './SocialActionBar';
 
@@ -198,10 +199,9 @@ export function SceneDirectory({
                     />
                   ) : !failedImages[scene.id] ? (
                     <>
-                      <img
+                      <HighResYtImage
                         src={scene.imageUrl}
                         alt={`${scene.title} in ${scene.location}`}
-                        referrerPolicy="no-referrer"
                         onError={() =>
                           setFailedImages((prev) => ({ ...prev, [scene.id]: true }))
                         }

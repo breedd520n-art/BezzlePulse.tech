@@ -1,4 +1,4 @@
-import { LogOut } from 'lucide-react';
+import { LogOut, MessageCircle, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -16,11 +16,11 @@ interface NavbarProps {
   isFounderVerified?: boolean;
 }
 
-const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[] }[] = [
+const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
   { id: 'scenes', label: 'Live Feeds' },
   { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
-  { id: 'social', label: 'Social & Chat' },
+  { id: 'social', label: 'Social & Calls', highlight: true },
   { id: 'soundtrack', label: 'Sound System' },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
@@ -46,29 +46,32 @@ export function Navbar({
       ? 'Connect Wallet'
       : 'Sign In & Wallet';
 
+  const visibleItems = NAV_ITEMS.filter(
+    (item) => item.id !== 'creator' || isFounderVerified,
+  );
+
   return (
-    <header className="sticky top-0 z-30 overflow-hidden bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/95 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
-      <img
-        src="/assets/aistudio/logo_dd1cb3d5.png"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-16 w-auto object-contain opacity-[0.09] mix-blend-multiply"
-      />
-      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-4 sm:gap-6">
+    <header className="sticky top-0 z-30 bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/98 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
+        {/* Brand Home Button */}
         <button
           type="button"
-          onClick={() => onSelectTab('scenes')}
+          onClick={() => {
+            onSelectTab('scenes');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           aria-label="BezzlePulse Home"
           className="group whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] rounded-xl p-1 -m-1 transition-transform active:scale-98"
         >
-          <BrandLogo size="lg" subtitle="Jamaica & Diaspora Hub" />
+          <BrandLogo size="md" subtitle="Jamaica & Diaspora Hub" />
         </button>
 
+        {/* Scrollable Primary Desktop Nav — never clips Social & Calls or Payouts */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-4 lg:gap-6 text-sm font-medium"
+          className="hidden md:flex items-center gap-1 lg:gap-1.5 min-w-0 overflow-x-auto no-scrollbar py-1"
         >
-          {NAV_ITEMS.filter((item) => item.id !== 'creator' || isFounderVerified).map((item) => {
+          {visibleItems.map((item) => {
             const isActive =
               activeTab === item.id ||
               Boolean(item.alsoActiveFor?.includes(activeTab));
@@ -76,31 +79,42 @@ export function Navbar({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onSelectTab(item.id)}
-                className={`py-2 px-1 relative transition-all duration-200 cursor-pointer text-sm whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] ${
+                onClick={() => {
+                  onSelectTab(item.id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
                   isActive
-                    ? 'text-[#0B2523] font-semibold'
-                    : 'text-[#526562] hover:text-[#0B2523]'
+                    ? 'bg-[#0B2523] text-white font-semibold shadow-xs'
+                    : item.highlight
+                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300/80 hover:bg-emerald-100 font-semibold'
+                      : 'text-[#425754] hover:text-[#0B2523] hover:bg-[#EFE8DA]/80'
                 }`}
               >
+                {item.highlight && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                  </span>
+                )}
                 {item.label}
-                {isActive && (
-                  <span className="absolute inset-x-0 bottom-0 h-0.5 bg-[#0F766E] rounded-full" />
+                {item.highlight && !isActive && (
+                  <Video className="w-3.5 h-3.5 text-[#D97706] shrink-0 hidden xl:inline" />
                 )}
               </button>
             );
           })}
         </nav>
 
-        <div className="shrink-0 flex items-center gap-2 sm:gap-3">
+        {/* Right Controls */}
+        <div className="shrink-0 flex items-center gap-2">
           {onInstallApp && (
             <button
               type="button"
               onClick={onInstallApp}
               title="Download or install BezzlePulse on your phone or computer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
             >
-              <span>📥</span>
               <span>Download App</span>
             </button>
           )}
@@ -110,15 +124,15 @@ export function Navbar({
             type="button"
             onClick={() => onSelectTab('payouts')}
             title="Click to view and withdraw your song streaming and explorer rewards"
-            className="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer group"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer group shrink-0"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <div className="text-left font-mono-num text-xs">
-              <span className="font-bold text-[#0F766E] block sm:inline group-hover:underline">
-                ${rewardBalanceUsd.toFixed(2)} USDC
+            <div className="text-left font-mono-num text-[11px] sm:text-xs whitespace-nowrap">
+              <span className="font-bold text-[#0F766E] group-hover:underline">
+                ${rewardBalanceUsd.toFixed(2)}
               </span>
-              <span className="hidden sm:inline text-[#526562] mx-1.5">·</span>
-              <span className="text-[#D97706] font-semibold text-[11px] sm:text-xs">
+              <span className="hidden sm:inline text-[#526562] mx-1">·</span>
+              <span className="hidden sm:inline text-[#D97706] font-semibold">
                 {xp} XP
               </span>
             </div>
@@ -127,9 +141,9 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenConnect}
-            className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4.5 sm:py-2.5 text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-200 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 text-xs font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-200 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
-            <span className="w-2 h-2 rounded-full bg-[#F59E0B]" />
+            <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
             {ctaLabel}
           </button>
 
@@ -139,7 +153,7 @@ export function Navbar({
               onClick={() => void onSignOut()}
               title="Log out"
               aria-label="Log out"
-              className="inline-flex items-center justify-center p-2 sm:p-2.5 text-[#526562] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E3DAC9] hover:border-red-300 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+              className="inline-flex items-center justify-center p-2 text-[#526562] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E3DAC9] hover:border-red-300 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
             >
               <LogOut className="w-4 h-4" />
             </button>

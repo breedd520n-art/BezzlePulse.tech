@@ -18,6 +18,7 @@ import {
 import type { FieldNote, LiveScene, MoodTag, SceneHotspot } from '../types';
 import { formatRelativeSyncAge } from '../utils/feedUpdater';
 import { AtmosphereCanvas } from './AtmosphereCanvas';
+import { HighResYtImage } from './HighResYtImage';
 
 interface LiveViewfinderProps {
   scene: LiveScene;
@@ -236,10 +237,9 @@ export function LiveViewfinder({
               className="w-full h-full object-cover"
             />
           ) : !imgError ? (
-            <img
+            <HighResYtImage
               src={scene.imageUrl}
               alt={`${scene.title} in ${scene.location}, ${scene.country}`}
-              referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               style={{ transform: cameraTransform }}
               className={`w-full h-full object-cover transition-transform duration-700 ease-out ${

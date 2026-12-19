@@ -122,7 +122,7 @@ export function JamaicanSoundDeck({
   const [worldResults, setWorldResults] = useState<LiveMusicResult[]>([]);
   const [isSearchingWorld, setIsSearchingWorld] = useState(false);
   const [worldError, setWorldError] = useState<string | null>(null);
-  const [artistName, setArtistName] = useState('Bishmeezy');
+  const [artistName, setArtistName] = useState('');
   const [trackTitle, setTrackTitle] = useState('');
   const [bpm, setBpm] = useState('100');
   const [riddimStyle, setRiddimStyle] =
@@ -225,7 +225,7 @@ export function JamaicanSoundDeck({
     const isMp4 = file.type.includes('mp4') || /\.mp4$/i.test(file.name);
     const newTrack: SoundtrackItem = {
       id: `custom-${Date.now()}`,
-      artist: artistName.trim() || 'Bishmeezy',
+      artist: artistName.trim() || 'Independent Artist',
       title: trackTitle.trim() || cleanName,
       parishOrCity: isMp4 ? 'MP4 Master Upload' : 'Custom Studio Master',
       genre: isMp4 ? 'MP4 Video / Audio Master' : 'Loaded Song Master',
@@ -242,7 +242,7 @@ export function JamaicanSoundDeck({
         : 'Local song audio master loaded directly into the BezzlePulse Sound System.',
       listenUrl:
         'https://www.youtube.com/results?search_query=' +
-        encodeURIComponent(artistName.trim() || 'Bishmeezy'),
+        encodeURIComponent(`${artistName.trim()} ${trackTitle.trim() || cleanName}`.trim()),
       customAudioUrl: objectUrl,
     };
     onAddCustomTrack(newTrack);
@@ -263,7 +263,7 @@ export function JamaicanSoundDeck({
       riddimStyle === 'one_drop_roots' || riddimStyle === 'dub_steppers';
     const newTrack: SoundtrackItem = {
       id: `custom-${Date.now()}`,
-      artist: artistName.trim() || 'Money Pallet',
+      artist: artistName.trim() || 'Independent Artist',
       title: trackTitle.trim(),
       parishOrCity: 'Jamaica & Diaspora Sound System',
       genre: isReggaeStyle ? 'Trending Reggae' : 'Trending Dancehall',
@@ -298,7 +298,7 @@ export function JamaicanSoundDeck({
             Songs Playing Payouts Tracker
           </h2>
           <p className="text-xs sm:text-sm text-[#E3DAC9] max-w-xl leading-relaxed">
-            Every song stream from Bishmeezy, Money Pallet, Short Ghad, and trending artists credits <strong className="text-white">+$0.05 USDC</strong> and <strong className="text-white">+10 XP</strong> automatically to your on-chain wallet balance.
+            Every song stream from Sean Paul, Vybz Kartel, Shenseea, Koffee, Popcaan, and independent Jamaican artists credits <strong className="text-white">+$0.05 USDC</strong> and <strong className="text-white">+10 XP</strong> automatically to your wallet balance.
           </p>
         </div>
 
@@ -335,10 +335,10 @@ export function JamaicanSoundDeck({
               Web3 Streaming Royalty & Micropayments Active
             </div>
             <h1 className="font-display text-3xl font-semibold text-[#0B2523] tracking-tight">
-              Trending Dancehall & Reggae · Bishmeezy, Money Pallet & Short Ghad
+              Jamaica &amp; Diaspora Sound System · Sean Paul, Vybz Kartel, Koffee &amp; More
             </h1>
             <p className="text-sm text-[#526562] leading-relaxed">
-              Soundtrack your live events, parties, and island vacations with trending Dancehall and Reggae songs. Playing songs automatically streams real-time Web3 micro-payment royalties (+$0.05 USDC per stream) directly to your L2 wallet balance.
+              Soundtrack your live events, parties, and island vacations with verified Dancehall and Reggae classics alongside independent releases. Playing songs credits real-time Web3 rewards (+$0.05 USDC per stream).
             </p>
           </div>
 
@@ -346,9 +346,9 @@ export function JamaicanSoundDeck({
           <div className="lg:col-span-2 bg-gradient-to-r from-[#071A18] via-[#0B2523] to-[#113B37] text-white rounded-2xl p-5 sm:p-6 shadow-md border border-white/10 space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#D97706] text-white rounded-full text-xs font-bold tracking-wide uppercase">
-                🔥 Latest Song Updates (2026)
+                Featured Spotlight Rotation
               </span>
-              <span className="text-xs text-[#E3DAC9]">Freshly added Bishmeezy, Money Pallet & Short Ghad masters</span>
+              <span className="text-xs text-[#E3DAC9]">Sean Paul, Vybz Kartel, Bragga Phelps, Marshanz &amp; more</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {tracks.slice(0, 3).map((t) => (
@@ -507,7 +507,7 @@ export function JamaicanSoundDeck({
               {(
                 [
                   { id: 'all', label: `All Trending (${tracks.length})` },
-                  { id: 'spotlight', label: 'Bishmeezy, Money Pallet & Short Ghad' },
+                  { id: 'spotlight', label: 'Featured & Spotlights' },
                   { id: 'dancehall', label: 'Trending Dancehall' },
                   { id: 'reggae', label: 'Trending Reggae' },
                 ] as const
@@ -889,7 +889,7 @@ export function JamaicanSoundDeck({
               Load Artist Audio / MP4 Master
             </h2>
             <p className="text-xs text-[#526562] mt-1">
-              Upload local MP3, WAV, or MP4 tracks or stream URLs for Bishmeezy, Money Pallet, Short Ghad, or event DJ sets.
+              Upload local MP3, WAV, or MP4 tracks or stream URLs for any Jamaican or diaspora artist or selector set.
             </p>
           </div>
 
@@ -922,7 +922,7 @@ export function JamaicanSoundDeck({
                 type="text"
                 value={artistName}
                 onChange={(e) => setArtistName(e.target.value)}
-                placeholder="Bishmeezy, Money Pallet, or Short Ghad"
+                placeholder="Enter artist name (e.g., Sean Paul, Bragga Phelps, Marshanz)"
                 className="w-full px-3 py-2 text-sm bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
               />
             </div>

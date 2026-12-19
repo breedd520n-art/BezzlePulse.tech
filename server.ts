@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
-import { searchWorldwideMusic } from './api/music/search';
-import { searchLiveVideos } from './api/video/search';
+import { searchWorldwideMusic } from './api/music/search.ts';
+import { searchLiveVideos } from './api/video/search.ts';
 
 interface PreviewResult {
   ok: true;

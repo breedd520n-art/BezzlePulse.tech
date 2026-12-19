@@ -10,16 +10,22 @@ interface NewsItem {
 
 const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
+    id: 'n0',
+    category: 'Culture',
+    text: 'HEADLINE: Bezzle Bezzle Ent. AI Stardom Spotlight — Xclusiv Skankaz, Skull Donn Skankaz, Clinical Team, Ghetto Legacy & full Jamaican Skankaz directory live.',
+    time: 'LIVE',
+  },
+  {
     id: 'n1',
     category: 'Jamaica',
-    text: 'Uptown Mondays & Passa Passa draw record crowds in Kingston with selector Boom Boom & Jungu Dungo.',
-    time: '2m ago',
+    text: 'UPCOMING: Uptown Mondays (Dec 21) · Sting (Dec 26, MoBay) · Beres Hammond Live (Dec 27, Kingston) · Frenchmen Climax (Jan 1) · Xodus WET (Jan 2).',
+    time: 'Live',
   },
   {
     id: 'n2',
     category: 'Culture',
-    text: 'Producer Bragga Phelps & Marshanz hit single "Rise" climbs to #1 on Caribbean airplay charts.',
-    time: '8m ago',
+    text: 'DJ Energy & Buggylaw (Law Vybz Team) & DJ Rella (Waspness Music) HD sets live · Rebel Salute Jan 2027 · Reggae Sumfest Jul 11–17, 2027.',
+    time: 'Updated',
   },
   {
     id: 'n3',

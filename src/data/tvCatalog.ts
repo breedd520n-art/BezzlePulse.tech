@@ -63,7 +63,7 @@ export interface TvVideoItem {
   isShort?: boolean;
 }
 
-const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const ytThumb = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 /**
@@ -889,17 +889,17 @@ export const TV_CATALOG: TvVideoItem[] = [
   // ========================
   {
     id: 'tv-mv-bishmeezy-live',
-    title: 'Bishmeezy — Roll Out (Live Sound Deck Session · HD)',
-    channelId: 'ch-bishmeezy',
-    channelName: 'Bishmeezy Official',
-    channelInitials: 'BM',
+    title: 'Kingston Sound System — Live Club Deck Session (HD)',
+    channelId: 'ch-kingston-decks',
+    channelName: 'BezzlePulse Sound Decks',
+    channelInitials: 'BP',
     channelAccent: 'from-[#D97706] to-[#B45309]',
     verified: true,
     baseSubscribers: 48200,
     category: 'music_video',
     description:
-      'High-energy studio & club deck session celebrating Roll Out (2026 VIP Dubplate Master). Stream, react, and tip the creator directly in USDC.',
-    tags: ['Dancehall', 'Bishmeezy', 'Music Video', 'Kingston', 'Web3 Music'],
+      'High-energy DJ booth and club deck ambient session. Stream, react, and explore verified artist videos in Dancehall & Reggae.',
+    tags: ['Dancehall', 'DJ Set', 'Club Session', 'Kingston', 'Sound System'],
     videoUrl:
       'https://videos.pexels.com/video-files/2022395/2022395-hd_1280_720_30fps.mp4',
     posterUrl:
@@ -907,7 +907,7 @@ export const TV_CATALOG: TvVideoItem[] = [
     durationLabel: '3:18',
     viewsCount: 124500,
     viewsLabel: '124K',
-    publishedLabel: '2 days ago',
+    publishedLabel: 'Live Replay',
     baseLikes: 8420,
     baseShares: 1290,
     rewardXp: 15,
@@ -915,17 +915,17 @@ export const TV_CATALOG: TvVideoItem[] = [
   },
   {
     id: 'tv-mv-dancehall-neon',
-    title: 'Money Pallet × Short Ghad — Island Nightlife Visuals',
-    channelId: 'ch-money-pallet',
+    title: 'Island Nightlife & Neon Choreography Visuals',
+    channelId: 'ch-bezzlepulse-music',
     channelName: 'BezzlePulse Music TV',
-    channelInitials: 'MP',
+    channelInitials: 'BM',
     channelAccent: 'from-[#0F766E] to-[#0B2523]',
     verified: true,
     baseSubscribers: 62400,
     category: 'music_video',
     description:
-      'Visual highlight reel showcasing neon choreography, Kingston street vibes, and global diaspora dancefloors synced to trending 2026 riddims.',
-    tags: ['Money Pallet', 'Short Ghad', 'Choreography', 'Nightlife'],
+      'Visual highlight reel showcasing neon choreography, beach festival lights, and global diaspora dancefloor energy.',
+    tags: ['Caribbean', 'Choreography', 'Nightlife', 'Beach Festival'],
     videoUrl:
       'https://videos.pexels.com/video-files/2795749/2795749-hd_1280_720_25fps.mp4',
     posterUrl:
@@ -933,7 +933,7 @@ export const TV_CATALOG: TvVideoItem[] = [
     durationLabel: '2:54',
     viewsCount: 93800,
     viewsLabel: '93.8K',
-    publishedLabel: '5 days ago',
+    publishedLabel: 'Featured Reel',
     baseLikes: 6190,
     baseShares: 940,
     rewardXp: 15,

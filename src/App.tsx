@@ -30,9 +30,11 @@ import {
   Heart,
   MessageCircle,
   Music2,
+  Pause,
   Phone,
   Play,
   Radio,
+  RefreshCw,
   Sparkles,
   Tv,
   Users,
@@ -47,6 +49,7 @@ import { BezzleTvHub } from './components/BezzleTvHub';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
+import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
@@ -57,7 +60,9 @@ import { Navbar } from './components/Navbar';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
 import { SceneDirectory } from './components/SceneDirectory';
+import { SelectorsShowcase } from './components/SelectorsShowcase';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
+import { StardomSpotlight } from './components/StardomSpotlight';
 import {
   SocialConnectHub,
   type SocialSubTab,
@@ -242,7 +247,11 @@ function TerraPulseApp() {
   });
   const [songVolume, setSongVolume] = useState(0.8);
   const [sessionImpressions, setSessionImpressions] = useState(1);
+  const [frontStageReels, setFrontStageReels] = useState(() => PULSE_REELS_CATALOG);
   const [frontStageReelIndex, setFrontStageReelIndex] = useState(0);
+  const [frontStageAutoRotate, setFrontStageAutoRotate] = useState(true);
+  const [frontStageHoverPaused, setFrontStageHoverPaused] = useState(false);
+  const [frontStageRefreshing, setFrontStageRefreshing] = useState(false);
   const [frontStageMuted, setFrontStageMuted] = useState(true);
   const [frontStageLikes, setFrontStageLikes] = useState<Record<string, number>>({});
   const [frontStageUserLiked, setFrontStageUserLiked] = useState<Record<string, boolean>>({});
@@ -250,6 +259,86 @@ function TerraPulseApp() {
     { id: number; x: number; y: number }[]
   >([]);
   const [selectedPulseReelId, setSelectedPulseReelId] = useState<string | undefined>(undefined);
+  const frontStageQueryIdxRef = useRef(0);
+
+  const refreshFrontStageReels = async (notify = false) => {
+    const queries = [
+      'Sean Paul official dancehall video',
+      'Vybz Kartel official video',
+      'Shenseea Masicka dancehall',
+      'uptown mondays kingston dancehall',
+      'stone love sound system jamaica',
+      'bragga phelps records riddim',
+      'marshanz rise bishmeezy',
+    ];
+    const q = queries[frontStageQueryIdxRef.current % queries.length];
+    frontStageQueryIdxRef.current += 1;
+    setFrontStageRefreshing(true);
+    try {
+      const res = await fetch(`/api/video/search?q=${encodeURIComponent(q)}&mode=music`);
+      if (!res.ok) throw new Error('Search failed');
+      const data = await res.json();
+      const items: Array<{
+        videoId: string;
+        title: string;
+        channelName: string;
+        viewsLabel?: string;
+        posterUrl: string;
+      }> = Array.isArray(data?.items) ? data.items.slice(0, 6) : [];
+      if (items.length === 0) return;
+
+      const mapped = items.map((v, i) => ({
+        id: `live-stage-${v.videoId}`,
+        title: v.title,
+        authorName: v.channelName,
+        authorHandle:
+          v.channelName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) ||
+          'jamaicalive',
+        authorAvatarUrl: v.posterUrl,
+        verified: true,
+        youtubeId: v.videoId,
+        posterUrl: v.posterUrl,
+        caption: `${v.title} — verified directly from ${v.channelName}.`,
+        hashtags: ['#Jamaica', '#Dancehall', '#BezzlePulse'],
+        soundTrackTitle: v.title,
+        soundTrackArtist: v.channelName,
+        likesCount: 450 + i * 120,
+        commentsCount: 38 + i * 9,
+        sharesCount: 22 + i * 5,
+        viewsCount: 12000 + i * 3400,
+        viewsLabel: v.viewsLabel || 'LIVE',
+        recommendationReason: `LIVE · ${v.channelName}`,
+        pairedCategory: (i % 2 === 0 ? 'dancehall' : 'sound_system') as
+          | 'dancehall'
+          | 'sound_system',
+        rewardUsd: 0.05,
+        rewardXp: 10,
+      }));
+      setFrontStageReels([...mapped, ...PULSE_REELS_CATALOG].slice(0, 12));
+      setFrontStageReelIndex(0);
+      if (notify) {
+        showToast(`Loaded ${mapped.length} fresh live videos for "${q}"!`);
+      }
+    } catch {
+      if (notify) {
+        showToast('Rotated to the next verified PulseReels batch.');
+      }
+    } finally {
+      setFrontStageRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    void refreshFrontStageReels(false);
+  }, []);
+
+  useEffect(() => {
+    if (!frontStageAutoRotate || frontStageHoverPaused || activeTab !== 'scenes') return;
+    const timer = window.setInterval(() => {
+      setFrontStageReelIndex((prev) => (prev + 1) % Math.max(1, frontStageReels.length));
+    }, 18_000);
+    return () => window.clearInterval(timer);
+  }, [frontStageAutoRotate, frontStageHoverPaused, activeTab, frontStageReels.length]);
 
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -2299,30 +2388,74 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
-                    document.getElementById('pulsereels-front-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('stardom-spotlight')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-emerald-600 text-white shadow-xs hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#6BFF3E] text-[#031405] shadow-[0_0_16px_rgba(107,255,62,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Flame className="w-3.5 h-3.5 text-amber-200" />
-                  🔥 PulseReels Stage
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Stardom Spotlight
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    document.getElementById('live-viewfinder-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('selectors-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-emerald-600 text-white shadow-xs hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Radio className="w-3.5 h-3.5 text-emerald-400" />
-                  🌴 Live Viewfinder
+                  <Radio className="w-3.5 h-3.5 text-amber-100" />
+                  Selectors &amp; Events
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('social')}
+                  onClick={() => {
+                    document.getElementById('dance-crews-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-300" />
+                  Dance Crews &amp; Colo Colo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('producers-artists-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+                  Bragga · Marshanz · Rvssian
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSocialInitialSubTab('chats');
+                    setActiveTab('social');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-white transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Video className="w-3.5 h-3.5 text-amber-300" />
+                  Social &amp; Video Calls
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('pulsereels-front-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-200" />
+                  PulseReels Live
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('live-pulse-feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-teal-300" />
-                  💬 Social Lounge &amp; DMs
+                  Live Feed
                 </button>
                 <button
                   type="button"
@@ -2330,7 +2463,7 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Tv className="w-3.5 h-3.5 text-amber-300" />
-                  📺 Cinema &amp; TV
+                  Cinema &amp; TV
                 </button>
                 <button
                   type="button"
@@ -2338,12 +2471,23 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Music2 className="w-3.5 h-3.5 text-emerald-300" />
-                  🔊 Heavy Sound System
+                  Sound System
                 </button>
               </div>
             </div>
 
-            {/* First Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
+            {/* #1 Headline Feature: Bezzle Bezzle Ent. AI Stardom Spotlight */}
+            <StardomSpotlight
+              onToast={showToast}
+              onOpenUploader={() => setIsMp4UploaderOpen(true)}
+              onOpenSocial={() => {
+                setSocialInitialSubTab('chats');
+                setActiveTab('social');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+
+            {/* Second Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
             <section
               aria-label="BezzlePulse AI Tropical Welcome"
               className="relative rounded-3xl overflow-hidden border border-[#E3DAC9] shadow-[0_24px_56px_-22px_rgba(7,37,33,0.42)] min-h-[360px] sm:min-h-[420px] lg:min-h-[460px] flex items-center bg-[#072521]"
@@ -2487,18 +2631,18 @@ function TerraPulseApp() {
                   <p className="text-sm font-semibold text-[#0B2523] truncate">
                     {activeTrack
                       ? `${activeTrack.artist} — ${activeTrack.title} (${activeTrack.bpm} BPM)`
-                      : 'Select a song from Bishmeezy, Money Pallet, Short Ghad & trending artists'}
+                      : 'Select a track from Sean Paul, Vybz Kartel, Shenseea, Koffee, Damian Marley & more'}
                   </p>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {[
-                  'bishmeezy-roll-out',
-                  'money-pallet-street-safety',
-                  'short-ghad-reason',
-                  'vybz-kartel-god-and-time',
-                  'yg-marley-praise-jah',
+                  'sean-paul-temperature',
+                  'vybz-kartel-fever',
+                  'shenseea-masicka-hit-and-run',
+                  'koffee-toast',
+                  'damian-marley-welcome-to-jamrock',
                 ]
                   .map((id) => tracks.find((t) => t.id === id))
                   .filter((t): t is SoundtrackItem => Boolean(t))
@@ -2538,10 +2682,16 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
+            <SelectorsShowcase onToast={showToast} />
+
+            <DanceCrewsHub onToast={showToast} />
+
             {/* PulseReels Live Stage & Island Social Studio */}
             <section
               id="pulsereels-front-stage"
               aria-label="BezzlePulse PulseReels Live Stage"
+              onMouseEnter={() => setFrontStageHoverPaused(true)}
+              onMouseLeave={() => setFrontStageHoverPaused(false)}
               className="relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white rounded-3xl p-5 sm:p-7 shadow-[0_24px_64px_-20px_rgba(2,19,16,0.65)] space-y-6 border border-emerald-500/30"
             >
               {/* Ambient Radiant Lighting Orbs */}
@@ -2555,28 +2705,57 @@ function TerraPulseApp() {
                     <span className="w-2.5 h-2.5 -ml-4.5 rounded-full bg-amber-400" />
                     <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wider">
                       <Flame className="w-3.5 h-3.5 text-amber-400" />
-                      PulseReels Live Stage · Vertical Social Video &amp; Riddims
+                      PulseReels Live Stage · Auto-Rotating Live Feed
                     </p>
                   </div>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Experience Island Vibrations &amp; Street Dance Live
                   </h2>
                   <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-                    Watch trending street battles, double-tap to heart, sync official sound system soundtracks, and earn +$0.05 USDC per stream right from the front page.
+                    Auto-rotates every 18s and refreshes fresh clips from Kingston, Uptown Mondays, Bragga Phelps, Marshanz &amp; Stone Love.
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setFrontStageAutoRotate((v) => !v)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border cursor-pointer transition-colors ${
+                      frontStageAutoRotate
+                        ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+                        : 'bg-white/10 text-white/80 border-white/15'
+                    }`}
+                  >
+                    {frontStageAutoRotate ? (
+                      <>
+                        <Pause className="w-3.5 h-3.5" />
+                        Auto-Rotate On
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-3.5 h-3.5" />
+                        Paused
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void refreshFrontStageReels(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 text-xs font-semibold cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${frontStageRefreshing ? 'animate-spin' : ''}`} />
+                    Fresh Batch
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedPulseReelId(PULSE_REELS_CATALOG[frontStageReelIndex]?.id);
+                      setSelectedPulseReelId(frontStageReels[frontStageReelIndex]?.id);
                       setActiveTab('shorts');
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap cursor-pointer shadow-lg shadow-emerald-950/40"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-xs font-semibold transition-all whitespace-nowrap cursor-pointer shadow-lg shadow-emerald-950/40"
                   >
-                    Open Full PulseReels Feed →
+                    Full PulseReels →
                   </button>
                 </div>
               </div>
@@ -2587,7 +2766,7 @@ function TerraPulseApp() {
                 <div className="lg:col-span-5 flex flex-col items-center">
                   {(() => {
                     const currentReel =
-                      PULSE_REELS_CATALOG[frontStageReelIndex] || PULSE_REELS_CATALOG[0];
+                      frontStageReels[frontStageReelIndex] || frontStageReels[0];
                     const reelLikeCount =
                       (currentReel.likesCount || 0) +
                       (frontStageLikes[currentReel.id] || 0) +
@@ -2717,8 +2896,11 @@ function TerraPulseApp() {
                               );
                               if (paired) {
                                 void handleToggleTrack(paired);
-                              } else if (tracks[0]) {
-                                void handleToggleTrack(tracks[0]);
+                              } else {
+                                showToast(
+                                  `Now viewing: ${currentReel.authorName} — opening Sound System for full tracks.`,
+                                );
+                                setActiveTab('soundtrack');
                               }
                             }}
                             title="Play full track in Sound System & collect +$0.05 USDC"
@@ -2773,14 +2955,14 @@ function TerraPulseApp() {
                       ← Previous
                     </button>
                     <span className="text-xs font-bold font-mono-num text-amber-300">
-                      {frontStageReelIndex + 1} of {PULSE_REELS_CATALOG.length}
+                      {frontStageReelIndex + 1} of {frontStageReels.length}
                     </span>
                     <button
                       type="button"
-                      disabled={frontStageReelIndex >= PULSE_REELS_CATALOG.length - 1}
+                      disabled={frontStageReelIndex >= frontStageReels.length - 1}
                       onClick={() =>
                         setFrontStageReelIndex((prev) =>
-                          Math.min(PULSE_REELS_CATALOG.length - 1, prev + 1),
+                          Math.min(frontStageReels.length - 1, prev + 1),
                         )
                       }
                       title="Next Reel"
@@ -2836,7 +3018,7 @@ function TerraPulseApp() {
                           key={rx.label}
                           type="button"
                           onClick={() => {
-                            const current = PULSE_REELS_CATALOG[frontStageReelIndex];
+                            const current = frontStageReels[frontStageReelIndex];
                             if (current) {
                               setFrontStageLikes((prev) => ({
                                 ...prev,
@@ -2858,7 +3040,7 @@ function TerraPulseApp() {
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-bold text-amber-300 uppercase tracking-wider">
-                        Trending Caribbean Reels Catalog
+                        Live &amp; Rotating Reels Queue
                       </p>
                       <span className="text-[11px] text-emerald-300 font-mono-num">
                         Tap any to play on stage
@@ -2866,7 +3048,7 @@ function TerraPulseApp() {
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {PULSE_REELS_CATALOG.map((reel, idx) => {
+                      {frontStageReels.slice(0, 6).map((reel, idx) => {
                         const isCurrent = idx === frontStageReelIndex;
                         return (
                           <button
@@ -3185,6 +3367,10 @@ function TerraPulseApp() {
             initialSubTab={socialInitialSubTab}
             onOpenConnect={() => setIsWalletModalOpen(true)}
             onStartCall={handleStartCall}
+            onBackHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             onToast={showToast}
           />
         )}
@@ -3483,6 +3669,23 @@ function TerraPulseApp() {
           onCloseOverlay={handleCloseCallOverlay}
           onToast={showToast}
         />
+      )}
+
+      {activeTab !== 'social' && (
+        <button
+          type="button"
+          onClick={() => {
+            setSocialInitialSubTab('chats');
+            setActiveTab('social');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0B2523] to-[#0F766E] hover:from-[#0F766E] hover:to-[#0D625B] text-white text-xs font-bold shadow-xl border border-emerald-400/40 cursor-pointer transition-transform hover:scale-105"
+        >
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <Video className="w-4 h-4 text-amber-300" />
+          <span className="hidden sm:inline">Social &amp; Live Video Calls</span>
+          <span className="sm:hidden">Chat &amp; Call</span>
+        </button>
       )}
 
       {toastText && (

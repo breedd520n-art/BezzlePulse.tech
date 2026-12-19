@@ -143,17 +143,17 @@ export function PulseReelsHub({
     'pulse-dancehall-viral-dance': [
       {
         id: 'c1',
-        shortId: 'pulse-dancehall-viral-dance',
-        authorName: 'Sean Kingston Fan',
-        text: 'That synchronized footwork on beat is unbeatable! 🇯🇲🔥 Pure BezzlePulse vibration!',
+        shortId: 'pulse-sean-paul-temperature',
+        authorName: 'Kingston Fan',
+        text: 'Sean Paul "Temperature" never gets old — instant energy every time!',
         likesCount: 142,
         createdAt: '12m ago',
       },
       {
         id: 'c2',
-        shortId: 'pulse-dancehall-viral-dance',
+        shortId: 'pulse-sean-paul-temperature',
         authorName: 'Negril Vibes',
-        text: 'Bishmeezy riddim taking over summer 2026 for real!',
+        text: 'Love seeing real Jamaican legends and verified live sets back-to-back!',
         likesCount: 88,
         createdAt: '1h ago',
       },
@@ -174,7 +174,7 @@ export function PulseReelsHub({
   const [uploadCaption, setUploadCaption] = useState('');
   const [uploadTags, setUploadTags] = useState('#PulseReels #Dancehall #Jamaica #BezzlePulse');
   const [uploadMediaUrl, setUploadMediaUrl] = useState('');
-  const [uploadSoundId, setUploadSoundId] = useState<string>('bishmeezy-roll-out');
+  const [uploadSoundId, setUploadSoundId] = useState<string>('sean-paul-temperature');
   const [uploadSubmitting, setUploadSubmitting] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -325,11 +325,10 @@ export function PulseReelsHub({
           verified: true,
           youtubeId: item.videoId,
           posterUrl: item.posterUrl,
-          caption: `${item.title} 🔥 Streaming directly on BezzlePulse PulseReels.`,
+          caption: `${item.title} — verified from ${item.channelName || 'Creator'}.`,
           hashtags: ['#Trending', '#Dancehall', '#PulseReels', '#BezzlePulse'],
-          soundTrackTitle: 'Roll Out (VIP Dubplate)',
-          soundTrackArtist: 'Bishmeezy',
-          soundTrackId: 'bishmeezy-roll-out',
+          soundTrackTitle: item.title,
+          soundTrackArtist: item.channelName || 'Verified Creator',
           likesCount: 15400 + idx * 2300,
           commentsCount: 320 + idx * 45,
           sharesCount: 890 + idx * 110,

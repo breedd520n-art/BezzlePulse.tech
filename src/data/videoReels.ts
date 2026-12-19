@@ -43,7 +43,7 @@ export const FEATURED_VIDEO_REELS: VideoReelItem[] = [
   {
     id: 'reel-kingston-dj-set',
     title: 'Kingston Sound System — Live DJ Set',
-    creator: 'Bishmeezy Live Decks',
+    creator: 'Kingston Sound System Decks',
     location: 'Kingston, Jamaica',
     category: 'party',
     videoUrl:

@@ -71,6 +71,20 @@ function extractVideosFromYtData(
   const items: LiveSearchVideoItem[] = [];
   const seen = new Set<string>();
 
+  const pickBestThumb = (vr: Record<string, unknown> | undefined, videoId: string): string => {
+    const thumbObj = vr?.thumbnail as
+      | { thumbnails?: Array<{ url?: string; width?: number }> }
+      | undefined;
+    const list = Array.isArray(thumbObj?.thumbnails) ? thumbObj.thumbnails : [];
+    const sorted = [...list]
+      .filter((t) => typeof t?.url === 'string' && t.url.startsWith('https://'))
+      .sort((a, b) => Number(b.width || 0) - Number(a.width || 0));
+    if (sorted.length > 0 && Number(sorted[0].width || 0) >= 640 && sorted[0].url) {
+      return sorted[0].url;
+    }
+    return `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+  };
+
   const pushItem = (candidate: LiveSearchVideoItem) => {
     if (!VALID_YT_ID.test(candidate.videoId)) return;
     if (seen.has(candidate.videoId)) return;
@@ -81,7 +95,7 @@ function extractVideosFromYtData(
       ...candidate,
       title: cleanTitle.slice(0, 140),
       channelName: (candidate.channelName || 'Creator Channel').trim().slice(0, 80),
-      posterUrl: `https://i.ytimg.com/vi/${candidate.videoId}/hqdefault.jpg`,
+      posterUrl: candidate.posterUrl || `https://i.ytimg.com/vi/${candidate.videoId}/maxresdefault.jpg`,
     });
   };
 
@@ -128,7 +142,7 @@ function extractVideosFromYtData(
               readRunsText(vr.viewCountText) ||
               'Trending',
             publishedLabel: readRunsText(vr.publishedTimeText) || 'YouTube',
-            posterUrl: '',
+            posterUrl: pickBestThumb(vr, vr.videoId),
             isShort,
           });
         }

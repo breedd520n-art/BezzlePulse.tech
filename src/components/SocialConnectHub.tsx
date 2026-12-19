@@ -67,6 +67,7 @@ interface SocialConnectHubProps {
   initialSubTab?: SocialSubTab;
   onOpenConnect: () => void;
   onStartCall: (target: OutgoingCallTarget) => void;
+  onBackHome?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -147,13 +148,54 @@ export function SocialConnectHub({
   initialSubTab = 'feed',
   onOpenConnect,
   onStartCall,
+  onBackHome,
   onToast,
 }: SocialConnectHubProps) {
   const [subTab, setSubTab] = useState<SocialSubTab>(initialSubTab);
+  const [previewTab, setPreviewTab] = useState<'rooms' | 'calls' | 'channels'>('calls');
+  const [previewCamActive, setPreviewCamActive] = useState(false);
+  const [previewCamError, setPreviewCamError] = useState<string | null>(null);
+  const previewVideoRef = useRef<HTMLVideoElement | null>(null);
+  const previewStreamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     setSubTab(initialSubTab);
   }, [initialSubTab]);
+
+  useEffect(() => {
+    return () => {
+      previewStreamRef.current?.getTracks().forEach((t) => t.stop());
+      previewStreamRef.current = null;
+    };
+  }, []);
+
+  const handleTogglePreviewCamera = async () => {
+    if (previewCamActive) {
+      previewStreamRef.current?.getTracks().forEach((t) => t.stop());
+      previewStreamRef.current = null;
+      if (previewVideoRef.current) previewVideoRef.current.srcObject = null;
+      setPreviewCamActive(false);
+      setPreviewCamError(null);
+      return;
+    }
+    setPreviewCamError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true,
+      });
+      previewStreamRef.current = stream;
+      if (previewVideoRef.current) {
+        previewVideoRef.current.srcObject = stream;
+      }
+      setPreviewCamActive(true);
+      onToast('Camera & mic ready! Sign in with Google to call live.');
+    } catch {
+      setPreviewCamError(
+        'Camera/mic permission was blocked. Allow browser access to test live video chat.',
+      );
+    }
+  };
 
   // Story state
   const [isStoryComposerOpen, setIsStoryComposerOpen] = useState(false);
@@ -391,56 +433,248 @@ export function SocialConnectHub({
 
   if (!isFirebaseSignedIn || !currentUserId) {
     return (
-      <section className="max-w-3xl mx-auto bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-10 shadow-sm space-y-6">
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-[#0F766E]">
-            BezzlePulse Social · Messaging · Live Calling
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523]">
-            Stories, Feed, Group Channels, DMs & Live Calls in One Hub
-          </h2>
-          <p className="text-sm text-[#526562] leading-relaxed">
-            Sign in with your Google account to create your BezzlePulse social profile, post photos and 24-hour stories, add friends, chat in 1-on-1 DMs or public channels, and start real voice and video calls.
-          </p>
+      <div className="space-y-6">
+        {/* Top Back Navigation Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          {onBackHome && (
+            <button
+              type="button"
+              onClick={onBackHome}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-[#E3DAC9] hover:border-[#0F766E] text-xs font-semibold text-[#0B2523] cursor-pointer transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Live Feeds
+            </button>
+          )}
+          <span className="text-xs font-semibold text-[#0F766E] flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            BezzlePulse Social · Talk, DMs &amp; Live Video Calls
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-1">
-            <p className="text-sm font-semibold text-[#0B2523]">Feed & 24h Stories</p>
-            <p className="text-xs text-[#526562]">
-              Share photos, moments, and comments across Jamaica and the diaspora.
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-1">
-            <p className="text-sm font-semibold text-[#0B2523]">DMs & Broadcast Channels</p>
-            <p className="text-xs text-[#526562]">
-              Real-time private friend chats, group rooms, and public community channels.
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-1">
-            <p className="text-sm font-semibold text-[#0B2523]">Friends & Member Directory</p>
-            <p className="text-xs text-[#526562]">
-              Find verified members, send friend requests, and message directly.
-            </p>
-          </div>
-          <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-1">
-            <p className="text-sm font-semibold text-[#0B2523]">Live Voice & Video Calls</p>
-            <p className="text-xs text-[#526562]">
-              Peer-to-peer WebRTC audio and video calling right inside your browser.
-            </p>
-          </div>
-        </div>
+        {/* Interactive Lounge Header */}
+        <section className="bg-gradient-to-br from-[#061C19] via-[#0B2E29] to-[#041412] text-white border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
+                <Video className="w-3.5 h-3.5" />
+                Live Social Media &amp; Video Chat Lounge
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-white leading-tight">
+                Talk Live, Join Channels &amp; Start Face-to-Face Video Calls
+              </h2>
+              <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed">
+                Preview the live rooms and test your camera right here, then sign in with Google to chat in real time, send DMs, post 24h stories, and call friends with audio &amp; video.
+              </p>
+            </div>
 
-        <div>
-          <button
-            type="button"
-            onClick={onOpenConnect}
-            className="min-h-[48px] px-6 py-3 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-sm font-semibold transition-colors cursor-pointer"
-          >
-            Sign In with Google to Enter Social Hub
-          </button>
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={onOpenConnect}
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-sm font-bold transition-all shadow-lg cursor-pointer whitespace-nowrap shrink-0"
+            >
+              Sign In to Chat &amp; Call Live
+            </button>
+          </div>
+
+          {/* Interactive Preview Switcher */}
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+            {(
+              [
+                { id: 'calls', label: 'Live Video & Voice Calls', icon: Video },
+                { id: 'channels', label: 'Public Chat Channels (3)', icon: Hash },
+                { id: 'rooms', label: 'Stories & Direct Messages', icon: MessageCircle },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setPreviewTab(id)}
+                className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                  previewTab === id
+                    ? 'bg-white text-[#0B2523]'
+                    : 'bg-white/10 text-emerald-100 hover:bg-white/20'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Interactive Tab Body */}
+        {previewTab === 'calls' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Live Camera & Mic Test Stage */}
+            <div className="lg:col-span-7 bg-[#071A18] rounded-3xl overflow-hidden border border-emerald-500/30 shadow-lg flex flex-col">
+              <div className="relative aspect-[16/10] bg-black flex items-center justify-center">
+                <video
+                  ref={previewVideoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`w-full h-full object-cover ${previewCamActive ? 'block' : 'hidden'}`}
+                />
+                {!previewCamActive && (
+                  <div className="text-center p-6 space-y-3">
+                    <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center mx-auto">
+                      <Video className="w-7 h-7" />
+                    </div>
+                    <p className="text-base font-bold text-white">
+                      Test Your Live Video Call Camera
+                    </p>
+                    <p className="text-xs text-emerald-100/75 max-w-sm mx-auto">
+                      Tap below to preview your camera &amp; microphone in real time. Full peer-to-peer WebRTC voice and video calls unlock after sign-in.
+                    </p>
+                    {previewCamError && (
+                      <p className="text-xs text-amber-300 max-w-sm mx-auto">
+                        {previewCamError}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="p-4 flex flex-wrap items-center justify-between gap-3 bg-[#041412] border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => void handleTogglePreviewCamera()}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                    previewCamActive
+                      ? 'bg-rose-600 hover:bg-rose-700 text-white'
+                      : 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                  }`}
+                >
+                  <Video className="w-4 h-4" />
+                  {previewCamActive ? 'Stop Camera Preview' : 'Open Camera & Mic'}
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenConnect}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-xs font-bold cursor-pointer"
+                >
+                  <Phone className="w-4 h-4" />
+                  Sign In to Call Friends
+                </button>
+              </div>
+            </div>
+
+            {/* Active Rooms List */}
+            <div className="lg:col-span-5 bg-white border border-[#E3DAC9] rounded-3xl p-5 space-y-4">
+              <div className="space-y-1">
+                <h3 className="font-display text-lg font-bold text-[#0B2523]">
+                  How Calling &amp; Live Chat Work
+                </h3>
+                <p className="text-xs text-[#526562]">
+                  Every feature below opens immediately once you sign in with Google:
+                </p>
+              </div>
+              <div className="space-y-2.5">
+                {[
+                  {
+                    icon: Video,
+                    title: '1-on-1 Live Video Calls',
+                    desc: 'Ring any friend face-to-face with real WebRTC audio and camera right inside BezzlePulse.',
+                  },
+                  {
+                    icon: Phone,
+                    title: 'Voice Calling & Incoming Ring',
+                    desc: 'Call friends in Kingston, Miami, London, or Toronto with instant ringing alerts.',
+                  },
+                  {
+                    icon: Hash,
+                    title: 'Community Channels & Group Chat',
+                    desc: 'Join Jamaica Events Lobby, Sound System Lounge, or Diaspora Creators chat.',
+                  },
+                  {
+                    icon: Heart,
+                    title: '24h Stories & Social Wall',
+                    desc: 'Share photos, short captions, likes, comments, and replies with everyone.',
+                  },
+                ].map(({ icon: Icon, title, desc }) => (
+                  <div
+                    key={title}
+                    className="p-3.5 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] flex items-start gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[#0F766E]/10 text-[#0F766E] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="space-y-0.5">
+                      <p className="text-xs font-bold text-[#0B2523]">{title}</p>
+                      <p className="text-[11px] text-[#526562] leading-snug">{desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {previewTab === 'channels' && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {DEFAULT_CHANNELS.map((ch) => (
+              <div
+                key={ch.id}
+                className="bg-white border border-[#E3DAC9] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      OPEN LOBBY
+                    </span>
+                    <Hash className="w-4 h-4 text-[#0F766E]" />
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#0B2523]">
+                    {ch.title}
+                  </h3>
+                  <p className="text-xs text-[#526562] leading-relaxed">
+                    {ch.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenConnect}
+                  className="w-full py-2.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer transition-colors"
+                >
+                  Sign In to Join Channel →
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {previewTab === 'rooms' && (
+          <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="p-5 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+              <p className="text-sm font-bold text-[#0B2523]">24h Stories &amp; Photo Feed</p>
+              <p className="text-xs text-[#526562] leading-relaxed">
+                Post behind-the-scenes clips from Uptown Mondays, Negril beaches, or studio sessions with Bragga Phelps &amp; Marshanz vibes.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenConnect}
+                className="mt-2 px-4 py-2 rounded-xl bg-[#0F766E] text-white text-xs font-semibold cursor-pointer"
+              >
+                Post Your First Story
+              </button>
+            </div>
+            <div className="p-5 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
+              <p className="text-sm font-bold text-[#0B2523]">Private 1-on-1 DMs &amp; Friends</p>
+              <p className="text-xs text-[#526562] leading-relaxed">
+                Search verified members, send friend requests, chat privately with photo sharing, and start voice or video calls directly from any DM.
+              </p>
+              <button
+                type="button"
+                onClick={onOpenConnect}
+                className="mt-2 px-4 py-2 rounded-xl bg-[#D97706] text-white text-xs font-semibold cursor-pointer"
+              >
+                Open Friends &amp; DMs
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
     );
   }
 
@@ -805,11 +1039,23 @@ export function SocialConnectHub({
       <section className="bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-medium text-[#0F766E]">
-              BezzlePulse Social · Feed, Channels, Direct Chats & Calling
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              {onBackHome && (
+                <button
+                  type="button"
+                  onClick={onBackHome}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] text-[11px] font-semibold text-[#0B2523] cursor-pointer"
+                >
+                  <ArrowLeft className="w-3 h-3" />
+                  Live Feeds
+                </button>
+              )}
+              <p className="text-xs font-medium text-[#0F766E]">
+                BezzlePulse Social · Feed, Channels, Direct Chats &amp; Calling
+              </p>
+            </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523] tracking-tight">
-              Community Lounge & Messenger
+              Community Lounge &amp; Messenger
             </h2>
           </div>
 
