@@ -218,7 +218,7 @@ function TerraPulseApp() {
       return 'scenes';
     }
   });
-  const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>('chapanore');
+  const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>('orizon-global');
   const openArtistPlatform = (artistId: ArtistPlatformId) => {
     setSelectedArtistId(artistId);
     setActiveTab('artists');
@@ -2425,13 +2425,6 @@ function TerraPulseApp() {
                 >
                   <Flame className="w-3.5 h-3.5 text-amber-300" />
                   Dance Crews &amp; Colo Colo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openArtistPlatform('chapanore')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Chapanore
                 </button>
                 <button
                   type="button"

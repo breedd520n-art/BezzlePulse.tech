@@ -12,7 +12,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n0',
     category: 'Culture',
-    text: "SPOTLIGHTS LIVE: Dedicated platforms now open for Chapanore (Chappa Nor), Trapaneur · Orize'n Global (More Money ft. Vybz Kartel, Dark EP, Right Time Riddim) & Triple D Lava Don.",
+    text: "SPOTLIGHTS LIVE: Dedicated platforms now open for Trapaneur · Orize'n Global (More Money ft. Vybz Kartel, Dark EP, Right Time Riddim) & Triple D Lava Don.",
     time: 'LIVE',
   },
   {

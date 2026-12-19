@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { HighResYtImage } from './HighResYtImage';
 
-export type ArtistPlatformId = 'chapanore' | 'orizon-global' | 'triple-d-lava-don';
+export type ArtistPlatformId = 'orizon-global' | 'triple-d-lava-don';
 
 interface ArtistVideo {
   videoId: string;
@@ -57,88 +57,6 @@ export interface ArtistPlatformProfile {
 const ytHd = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 
 export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
-  {
-    id: 'chapanore',
-    name: 'Chapanore',
-    akaLabel: 'Chappa Nor · Chapanore Entertainment Corporation',
-    roleLabel: 'Recording Artist · Official Spotlight',
-    labelName: 'Chapanore Entertainment Corporation',
-    origin: 'Jamaica',
-    badgeText: 'Artist Platform',
-    heroImage: ytHd('h-rXkz8hD9c'),
-    heroAlt: 'Chapanore — Life (Official Music Video) HD frame',
-    tagline: 'Official videos, riddim visuals & streaming catalog from Chapanore.',
-    bio: 'Jamaican dancehall artist Chapanore (Chappa Nor), releasing official music videos, street anthems, and riddim visuals under Chapanore Entertainment Corporation — including "Life", "Surgery", "Wire Dem", "Bus A Laugh", "Pop Smoke", and "Pay Mi".',
-    highlights: ['Life (Official Video)', 'Surgery', 'Wire Dem ft. King B', 'Bus A Laugh', 'Pop Smoke', 'Pay Mi'],
-    accentText: 'text-emerald-300',
-    accentBorder: 'border-emerald-400/50',
-    accentBg: 'from-[#041F17] via-[#072B22] to-[#03110D]',
-    ctaClass: 'bg-emerald-400 hover:bg-emerald-300 text-[#03150E]',
-    pillClass: 'bg-emerald-400/20 text-emerald-200 border-emerald-400/40',
-    searchQuery: 'Chapanore official music video Jamaica',
-    socialLinks: [
-      {
-        label: 'YouTube Channel',
-        url: 'https://www.youtube.com/results?search_query=Chapanore+Entertainment+Corporation',
-        kind: 'youtube',
-      },
-      {
-        label: 'Instagram Search',
-        url: 'https://www.instagram.com/explore/tags/chapanore/',
-        kind: 'instagram',
-      },
-    ],
-    verifiedVideos: [
-      {
-        videoId: 'h-rXkz8hD9c',
-        title: 'Chapanore — Life (Official Music Video)',
-        channelName: 'Chapanore Entertainment Corporation',
-        posterUrl: ytHd('h-rXkz8hD9c'),
-      },
-      {
-        videoId: 'tdxbq1qjxhE',
-        title: 'Chapanore — Surgery (Official Video)',
-        channelName: 'Chapanore Entertainment Corporation',
-        posterUrl: ytHd('tdxbq1qjxhE'),
-      },
-      {
-        videoId: 'rcwZsl1ndT0',
-        title: 'Chapanore x King B — Wire Dem (Official Video)',
-        channelName: 'Chapanore Entertainment Corporation',
-        posterUrl: ytHd('rcwZsl1ndT0'),
-      },
-      {
-        videoId: 'nrUPSWtaLTU',
-        title: 'Chapanore — Bus A Laugh (Farrout Riddim Official Video)',
-        channelName: 'Chapanore Entertainment Corporation',
-        posterUrl: ytHd('nrUPSWtaLTU'),
-      },
-      {
-        videoId: 'tKlwHP1wzlo',
-        title: 'Chapanore — Pop Smoke (Official Audio)',
-        channelName: 'Chapanore Entertainment Corporation',
-        posterUrl: ytHd('tKlwHP1wzlo'),
-      },
-      {
-        videoId: 'kojLVTbbfvg',
-        title: 'Chapanore — Pay Mi',
-        channelName: 'CHAPANORE - Topic',
-        posterUrl: ytHd('kojLVTbbfvg'),
-      },
-      {
-        videoId: 'tnUzXLCHDaY',
-        title: 'Chapanore — Natty Morgan Badness',
-        channelName: 'CHAPANORE - Topic',
-        posterUrl: ytHd('tnUzXLCHDaY'),
-      },
-      {
-        videoId: 'szJKGEfoE-A',
-        title: 'Chapanore — You Are The One',
-        channelName: 'CHAPANORE - Topic',
-        posterUrl: ytHd('szJKGEfoE-A'),
-      },
-    ],
-  },
   {
     id: 'orizon-global',
     name: "Trapaneur · Orize'n Global",
@@ -328,7 +246,7 @@ interface ArtistSpotlightsStripProps {
 }
 
 /**
- * Compact 3-card spotlight showcase mounted on the front page.
+ * Compact 2-card spotlight showcase mounted on the front page.
  * Clicking any artist opens their own dedicated standalone platform page.
  */
 export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripProps) {
@@ -345,7 +263,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
             Dedicated Artist &amp; Label Platforms
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Chapanore · Trapaneur (Orize&apos;n Global) · Triple D Lava Don
+            Trapaneur (Orize&apos;n Global) · Triple D Lava Don
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl">
             Every artist and label has their own separate spotlight page with verified HD music videos, official channels, and social links.
@@ -353,7 +271,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {ARTIST_PLATFORMS.map((artist) => (
           <button
             key={artist.id}
@@ -412,7 +330,7 @@ interface ArtistPlatformsHubProps {
 }
 
 /**
- * Full standalone page view giving Chapanore, Orizon Global, and Triple D Lava Don
+ * Full standalone page view giving Trapaneur · Orize'n Global and Triple D Lava Don
  * each their own separate platform, hero spotlight, verified HD catalog, and social links.
  */
 export function ArtistPlatformsHub({
