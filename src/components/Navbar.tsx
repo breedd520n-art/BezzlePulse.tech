@@ -23,6 +23,7 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'tv', label: 'TV & Videos' },
   { id: 'social', label: 'Social & Calls', highlight: true },
   { id: 'soundtrack', label: 'Sound System' },
+  { id: 'arcade', label: 'Arcade' },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
   { id: 'payouts', label: 'Payouts', alsoActiveFor: ['adsense'] },

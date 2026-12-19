@@ -7,6 +7,7 @@ export type NavTab =
   | 'shuttles'
   | 'quests'
   | 'soundtrack'
+  | 'arcade'
   | 'payouts'
   | 'adsense'
   | 'creator';

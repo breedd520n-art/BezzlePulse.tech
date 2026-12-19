@@ -27,6 +27,7 @@ import {
   Car,
   Disc3,
   Flame,
+  Gamepad2,
   Heart,
   MessageCircle,
   Music2,
@@ -57,6 +58,7 @@ import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
+import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
@@ -1172,29 +1174,29 @@ function TerraPulseApp() {
   };
 
   const previewLookupCacheRef = useRef<
-    Record<string, { url: string; artworkUrl?: string }>
+    Record<string, { candidates: Array<{ url: string; artworkUrl?: string }> }>
   >({});
   const tracksRef = useRef(tracks);
   tracksRef.current = tracks;
 
   const fetchPreviewForTrack = async (
     track: SoundtrackItem,
-  ): Promise<{ url: string; artworkUrl?: string } | null> => {
+  ): Promise<Array<{ url: string; artworkUrl?: string }>> => {
     if (track.customAudioUrl) {
-      return { url: track.customAudioUrl, artworkUrl: track.artworkUrl };
+      return [{ url: track.customAudioUrl, artworkUrl: track.artworkUrl }];
     }
     if (track.previewUrl) {
-      return { url: track.previewUrl, artworkUrl: track.artworkUrl };
+      return [{ url: track.previewUrl, artworkUrl: track.artworkUrl }];
     }
     const memHit = previewLookupCacheRef.current[track.id];
-    if (memHit) {
-      return memHit;
+    if (memHit && memHit.candidates.length > 0) {
+      return memHit.candidates;
     }
 
     try {
       const queryParams = `artist=${encodeURIComponent(track.artist)}&title=${encodeURIComponent(track.title)}`;
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 4500);
+      const timeout = window.setTimeout(() => controller.abort(), 5000);
       let res = await fetch(`/api/music/preview?${queryParams}`, {
         signal: controller.signal,
       });
@@ -1210,47 +1212,46 @@ function TerraPulseApp() {
         contentType = res.headers.get('content-type') || '';
       }
       window.clearTimeout(timeout);
-      if (!res.ok || !contentType.includes('application/json')) return null;
+      if (!res.ok || !contentType.includes('application/json')) return [];
       const data = (await res.json()) as {
         ok?: boolean;
         previewUrl?: string;
         artworkUrl?: string;
+        fallbackPreviews?: Array<{
+          previewUrl?: string;
+          artworkUrl?: string;
+        }>;
       };
       if (data.ok && data.previewUrl) {
-        const resolved = {
-          url: data.previewUrl,
-          artworkUrl: data.artworkUrl || undefined,
-        };
-        previewLookupCacheRef.current[track.id] = resolved;
-        setTracks((prev) =>
-          prev.map((item) =>
-            item.id === track.id
-              ? {
-                  ...item,
-                  previewUrl: resolved.url,
-                  artworkUrl: resolved.artworkUrl || item.artworkUrl,
-                }
-              : item,
-          ),
-        );
-        setActiveTrack((prev) =>
-          prev && prev.id === track.id
-            ? {
-                ...prev,
-                previewUrl: resolved.url,
-                artworkUrl: resolved.artworkUrl || prev.artworkUrl,
-              }
-            : prev,
-        );
-        return resolved;
+        const candidates: Array<{ url: string; artworkUrl?: string }> = [
+          {
+            url: data.previewUrl,
+            artworkUrl: data.artworkUrl || undefined,
+          },
+        ];
+        if (Array.isArray(data.fallbackPreviews)) {
+          for (const fb of data.fallbackPreviews) {
+            if (fb?.previewUrl && !candidates.some((c) => c.url === fb.previewUrl)) {
+              candidates.push({
+                url: fb.previewUrl,
+                artworkUrl: fb.artworkUrl || undefined,
+              });
+            }
+          }
+        }
+        previewLookupCacheRef.current[track.id] = { candidates };
+        return candidates;
       }
-      return null;
+      return [];
     } catch {
-      return null;
+      return [];
     }
   };
 
   const handleToggleTrack = async (track: SoundtrackItem) => {
+    // Synchronously unlock both HTMLAudioElement and Web Audio inside the click gesture
+    fieldSoundEngine.unlock();
+
     if (activeTrack?.id === track.id && isTrackPlaying) {
       trackSelectSeqRef.current += 1;
       fieldSoundEngine.stopTrack();
@@ -1272,25 +1273,40 @@ function TerraPulseApp() {
     setTrackProgress({ currentSec: 0, durationSec: 0 });
     setIsTrackLoading(true);
 
-    const resolved = await fetchPreviewForTrack(track);
+    const candidates = await fetchPreviewForTrack(track);
     if (seq !== trackSelectSeqRef.current) return;
     setIsTrackLoading(false);
 
-    // Ensure no two different tracks reuse the exact same preview MP3 URL
-    const duplicateUrlAssignedElsewhere =
-      Boolean(resolved?.url) &&
-      !track.customAudioUrl &&
-      tracksRef.current.some(
-        (t) => t.id !== track.id && t.previewUrl === resolved?.url,
+    // Pick the first candidate URL not already assigned to another track
+    const usedElsewhere = new Set(
+      tracksRef.current
+        .filter((t) => t.id !== track.id && t.previewUrl)
+        .map((t) => t.previewUrl as string),
+    );
+    const uniqueCandidates = track.customAudioUrl
+      ? candidates
+      : candidates.filter((c) => !usedElsewhere.has(c.url));
+    const chosen = uniqueCandidates[0] || null;
+
+    if (chosen && !track.customAudioUrl) {
+      setTracks((prev) =>
+        prev.map((item) =>
+          item.id === track.id
+            ? {
+                ...item,
+                previewUrl: chosen.url,
+                artworkUrl: chosen.artworkUrl || item.artworkUrl,
+              }
+            : item,
+        ),
       );
+    }
 
     const updatedTrack: SoundtrackItem = {
       ...track,
       previewUrl:
-        resolved && !duplicateUrlAssignedElsewhere && !track.customAudioUrl
-          ? resolved.url
-          : track.previewUrl,
-      artworkUrl: resolved?.artworkUrl || track.artworkUrl,
+        chosen && !track.customAudioUrl ? chosen.url : track.previewUrl,
+      artworkUrl: chosen?.artworkUrl || track.artworkUrl,
     };
     setActiveTrack(updatedTrack);
 
@@ -1334,33 +1350,54 @@ function TerraPulseApp() {
       },
     };
 
-    const playbackCallbacks = {
-      volume: songVolume,
-      onTimeUpdate: (currentSec: number, durationSec: number) => {
-        if (seq !== trackSelectSeqRef.current) return;
-        setTrackProgress({ currentSec, durationSec });
-      },
-      onEnded: advanceToNextUnplayed,
-      onError: () => {
-        if (seq !== trackSelectSeqRef.current) return;
-        const synthOk = fieldSoundEngine.playSynthesizedTrack(
-          updatedTrack,
-          synthCallbacks,
-        );
-        setIsTrackPlaying(synthOk);
-      },
+    const tryPlayCandidateList = async (startIdx: number): Promise<boolean> => {
+      for (let i = startIdx; i < uniqueCandidates.length; i++) {
+        const cand = uniqueCandidates[i];
+        const started = await fieldSoundEngine.playSongUrl(cand.url, {
+          volume: songVolume,
+          onTimeUpdate: (currentSec: number, durationSec: number) => {
+            if (seq !== trackSelectSeqRef.current) return;
+            setTrackProgress({ currentSec, durationSec });
+          },
+          onEnded: advanceToNextUnplayed,
+          onError: () => {
+            if (seq !== trackSelectSeqRef.current) return;
+            // Clear stale cached URL so next play fetches a fresh link
+            delete previewLookupCacheRef.current[track.id];
+            void tryPlayCandidateList(i + 1).then((recovered) => {
+              if (seq !== trackSelectSeqRef.current || recovered) return;
+              const synthOk = fieldSoundEngine.playSynthesizedTrack(
+                updatedTrack,
+                synthCallbacks,
+              );
+              setIsTrackPlaying(synthOk);
+            });
+          },
+        });
+        if (seq !== trackSelectSeqRef.current) return false;
+        if (started) {
+          if (i > 0 && !track.customAudioUrl) {
+            setActiveTrack((prev) =>
+              prev && prev.id === track.id
+                ? {
+                    ...prev,
+                    previewUrl: cand.url,
+                    artworkUrl: cand.artworkUrl || prev.artworkUrl,
+                  }
+                : prev,
+            );
+          }
+          setIsTrackPlaying(true);
+          return true;
+        }
+      }
+      return false;
     };
 
-    if (resolved?.url && !duplicateUrlAssignedElsewhere) {
-      const started = await fieldSoundEngine.playSongUrl(
-        resolved.url,
-        playbackCallbacks,
-      );
+    if (uniqueCandidates.length > 0) {
+      const started = await tryPlayCandidateList(0);
       if (seq !== trackSelectSeqRef.current) return;
-      if (started) {
-        setIsTrackPlaying(true);
-        return;
-      }
+      if (started) return;
     }
 
     if (seq !== trackSelectSeqRef.current) return;
@@ -1369,6 +1406,9 @@ function TerraPulseApp() {
       synthCallbacks,
     );
     setIsTrackPlaying(synthStarted);
+    if (!synthStarted) {
+      showToast('Tap Play again to enable audio in your browser.');
+    }
   };
 
   const applyRewardDelta = async (params: {
@@ -2358,6 +2398,7 @@ function TerraPulseApp() {
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
             { id: 'soundtrack', label: 'Sound' },
+            { id: 'arcade', label: 'Arcade' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
             { id: 'payouts', label: 'Payouts' },
@@ -2461,6 +2502,17 @@ function TerraPulseApp() {
                 >
                   <Video className="w-3.5 h-3.5 text-amber-300" />
                   Social &amp; Video Calls
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('arcade');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Gamepad2 className="w-3.5 h-3.5 text-amber-300" />
+                  Games Arcade
                 </button>
                 <button
                   type="button"
@@ -3352,6 +3404,15 @@ function TerraPulseApp() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'arcade' && (
+          <GamesArcadeHub
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         )}
 

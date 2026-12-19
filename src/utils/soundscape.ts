@@ -35,6 +35,7 @@ class FieldSoundEngine {
   private songAudio: HTMLAudioElement | null = null;
   private songVolume = 0.78;
   private activeCallbacks: SongPlaybackCallbacks = {};
+  private playGeneration = 0;
 
   private synthInterval: number | null = null;
   private synthGain: GainNode | null = null;
@@ -63,10 +64,48 @@ class FieldSoundEngine {
     }
   }
 
+  /**
+   * Call synchronously inside a click/tap handler before any async fetch
+   * so browsers keep autoplay permission unlocked for both MP3/M4A previews and Web Audio.
+   */
+  public unlock() {
+    this.ensureContext();
+    this.ensureSongElement();
+    try {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        void this.ctx.resume().catch(() => {
+          // Ignore if browser rejects outside gesture
+        });
+      }
+      // Play a tiny silent WAV buffer once if the element has never been started yet
+      const el = this.songAudio;
+      if (el && !el.getAttribute('src')) {
+        el.muted = true;
+        el.src =
+          'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          void p
+            .then(() => {
+              el.pause();
+              el.muted = false;
+            })
+            .catch(() => {
+              el.muted = false;
+            });
+        } else {
+          el.muted = false;
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
   private ensureSongElement(): HTMLAudioElement {
     if (!this.songAudio) {
       const el = new Audio();
-      el.preload = 'metadata';
+      el.preload = 'auto';
       el.volume = this.songVolume;
       el.addEventListener('timeupdate', () => {
         this.activeCallbacks.onTimeUpdate?.(
@@ -75,11 +114,15 @@ class FieldSoundEngine {
         );
       });
       el.addEventListener('ended', () => {
+        if (!el.getAttribute('src') || el.getAttribute('src')?.startsWith('data:audio/wav')) {
+          return;
+        }
         this.activeCallbacks.onEnded?.();
       });
       el.addEventListener('error', () => {
-        // Ignore spurious errors fired when src is empty or cleared
-        if (!el.getAttribute('src')) return;
+        const src = el.getAttribute('src') || '';
+        // Ignore spurious errors fired when src is empty, cleared, or silent unlock clip
+        if (!src || src.startsWith('data:audio/wav')) return;
         this.activeCallbacks.onError?.();
       });
       this.songAudio = el;
@@ -229,26 +272,32 @@ class FieldSoundEngine {
     url: string,
     callbacks: SongPlaybackCallbacks = {},
   ): Promise<boolean> {
+    const gen = ++this.playGeneration;
     this.stopSynthTrack();
     const audio = this.ensureSongElement();
     this.activeCallbacks = callbacks;
+    audio.muted = false;
     if (typeof callbacks.volume === 'number') {
       this.songVolume = Math.max(0, Math.min(1, callbacks.volume));
     }
     audio.volume = this.songVolume;
 
     if (audio.src !== url) {
+      audio.pause();
       audio.src = url;
       try {
         audio.currentTime = 0;
       } catch {
         // Ignore before metadata loads
       }
-      audio.load();
     }
 
     try {
       await audio.play();
+      if (gen !== this.playGeneration) {
+        audio.pause();
+        return false;
+      }
       return true;
     } catch {
       return false;
@@ -259,12 +308,18 @@ class FieldSoundEngine {
     track: SoundtrackItem,
     callbacks: SongPlaybackCallbacks = {},
   ): boolean {
+    this.playGeneration += 1;
     if (this.songAudio) {
       this.songAudio.pause();
     }
     this.stopSynthTrack();
     this.ensureContext();
     if (!this.ctx) return false;
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => {
+        // Will reflect below if still suspended
+      });
+    }
 
     this.activeCallbacks = callbacks;
     if (typeof callbacks.volume === 'number') {
@@ -402,6 +457,7 @@ class FieldSoundEngine {
   }
 
   public stopTrack() {
+    this.playGeneration += 1;
     this.stopSynthTrack();
     if (this.songAudio) {
       this.songAudio.pause();
