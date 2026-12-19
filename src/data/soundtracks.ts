@@ -2,6 +2,20 @@ import type { SoundtrackItem } from '../types';
 
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
+    id: 'bragga-phelps-rise-collab',
+    artist: 'Bishmeezy & Marshanz (Prod. by Bragga Phelps)',
+    title: 'Rise',
+    parishOrCity: 'Kingston / St. Elizabeth, Jamaica',
+    genre: 'Dancehall / Reggae Anthem (Prod. by Bragga Phelps)',
+    musicCategory: 'dancehall',
+    bpm: 98,
+    riddimStyle: 'trap_yard',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    vibeNote: 'Explosive beat maker production by Bragga Phelps featuring powerhouse vocals by Marshanz and Bishmeezy on the anthem "Rise".',
+    listenUrl: 'https://www.youtube.com/results?search_query=Bragga+Phelps+Marshanz+Bishmeezy+Rise',
+  },
+  {
     id: 'bishmeezy-roll-out',
     artist: 'Bishmeezy',
     title: 'Roll Out (2026 VIP Dubplate Master)',

@@ -1,0 +1,82 @@
+import { ShieldCheck, Navigation, ExternalLink, Zap, Compass, Radio } from 'lucide-react';
+
+interface SmartTrackerV8HubProps {
+  onToast: (msg: string) => void;
+}
+
+export function SmartTrackerV8Hub({ onToast }: SmartTrackerV8HubProps) {
+  return (
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#0B2523] via-[#0F3530] to-[#041412] text-white border border-[#E3DAC9]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      {/* Ambient Glow */}
+      <div className="pointer-events-none absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#D97706]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-[#0F766E]/20 blur-3xl" />
+
+      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D97706]/30 text-[#FDE68A] border border-[#D97706]/50">
+              <ShieldCheck className="w-3 h-3 text-[#F59E0B]" />
+              OFFICIAL FEATURED SPONSOR · SMART TRACKER V8
+            </span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Smart Tracker V8 · Real-Time GPS &amp; Asset Security
+          </h2>
+          <p className="text-xs sm:text-sm text-[#D1E7E3] max-w-2xl leading-relaxed">
+            Proudly sponsored by <strong className="text-white underline">smarttrackerv8.com</strong>. Enterprise-grade GPS vehicle tracking, fleet telemetry, real-time geofencing, and anti-theft protection built for Jamaica and the diaspora.
+          </p>
+        </div>
+
+        <a
+          href="https://smarttrackerv8.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => onToast('Opening smarttrackerv8.com sponsor portal...')}
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#D97706] to-[#0F766E] hover:from-[#B45309] hover:to-[#0D625B] text-white text-xs sm:text-sm font-semibold shadow-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <span>Visit smarttrackerv8.com</span>
+          <ExternalLink className="w-4 h-4" />
+        </a>
+      </div>
+
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-black/40 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div className="w-10 h-10 rounded-xl bg-[#0F766E]/20 text-[#0F766E] flex items-center justify-center">
+            <Navigation className="w-5 h-5 text-[#34D399]" />
+          </div>
+          <h3 className="font-display text-sm font-bold text-white">
+            Live GPS Telemetry V8
+          </h3>
+          <p className="text-xs text-[#BFD9D4]">
+            Sub-meter location pinging, ignition status alerts, and instant route history playback directly on your mobile device.
+          </p>
+        </div>
+
+        <div className="bg-black/40 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div className="w-10 h-10 rounded-xl bg-[#D97706]/20 text-[#D97706] flex items-center justify-center">
+            <Radio className="w-5 h-5 text-[#F59E0B]" />
+          </div>
+          <h3 className="font-display text-sm font-bold text-white">
+            Anti-Theft Kill Switch
+          </h3>
+          <p className="text-xs text-[#BFD9D4]">
+            Remote engine cutoff and unauthorized movement alarms to protect your vehicle anywhere across Kingston and Jamaica.
+          </p>
+        </div>
+
+        <div className="bg-black/40 border border-white/10 rounded-2xl p-4 space-y-2">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <Compass className="w-5 h-5 text-emerald-400" />
+          </div>
+          <h3 className="font-display text-sm font-bold text-white">
+            Fleet &amp; Personal Safety
+          </h3>
+          <p className="text-xs text-[#BFD9D4]">
+            Trusted by tourist shuttle operators, inDrive drivers, and families wanting peace of mind across island roads.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}

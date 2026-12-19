@@ -50,11 +50,14 @@ import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
+import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { PulseReelsHub } from './components/PulseReelsHub';
+import { RvssianProducerHub } from './components/RvssianProducerHub';
 import { SceneDirectory } from './components/SceneDirectory';
+import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import {
   SocialConnectHub,
   type SocialSubTab,
@@ -2244,6 +2247,8 @@ function TerraPulseApp() {
         isFounderVerified={isFounderVerified}
       />
 
+      <LiveNewsTicker />
+
       {/* Mobile Tab Bar (compact, non-overflowing) */}
       <div className="relative z-10 md:hidden bg-white/90 backdrop-blur-md border-b border-[#E3DAC9] px-3 py-2.5 flex items-center justify-between gap-1.5 overflow-x-auto shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
         {(
@@ -2525,6 +2530,13 @@ function TerraPulseApp() {
                 </button>
               </div>
             </section>
+
+            <RvssianProducerHub
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onToast={showToast}
+            />
 
             {/* PulseReels Live Stage & Island Social Studio */}
             <section
@@ -3110,6 +3122,8 @@ function TerraPulseApp() {
                 </button>
               </div>
             </section>
+
+            <SmartTrackerV8Hub onToast={showToast} />
 
             <AdSenseSlot
               publisherId={effectivePublisherId}
