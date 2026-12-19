@@ -1,0 +1,974 @@
+export type ArtistPlatformId =
+  | 'bishmeezy'
+  | 'money-pallet'
+  | 'short-ghad'
+  | 'vybrant-prap-king'
+  | 'howie-d'
+  | 'bosey-d'
+  | 'fire-banton'
+  | 'dizzle-ja'
+  | 'orizon-global'
+  | 'triple-d-lava-don';
+
+export interface ArtistVideo {
+  videoId: string;
+  title: string;
+  channelName: string;
+  durationLabel?: string;
+  viewsLabel?: string;
+  posterUrl: string;
+}
+
+export interface SocialLink {
+  label: string;
+  url: string;
+  kind: 'youtube' | 'instagram' | 'web' | 'tiktok';
+}
+
+export interface ArtistPlatformProfile {
+  id: ArtistPlatformId;
+  name: string;
+  akaLabel: string;
+  roleLabel: string;
+  labelName: string;
+  origin: string;
+  badgeText: string;
+  heroImage: string;
+  heroAlt: string;
+  tagline: string;
+  bio: string;
+  highlights: string[];
+  /** Keywords used to match paired playable tracks from JAMAICAN_SOUNDTRACKS */
+  trackMatchTokens: string[];
+  accentText: string;
+  accentBorder: string;
+  accentBg: string;
+  glowColor: string;
+  ctaClass: string;
+  searchQuery: string;
+  socialLinks: SocialLink[];
+  verifiedVideos: ArtistVideo[];
+}
+
+const ytHd = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
+
+export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
+  {
+    id: 'bishmeezy',
+    name: 'Bishmeezy',
+    akaLabel: 'Bish Meezy · Bezzle Bezzle Ent. & Orize’n Collective',
+    roleLabel: 'Recording Artist · Sound System Vocalist',
+    labelName: 'Bezzle Bezzle Ent. / BishmeezyVEVO',
+    origin: 'Kingston & St. Thomas, Jamaica',
+    badgeText: 'Featured Artist',
+    heroImage: ytHd('phea8V55l4c'),
+    heroAlt: 'Bishmeezy official release Lights On visual frame',
+    tagline:
+      'Smooth Kingston bounce, heavy 2026 VIP dubplates, and landmark collaborations uniting St. Thomas and the global diaspora.',
+    bio: 'Bishmeezy (also credited as Bish Meezy) delivers sleek late-night dancehall melodies, rooftop twilight anthems, and heavyweight riddim collaborations. From "Roll Out (2026 VIP Dubplate Master)" and "Lights On" to "Silhouette", "21st", and joint sessions alongside Money Pallet, Dizzle JA, Prap King, and MARSHANZ RECORDS, his catalog bridges raw yard culture and polished global sound systems.',
+    highlights: [
+      'Roll Out (2026 VIP Dubplate)',
+      'Lights On (Official Release)',
+      'Silhouette',
+      'i 95 ft. Money Pallet',
+      'Money Tree w/ Dizzle JA',
+      'Rise (Marshanz Records)',
+    ],
+    trackMatchTokens: ['bishmeezy', 'bish meezy'],
+    accentText: 'text-emerald-300',
+    accentBorder: 'border-emerald-400/45',
+    accentBg: 'from-[#041F1A] via-[#072B24] to-[#030F0D]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(16,185,129,0.45)]',
+    ctaClass: 'bg-emerald-400 hover:bg-emerald-300 text-[#021C16]',
+    searchQuery: 'Bishmeezy Bish Meezy official dancehall',
+    socialLinks: [
+      {
+        label: 'YouTube @Bishmeezy',
+        url: 'https://www.youtube.com/results?search_query=Bishmeezy+Bish+Meezy',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram Search',
+        url: 'https://www.instagram.com/explore/tags/bishmeezy/',
+        kind: 'instagram',
+      },
+      {
+        label: 'TikTok Sounds',
+        url: 'https://www.tiktok.com/search?q=Bishmeezy',
+        kind: 'tiktok',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'phea8V55l4c',
+        title: 'Bish Meezy — Lights On (Official Release)',
+        channelName: 'BishmeezyVEVO',
+        posterUrl: ytHd('phea8V55l4c'),
+      },
+      {
+        videoId: '1oB-zkqcHTo',
+        title: 'Bish Meezy — Roll Out (Official Audio)',
+        channelName: 'Bish Meezy - Topic',
+        posterUrl: ytHd('1oB-zkqcHTo'),
+      },
+      {
+        videoId: '9hrugGblpz0',
+        title: 'Bish Meezy — Silhouette (Official Audio)',
+        channelName: 'Bish Meezy - Topic',
+        posterUrl: ytHd('9hrugGblpz0'),
+      },
+      {
+        videoId: 'COB8PE2iwOk',
+        title: 'Jay Khule Ft. Bish Meezy — Mama Say (Official HD Video)',
+        channelName: 'Crisgold Goldmind',
+        posterUrl: ytHd('COB8PE2iwOk'),
+      },
+      {
+        videoId: 'DuNOC-NO2d0',
+        title: 'Bishmeezy — 21st (Official Audio)',
+        channelName: 'MARSHANZ RECORDS',
+        posterUrl: ytHd('DuNOC-NO2d0'),
+      },
+      {
+        videoId: 'HksAoiGKdcU',
+        title: 'Marshanz — Rise ft. Bishmeezy, I Gizmo & Collective',
+        channelName: 'MARSHANZ RECORDS',
+        posterUrl: ytHd('HksAoiGKdcU'),
+      },
+      {
+        videoId: 'XAYfHfmtTKc',
+        title: 'Bish-Meezy — Clean Clothes Nuffi Wear Pan Dutty Skin',
+        channelName: 'bishmeezy',
+        posterUrl: ytHd('XAYfHfmtTKc'),
+      },
+      {
+        videoId: '4vRg2jX3xCY',
+        title: 'Bish Meezy & Prap King — Studio Vibes Session',
+        channelName: 'OBADAN PRODUKTIONZ',
+        posterUrl: ytHd('4vRg2jX3xCY'),
+      },
+    ],
+  },
+  {
+    id: 'money-pallet',
+    name: 'Money Pallet',
+    akaLabel: 'Richest Boss · MoneyPalletVEVO & DJ Treasure Collaborator',
+    roleLabel: 'Dancehall Artist · Bashment Hitmaker',
+    labelName: 'MoneyPalletVEVO / DJ Treasure Music',
+    origin: 'Kingston & Portmore, Jamaica',
+    badgeText: 'Dancehall Star',
+    heroImage: ytHd('3VCh_R_9vqc'),
+    heroAlt: 'Money Pallet Street Safety official music video frame',
+    tagline:
+      'High-octane street anthems, "Street Safety" sound-system mixes, and crisp party classics lighting up Jamaica and Miami.',
+    bio: 'Known across Kingston, Portmore, and diaspora sound systems as the "Richest Boss", Money Pallet commands dancefloors with razor-sharp delivery and infectious hooks. Standout projects span "Street Safety" (578K+ views), the "Bedroom Dancehall" EP, "Party Turn Up", "Tropical Breeze", "Money & Gyal" with DJ Treasure, "Spin Time" with Prap King, and "i 95" with Bishmeezy.',
+    highlights: [
+      'Street Safety (Official Video)',
+      'Bedroom Dancehall EP',
+      'Party Turn Up',
+      'That We Live Fah',
+      'Tropical Breeze',
+      'Money & Gyal w/ DJ Treasure',
+    ],
+    trackMatchTokens: ['money pallet'],
+    accentText: 'text-amber-300',
+    accentBorder: 'border-amber-400/50',
+    accentBg: 'from-[#261705] via-[#341E07] to-[#120A02]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(245,158,11,0.45)]',
+    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-[#1D1002]',
+    searchQuery: 'Money Pallet official dancehall music video',
+    socialLinks: [
+      {
+        label: 'YouTube MoneyPalletVEVO',
+        url: 'https://www.youtube.com/results?search_query=MoneyPalletVEVO',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram #MoneyPallet',
+        url: 'https://www.instagram.com/explore/tags/moneypallet/',
+        kind: 'instagram',
+      },
+      {
+        label: 'TikTok Sounds',
+        url: 'https://www.tiktok.com/search?q=Money+Pallet',
+        kind: 'tiktok',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: '3VCh_R_9vqc',
+        title: 'Money Pallet — Street Safety (Official Music Video)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('3VCh_R_9vqc'),
+      },
+      {
+        videoId: 'M7x_OCWOrnw',
+        title: 'Money Pallet — That We Live Fah (Official Music Video)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('M7x_OCWOrnw'),
+      },
+      {
+        videoId: 'TLZ3m6PDnCI',
+        title: 'Money Pallet — Bedroom Dancehall (Bedroom Dancehall EP)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('TLZ3m6PDnCI'),
+      },
+      {
+        videoId: '7wr2uhr1zi8',
+        title: 'Money Pallet & World Boom — Braff & Bounce (Official Video)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('7wr2uhr1zi8'),
+      },
+      {
+        videoId: 'OlucBOPo3Ns',
+        title: 'Money Pallet — Brand New Benz (Visualizer)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('OlucBOPo3Ns'),
+      },
+      {
+        videoId: '2Ux3dPSbS-U',
+        title: 'Money Pallet — Hot Walka (Dancing Song)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('2Ux3dPSbS-U'),
+      },
+      {
+        videoId: 'fw7UgFCKsrA',
+        title: 'Money Pallet — Army Style (Official Music Video)',
+        channelName: 'MoneyPalletVEVO',
+        posterUrl: ytHd('fw7UgFCKsrA'),
+      },
+      {
+        videoId: 'hF9j2ysD5rg',
+        title: 'Dizzle JA, Money Pallet & DJ Rella @ Full Revv Cook Out',
+        channelName: 'Team Short Ghad Music',
+        posterUrl: ytHd('hF9j2ysD5rg'),
+      },
+    ],
+  },
+  {
+    id: 'short-ghad',
+    name: 'Short Ghad',
+    akaLabel: 'Team Short Ghad Music · ShortGhadVEVO',
+    roleLabel: 'Recording Artist · Promoter & Producer',
+    labelName: 'Short Ghad Entertainment / ShortGhadVEVO',
+    origin: 'St. Elizabeth & St. Thomas, Jamaica',
+    badgeText: 'Artist & Crew Leader',
+    heroImage: ytHd('73cc7FA7ghc'),
+    heroAlt: 'Short Ghad Reason official music video visual frame',
+    tagline:
+      'Authentic Jamaican storytelling, melodic lover-grooves, and powerhouse St. Thomas sound-system productions.',
+    bio: 'Leading Team Short Ghad Music and ShortGhadVEVO, Short Ghad pairs sharp real-life storytelling with memorable island melodies. From breakout fan favorites like "Reason" (110K+ views), "Headtop", "Never Say Sorry", "Feel Nice", and "Right Type a Luv" to "White Car" with Dizzle JA, his platform is a cornerstone of grassroots Jamaican dancehall culture.',
+    highlights: [
+      'Reason (Official Video)',
+      'Headtop',
+      'Never Say Sorry',
+      'Right Type a Luv',
+      'Feel Nice',
+      'White Car w/ Dizzle JA',
+    ],
+    trackMatchTokens: ['short ghad'],
+    accentText: 'text-sky-300',
+    accentBorder: 'border-sky-400/50',
+    accentBg: 'from-[#061829] via-[#0B2640] to-[#030D17]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(56,189,248,0.45)]',
+    ctaClass: 'bg-sky-400 hover:bg-sky-300 text-[#041626]',
+    searchQuery: 'Short Ghad ShortGhadVEVO official music video',
+    socialLinks: [
+      {
+        label: 'YouTube ShortGhadVEVO',
+        url: 'https://www.youtube.com/results?search_query=ShortGhadVEVO',
+        kind: 'youtube',
+      },
+      {
+        label: 'Team Short Ghad Music',
+        url: 'https://www.youtube.com/results?search_query=Team+Short+Ghad+Music',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram #ShortGhad',
+        url: 'https://www.instagram.com/explore/tags/shortghad/',
+        kind: 'instagram',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: '73cc7FA7ghc',
+        title: 'Short Ghad — Reason (Official Music Video)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('73cc7FA7ghc'),
+      },
+      {
+        videoId: 'FCP7wG3CnCc',
+        title: 'Short Ghad — Never Say Sorry (Official Music Video)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('FCP7wG3CnCc'),
+      },
+      {
+        videoId: 'ForaqonGPF0',
+        title: 'Short Ghad — Love Party (Official Music Video)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('ForaqonGPF0'),
+      },
+      {
+        videoId: 'xtw96UjKMfk',
+        title: 'Short Ghad — Feel Nice (Official Video)',
+        channelName: 'Short Ghad',
+        posterUrl: ytHd('xtw96UjKMfk'),
+      },
+      {
+        videoId: 'Etfp-kQ2ls8',
+        title: 'Short Ghad — Wheelie (Official Video)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('Etfp-kQ2ls8'),
+      },
+      {
+        videoId: 'm0JIni4br_U',
+        title: 'Short Ghad — Money Walk (Official Video)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('m0JIni4br_U'),
+      },
+      {
+        videoId: '_8MPMEJcbuo',
+        title: 'Short Ghad — Do It Easy (Official Audio)',
+        channelName: 'ShortGhadVEVO',
+        posterUrl: ytHd('_8MPMEJcbuo'),
+      },
+      {
+        videoId: 'gY7d7378HTw',
+        title: 'Short Ghad, Money Pallet & Dizzle JA Live in St. Thomas',
+        channelName: 'Short Ghad',
+        posterUrl: ytHd('gY7d7378HTw'),
+      },
+    ],
+  },
+  {
+    id: 'vybrant-prap-king',
+    name: 'Vybrant Prap King',
+    akaLabel: 'Prap King · D’Vybrant & PrapKingVEVO Collective',
+    roleLabel: 'Dancehall Deejay & Riddim Lyricist',
+    labelName: 'PrapKingVEVO / Drizzy Beatz & LiveWyah',
+    origin: 'St. Thomas & Kingston, Jamaica',
+    badgeText: 'Rising Star',
+    heroImage: ytHd('WEEYOodYGuQ'),
+    heroAlt: 'Vybrant Prap King Believe In Your Self official visual frame',
+    tagline:
+      'Relentless Jamaican dancehall lyricism uniting PrapKingVEVO classics, "Spin Time" with Money Pallet, and Obadan studio sessions.',
+    bio: 'Vybrant Prap King brings unapologetic Jamaican energy across riddim singles, street-dance jugglings, and crew anthems. Featuring breakout tracks like "Believe In Your Self", "Nuh Response", "Summer Time Again", "Spin Time" alongside Money Pallet & Flash Point, "Kick Ova" with Dizzle JA, and classic Obadan studio link-ups with Bishmeezy.',
+    highlights: [
+      'Believe In Your Self',
+      'Spin Time ft. Money Pallet',
+      'Nuh Response (Villa Riddim)',
+      'Summer Time Again',
+      'Early Morning Duppy',
+      'Kick Ova w/ Dizzle JA',
+    ],
+    trackMatchTokens: ['prap king', 'vybrant'],
+    accentText: 'text-violet-300',
+    accentBorder: 'border-violet-400/50',
+    accentBg: 'from-[#1B0930] via-[#260D42] to-[#0B0414]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(167,139,250,0.45)]',
+    ctaClass: 'bg-violet-400 hover:bg-violet-300 text-[#140424]',
+    searchQuery: 'Prap King PrapKingVEVO Vybrant dancehall',
+    socialLinks: [
+      {
+        label: 'YouTube PrapKingVEVO',
+        url: 'https://www.youtube.com/results?search_query=PrapKingVEVO',
+        kind: 'youtube',
+      },
+      {
+        label: 'YouTube Vybrant Releases',
+        url: 'https://www.youtube.com/results?search_query=Vybrant+Prap+King+dancehall',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram #PrapKing',
+        url: 'https://www.instagram.com/explore/tags/prapking/',
+        kind: 'instagram',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'WEEYOodYGuQ',
+        title: 'Prap King — Believe In Your Self (Official Music Video)',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('WEEYOodYGuQ'),
+      },
+      {
+        videoId: 'QqlSTuMzKRw',
+        title: 'Prap King, Money Pallet & Flash Point — Spin Time',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('QqlSTuMzKRw'),
+      },
+      {
+        videoId: 'E7s2vLx_jZk',
+        title: 'Prap King — Nuh Response (Official Audio)',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('E7s2vLx_jZk'),
+      },
+      {
+        videoId: 'CewJUBgpxSI',
+        title: 'Prap King — Summer Time Again (Official Visualizer)',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('CewJUBgpxSI'),
+      },
+      {
+        videoId: 'CzpFioXg_c4',
+        title: 'Prap King — Early Morning Duppy (Official Audio)',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('CzpFioXg_c4'),
+      },
+      {
+        videoId: 'zAr476HTDY8',
+        title: 'Prap King — Homicide (Official Audio)',
+        channelName: 'PrapKingVEVO',
+        posterUrl: ytHd('zAr476HTDY8'),
+      },
+      {
+        videoId: '9ile4LXk5js',
+        title: 'Vybrant — Ears Hard (Official Music Video)',
+        channelName: 'Daron Bailey',
+        posterUrl: ytHd('9ile4LXk5js'),
+      },
+      {
+        videoId: 'jbdR1fDOJ4I',
+        title: 'Dizzle JA ft. Prap King — Kick Ova (Bence Riddim)',
+        channelName: 'DJ RIZZLE Williams',
+        posterUrl: ytHd('jbdR1fDOJ4I'),
+      },
+    ],
+  },
+  {
+    id: 'howie-d',
+    name: 'Howie D',
+    akaLabel: 'St. Thomas & Kingston Dancehall Collaborator',
+    roleLabel: 'Recording Artist · Crew Feature Specialist',
+    labelName: 'Papii Xperience TV / Team Short Ghad Circuit',
+    origin: 'St. Thomas, Jamaica',
+    badgeText: 'Crew Spotlight',
+    heroImage: ytHd('qzH8rwklVSI'),
+    heroAlt: 'Dizzle JA featuring Howie D Di Endz official video frame',
+    tagline:
+      'Versatile Jamaican flow uniting Dizzle JA, Money Pallet, Stuntt Papi, and Bishmeezy on street-certified remixes and cyphers.',
+    bio: 'A vital voice inside the St. Thomas and Kingston music movement, Howie D pairs crisp crossover cadence with yard authenticity. Fans lock in for his standout collaboration "Di Endz" alongside Dizzle JA, Trendsetters Rebirth appearances with Money Pallet and Maffy, plus high-energy Papii Xperience & DJ Rizzle sessions alongside Stuntt and Bishmeezy.',
+    highlights: [
+      'Di Endz ft. Dizzle JA',
+      'Kings Forever w/ Stuntt',
+      'Dope Boy Fresh w/ Bishmeezy',
+      'Tony Montana Conversation',
+      'Trendsetters Rebirth Live',
+      'Headlines DJ Rizzle Remix',
+    ],
+    trackMatchTokens: ['howie d'],
+    accentText: 'text-cyan-300',
+    accentBorder: 'border-cyan-400/50',
+    accentBg: 'from-[#062127] via-[#0A2F38] to-[#031014]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(34,211,238,0.45)]',
+    ctaClass: 'bg-cyan-400 hover:bg-cyan-300 text-[#02191E]',
+    searchQuery: 'Howie D Dizzle JA Stuntt Papi DJ Rizzle',
+    socialLinks: [
+      {
+        label: 'YouTube Sessions',
+        url: 'https://www.youtube.com/results?search_query=Dizzle+JA+Howie+D+Di+Endz',
+        kind: 'youtube',
+      },
+      {
+        label: 'Papii Xperience Releases',
+        url: 'https://www.youtube.com/results?search_query=Stuntt+Howie+D+Papii+Xperience',
+        kind: 'youtube',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'qzH8rwklVSI',
+        title: 'Dizzle JA ft. Howie D — Di Endz (Official Video)',
+        channelName: 'demar harrison',
+        posterUrl: ytHd('qzH8rwklVSI'),
+      },
+      {
+        videoId: 'rNAFze28a3U',
+        title: 'Stuntt & Howie D — Kings Forever (Official Session)',
+        channelName: 'Papii Xperience TV',
+        posterUrl: ytHd('rNAFze28a3U'),
+      },
+      {
+        videoId: 'AVp4ghAp-_k',
+        title: 'Stuntt ft. Howie D & Bish Weedy — Dope Boy Fresh',
+        channelName: 'Papii Xperience TV',
+        posterUrl: ytHd('AVp4ghAp-_k'),
+      },
+      {
+        videoId: 'XJuB7hvmTH4',
+        title: 'Stuntt Papi & Howie D — Tony Montana Conversation',
+        channelName: 'Papii Xperience TV',
+        posterUrl: ytHd('XJuB7hvmTH4'),
+      },
+      {
+        videoId: 'u4lH5FsJPVQ',
+        title: 'Stuntt & Howie D — Headlines (DJ Rizzle Remix)',
+        channelName: 'Papii Xperience TV',
+        posterUrl: ytHd('u4lH5FsJPVQ'),
+      },
+      {
+        videoId: 'ahwMY4CjyHE',
+        title: 'Money Pallet, Howie D & Maffy — Trendsetters Rebirth Live',
+        channelName: 'Team Short Ghad Music',
+        posterUrl: ytHd('ahwMY4CjyHE'),
+      },
+      {
+        videoId: 'foCJ4IAzjis',
+        title: 'Stuntt Papi & Howie D — From Time (Remix)',
+        channelName: 'Papii Xperience TV',
+        posterUrl: ytHd('foCJ4IAzjis'),
+      },
+      {
+        videoId: 'hiVW7JCK5tg',
+        title: 'Dizzle JA & Howie D — Di Endz Studio Preview',
+        channelName: 'BERTONTY REYNOLDS',
+        posterUrl: ytHd('hiVW7JCK5tg'),
+      },
+    ],
+  },
+  {
+    id: 'bosey-d',
+    name: 'Bosey D',
+    akaLabel: 'Bosie D · Golden Era Dancehall & Jazzy Creations',
+    roleLabel: 'Reggae & Dancehall Deejay · Vinyl Heritage',
+    labelName: 'Jazzy Creations / East Links / VP Circuit',
+    origin: 'Kingston, Jamaica',
+    badgeText: 'Dancehall Pioneer',
+    heroImage: ytHd('3MIWP-fK3PY'),
+    heroAlt: 'Bosey D Dem Gal Want Me classic Jamaican dancehall visual',
+    tagline:
+      'Authentic 1990s Jamaican sound-clash foundation, rugged deejay phrasing, and prized Jazzy Creations collector cuts.',
+    bio: 'Bosey D (also credited on vintage vinyl pressings as Bosie D) represents raw Jamaican dancehall heritage from the golden juggling era. Celebrated by sound-system selectors and vinyl collectors worldwide for foundational cuts including "Dem Gal Want Me" (East Links), "Africa Is Calling" (Jazzy Creations), "Sweet", and "Deportee".',
+    highlights: [
+      'Dem Gal Want Me',
+      'Africa Is Calling (Jazzy Creations)',
+      'Sweet (Version)',
+      'Deportee (Strictly Underground)',
+      'East Links Collector Riddims',
+    ],
+    trackMatchTokens: ['bosey d', 'bosie d'],
+    accentText: 'text-orange-300',
+    accentBorder: 'border-orange-400/50',
+    accentBg: 'from-[#261108] via-[#36170A] to-[#120602]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(249,115,22,0.45)]',
+    ctaClass: 'bg-orange-400 hover:bg-orange-300 text-[#1F0A02]',
+    searchQuery: 'Bosey D Bosie D dancehall reggae',
+    socialLinks: [
+      {
+        label: 'YouTube Archives',
+        url: 'https://www.youtube.com/results?search_query=Bosey+D+dancehall',
+        kind: 'youtube',
+      },
+      {
+        label: 'Jazzy Creations Archive',
+        url: 'https://www.youtube.com/results?search_query=Bosey+D+Jazzy+Creations',
+        kind: 'youtube',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: '3MIWP-fK3PY',
+        title: 'Bosey D — Dem Gal Want Me (Dem Gal Want Me Riddim)',
+        channelName: 'MrMassive876',
+        posterUrl: ytHd('3MIWP-fK3PY'),
+      },
+      {
+        videoId: 'PKdrspwQezY',
+        title: 'Bosey "D" — Africa Is Calling (Jazzy Creations)',
+        channelName: 'Reggae Nineties',
+        posterUrl: ytHd('PKdrspwQezY'),
+      },
+      {
+        videoId: 'ks9NdVbZoqw',
+        title: 'Bosie D — Sweet (Classic Version)',
+        channelName: 'Dutty Discotheque',
+        posterUrl: ytHd('ks9NdVbZoqw'),
+      },
+      {
+        videoId: 'LTklmG7x9IU',
+        title: '90s Dancehall Throwback Best Of 1995 Riddim Mix',
+        channelName: 'Djeasy Mixmaster',
+        posterUrl: ytHd('LTklmG7x9IU'),
+      },
+      {
+        videoId: '7OI5ywZCkcM',
+        title: 'Golden Era 90s Jamaican Dancehall Clash & Vinyl Session',
+        channelName: 'DJ Lin Music',
+        posterUrl: ytHd('7OI5ywZCkcM'),
+      },
+    ],
+  },
+  {
+    id: 'fire-banton',
+    name: 'Fire Banton',
+    akaLabel: 'Caribbean Roots & Dancehall Vocalist · UBMG / 246',
+    roleLabel: 'Reggae & Dancehall Artist',
+    labelName: 'FireBanton / Urban Bass Music Group',
+    origin: 'Barbados & Jamaica Sound Circuit',
+    badgeText: 'Caribbean Fire',
+    heroImage: ytHd('WelPzmPlJYI'),
+    heroAlt: 'Fire Banton Street Life reggae dancehall release artwork',
+    tagline:
+      'Conscious island lyricism, burning riddim vocals, and standout singles spanning "Street Life", "Champion", and "Life Too Short".',
+    bio: 'Caribbean reggae and dancehall powerhouse Fire Banton delivers uplifting conscious messages and hard-hitting juggling vocals across Barbados, Jamaica, and diaspora stages. Key cuts include "Street Life" (Lemon Grass Riddim), "Life Too Short" (Peace Treat Riddim), "Badmind You" (Happy Tears Riddim), "Champion", and "Free Up Your Mind".',
+    highlights: [
+      'Street Life (Lemon Grass Riddim)',
+      'Life Too Short (Peace Treat Riddim)',
+      'Badmind You (Happy Tears Riddim)',
+      'Champion',
+      'Free Up Your Mind',
+      'Victory',
+    ],
+    trackMatchTokens: ['fire banton'],
+    accentText: 'text-rose-300',
+    accentBorder: 'border-rose-400/50',
+    accentBg: 'from-[#28080F] via-[#3A0C16] to-[#120306]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(244,63,94,0.45)]',
+    ctaClass: 'bg-rose-400 hover:bg-rose-300 text-[#1F040A]',
+    searchQuery: 'Fire Banton reggae dancehall official',
+    socialLinks: [
+      {
+        label: 'YouTube FireBanton',
+        url: 'https://www.youtube.com/results?search_query=Fire+Banton+reggae+dancehall',
+        kind: 'youtube',
+      },
+      {
+        label: 'UBMG Releases',
+        url: 'https://www.youtube.com/results?search_query=Fire+Banton+Street+Life',
+        kind: 'youtube',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'WelPzmPlJYI',
+        title: 'Fire Banton — Street Life (Lemon Grass Riddim)',
+        channelName: 'Urban Bass Music Group - UBMG',
+        posterUrl: ytHd('WelPzmPlJYI'),
+      },
+      {
+        videoId: 'wP-OSGZXbpI',
+        title: 'Fire Banton — Life Too Short (Peace Treat Riddim)',
+        channelName: 'Urban Bass Music Group - UBMG',
+        posterUrl: ytHd('wP-OSGZXbpI'),
+      },
+      {
+        videoId: 'xrKBbOnJ8mQ',
+        title: 'Fire Banton — Badmind You (Happy Tears Riddim)',
+        channelName: 'UBevents246 - Topic',
+        posterUrl: ytHd('xrKBbOnJ8mQ'),
+      },
+      {
+        videoId: 'Ck5ghFiR9Gk',
+        title: 'Fire Banton — Champion (Official Audio)',
+        channelName: 'FireBanton - Topic',
+        posterUrl: ytHd('Ck5ghFiR9Gk'),
+      },
+      {
+        videoId: 'Dwoh-Vwhxss',
+        title: 'Fire Banton — Free Up Your Mind',
+        channelName: 'FireBanton',
+        posterUrl: ytHd('Dwoh-Vwhxss'),
+      },
+      {
+        videoId: '_2UuR64z96c',
+        title: 'Fire Banton — Victory',
+        channelName: 'FireBanton',
+        posterUrl: ytHd('_2UuR64z96c'),
+      },
+      {
+        videoId: 'YF-Dp_JhNsA',
+        title: 'Fire Banton — Caribbean Reggae Spotlight Mix',
+        channelName: 'Young IconzEnt',
+        posterUrl: ytHd('YF-Dp_JhNsA'),
+      },
+    ],
+  },
+  {
+    id: 'dizzle-ja',
+    name: 'Dizzle JA',
+    akaLabel: 'Dizzle ja · Born Again · @dizzleja300',
+    roleLabel: 'Dancehall Artist · Resilient Storyteller',
+    labelName: 'Dizzle JA Official / Vydia',
+    origin: 'St. Thomas & Kingston, Jamaica',
+    badgeText: 'Legacy Spotlight',
+    heroImage: ytHd('vYIy3doxLg0'),
+    heroAlt: 'Dizzle JA Mulla official music video visual frame',
+    tagline:
+      'Heart, hustle, and timeless St. Thomas sound-system anthems — "Mulla", "Expensive Style", "Money Tree", and "Born Again".',
+    bio: 'Jamaican recording artist Dizzle JA carved an unforgettable voice across Kingston and St. Thomas dancehall with fearless storytelling, melodic swagger, and unwavering resilience celebrated on TVJ ePrime. His essential catalog unites "Mulla" (145K+ views), "LA Fire", "Fxck Cancer", "Expensive Style", "Wine Pon Mi", and unforgettable collaborations with Bishmeezy, Short Ghad, Prap King, Money Pallet, and Howie D.',
+    highlights: [
+      'Mulla (Official Video)',
+      'Expensive Style',
+      'Money Tree w/ Bishmeezy',
+      'White Car ft. Short Ghad',
+      'LA Fire & Fxck Cancer',
+      'Di Endz ft. Howie D',
+    ],
+    trackMatchTokens: ['dizzle ja', 'dizzle'],
+    accentText: 'text-yellow-300',
+    accentBorder: 'border-yellow-400/50',
+    accentBg: 'from-[#231B04] via-[#322607] to-[#110C01]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(250,204,21,0.45)]',
+    ctaClass: 'bg-yellow-400 hover:bg-yellow-300 text-[#191302]',
+    searchQuery: 'Dizzle JA official music video Jamaica',
+    socialLinks: [
+      {
+        label: 'YouTube Dizzle JA',
+        url: 'https://www.youtube.com/results?search_query=Dizzle+JA+official',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram @dizzleja300',
+        url: 'https://www.instagram.com/dizzleja300/',
+        kind: 'instagram',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'vYIy3doxLg0',
+        title: 'Dizzle JA — Mulla (Official Music Video)',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('vYIy3doxLg0'),
+      },
+      {
+        videoId: 'TLiL5bfkKbM',
+        title: 'Dizzle JA — LA Fire (Official Music Video)',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('TLiL5bfkKbM'),
+      },
+      {
+        videoId: '9mPVeTB2yTs',
+        title: 'Dizzle JA — Fxck Cancer (Official Music Video)',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('9mPVeTB2yTs'),
+      },
+      {
+        videoId: 'TX2siITSPdI',
+        title: 'Dizzle JA & Bish Meezy — Money Tree (Official Audio)',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('TX2siITSPdI'),
+      },
+      {
+        videoId: '2-S8JSihqSg',
+        title: 'Dizzle JA ft. Short Ghad — White Car (Official Video)',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('2-S8JSihqSg'),
+      },
+      {
+        videoId: 'GZgV_AXtQJY',
+        title: 'Dizzle JA Special Feature on TVJ ePrime',
+        channelName: 'Television Jamaica',
+        posterUrl: ytHd('GZgV_AXtQJY'),
+      },
+      {
+        videoId: 'Ao9DFp1f05c',
+        title: 'Dizzle JA — Wine Pon Mi Song',
+        channelName: 'Dizzle JA',
+        posterUrl: ytHd('Ao9DFp1f05c'),
+      },
+      {
+        videoId: 'OgrEqcMJjeM',
+        title: 'Dizzle JA — Off Top (Official Release)',
+        channelName: 'VydiaVEVO',
+        posterUrl: ytHd('OgrEqcMJjeM'),
+      },
+    ],
+  },
+  {
+    id: 'orizon-global',
+    name: "Trapaneur · Orize'n Global",
+    akaLabel: 'Rockcliffe Garth Pinnock · Kingston Label & Music Ecosystem',
+    roleLabel: 'Artist & Record Label · Official Spotlight',
+    labelName: "Orize'n Global",
+    origin: 'Kingston, Jamaica',
+    badgeText: 'Artist & Label',
+    heroImage: ytHd('bc1PNb5wdzE'),
+    heroAlt: "Trapaneur — Flip Mi Chip on Orize'n Global",
+    tagline:
+      "Flagship artist Trapaneur and the Orize'n Global ecosystem — featuring Vybz Kartel, Sizzla, Di Genius, Sustane & OG Radio.",
+    bio: "Trapaneur (Rockcliffe Garth Pinnock) is a Jamaican recording artist, songwriter, and entrepreneur leading the Orize'n Global entertainment ecosystem. Home to flagship releases including \"More Money\" ft. Vybz Kartel, the Dark EP, \"Disco Light\" (prod. DJ Fresh Air), \"World Peace\" ft. Sustane, \"SKCOR Pon Table\" (prod. Stephen \"Di Genius\" McGregor), Right Time Riddim, and OG Radio.",
+    highlights: [
+      'More Money ft. Vybz Kartel',
+      'Dark EP (7 Tracks)',
+      'Disco Light (Prod. DJ Fresh Air)',
+      'World Peace ft. Sustane',
+      'SKCOR Pon Table (Di Genius)',
+      'Right Time Riddim · Sizzla',
+    ],
+    trackMatchTokens: ['trapaneur', 'orize'],
+    accentText: 'text-teal-300',
+    accentBorder: 'border-teal-400/50',
+    accentBg: 'from-[#061826] via-[#0A2538] to-[#040D14]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(45,212,191,0.4)]',
+    ctaClass: 'bg-teal-400 hover:bg-teal-300 text-[#03141F]',
+    searchQuery: "Trapaneur Orize'n Global official video",
+    socialLinks: [
+      {
+        label: 'orizenglobal.com & OG Radio',
+        url: 'https://orizenglobal.com',
+        kind: 'web',
+      },
+      {
+        label: 'YouTube @TrapaneurSkcor',
+        url: 'https://www.youtube.com/@TrapaneurSkcor',
+        kind: 'youtube',
+      },
+      {
+        label: 'YouTube @OrizenGlobal',
+        url: 'https://www.youtube.com/@OrizenGlobal',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram @orizenglobalinc',
+        url: 'https://www.instagram.com/orizenglobalinc/',
+        kind: 'instagram',
+      },
+      {
+        label: 'TikTok @orizenglobal',
+        url: 'https://www.tiktok.com/@orizenglobal',
+        kind: 'tiktok',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'bc1PNb5wdzE',
+        title: "Flip Mi Chip — Trapaneur (Orize'n Global)",
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('bc1PNb5wdzE'),
+      },
+      {
+        videoId: '9zBaY7S3Tak',
+        title: 'Trapaneur — Right Time (Official Audio)',
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('9zBaY7S3Tak'),
+      },
+      {
+        videoId: 'Av1uNsjEFKg',
+        title: 'SJ WeedSeed Endorses Right Time Riddim Live on Suncity Radio',
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('Av1uNsjEFKg'),
+      },
+      {
+        videoId: 'YIA9sAxA5so',
+        title: 'Sizzla Recording This Dawning (Right Time Riddim)',
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('YIA9sAxA5so'),
+      },
+      {
+        videoId: 'K14H1HE0c4w',
+        title: 'Trapaneur Live | Allan "Skill" Cole Memorial Tribute',
+        channelName: 'TRAPANEUR',
+        posterUrl: ytHd('K14H1HE0c4w'),
+      },
+      {
+        videoId: 'k_jj6NNjl7g',
+        title: 'Trapaneur — No Murder',
+        channelName: 'YOUNG GEE MUZIK',
+        posterUrl: ytHd('k_jj6NNjl7g'),
+      },
+      {
+        videoId: 'rVxqVmj3WAU',
+        title: 'Trapaneur — Watch Ova Me (Official Music Video)',
+        channelName: 'H.I.M Liveth',
+        posterUrl: ytHd('rVxqVmj3WAU'),
+      },
+    ],
+  },
+  {
+    id: 'triple-d-lava-don',
+    name: 'Triple D Lava Don',
+    akaLabel: 'Also credited as Triple D Lava Dan',
+    roleLabel: 'Reggae & Dancehall Artist · Official Spotlight',
+    labelName: 'Triple D Lava Don Official',
+    origin: 'Jamaica',
+    badgeText: 'Artist Platform',
+    heroImage: ytHd('qNKBRtqvOgM'),
+    heroAlt: 'Triple D Lava Don live performance EP Believe in Yourself',
+    tagline:
+      'Conscious dancehall, live EP performances & sound system anthems from Triple D Lava Don.',
+    bio: 'Jamaican reggae and dancehall artist Triple D Lava Don (also released as Triple D Lava Dan), delivering motivational records and sound system energy including the "Believe in Yourself" EP with DJ Treasure, "From Di Gully", "Liquor in Cup", "Rainy Day", "Fada Please", and "Don’t Stop Reggae Music" with Gaby Red.',
+    highlights: [
+      'Believe in Yourself EP',
+      'From Di Gully',
+      'Liquor in Cup',
+      'Rainy Day',
+      'Fada Please',
+      'Mi Amor',
+    ],
+    trackMatchTokens: ['triple d lava'],
+    accentText: 'text-amber-300',
+    accentBorder: 'border-amber-400/50',
+    accentBg: 'from-[#241205] via-[#311708] to-[#110803]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(217,119,6,0.4)]',
+    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-[#1A0D02]',
+    searchQuery: 'Triple D Lava Dan Don official Jamaica',
+    socialLinks: [
+      {
+        label: 'YouTube Channel',
+        url: 'https://www.youtube.com/results?search_query=Triple+D+Lava+Dan+official',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram Search',
+        url: 'https://www.instagram.com/explore/tags/tripledlavadon/',
+        kind: 'instagram',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'qNKBRtqvOgM',
+        title: 'Triple D Lava Don — Live Performance EP "Believe in Yourself"',
+        channelName: 'Triple D lava dan',
+        posterUrl: ytHd('qNKBRtqvOgM'),
+      },
+      {
+        videoId: 'fctxhrK72uU',
+        title: 'Believe in Yourself — Triple D Lava Don x DJ Treasure',
+        channelName: 'Dj Treasure - Topic',
+        posterUrl: ytHd('fctxhrK72uU'),
+      },
+      {
+        videoId: 'ltBrlyFxF7Y',
+        title: 'Triple D Lava Don x DJ Treasure — Liquor in Cup',
+        channelName: 'Triple D lava dan',
+        posterUrl: ytHd('ltBrlyFxF7Y'),
+      },
+      {
+        videoId: 'vEN5zPwkw6Q',
+        title: 'Triple D Lava Don x DJ Treasure — Rainy Day',
+        channelName: 'Triple D lava dan',
+        posterUrl: ytHd('vEN5zPwkw6Q'),
+      },
+      {
+        videoId: 'WjPKvol_vzM',
+        title: 'Gaby Red ft. Triple D Lava Don — Don’t Stop Reggae Music',
+        channelName: 'Gaby Red',
+        posterUrl: ytHd('WjPKvol_vzM'),
+      },
+      {
+        videoId: 'KyoQ9zI54oI',
+        title: 'Triple D — Kush (New Single)',
+        channelName: 'Triple D lava dan',
+        posterUrl: ytHd('KyoQ9zI54oI'),
+      },
+      {
+        videoId: 'UF3RzGHSwXM',
+        title: 'Triple D Lava Don — Fada Please',
+        channelName: 'Triple D Lava Dan - Topic',
+        posterUrl: ytHd('UF3RzGHSwXM'),
+      },
+      {
+        videoId: 'ynuvkLcjCZs',
+        title: 'Triple D Lava Don — Mi Amor',
+        channelName: 'Triple D Lava Dan - Topic',
+        posterUrl: ytHd('ynuvkLcjCZs'),
+      },
+    ],
+  },
+];
+
+export function isArtistPlatformId(value: string | null | undefined): value is ArtistPlatformId {
+  return Boolean(value && ARTIST_PLATFORMS.some((a) => a.id === value));
+}

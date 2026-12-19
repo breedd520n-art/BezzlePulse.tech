@@ -50,6 +50,7 @@ import { BezzleTvHub } from './components/BezzleTvHub';
 import {
   ArtistPlatformsHub,
   ArtistSpotlightsStrip,
+  isArtistPlatformId,
   type ArtistPlatformId,
 } from './components/ArtistPlatformsHub';
 import { BrandLogo } from './components/BrandLogo';
@@ -215,15 +216,37 @@ function TerraPulseApp() {
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+      if (isArtistPlatformId(params.get('artist'))) return 'artists';
       return params.get('video') ? 'tv' : 'scenes';
     } catch {
       return 'scenes';
     }
   });
-  const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>('orizon-global');
+  const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>(() => {
+    try {
+      const paramArtist = new URLSearchParams(window.location.search).get('artist');
+      return isArtistPlatformId(paramArtist) ? paramArtist : 'bishmeezy';
+    } catch {
+      return 'bishmeezy';
+    }
+  });
+  const syncArtistUrlParam = (artistId: ArtistPlatformId | null) => {
+    try {
+      const url = new URL(window.location.href);
+      if (artistId) {
+        url.searchParams.set('artist', artistId);
+      } else {
+        url.searchParams.delete('artist');
+      }
+      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+    } catch {
+      // ignore history errors
+    }
+  };
   const openArtistPlatform = (artistId: ArtistPlatformId) => {
     setSelectedArtistId(artistId);
     setActiveTab('artists');
+    syncArtistUrlParam(artistId);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const [tvInitialCategory, setTvInitialCategory] = useState<TvCategory>('all');
@@ -2422,6 +2445,7 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: 'Feeds' },
+            { id: 'artists', label: 'Artists' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
@@ -2497,17 +2521,33 @@ function TerraPulseApp() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => openArtistPlatform('orizon-global')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => {
+                    document.getElementById('artist-spotlights-strip')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Trapaneur · Orize&apos;n Global
+                  Artist Pages (10)
                 </button>
                 <button
                   type="button"
-                  onClick={() => openArtistPlatform('triple-d-lava-don')}
+                  onClick={() => openArtistPlatform('bishmeezy')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Bishmeezy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPlatform('money-pallet')}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Triple D Lava Don
+                  Money Pallet
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPlatform('short-ghad')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Short Ghad
                 </button>
                 <button
                   type="button"
@@ -3441,12 +3481,21 @@ function TerraPulseApp() {
         {activeTab === 'artists' && (
           <ArtistPlatformsHub
             selectedArtistId={selectedArtistId}
-            onSelectArtist={setSelectedArtistId}
+            onSelectArtist={(artistId) => {
+              setSelectedArtistId(artistId);
+              syncArtistUrlParam(artistId);
+            }}
             onBackToHome={() => {
+              syncArtistUrlParam(null);
               setActiveTab('scenes');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             onToast={showToast}
+            tracks={tracks}
+            activeTrackId={activeTrack?.id || null}
+            isTrackPlaying={isTrackPlaying}
+            isTrackLoading={isTrackLoading}
+            onToggleTrack={handleToggleTrack}
           />
         )}
 
