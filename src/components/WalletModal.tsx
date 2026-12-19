@@ -301,7 +301,7 @@ export function WalletModal({
                 setPulseShareHint(
                   res === 'shared'
                     ? '✓ Pulsing logo + link sent!'
-                    : '✓ Pulsing logo saved & link copied — attach in WhatsApp!',
+                    : '✓ Pulsing logo video saved & link copied — upload on Facebook or WhatsApp with your pasted link!',
                 );
                 setTimeout(() => setPulseShareHint(null), 4000);
               }}

@@ -291,7 +291,7 @@ export function ArtistPlatformsHub({
     if (result === 'shared') {
       onToast?.(`Shared ${artist.name}'s dedicated page!`);
     } else if (result === 'downloaded') {
-      onToast?.(`Copied ${artist.name}'s link & saved pulsing BezzlePulse emblem!`);
+      onToast?.(`Copied ${artist.name}'s link & saved pulsing logo video — upload it on Facebook or WhatsApp with your link!`);
     } else {
       onToast?.(`Copied ${artist.name}'s dedicated link!`);
     }
