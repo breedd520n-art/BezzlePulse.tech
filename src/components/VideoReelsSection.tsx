@@ -185,7 +185,7 @@ export function VideoReelsSection({
 
       {/* Main Inline Video Stage + Up Next Rail */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_12px_32px_-16px_rgba(11,37,35,0.16)]">
+        <div className="panel-watermark lg:col-span-8 bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_12px_32px_-16px_rgba(11,37,35,0.16)]">
           <div className="relative aspect-[16/9] bg-[#071A18]">
             {!failedVideos[activeReel.id] ? (
               <video

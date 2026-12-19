@@ -83,24 +83,135 @@
   background: #0f766e;
 }
 
+@keyframes bezzleNeonPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 8px rgba(0, 245, 212, 0.72),
+      0 0 18px rgba(255, 42, 95, 0.55),
+      0 0 30px rgba(251, 191, 36, 0.35);
+    filter: drop-shadow(0 0 6px rgba(0, 245, 212, 0.65));
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(57, 255, 20, 0.85),
+      0 0 28px rgba(0, 245, 212, 0.75),
+      0 0 42px rgba(255, 42, 95, 0.62);
+    filter: drop-shadow(0 0 12px rgba(255, 42, 95, 0.75));
+  }
+}
+
+@keyframes bezzleNeonHaloSpin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.68;
+  }
+  50% {
+    transform: rotate(180deg) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    opacity: 0.68;
+  }
+}
+
+@keyframes bezzlePanelNeonGlow {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scale(1);
+    box-shadow:
+      0 0 10px rgba(0, 245, 212, 0.65),
+      0 0 22px rgba(255, 42, 95, 0.45),
+      inset 0 0 10px rgba(251, 191, 36, 0.35);
+    filter: drop-shadow(0 0 6px rgba(0, 245, 212, 0.6));
+  }
+  50% {
+    opacity: 0.82;
+    transform: scale(1.05);
+    box-shadow:
+      0 0 16px rgba(57, 255, 20, 0.85),
+      0 0 32px rgba(0, 245, 212, 0.72),
+      0 0 44px rgba(255, 42, 95, 0.58),
+      inset 0 0 14px rgba(0, 245, 212, 0.45);
+    filter: drop-shadow(0 0 12px rgba(255, 42, 95, 0.75));
+  }
+}
+
+.bezzle-neon-emblem {
+  position: relative;
+  border-color: rgba(0, 245, 212, 0.72) !important;
+  animation: bezzleNeonPulse 2.4s ease-in-out infinite;
+  will-change: filter, box-shadow;
+}
+
+.bezzle-neon-ring {
+  background: conic-gradient(
+    from 0deg,
+    #00f5d4,
+    #ff2a5f,
+    #fbbf24,
+    #39ff14,
+    #22d3ee,
+    #00f5d4
+  );
+  animation: bezzleNeonHaloSpin 5.5s linear infinite;
+  will-change: transform, opacity;
+}
+
 .panel-watermark {
   position: relative;
   isolation: isolate;
 }
 
+.panel-watermark::before {
+  content: '';
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.75rem;
+  width: clamp(54px, 7.2vw, 76px);
+  height: clamp(54px, 7.2vw, 76px);
+  border-radius: 9999px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 245, 212, 0.9),
+    rgba(255, 42, 95, 0.85),
+    rgba(251, 191, 36, 0.9),
+    rgba(57, 255, 20, 0.88),
+    rgba(0, 245, 212, 0.9)
+  );
+  filter: blur(7px);
+  animation: bezzleNeonHaloSpin 5.5s linear infinite;
+  z-index: 1;
+}
+
 .panel-watermark::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
+  right: 0.9rem;
+  bottom: 0.75rem;
+  width: clamp(54px, 7.2vw, 76px);
+  height: clamp(54px, 7.2vw, 76px);
+  border-radius: 9999px;
   pointer-events: none;
-  background-image: url('/assets/aistudio/logo_dd1cb3d5.png');
-  background-repeat: no-repeat;
-  background-position: right 1rem bottom 0.75rem;
-  background-size: clamp(96px, 22%, 185px);
-  opacity: 0.085;
-  mix-blend-mode: multiply;
-  z-index: 1;
+  background-image:
+    url('/assets/aistudio/logo_dd1cb3d5.png'),
+    radial-gradient(circle, rgba(255, 255, 255, 0.94) 56%, rgba(250, 247, 240, 0.72) 80%, rgba(0, 245, 212, 0.25) 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: center, center;
+  background-size: 84% 84%, 100% 100%;
+  border: 1.5px solid rgba(0, 245, 212, 0.78);
+  animation: bezzlePanelNeonGlow 2.4s ease-in-out infinite;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bezzle-neon-emblem,
+  .bezzle-neon-ring,
+  .panel-watermark::before,
+  .panel-watermark::after {
+    animation: none !important;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -111,5 +222,3 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
-

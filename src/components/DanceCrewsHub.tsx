@@ -563,7 +563,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
     <section
       id="dance-crews-hub"
       aria-label="Trending Jamaican Dance Crews and Street Movement"
-      className="bg-gradient-to-br from-[#120A04] via-[#1C1208] to-[#071A18] text-white border border-amber-500/35 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6"
+      className="panel-watermark bg-gradient-to-br from-[#120A04] via-[#1C1208] to-[#071A18] text-white border border-amber-500/35 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6"
     >
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div className="space-y-1.5">

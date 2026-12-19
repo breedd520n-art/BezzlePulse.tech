@@ -212,8 +212,13 @@ export function CreatorDashboardView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-[#FAF7F0] border-2 border-[#0F766E]/40 space-y-2 relative overflow-hidden">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-xs font-bold text-[#0F766E] uppercase tracking-wider flex items-center gap-2">
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt="BezzlePulse Logo"
+                  className="bezzle-neon-emblem w-5 h-5 rounded-md object-contain bg-white border shrink-0"
+                />
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 Official Live Domain (BezzlePulse)
               </span>
               <button
@@ -243,8 +248,12 @@ export function CreatorDashboardView({
 
           <div className="p-4 rounded-2xl bg-[#FAF7F0] border border-[#E3DAC9] space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#0B2523] uppercase tracking-wider flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-[#0F766E]" />
+              <span className="text-xs font-bold text-[#0B2523] uppercase tracking-wider flex items-center gap-2">
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt="BezzlePulse Logo"
+                  className="bezzle-neon-emblem w-5 h-5 rounded-md object-contain bg-white border shrink-0"
+                />
                 Affiliate Referral Link (Ready to Share)
               </span>
               <button
@@ -303,9 +312,14 @@ export function CreatorDashboardView({
 
         {/* 1-Click Push To Worldwide Traffic Channels */}
         <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#071A18] via-[#0B2523] to-[#113B37] text-white space-y-4 shadow-sm">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Share2 className="w-4 h-4 text-[#F59E0B]" />
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/assets/aistudio/logo_dd1cb3d5.png"
+                alt="BezzlePulse Logo"
+                className="bezzle-neon-emblem w-6 h-6 rounded-md object-contain bg-[#FAF7F0] border shrink-0"
+              />
+              <Share2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
                 Push To All Worldwide Traffic Channels
               </h3>

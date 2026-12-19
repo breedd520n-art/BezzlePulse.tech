@@ -511,7 +511,7 @@ export function PulseReelsHub({
   return (
     <div className="space-y-6">
       {/* Super-Hub PulseReels Header & Recommendation Switcher */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white border border-emerald-500/20 rounded-3xl p-5 sm:p-7 shadow-[0_24px_56px_-22px_rgba(2,19,16,0.6)] space-y-5">
+      <section className="panel-watermark relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white border border-emerald-500/20 rounded-3xl p-5 sm:p-7 shadow-[0_24px_56px_-22px_rgba(2,19,16,0.6)] space-y-5">
         {/* Ambient Glow Orbs */}
         <div className="pointer-events-none absolute -right-16 -top-16 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl" />
@@ -1109,15 +1109,22 @@ export function PulseReelsHub({
       {/* Share Sheet Modal */}
       {shareOpen && activeReel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 text-left">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#0B2523]">
-                Share PulseReel
-              </h3>
+          <div className="panel-watermark bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 text-left">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt="BezzlePulse Logo"
+                  className="bezzle-neon-emblem w-8 h-8 rounded-lg object-contain bg-[#FAF7F0] border shrink-0"
+                />
+                <h3 className="font-display text-lg font-bold text-[#0B2523] truncate">
+                  Share PulseReel
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
-                className="p-1 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer"
+                className="p-1 rounded-full hover:bg-slate-100 text-slate-500 cursor-pointer shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1127,8 +1134,20 @@ export function PulseReelsHub({
               Share this Jamaican vibe with friends worldwide. Earn referral XP and rewards when friends join!
             </p>
 
-            <div className="p-3 bg-[#FAF7F0] border border-[#E3DAC9] rounded-xl text-xs font-mono break-all text-[#0B2523]">
-              https://bezzlepulse.tech/?reel={activeReel.id}&amp;ref=BezzlePulse
+            <div className="bg-[#FAF7F0] border border-[#E3DAC9] rounded-xl overflow-hidden">
+              <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F3EEE2] border-b border-[#E3DAC9]">
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt="BezzlePulse"
+                  className="bezzle-neon-emblem w-4 h-4 rounded-sm object-contain bg-white border shrink-0"
+                />
+                <span className="text-[11px] font-semibold text-[#0B2523] truncate">
+                  BezzlePulse Shareable Link
+                </span>
+              </div>
+              <div className="p-3 text-xs font-mono break-all text-[#0B2523]">
+                https://bezzlepulse.tech/?reel={activeReel.id}&amp;ref=BezzlePulse
+              </div>
             </div>
 
             <button

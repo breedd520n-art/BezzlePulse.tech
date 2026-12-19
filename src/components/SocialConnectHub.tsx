@@ -453,7 +453,7 @@ export function SocialConnectHub({
         </div>
 
         {/* Interactive Lounge Header */}
-        <section className="bg-gradient-to-br from-[#061C19] via-[#0B2E29] to-[#041412] text-white border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+        <section className="panel-watermark bg-gradient-to-br from-[#061C19] via-[#0B2E29] to-[#041412] text-white border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
             <div className="space-y-2 max-w-2xl">
               <p className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
@@ -1036,7 +1036,7 @@ export function SocialConnectHub({
   return (
     <div className="space-y-6">
       {/* Unified Social Super-Hub Header */}
-      <section className="bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
+      <section className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-6 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -1650,7 +1650,7 @@ export function SocialConnectHub({
 
       {/* TAB 2: CHATS & CHANNELS (WhatsApp + Telegram) */}
       {subTab === 'chats' && (
-        <section className="bg-white border border-[#E3DAC9] rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
+        <section className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl overflow-hidden shadow-xs grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
           {/* Left Thread Sidebar */}
           <div
             className={`lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E3DAC9] p-4 space-y-3 bg-[#FAF7F0]/60 ${
@@ -2097,7 +2097,7 @@ export function SocialConnectHub({
             </section>
           )}
 
-          <section className="bg-white border border-[#E3DAC9] rounded-2xl p-5 space-y-4">
+          <section className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-[#0B2523]">
@@ -2120,10 +2120,17 @@ export function SocialConnectHub({
             </div>
 
             {filteredMembers.length === 0 ? (
-              <div className="p-8 text-center bg-[#FAF7F0] rounded-2xl border border-[#E3DAC9] space-y-2">
-                <p className="text-sm font-semibold text-[#0B2523]">
-                  No other members match yet
-                </p>
+              <div className="p-6 text-center bg-[#FAF7F0] rounded-2xl border border-[#E3DAC9] space-y-2.5">
+                <div className="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-white border border-[#E3DAC9]">
+                  <img
+                    src="/assets/aistudio/logo_dd1cb3d5.png"
+                    alt="BezzlePulse Logo"
+                    className="bezzle-neon-emblem w-5 h-5 rounded-md object-contain bg-white border shrink-0"
+                  />
+                  <span className="text-xs font-semibold text-[#0B2523]">
+                    No other members match yet
+                  </span>
+                </div>
                 <p className="text-xs text-[#526562]">
                   Share https://bezzlepulse.tech/?ref=BezzlePulse with friends so they can sign in and appear right here.
                 </p>

@@ -354,7 +354,7 @@ export function LivePulseFeed({
 
       {/* Facebook-Style Feed Settings Panel */}
       {isSettingsOpen && (
-        <div className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Sort Order */}
           <div className="space-y-2">
             <p className="text-xs font-bold text-[#0B2523] uppercase tracking-wider flex items-center gap-1.5">
@@ -489,7 +489,7 @@ export function LivePulseFeed({
       {/* Quick Post Composer */}
       <form
         onSubmit={handleCreatePost}
-        className="bg-white border border-[#E3DAC9] rounded-2xl p-4 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+        className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-4 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
       >
         <input
           type="text"
@@ -529,7 +529,7 @@ export function LivePulseFeed({
           return (
             <article
               key={post.id}
-              className="bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_4px_18px_-8px_rgba(11,37,35,0.08)]"
+              className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-[0_4px_18px_-8px_rgba(11,37,35,0.08)]"
             >
               {/* Post Header */}
               <div className="p-4 sm:px-5 sm:pt-5 sm:pb-3 flex items-start justify-between gap-3">

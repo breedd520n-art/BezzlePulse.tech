@@ -447,7 +447,7 @@ export function StardomSpotlight({
       aria-label="Bezzle Bezzle Ent. AI Headline Feature & Stardom Spotlight"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="relative overflow-hidden rounded-[2rem] border border-[#6BFF3E]/35 bg-[#030D08] text-white shadow-[0_28px_80px_-24px_rgba(0,0,0,0.9),0_0_50px_-20px_rgba(107,255,62,0.35)]"
+      className="panel-watermark relative overflow-hidden rounded-[2rem] border border-[#6BFF3E]/35 bg-[#030D08] text-white shadow-[0_28px_80px_-24px_rgba(0,0,0,0.9),0_0_50px_-20px_rgba(107,255,62,0.35)]"
     >
       {/* Ambient Neon Emerald + Gold Stage Glow */}
       <div className="pointer-events-none absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#39FF14]/15 blur-[110px]" />

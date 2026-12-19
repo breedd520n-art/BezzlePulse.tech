@@ -147,18 +147,80 @@ async function startServer() {
     sendHostingerArchive('bezzlepulse_hostinger_batch.sh', 'application/x-sh', res);
   });
 
+  const resolveRequestOrigin = (req: express.Request): string => {
+    const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim();
+    if (!rawHost) {
+      return process.env.APP_URL || 'https://bezzlepulse.tech';
+    }
+    const rawProto = String(req.headers['x-forwarded-proto'] || req.protocol || 'https')
+      .split(',')[0]
+      .trim();
+    const proto =
+      rawHost.startsWith('localhost') || rawHost.startsWith('127.0.0.1')
+        ? rawProto || 'http'
+        : 'https';
+    return `${proto}://${rawHost}`;
+  };
+
+  const injectShareMeta = (html: string, req: express.Request): string => {
+    const origin = resolveRequestOrigin(req);
+    const logoUrl = `${origin}/assets/aistudio/logo_dd1cb3d5.png`;
+    const shareUrl = `${origin}${req.originalUrl || '/'}`;
+    const canonicalUrl = `${origin}${req.path === '/' ? '' : req.path}`;
+    return html
+      .replace(/https:\/\/bezzlepulse\.tech\/assets\/aistudio\/logo_dd1cb3d5\.png/g, logoUrl)
+      .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${shareUrl.replace(/"/g, '&quot;')}$2`)
+      .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonicalUrl.replace(/"/g, '&quot;')}$2`);
+  };
+
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
     });
+
+    app.use(async (req, res, next) => {
+      if (req.method !== 'GET') return next();
+      const reqPath = req.path || '/';
+      const accept = String(req.headers.accept || '');
+      const acceptsPage = accept === '' || accept.includes('text/html') || accept.includes('*/*');
+      const isPageRoute =
+        reqPath === '/' ||
+        (!path.extname(reqPath) &&
+          !reqPath.startsWith('/api/') &&
+          !reqPath.startsWith('/@') &&
+          !reqPath.startsWith('/__') &&
+          !reqPath.startsWith('/src/') &&
+          !reqPath.startsWith('/node_modules/') &&
+          !reqPath.startsWith('/assets/'));
+
+      if (!acceptsPage || !isPageRoute) {
+        return next();
+      }
+
+      try {
+        const indexPath = path.resolve(process.cwd(), 'index.html');
+        let template = fs.readFileSync(indexPath, 'utf-8');
+        template = await vite.transformIndexHtml(req.originalUrl, template);
+        const finalHtml = injectShareMeta(template, req);
+        res.status(200).set({ 'Content-Type': 'text/html' }).end(finalHtml);
+      } catch (err) {
+        vite.ssrFixStacktrace(err as Error);
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req, res) => {
+      const htmlPath = path.join(distDir, 'index.html');
+      const rawHtml = fs.readFileSync(htmlPath, 'utf-8');
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(injectShareMeta(rawHtml, req));
     });
   }
 

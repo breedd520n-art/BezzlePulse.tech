@@ -305,7 +305,7 @@ export function RvssianProducerHub({
     <section
       id="producers-artists-hub"
       aria-label="Independent Producers and Artist Entities"
-      className="bg-gradient-to-br from-[#061816] via-[#0A2622] to-[#051210] border border-emerald-500/30 rounded-3xl p-5 sm:p-8 text-white shadow-2xl space-y-6"
+      className="panel-watermark bg-gradient-to-br from-[#061816] via-[#0A2622] to-[#051210] border border-emerald-500/30 rounded-3xl p-5 sm:p-8 text-white shadow-2xl space-y-6"
     >
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">

@@ -707,7 +707,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
     <section
       id="selectors-showcase"
       aria-label="Selectors, Sound Crews and Upcoming Events"
-      className="bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-8 shadow-[0_12px_36px_-18px_rgba(11,37,35,0.22)] space-y-7"
+      className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-8 shadow-[0_12px_36px_-18px_rgba(11,37,35,0.22)] space-y-7"
     >
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E3DAC9] pb-5">
@@ -1004,7 +1004,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
       </div>
 
       {/* Upcoming & Flowing Jamaica Events Strip (Strictly Upcoming — Zero Past Dates) */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#06221E] via-[#0B2523] to-[#12201D] text-white p-5 space-y-4 border border-emerald-500/30">
+      <div className="panel-watermark rounded-2xl bg-gradient-to-br from-[#06221E] via-[#0B2523] to-[#12201D] text-white p-5 space-y-4 border border-emerald-500/30">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="space-y-0.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">

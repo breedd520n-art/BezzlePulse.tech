@@ -6,7 +6,7 @@ interface SmartTrackerV8HubProps {
 
 export function SmartTrackerV8Hub({ onToast }: SmartTrackerV8HubProps) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#0B2523] via-[#0F3530] to-[#041412] text-white border border-[#E3DAC9]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+    <section className="panel-watermark relative overflow-hidden bg-gradient-to-br from-[#0B2523] via-[#0F3530] to-[#041412] text-white border border-[#E3DAC9]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
       {/* Ambient Glow */}
       <div className="pointer-events-none absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#D97706]/20 blur-3xl" />
       <div className="pointer-events-none absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-[#0F766E]/20 blur-3xl" />

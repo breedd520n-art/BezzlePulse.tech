@@ -636,7 +636,7 @@ export function BezzleTvHub({
   return (
     <div ref={watchAnchorRef} className="space-y-5 pb-10">
       {/* Compact Live YouTube-Style Search & Category Bar */}
-      <div className="bg-white border border-[#E3DAC9] rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -838,7 +838,7 @@ export function BezzleTvHub({
             }`}
           >
             <div className={theaterMode ? 'space-y-4' : 'lg:col-span-8 space-y-4'}>
-              <div className="bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-sm">
+              <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-sm">
                 <div
                   className={`relative bg-black mx-auto ${
                     activeVideo.isShort ? 'aspect-[9/16] max-h-[640px]' : 'aspect-[16/9]'

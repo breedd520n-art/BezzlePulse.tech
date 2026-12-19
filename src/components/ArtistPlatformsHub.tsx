@@ -254,7 +254,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
     <section
       id="artist-spotlights-strip"
       aria-label="Dedicated Artist Platforms and Spotlights"
-      className="bg-gradient-to-br from-[#071614] via-[#0B2220] to-[#081210] border border-emerald-500/30 rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-5"
+      className="panel-watermark bg-gradient-to-br from-[#071614] via-[#0B2220] to-[#081210] border border-emerald-500/30 rounded-3xl p-5 sm:p-7 text-white shadow-2xl space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/10 pb-4">
         <div className="space-y-1">
@@ -392,7 +392,7 @@ export function ArtistPlatformsHub({
   return (
     <div className="space-y-6">
       {/* Navigation & Separate Platform Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E3DAC9] rounded-2xl p-3 sm:p-4 shadow-sm">
+      <div className="panel-watermark flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-[#E3DAC9] rounded-2xl p-3 sm:p-4 shadow-sm">
         <button
           type="button"
           onClick={onBackToHome}
@@ -427,7 +427,7 @@ export function ArtistPlatformsHub({
       {/* Standalone Artist Hero Spotlight */}
       <section
         aria-label={`${artist.name} Official Spotlight Platform`}
-        className={`relative overflow-hidden rounded-3xl border ${artist.accentBorder} bg-gradient-to-br ${artist.accentBg} text-white shadow-2xl`}
+        className={`panel-watermark relative overflow-hidden rounded-3xl border ${artist.accentBorder} bg-gradient-to-br ${artist.accentBg} text-white shadow-2xl`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 lg:p-10 items-center">
           <div className="lg:col-span-6 space-y-4">
@@ -528,7 +528,7 @@ export function ArtistPlatformsHub({
       </section>
 
       {/* Full Verified HD Video Catalog */}
-      <section className="bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
+      <section className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-7 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E3DAC9] pb-4">
           <p className="text-xs font-bold uppercase tracking-wider text-[#0B2523] flex items-center gap-1.5">
             <Zap className="w-4 h-4 text-[#D97706]" />

@@ -261,7 +261,22 @@ export function SocialActionBar({
           </button>
 
           {shareOpen && (
-            <div className="absolute bottom-full right-0 mb-1.5 z-30 w-44 p-1.5 rounded-xl bg-white border border-[#E3DAC9] shadow-xl space-y-0.5 text-xs">
+            <div className="absolute bottom-full right-0 mb-1.5 z-30 w-60 p-2 rounded-xl bg-white border border-[#E3DAC9] shadow-xl space-y-1 text-xs">
+              <div className="flex items-center gap-2.5 px-2 py-1.5 pb-2 border-b border-[#EFE9DC]">
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt="BezzlePulse Logo"
+                  className="bezzle-neon-emblem w-7 h-7 rounded-lg object-contain bg-[#FAF7F0] border shrink-0"
+                />
+                <div className="min-w-0 flex-1 text-left">
+                  <p className="text-[11px] font-bold text-[#0B2523] truncate">
+                    BezzlePulse Share Link
+                  </p>
+                  <p className="text-[10px] text-[#526562] truncate">
+                    {shareTitle}
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={handleCopyShare}

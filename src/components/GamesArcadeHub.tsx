@@ -292,7 +292,7 @@ function RiddimRushGame({
 
   if (gameState === 'TITLE_MENU') {
     return (
-      <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-6">
+      <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-6">
         <div className="max-w-lg mx-auto space-y-2">
           <p className="text-xs font-semibold text-amber-300">Rhythm Arcade · Keys D, F, J, K or Tap</p>
           <h2 className="font-display text-3xl font-bold tracking-tight">Riddim Rush</h2>
@@ -341,7 +341,7 @@ function RiddimRushGame({
   }
 
   return (
-    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-4 sm:p-6 space-y-4">
+    <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono-num">
         <div className="flex items-center gap-4">
           <span>Score: <strong className="text-amber-300">{score}</strong></span>
@@ -650,7 +650,7 @@ function YardDominoesGame({
 
   if (gameState === 'TITLE_MENU') {
     return (
-      <div className="bg-[#0F5132] text-white rounded-2xl border border-[#8A5A32]/70 p-6 sm:p-10 text-center space-y-5">
+      <div className="panel-watermark bg-[#0F5132] text-white rounded-2xl border border-[#8A5A32]/70 p-6 sm:p-10 text-center space-y-5">
         <div className="max-w-lg mx-auto space-y-2">
           <p className="text-xs font-semibold text-amber-200">Caribbean Table Classic · Double-Six Set</p>
           <h2 className="font-display text-3xl font-bold">Yard Dominoes</h2>
@@ -674,7 +674,7 @@ function YardDominoesGame({
   const playerHasMove = playerHand.some((t) => canPlayOn(t, leftEnd, rightEnd) !== null);
 
   return (
-    <div className="bg-[#0F5132] text-white rounded-2xl border-4 border-[#5C3A21] p-4 sm:p-6 space-y-5 shadow-xl">
+    <div className="panel-watermark bg-[#0F5132] text-white rounded-2xl border-4 border-[#5C3A21] p-4 sm:p-6 space-y-5 shadow-xl">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
         <span>Opponent Hand: <strong>{botHand.length}</strong> · Boneyard: <strong>{boneyard.length}</strong></span>
         <span>Wins: <strong className="text-amber-300">{wins}</strong></span>
@@ -928,7 +928,7 @@ function SoundSnakeGame({
 
   if (gameState === 'TITLE_MENU') {
     return (
-      <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-5">
+      <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-5">
         <div className="max-w-lg mx-auto space-y-2">
           <p className="text-xs font-semibold text-emerald-300">Canvas Arcade · Arrow Keys / WASD / D-Pad</p>
           <h2 className="font-display text-3xl font-bold">Kingston Sound Snake</h2>
@@ -950,7 +950,7 @@ function SoundSnakeGame({
   }
 
   return (
-    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-4 sm:p-6 flex flex-col items-center gap-4">
+    <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-4 sm:p-6 flex flex-col items-center gap-4">
       <div className="w-full max-w-[396px] flex items-center justify-between text-xs font-mono-num">
         <span>Score: <strong className="text-amber-300">{score}</strong></span>
         <span>Best: <strong className="text-emerald-300">{Math.max(bestScore, score)}</strong></span>
@@ -1131,7 +1131,7 @@ function CultureTriviaGame({
 
   if (gameState === 'TITLE_MENU') {
     return (
-      <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-5">
+      <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-6 sm:p-10 text-center space-y-5">
         <div className="max-w-lg mx-auto space-y-2">
           <p className="text-xs font-semibold text-amber-300">10-Question Challenge · Streak Bonuses</p>
           <h2 className="font-display text-3xl font-bold">Culture Trivia Blitz</h2>
@@ -1154,7 +1154,7 @@ function CultureTriviaGame({
 
   if (gameState === 'GAME_OVER') {
     return (
-      <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-8 text-center space-y-4">
+      <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-8 text-center space-y-4">
         <Award className="w-10 h-10 text-amber-300 mx-auto" />
         <h3 className="font-display text-3xl font-bold">Final Score: {score}</h3>
         <p className="text-xs font-mono-num text-emerald-200/85">Best Score: {Math.max(bestScore, score)}</p>
@@ -1171,7 +1171,7 @@ function CultureTriviaGame({
   }
 
   return (
-    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-5 sm:p-8 space-y-5">
+    <div className="panel-watermark bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-5 sm:p-8 space-y-5">
       <div className="flex items-center justify-between text-xs font-mono-num text-emerald-200/85">
         <span>Question {index + 1}/{questions.length}</span>
         <span>Score: <strong className="text-amber-300">{score}</strong> · Streak: <strong>{streak}x</strong></span>
@@ -1273,7 +1273,7 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
   return (
     <section className="space-y-6" aria-label="BezzlePulse Games Arcade">
       {/* Arcade Header */}
-      <div className="bg-gradient-to-br from-[#071A18] via-[#0B2523] to-[#113B37] border border-white/10 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="panel-watermark bg-gradient-to-br from-[#071A18] via-[#0B2523] to-[#113B37] border border-white/10 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2">
           <p className="text-xs font-semibold text-amber-300">BezzlePulse Arcade · Instant Browser Play</p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Games Arcade</h1>

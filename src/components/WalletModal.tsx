@@ -246,12 +246,19 @@ export function WalletModal({
 
         {/* BezzlePulse Affiliate & Referral Link Hub */}
         <div className="p-4 bg-[#FAF7F0] border border-[#EFE9DC] rounded-xl space-y-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-semibold text-[#0B2523]">Your BezzlePulse Affiliate Link</p>
-              <p className="text-[11px] text-[#526562]">Share to earn +50 XP and +$0.50 USDC per referred user.</p>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <img
+                src="/assets/aistudio/logo_dd1cb3d5.png"
+                alt="BezzlePulse Logo"
+                className="bezzle-neon-emblem w-7 h-7 rounded-lg object-contain bg-white border shrink-0"
+              />
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#0B2523]">Your BezzlePulse Affiliate Link</p>
+                <p className="text-[11px] text-[#526562]">Share to earn +50 XP and +$0.50 USDC per referred user.</p>
+              </div>
             </div>
-            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
               50% Share
             </span>
           </div>

@@ -2589,12 +2589,16 @@ function TerraPulseApp() {
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#031210]/70 via-transparent to-transparent" />
 
               <div className="relative z-10 w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Big Featured Logo Mixed Seamlessly into Tropical Sunlight */}
+                {/* Big Featured Logo with Pulsing Neon Halo */}
                 <div className="lg:col-span-6 flex items-center justify-center">
                   <div className="relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -inset-4 sm:-inset-6 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.98)_56%,rgba(254,249,231,0.88)_74%,rgba(253,230,138,0.22)_88%,transparent_100%)] shadow-[0_0_80px_rgba(253,230,138,0.42)]"
+                      className="bezzle-neon-ring pointer-events-none absolute -inset-3 sm:-inset-4 rounded-full blur-xl opacity-80"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="bezzle-neon-emblem pointer-events-none absolute -inset-1 sm:-inset-2 rounded-full border-2 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.98)_56%,rgba(254,249,231,0.9)_76%,rgba(0,245,212,0.22)_92%,transparent_100%)]"
                     />
                     {!heroLogoError ? (
                       <img
@@ -2602,7 +2606,7 @@ function TerraPulseApp() {
                         alt="BezzlePulse AI official emblem"
                         referrerPolicy="no-referrer"
                         onError={() => setHeroLogoError(true)}
-                        className="relative z-10 w-[248px] h-[248px] sm:w-[308px] sm:h-[308px] lg:w-[346px] lg:h-[346px] object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_78%,transparent_100%)] drop-shadow-[0_12px_26px_rgba(11,37,35,0.2)] transition-transform duration-500 hover:scale-[1.03]"
+                        className="relative z-10 w-[248px] h-[248px] sm:w-[308px] sm:h-[308px] lg:w-[346px] lg:h-[346px] object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_78%,transparent_100%)] drop-shadow-[0_0_24px_rgba(0,245,212,0.55)] transition-transform duration-500 hover:scale-[1.03]"
                       />
                     ) : (
                       <BrandLogo size="lg" />
