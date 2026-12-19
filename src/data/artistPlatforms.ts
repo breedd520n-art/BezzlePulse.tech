@@ -6,7 +6,6 @@ export type ArtistPlatformId =
   | 'vybrant'
   | 'howie-d'
   | 'bosey-d'
-  | 'fire-banton'
   | 'dizzle-ja'
   | 'orizon-global'
   | 'triple-d-lava-don';
@@ -684,91 +683,6 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         title: 'Golden Era 90s Jamaican Dancehall Clash & Vinyl Session',
         channelName: 'DJ Lin Music',
         posterUrl: ytHd('7OI5ywZCkcM'),
-      },
-    ],
-  },
-  {
-    id: 'fire-banton',
-    name: 'Fire Banton',
-    akaLabel: 'Caribbean Roots & Dancehall Vocalist · UBMG / 246',
-    roleLabel: 'Reggae & Dancehall Artist',
-    labelName: 'FireBanton / Urban Bass Music Group',
-    origin: 'Barbados & Jamaica Sound Circuit',
-    badgeText: 'Caribbean Fire',
-    heroImage: ytHd('WelPzmPlJYI'),
-    heroAlt: 'Fire Banton Street Life reggae dancehall release artwork',
-    tagline:
-      'Conscious island lyricism, burning riddim vocals, and standout singles spanning "Street Life", "Champion", and "Life Too Short".',
-    bio: 'Caribbean reggae and dancehall powerhouse Fire Banton delivers uplifting conscious messages and hard-hitting juggling vocals across Barbados, Jamaica, and diaspora stages. Key cuts include "Street Life" (Lemon Grass Riddim), "Life Too Short" (Peace Treat Riddim), "Badmind You" (Happy Tears Riddim), "Champion", and "Free Up Your Mind".',
-    highlights: [
-      'Street Life (Lemon Grass Riddim)',
-      'Life Too Short (Peace Treat Riddim)',
-      'Badmind You (Happy Tears Riddim)',
-      'Champion',
-      'Free Up Your Mind',
-      'Victory',
-    ],
-    trackMatchTokens: ['fire banton'],
-    accentText: 'text-rose-300',
-    accentBorder: 'border-rose-400/50',
-    accentBg: 'from-[#28080F] via-[#3A0C16] to-[#120306]',
-    glowColor: 'shadow-[0_24px_64px_-20px_rgba(244,63,94,0.45)]',
-    ctaClass: 'bg-rose-400 hover:bg-rose-300 text-[#1F040A]',
-    searchQuery: 'Fire Banton reggae dancehall official',
-    socialLinks: [
-      {
-        label: 'YouTube FireBanton',
-        url: 'https://www.youtube.com/results?search_query=Fire+Banton+reggae+dancehall',
-        kind: 'youtube',
-      },
-      {
-        label: 'UBMG Releases',
-        url: 'https://www.youtube.com/results?search_query=Fire+Banton+Street+Life',
-        kind: 'youtube',
-      },
-    ],
-    verifiedVideos: [
-      {
-        videoId: 'WelPzmPlJYI',
-        title: 'Fire Banton — Street Life (Lemon Grass Riddim)',
-        channelName: 'Urban Bass Music Group - UBMG',
-        posterUrl: ytHd('WelPzmPlJYI'),
-      },
-      {
-        videoId: 'wP-OSGZXbpI',
-        title: 'Fire Banton — Life Too Short (Peace Treat Riddim)',
-        channelName: 'Urban Bass Music Group - UBMG',
-        posterUrl: ytHd('wP-OSGZXbpI'),
-      },
-      {
-        videoId: 'xrKBbOnJ8mQ',
-        title: 'Fire Banton — Badmind You (Happy Tears Riddim)',
-        channelName: 'UBevents246 - Topic',
-        posterUrl: ytHd('xrKBbOnJ8mQ'),
-      },
-      {
-        videoId: 'Ck5ghFiR9Gk',
-        title: 'Fire Banton — Champion (Official Audio)',
-        channelName: 'FireBanton - Topic',
-        posterUrl: ytHd('Ck5ghFiR9Gk'),
-      },
-      {
-        videoId: 'Dwoh-Vwhxss',
-        title: 'Fire Banton — Free Up Your Mind',
-        channelName: 'FireBanton',
-        posterUrl: ytHd('Dwoh-Vwhxss'),
-      },
-      {
-        videoId: '_2UuR64z96c',
-        title: 'Fire Banton — Victory',
-        channelName: 'FireBanton',
-        posterUrl: ytHd('_2UuR64z96c'),
-      },
-      {
-        videoId: 'YF-Dp_JhNsA',
-        title: 'Fire Banton — Caribbean Reggae Spotlight Mix',
-        channelName: 'Young IconzEnt',
-        posterUrl: ytHd('YF-Dp_JhNsA'),
       },
     ],
   },
