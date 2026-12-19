@@ -1,5 +1,6 @@
 export type NavTab =
   | 'scenes'
+  | 'artists'
   | 'shorts'
   | 'tv'
   | 'social'

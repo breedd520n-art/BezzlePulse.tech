@@ -46,6 +46,11 @@ import {
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdSenseSplitView } from './components/AdSenseSplitView';
 import { BezzleTvHub } from './components/BezzleTvHub';
+import {
+  ArtistPlatformsHub,
+  ArtistSpotlightsStrip,
+  type ArtistPlatformId,
+} from './components/ArtistPlatformsHub';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -213,6 +218,12 @@ function TerraPulseApp() {
       return 'scenes';
     }
   });
+  const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>('chapanore');
+  const openArtistPlatform = (artistId: ArtistPlatformId) => {
+    setSelectedArtistId(artistId);
+    setActiveTab('artists');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const [tvInitialCategory, setTvInitialCategory] = useState<TvCategory>('all');
   const [tvInitialVideoId, setTvInitialVideoId] = useState<string | undefined>(() => {
     try {
@@ -2417,6 +2428,27 @@ function TerraPulseApp() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => openArtistPlatform('chapanore')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Chapanore
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPlatform('orizon-global')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Trapaneur · Orize&apos;n Global
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPlatform('triple-d-lava-don')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Triple D Lava Don
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     document.getElementById('producers-artists-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
@@ -2486,6 +2518,9 @@ function TerraPulseApp() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
+
+            {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
+            <ArtistSpotlightsStrip onOpenPlatform={openArtistPlatform} />
 
             {/* Second Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
             <section
@@ -3313,6 +3348,18 @@ function TerraPulseApp() {
               onConfigureClick={() => setActiveTab('adsense')}
             />
           </>
+        )}
+
+        {activeTab === 'artists' && (
+          <ArtistPlatformsHub
+            selectedArtistId={selectedArtistId}
+            onSelectArtist={setSelectedArtistId}
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onToast={showToast}
+          />
         )}
 
         {activeTab === 'shorts' && (
