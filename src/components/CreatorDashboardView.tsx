@@ -18,6 +18,7 @@ import {
   Share2,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Trash2,
   TrendingUp,
   Users,
@@ -31,6 +32,7 @@ import type {
 } from '../types';
 
 import { Mp4FeedUploader } from './Mp4FeedUploader';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 interface CreatorDashboardViewProps {
   userProfile: UserProfile | null;
@@ -315,9 +317,9 @@ export function CreatorDashboardView({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <img
-                src="/assets/aistudio/logo_dd1cb3d5.png"
-                alt="BezzlePulse Logo"
-                className="bezzle-neon-emblem w-6 h-6 rounded-md object-contain bg-[#FAF7F0] border shrink-0"
+                src="/assets/aistudio/logo_neon_pulse.gif"
+                alt="BezzlePulse Pulsing Neon Logo"
+                className="bezzle-neon-emblem w-7 h-7 rounded-md object-cover bg-[#041412] border shrink-0"
               />
               <Share2 className="w-4 h-4 text-[#F59E0B] shrink-0" />
               <h3 className="text-sm font-bold text-white uppercase tracking-wider">
@@ -327,7 +329,26 @@ export function CreatorDashboardView({
             <span className="text-xs text-[#9AC0BA]">Jamaica · USA · UK · Canada · Worldwide</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await sharePulsingLogoLink(
+                  'https://bezzlepulse.tech/?ref=BezzlePulse&utm_source=neon_clip_share',
+                  'BezzlePulse — Tropical Live Events, Sound Systems & TV',
+                );
+                if (res === 'downloaded') {
+                  handleCopy(
+                    'https://bezzlepulse.tech/?ref=BezzlePulse&utm_source=neon_clip_share',
+                    'affiliateRef',
+                  );
+                }
+              }}
+              className="p-2.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#D97706] hover:opacity-95 text-[#071A18] font-bold text-xs text-center transition-all shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              Pulsing Neon Clip + Link
+            </button>
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse by BEZZLE BEZZLE ENT. (Joel Oakley) — Live tropical event feeds, Jamaican Sound System streaming royalties, TV & Movies, and island vacation guides: https://bezzlepulse.tech/?ref=BezzlePulse&utm_source=whatsapp_diaspora')}`}
               target="_blank"

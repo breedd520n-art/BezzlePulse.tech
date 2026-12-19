@@ -33,6 +33,7 @@ import type {
   PulseReelItem,
 } from '../types';
 import { compressImageToDataUrl } from '../utils/imageUpload';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 interface PulseReelsHubProps {
   rewardBalanceUsd: number;
@@ -1113,9 +1114,9 @@ export function PulseReelsHub({
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <img
-                  src="/assets/aistudio/logo_dd1cb3d5.png"
-                  alt="BezzlePulse Logo"
-                  className="bezzle-neon-emblem w-8 h-8 rounded-lg object-contain bg-[#FAF7F0] border shrink-0"
+                  src="/assets/aistudio/logo_neon_pulse.gif"
+                  alt="BezzlePulse Pulsing Neon Logo"
+                  className="bezzle-neon-emblem w-9 h-9 rounded-lg object-cover bg-[#041412] border shrink-0"
                 />
                 <h3 className="font-display text-lg font-bold text-[#0B2523] truncate">
                   Share PulseReel
@@ -1137,9 +1138,9 @@ export function PulseReelsHub({
             <div className="bg-[#FAF7F0] border border-[#E3DAC9] rounded-xl overflow-hidden">
               <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F3EEE2] border-b border-[#E3DAC9]">
                 <img
-                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  src="/assets/aistudio/logo_neon_pulse.gif"
                   alt="BezzlePulse"
-                  className="bezzle-neon-emblem w-4 h-4 rounded-sm object-contain bg-white border shrink-0"
+                  className="bezzle-neon-emblem w-6 h-6 rounded-md object-cover bg-[#041412] border shrink-0"
                 />
                 <span className="text-[11px] font-semibold text-[#0B2523] truncate">
                   BezzlePulse Shareable Link
@@ -1150,19 +1151,40 @@ export function PulseReelsHub({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(
-                  `https://bezzlepulse.tech/?reel=${activeReel.id}&ref=BezzlePulse`,
-                );
-                onToast('Link copied to clipboard!');
-                setShareOpen(false);
-              }}
-              className="w-full py-2.5 bg-[#0B2523] hover:bg-[#0F766E] text-white rounded-xl text-xs font-semibold cursor-pointer"
-            >
-              Copy Link to Clipboard
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  const res = await sharePulsingLogoLink(
+                    `https://bezzlepulse.tech/?reel=${activeReel.id}&ref=BezzlePulse`,
+                    activeReel.title,
+                  );
+                  onToast(
+                    res === 'shared'
+                      ? 'Sent pulsing neon logo + link!'
+                      : 'Pulsing neon logo clip saved & link copied — attach to WhatsApp!',
+                  );
+                  setShareOpen(false);
+                }}
+                className="w-full py-2.5 bg-gradient-to-r from-[#0B2523] via-[#0F766E] to-[#0B2523] hover:opacity-95 text-white rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-sm"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+                Send Pulsing Logo + Link
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText(
+                    `https://bezzlepulse.tech/?reel=${activeReel.id}&ref=BezzlePulse`,
+                  );
+                  onToast('Link copied to clipboard!');
+                  setShareOpen(false);
+                }}
+                className="w-full py-2.5 bg-[#0B2523] hover:bg-[#0F766E] text-white rounded-xl text-xs font-semibold cursor-pointer"
+              >
+                Copy Link to Clipboard
+              </button>
+            </div>
           </div>
         </div>
       )}

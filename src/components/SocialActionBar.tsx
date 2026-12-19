@@ -6,9 +6,11 @@ import {
   MessageCircle,
   Send,
   Share2,
+  Sparkles,
   ThumbsUp,
   Trash2,
 } from 'lucide-react';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import {
   REACTIONS,
   addCommentReply,
@@ -121,6 +123,19 @@ export function SocialActionBar({
   const handleSocialShareClick = () => {
     incrementTargetShares(targetId);
     setShareOpen(false);
+  };
+
+  const handleSharePulsingLogo = async () => {
+    const result = await sharePulsingLogoLink(resolvedShareUrl, shareTitle);
+    incrementTargetShares(targetId);
+    setShareOpen(false);
+    if (result === 'shared') {
+      onToast?.('Sent pulsing neon logo + link!');
+    } else if (result === 'downloaded') {
+      onToast?.('Pulsing neon logo clip saved & link copied — attach to WhatsApp!');
+    } else {
+      onToast?.(`Copied link for "${shareTitle}"`);
+    }
   };
 
   const handlePostComment = (e: React.FormEvent) => {
@@ -264,9 +279,9 @@ export function SocialActionBar({
             <div className="absolute bottom-full right-0 mb-1.5 z-30 w-60 p-2 rounded-xl bg-white border border-[#E3DAC9] shadow-xl space-y-1 text-xs">
               <div className="flex items-center gap-2.5 px-2 py-1.5 pb-2 border-b border-[#EFE9DC]">
                 <img
-                  src="/assets/aistudio/logo_dd1cb3d5.png"
-                  alt="BezzlePulse Logo"
-                  className="bezzle-neon-emblem w-7 h-7 rounded-lg object-contain bg-[#FAF7F0] border shrink-0"
+                  src="/assets/aistudio/logo_neon_pulse.gif"
+                  alt="BezzlePulse Pulsing Neon Logo"
+                  className="bezzle-neon-emblem w-8 h-8 rounded-lg object-cover bg-[#041412] border shrink-0"
                 />
                 <div className="min-w-0 flex-1 text-left">
                   <p className="text-[11px] font-bold text-[#0B2523] truncate">
@@ -277,6 +292,14 @@ export function SocialActionBar({
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => void handleSharePulsingLogo()}
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left font-semibold text-white bg-gradient-to-r from-[#0B2523] via-[#0F766E] to-[#0B2523] hover:opacity-95 cursor-pointer shadow-xs"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
+                <span>Send Pulsing Logo + Link</span>
+              </button>
               <button
                 type="button"
                 onClick={handleCopyShare}

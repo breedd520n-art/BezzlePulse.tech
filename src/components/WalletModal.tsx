@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ExternalLink, LogOut, ShieldCheck, Wallet, X } from 'lucide-react';
+import { ExternalLink, LogOut, ShieldCheck, Sparkles, Wallet, X } from 'lucide-react';
 import type { WalletConnection } from '../types';
 import { BrandLogo } from './BrandLogo';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import {
   connectInjectedWallet,
   createVerifiedDemoWallet,
@@ -42,6 +43,7 @@ export function WalletModal({
   const [nameInput, setNameInput] = useState('');
   const [emailError, setEmailError] = useState<string | null>(null);
   const [copiedAffiliate, setCopiedAffiliate] = useState(false);
+  const [pulseShareHint, setPulseShareHint] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -249,9 +251,9 @@ export function WalletModal({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <img
-                src="/assets/aistudio/logo_dd1cb3d5.png"
-                alt="BezzlePulse Logo"
-                className="bezzle-neon-emblem w-7 h-7 rounded-lg object-contain bg-white border shrink-0"
+                src="/assets/aistudio/logo_neon_pulse.gif"
+                alt="BezzlePulse Pulsing Neon Logo"
+                className="bezzle-neon-emblem w-8 h-8 rounded-lg object-cover bg-[#041412] border shrink-0"
               />
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#0B2523]">Your BezzlePulse Affiliate Link</p>
@@ -289,6 +291,25 @@ export function WalletModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px]">
+            <button
+              type="button"
+              onClick={async () => {
+                const res = await sharePulsingLogoLink(
+                  'https://bezzlepulse.tech/?ref=BezzlePulse',
+                  'BezzlePulse — Tropical Live Events, TV & Music',
+                );
+                setPulseShareHint(
+                  res === 'shared'
+                    ? '✓ Pulsing logo + link sent!'
+                    : '✓ Pulsing logo saved & link copied — attach in WhatsApp!',
+                );
+                setTimeout(() => setPulseShareHint(null), 4000);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#0B2523] text-white rounded-md hover:bg-[#0F766E] font-semibold cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3 text-[#F59E0B]" />
+              Send Pulsing Logo + Link
+            </button>
             <a
               href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse — Jamaica live feeds, TV & movies, music, and instant Web3 rewards: https://bezzlepulse.tech/?ref=BezzlePulse')}`}
               target="_blank"
@@ -314,6 +335,9 @@ export function WalletModal({
               Telegram
             </a>
           </div>
+          {pulseShareHint && (
+            <p className="text-[11px] font-medium text-emerald-700">{pulseShareHint}</p>
+          )}
         </div>
 
         {/* Web3 Wallet Section */}

@@ -166,11 +166,13 @@ async function startServer() {
 
   const injectShareMeta = (html: string, req: express.Request): string => {
     const origin = resolveRequestOrigin(req);
-    const logoUrl = `${origin}/assets/aistudio/logo_dd1cb3d5.png`;
     const shareUrl = `${origin}${req.originalUrl || '/'}`;
     const canonicalUrl = `${origin}${req.path === '/' ? '' : req.path}`;
     return html
-      .replace(/https:\/\/bezzlepulse\.tech\/assets\/aistudio\/logo_dd1cb3d5\.png/g, logoUrl)
+      .replace(
+        /https:\/\/bezzlepulse\.tech\/assets\/aistudio\/(logo_whatsapp_card\.jpg|logo_neon_pulse\.mp4|logo_neon_pulse\.gif|logo_share_card\.png|logo_dd1cb3d5\.png)/g,
+        `${origin}/assets/aistudio/$1`,
+      )
       .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${shareUrl.replace(/"/g, '&quot;')}$2`)
       .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonicalUrl.replace(/"/g, '&quot;')}$2`);
   };
