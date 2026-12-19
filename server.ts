@@ -6,6 +6,7 @@ import { createServer as createViteServer } from 'vite';
 import { searchWorldwideMusic } from './api/music/search.ts';
 import { searchLiveVideos } from './api/video/search.ts';
 import { lookupMusicPreviewCached } from './api/music/preview.ts';
+import shareMetaHandler from './api/share-meta.ts';
 
 async function startServer() {
   const app = express();
@@ -13,6 +14,17 @@ async function startServer() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });
+  });
+
+  app.get('/api/share-meta', (req, res) => {
+    shareMetaHandler(
+      {
+        headers: req.headers,
+        query: req.query as Record<string, string | string[] | undefined>,
+        url: req.originalUrl || req.url,
+      },
+      res,
+    );
   });
 
   app.get('/ads.txt', (_req, res) => {
@@ -168,13 +180,43 @@ async function startServer() {
     const origin = resolveRequestOrigin(req);
     const shareUrl = `${origin}${req.originalUrl || '/'}`;
     const canonicalUrl = `${origin}${req.path === '/' ? '' : req.path}`;
-    return html
+    const ua = String(req.headers['user-agent'] || '');
+    const isFacebookCrawler = /facebookexternalhit|facebot/i.test(ua);
+
+    let result = html
       .replace(
-        /https:\/\/bezzlepulse\.tech\/assets\/aistudio\/(logo_whatsapp_card\.jpg|logo_neon_pulse\.mp4|logo_neon_pulse\.gif|logo_share_card\.png|logo_dd1cb3d5\.png)/g,
+        /https:\/\/bezzlepulse\.tech\/assets\/aistudio\/(logo_whatsapp_card\.jpg|logo_neon_pulse\.mp4|logo_neon_pulse\.gif|logo_neon_pulse_fb\.gif|logo_share_card\.png|logo_dd1cb3d5\.png)/g,
         `${origin}/assets/aistudio/$1`,
       )
       .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/i, `$1${shareUrl.replace(/"/g, '&quot;')}$2`)
       .replace(/(<link\s+rel="canonical"\s+href=")[^"]*(")/i, `$1${canonicalUrl.replace(/"/g, '&quot;')}$2`);
+
+    if (isFacebookCrawler) {
+      const fbGifUrl = `${origin}/assets/aistudio/logo_neon_pulse_fb.gif`;
+      result = result
+        .replace(
+          /(<meta\s+property="og:image"\s+content=")[^"]*logo_whatsapp_card\.jpg(")/i,
+          `$1${fbGifUrl}$2`,
+        )
+        .replace(
+          /(<meta\s+property="og:image:secure_url"\s+content=")[^"]*logo_whatsapp_card\.jpg(")/i,
+          `$1${fbGifUrl}$2`,
+        )
+        .replace(
+          /(<meta\s+property="og:image:type"\s+content=")image\/jpeg(")/i,
+          '$1image/gif$2',
+        )
+        .replace(
+          /(<meta\s+property="og:image:width"\s+content=")1200(")/i,
+          '$1600$2',
+        )
+        .replace(
+          /(<meta\s+property="og:image:height"\s+content=")630(")/i,
+          '$1600$2',
+        );
+    }
+
+    return result;
   };
 
   const isProd = process.env.NODE_ENV === 'production';

@@ -158,6 +158,42 @@
   will-change: transform, opacity;
 }
 
+@keyframes bezzleBackdropPulse {
+  0%, 100% {
+    opacity: 0.14;
+    transform: scale(0.96);
+    filter:
+      drop-shadow(0 0 18px rgba(0, 245, 212, 0.55))
+      drop-shadow(0 0 42px rgba(255, 42, 95, 0.35));
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(1.045);
+    filter:
+      drop-shadow(0 0 32px rgba(57, 255, 20, 0.72))
+      drop-shadow(0 0 64px rgba(0, 245, 212, 0.58))
+      drop-shadow(0 0 90px rgba(251, 191, 36, 0.42));
+  }
+}
+
+.bezzle-backdrop-halo {
+  background: conic-gradient(
+    from 0deg,
+    rgba(0, 245, 212, 0.26),
+    rgba(255, 42, 95, 0.2),
+    rgba(251, 191, 36, 0.24),
+    rgba(57, 255, 20, 0.22),
+    rgba(0, 245, 212, 0.26)
+  );
+  animation: bezzleNeonHaloSpin 6s linear infinite;
+  will-change: transform, opacity;
+}
+
+.bezzle-backdrop-watermark {
+  animation: bezzleBackdropPulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity, filter;
+}
+
 .panel-watermark {
   position: relative;
   isolation: isolate;
@@ -174,14 +210,14 @@
   pointer-events: none;
   background: conic-gradient(
     from 0deg,
-    rgba(0, 245, 212, 0.9),
-    rgba(255, 42, 95, 0.85),
-    rgba(251, 191, 36, 0.9),
-    rgba(57, 255, 20, 0.88),
-    rgba(0, 245, 212, 0.9)
+    rgba(0, 245, 212, 0.92),
+    rgba(255, 42, 95, 0.88),
+    rgba(251, 191, 36, 0.92),
+    rgba(57, 255, 20, 0.9),
+    rgba(0, 245, 212, 0.92)
   );
-  filter: blur(7px);
-  animation: bezzleNeonHaloSpin 5.5s linear infinite;
+  filter: blur(8px);
+  animation: bezzleNeonHaloSpin 4.8s linear infinite;
   z-index: 1;
 }
 
@@ -196,18 +232,20 @@
   pointer-events: none;
   background-image:
     url('/assets/aistudio/logo_dd1cb3d5.png'),
-    radial-gradient(circle, rgba(255, 255, 255, 0.94) 56%, rgba(250, 247, 240, 0.72) 80%, rgba(0, 245, 212, 0.25) 100%);
+    radial-gradient(circle, rgba(255, 255, 255, 0.95) 56%, rgba(250, 247, 240, 0.76) 80%, rgba(0, 245, 212, 0.28) 100%);
   background-repeat: no-repeat, no-repeat;
   background-position: center, center;
   background-size: 84% 84%, 100% 100%;
-  border: 1.5px solid rgba(0, 245, 212, 0.78);
-  animation: bezzlePanelNeonGlow 2.4s ease-in-out infinite;
+  border: 1.5px solid rgba(0, 245, 212, 0.85);
+  animation: bezzlePanelNeonGlow 2.2s ease-in-out infinite;
   z-index: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bezzle-neon-emblem,
   .bezzle-neon-ring,
+  .bezzle-backdrop-halo,
+  .bezzle-backdrop-watermark,
   .panel-watermark::before,
   .panel-watermark::after {
     animation: none !important;

@@ -386,6 +386,14 @@ export function CreatorDashboardView({
           <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#E3DAC9]">
             <span className="break-all">Official Affiliate Link (<code className="text-white">https://bezzlepulse.tech/?ref=BezzlePulse</code>):</span>
             <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <a
+                href={`https://developers.facebook.com/tools/debug/?q=${encodeURIComponent('https://bezzlepulse.tech')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-300 font-semibold hover:underline cursor-pointer"
+              >
+                Refresh Facebook Preview (Scrape Again)
+              </a>
               <button
                 type="button"
                 onClick={() => handleCopy('https://bezzlepulse.tech/?ref=BezzlePulse', 'affiliateRef')}

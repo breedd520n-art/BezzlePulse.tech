@@ -14,6 +14,17 @@
     },
     {
       "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg).*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|facebot).*"
+        }
+      ],
+      "destination": "/api/share-meta"
+    },
+    {
+      "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg).*)",
       "destination": "/index.html"
     }
   ],
@@ -21,6 +32,10 @@
     {
       "source": "/(.*)",
       "headers": [
+        {
+          "key": "Vary",
+          "value": "User-Agent"
+        },
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"

@@ -2412,17 +2412,20 @@ function TerraPulseApp() {
 
   return (
     <div className="relative isolate min-h-screen flex flex-col bg-[#FAF7F0] text-[#0B2523]">
-      {/* Ambient Brand Page Background */}
+      {/* Ambient Brand Page Background (Pulsing Watermark Logo + Neon Halo) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,158,11,0.08),transparent_68%)]" />
-        <img
-          src="/assets/aistudio/logo_dd1cb3d5.png"
-          alt=""
-          className="w-[min(88vw,680px)] h-auto object-contain opacity-[0.12] mix-blend-multiply"
-        />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,245,212,0.09),rgba(245,158,11,0.06)_40%,transparent_72%)]" />
+        <div className="relative flex items-center justify-center w-[min(90vw,700px)] aspect-square">
+          <div className="bezzle-backdrop-halo absolute inset-[10%] rounded-full blur-3xl opacity-55" />
+          <img
+            src="/assets/aistudio/logo_dd1cb3d5.png"
+            alt=""
+            className="bezzle-backdrop-watermark relative w-[min(86vw,660px)] h-auto object-contain mix-blend-multiply"
+          />
+        </div>
       </div>
 
       <Navbar
