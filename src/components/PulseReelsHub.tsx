@@ -110,14 +110,14 @@ export function PulseReelsHub({
   const [recommendationMode, setRecommendationMode] =
     useState<PulseRecommendationMode>('foryou');
   const [feedItems, setFeedItems] = useState<PulseReelItem[]>(PULSE_REELS_CATALOG);
-  const [activeIndex, setActiveIndex] = useState(() => {
-    if (initialReelId) {
-      const idx = PULSE_REELS_CATALOG.findIndex((r) => r.id === initialReelId);
-      return idx >= 0 ? idx : 0;
+  const [feedSortEpoch, setFeedSortEpoch] = useState(0);
+  const [activeReelId, setActiveReelId] = useState<string>(() => {
+    if (initialReelId && PULSE_REELS_CATALOG.some((r) => r.id === initialReelId)) {
+      return initialReelId;
     }
-    return 0;
+    return PULSE_REELS_CATALOG[0]?.id ?? '';
   });
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
@@ -179,9 +179,32 @@ export function PulseReelsHub({
   const [uploadSubmitting, setUploadSubmitting] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const lastTapTimeRef = useRef(0);
   const heartIdGenRef = useRef(0);
   const watchTimerRef = useRef<number | null>(null);
+  const rewardedIdsRef = useRef<string[]>(rewardedReelIds);
+  const fypSnapshotRef = useRef({
+    fypProfile,
+    followingCreators,
+    likedReelIds,
+  });
+  fypSnapshotRef.current = {
+    fypProfile,
+    followingCreators,
+    likedReelIds,
+  };
+
+  useEffect(() => {
+    rewardedIdsRef.current = rewardedReelIds;
+  }, [rewardedReelIds]);
+
+  // Sync deep-linked reel ID when passed from front stage or URL
+  useEffect(() => {
+    if (initialReelId && feedItems.some((r) => r.id === initialReelId)) {
+      setActiveReelId(initialReelId);
+    }
+  }, [initialReelId, feedItems]);
 
   // Sync state to localStorage
   useEffect(() => {
@@ -200,15 +223,18 @@ export function PulseReelsHub({
     saveJson(REWARDED_REELS_KEY, rewardedReelIds);
   }, [rewardedReelIds]);
 
-  // Recommendation Engine: Sort & Filter Feed according to User Affinity Profile
+  // Recommendation Engine: Only re-order when feed items, mode, or user-requested refresh changes
+  // (never mid-playback on watch ticks, likes, or follows, which would yank the active video).
   const rankedFeed = useMemo(() => {
     const list = [...feedItems];
+    const snap = fypSnapshotRef.current;
+
     if (recommendationMode === 'trending') {
       return list.sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0));
     }
     if (recommendationMode === 'following') {
       const followed = list.filter((item) =>
-        followingCreators.includes(item.authorName),
+        snap.followingCreators.includes(item.authorName),
       );
       return followed.length > 0 ? followed : list;
     }
@@ -223,21 +249,21 @@ export function PulseReelsHub({
       );
     }
 
-    // Default: 'foryou' (Personalized Algorithm)
+    // Default: 'foryou' (Personalized Algorithm snapshot)
     return list.sort((a, b) => {
       const score = (item: PulseReelItem) => {
         let sc = 0;
-        if (followingCreators.includes(item.authorName)) sc += 30;
-        if (likedReelIds.includes(item.id)) sc += 15;
-        const catPoints = fypProfile.categoryAffinity[item.pairedCategory] || 0;
+        if (snap.followingCreators.includes(item.authorName)) sc += 30;
+        if (snap.likedReelIds.includes(item.id)) sc += 15;
+        const catPoints = snap.fypProfile.categoryAffinity[item.pairedCategory] || 0;
         sc += catPoints * 5;
         if (item.soundTrackId) {
-          const soundPoints = fypProfile.soundAffinity[item.soundTrackId] || 0;
+          const soundPoints = snap.fypProfile.soundAffinity[item.soundTrackId] || 0;
           sc += soundPoints * 4;
         }
         for (const tag of item.hashtags) {
           const clean = tag.replace('#', '').toLowerCase();
-          const tagPts = fypProfile.tagAffinity[clean] || 0;
+          const tagPts = snap.fypProfile.tagAffinity[clean] || 0;
           sc += tagPts * 3;
         }
         const eng = (item.likesCount || 0) / Math.max(1, (item.viewsCount || 1000) / 100);
@@ -246,18 +272,48 @@ export function PulseReelsHub({
       };
       return score(b) - score(a);
     });
-  }, [
-    feedItems,
-    recommendationMode,
-    fypProfile,
-    followingCreators,
-    likedReelIds,
-  ]);
+  }, [feedItems, recommendationMode, feedSortEpoch]);
 
+  const foundIndex = rankedFeed.findIndex((r) => r.id === activeReelId);
+  const activeIndex = foundIndex >= 0 ? foundIndex : 0;
   const activeReel: PulseReelItem | undefined =
     rankedFeed[activeIndex] || rankedFeed[0];
 
-  // Watch completion reward and profile learning
+  const goToIndex = (idx: number) => {
+    if (rankedFeed.length === 0) return;
+    const clamped = Math.max(0, Math.min(rankedFeed.length - 1, idx));
+    const target = rankedFeed[clamped];
+    if (target) {
+      setActiveReelId(target.id);
+    }
+  };
+
+  // Keep activeReelId aligned if current filter mode excludes the previous reel
+  useEffect(() => {
+    if (rankedFeed.length > 0 && foundIndex < 0) {
+      setActiveReelId(rankedFeed[0].id);
+    }
+  }, [rankedFeed, foundIndex]);
+
+  // Toggle YouTube embed mute state smoothly without reloading/restarting playback
+  useEffect(() => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: isMuted ? 'mute' : 'unMute',
+          args: [],
+        }),
+        '*',
+      );
+    } catch {
+      // ignore cross-origin postMessage restriction
+    }
+  }, [isMuted]);
+
+  // Watch completion reward and profile learning (runs once per reel view without re-sorting feed)
   useEffect(() => {
     if (!activeReel) return;
 
@@ -265,28 +321,45 @@ export function PulseReelsHub({
       window.clearTimeout(watchTimerRef.current);
     }
 
+    const reelSnapshot = activeReel;
     watchTimerRef.current = window.setTimeout(() => {
       setFypProfile((prev) => {
-        const next = { ...prev, totalShortsWatched: prev.totalShortsWatched + 1 };
-        const cat = activeReel.pairedCategory;
-        next.categoryAffinity[cat] = (next.categoryAffinity[cat] || 0) + 1;
-        if (activeReel.soundTrackId) {
-          next.soundAffinity[activeReel.soundTrackId] =
-            (next.soundAffinity[activeReel.soundTrackId] || 0) + 1;
+        const nextCategory = { ...prev.categoryAffinity };
+        const nextSound = { ...prev.soundAffinity };
+        const nextTags = { ...prev.tagAffinity };
+
+        const cat = reelSnapshot.pairedCategory;
+        nextCategory[cat] = (nextCategory[cat] || 0) + 1;
+        if (reelSnapshot.soundTrackId) {
+          nextSound[reelSnapshot.soundTrackId] =
+            (nextSound[reelSnapshot.soundTrackId] || 0) + 1;
         }
-        for (const t of activeReel.hashtags) {
+        for (const t of reelSnapshot.hashtags) {
           const clean = t.replace('#', '').toLowerCase();
-          next.tagAffinity[clean] = (next.tagAffinity[clean] || 0) + 1;
+          nextTags[clean] = (nextTags[clean] || 0) + 1;
         }
-        return next;
+        return {
+          tagAffinity: nextTags,
+          soundAffinity: nextSound,
+          categoryAffinity: nextCategory,
+          totalShortsWatched: prev.totalShortsWatched + 1,
+        };
       });
 
-      if (!rewardedReelIds.includes(activeReel.id)) {
-        setRewardedReelIds((prev) => [...prev, activeReel.id]);
+      if (!rewardedIdsRef.current.includes(reelSnapshot.id)) {
+        setRewardedReelIds((prev) =>
+          prev.includes(reelSnapshot.id) ? prev : [...prev, reelSnapshot.id],
+        );
         if (onWatchReward) {
-          onWatchReward(activeReel.rewardUsd, activeReel.rewardXp, activeReel.title);
+          onWatchReward(
+            reelSnapshot.rewardUsd,
+            reelSnapshot.rewardXp,
+            reelSnapshot.title,
+          );
         } else {
-          onToast(`+$${activeReel.rewardUsd.toFixed(2)} USDC & +${activeReel.rewardXp} XP reel reward!`);
+          onToast(
+            `+$${reelSnapshot.rewardUsd.toFixed(2)} USDC & +${reelSnapshot.rewardXp} XP reel reward!`,
+          );
         }
       }
     }, 4500);
@@ -346,7 +419,9 @@ export function PulseReelsHub({
           const fresh = mapped.filter((i) => !existingIds.has(i.id));
           return [...fresh, ...prev];
         });
-        setActiveIndex(0);
+        if (mapped[0]) {
+          setActiveReelId(mapped[0].id);
+        }
         onToast(`Loaded ${mapped.length} live trending reels for "${queryText}".`);
       }
     } catch {
@@ -364,17 +439,17 @@ export function PulseReelsHub({
       }
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault();
-        setActiveIndex((prev) => Math.min(rankedFeed.length - 1, prev + 1));
+        goToIndex(activeIndex + 1);
       } else if (e.key === 'ArrowUp' || e.key === 'k') {
         e.preventDefault();
-        setActiveIndex((prev) => Math.max(0, prev - 1));
+        goToIndex(activeIndex - 1);
       } else if (e.key === 'm') {
         setIsMuted((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [rankedFeed.length]);
+  }, [activeIndex, rankedFeed]);
 
   // Double tap video for floating heart burst & like
   const handleVideoAreaClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -494,7 +569,7 @@ export function PulseReelsHub({
       };
 
       setFeedItems((prev) => [newReel, ...prev]);
-      setActiveIndex(0);
+      setActiveReelId(newReel.id);
       setIsUploaderOpen(false);
       setUploadTitle('');
       setUploadCaption('');
@@ -538,6 +613,17 @@ export function PulseReelsHub({
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
+              onClick={() => {
+                setFeedSortEpoch((v) => v + 1);
+                onToast('PulseReels feed updated with your latest likes & plays.');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-100 border border-white/15 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              Refresh Mix
+            </button>
+            <button
+              type="button"
               onClick={() => setIsUploaderOpen(true)}
               className="inline-flex items-center gap-2 px-4.5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-950/40 transition-all cursor-pointer whitespace-nowrap"
             >
@@ -570,7 +656,6 @@ export function PulseReelsHub({
                   type="button"
                   onClick={() => {
                     setRecommendationMode(id);
-                    setActiveIndex(0);
                   }}
                   className={`min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                     active
@@ -635,13 +720,24 @@ export function PulseReelsHub({
                 />
               ) : activeReel.youtubeId ? (
                 <iframe
+                  ref={iframeRef}
                   key={activeReel.youtubeId}
-                  src={`https://www.youtube.com/embed/${activeReel.youtubeId}?autoplay=1&mute=${
-                    isMuted ? 1 : 0
-                  }&loop=1&playlist=${activeReel.youtubeId}&controls=0&modestbranding=1&rel=0&playsinline=1`}
+                  src={`https://www.youtube.com/embed/${activeReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${activeReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1`}
                   title={activeReel.title}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
+                  onLoad={() => {
+                    if (!isMuted) {
+                      try {
+                        iframeRef.current?.contentWindow?.postMessage(
+                          JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+                          '*',
+                        );
+                      } catch {
+                        // ignore
+                      }
+                    }
+                  }}
                   className="w-full h-full object-cover pointer-events-auto"
                 />
               ) : (
@@ -913,7 +1009,7 @@ export function PulseReelsHub({
             <button
               type="button"
               disabled={activeIndex <= 0}
-              onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+              onClick={() => goToIndex(activeIndex - 1)}
               title="Previous PulseReel (Up Arrow / k)"
               className="w-12 h-12 rounded-2xl bg-white hover:bg-emerald-50 border border-[#E3DAC9] text-[#0B2523] flex items-center justify-center shadow-sm disabled:opacity-30 cursor-pointer transition-all hover:scale-105 active:scale-95"
             >
@@ -927,7 +1023,7 @@ export function PulseReelsHub({
             <button
               type="button"
               disabled={activeIndex >= rankedFeed.length - 1}
-              onClick={() => setActiveIndex((prev) => Math.min(rankedFeed.length - 1, prev + 1))}
+              onClick={() => goToIndex(activeIndex + 1)}
               title="Next PulseReel (Down Arrow / j)"
               className="w-12 h-12 rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-600 hover:from-amber-600 hover:to-emerald-700 text-white flex items-center justify-center shadow-md disabled:opacity-30 cursor-pointer transition-all hover:scale-105 active:scale-95"
             >
@@ -945,7 +1041,7 @@ export function PulseReelsHub({
                 <button
                   key={reel.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => setActiveReelId(reel.id)}
                   className={`flex items-center gap-2.5 p-2 rounded-xl text-left transition-all cursor-pointer shrink-0 w-48 lg:w-full border ${
                     idx === activeIndex
                       ? 'bg-[#0B2523] text-white border-[#0B2523] shadow-sm'

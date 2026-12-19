@@ -262,7 +262,7 @@ function TerraPulseApp() {
   const [sessionImpressions, setSessionImpressions] = useState(1);
   const [frontStageReels, setFrontStageReels] = useState(() => PULSE_REELS_CATALOG);
   const [frontStageReelIndex, setFrontStageReelIndex] = useState(0);
-  const [frontStageAutoRotate, setFrontStageAutoRotate] = useState(true);
+  const [frontStageAutoRotate, setFrontStageAutoRotate] = useState(false);
   const [frontStageHoverPaused, setFrontStageHoverPaused] = useState(false);
   const [frontStageRefreshing, setFrontStageRefreshing] = useState(false);
   const [frontStageMuted, setFrontStageMuted] = useState(true);
@@ -273,6 +273,7 @@ function TerraPulseApp() {
   >([]);
   const [selectedPulseReelId, setSelectedPulseReelId] = useState<string | undefined>(undefined);
   const frontStageQueryIdxRef = useRef(0);
+  const frontStageIframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const refreshFrontStageReels = async (notify = false) => {
     const queries = [
@@ -327,10 +328,20 @@ function TerraPulseApp() {
         rewardUsd: 0.05,
         rewardXp: 10,
       }));
-      setFrontStageReels([...mapped, ...PULSE_REELS_CATALOG].slice(0, 12));
-      setFrontStageReelIndex(0);
       if (notify) {
+        setFrontStageReels([...mapped, ...PULSE_REELS_CATALOG].slice(0, 12));
+        setFrontStageReelIndex(0);
         showToast(`Loaded ${mapped.length} fresh live videos for "${q}"!`);
+      } else {
+        // Keep current reel playing in slot 0 and place fresh live clips into the Up Next queue
+        setFrontStageReels((prev) => {
+          const current = prev[frontStageReelIndex] || PULSE_REELS_CATALOG[0];
+          const deduped = mapped.filter((m) => m.id !== current.id);
+          const rest = PULSE_REELS_CATALOG.filter(
+            (r) => r.id !== current.id && !deduped.some((m) => m.id === r.id),
+          );
+          return [current, ...deduped, ...rest].slice(0, 12);
+        });
       }
     } catch {
       if (notify) {
@@ -344,6 +355,23 @@ function TerraPulseApp() {
   useEffect(() => {
     void refreshFrontStageReels(false);
   }, []);
+
+  useEffect(() => {
+    const win = frontStageIframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage(
+        JSON.stringify({
+          event: 'command',
+          func: frontStageMuted ? 'mute' : 'unMute',
+          args: [],
+        }),
+        '*',
+      );
+    } catch {
+      // ignore cross-origin postMessage restriction
+    }
+  }, [frontStageMuted]);
 
   useEffect(() => {
     if (!frontStageAutoRotate || frontStageHoverPaused || activeTab !== 'scenes') return;
@@ -2789,14 +2817,14 @@ function TerraPulseApp() {
                     <span className="w-2.5 h-2.5 -ml-4.5 rounded-full bg-amber-400" />
                     <p className="text-xs font-bold text-amber-300 flex items-center gap-1.5 uppercase tracking-wider">
                       <Flame className="w-3.5 h-3.5 text-amber-400" />
-                      PulseReels Live Stage · Auto-Rotating Live Feed
+                      PulseReels Live Stage · Curated Island Feed
                     </p>
                   </div>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
                     Experience Island Vibrations &amp; Street Dance Live
                   </h2>
                   <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-                    Auto-rotates every 18s and refreshes fresh clips from Kingston, Uptown Mondays, Bragga Phelps, Marshanz &amp; Stone Love.
+                    Tap any clip from Kingston, Uptown Mondays, Bragga Phelps, Marshanz &amp; Stone Love to play cleanly without skipping.
                   </p>
                 </div>
 
@@ -2818,7 +2846,7 @@ function TerraPulseApp() {
                     ) : (
                       <>
                         <Play className="w-3.5 h-3.5" />
-                        Paused
+                        Auto-Rotate Off
                       </>
                     )}
                   </button>
@@ -2872,13 +2900,24 @@ function TerraPulseApp() {
                           />
                         ) : currentReel.youtubeId ? (
                           <iframe
+                            ref={frontStageIframeRef}
                             key={currentReel.youtubeId}
-                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=${
-                              frontStageMuted ? 1 : 0
-                            }&loop=1&playlist=${currentReel.youtubeId}&controls=0&modestbranding=1&rel=0&playsinline=1`}
+                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1`}
                             title={currentReel.title}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                             allowFullScreen
+                            onLoad={() => {
+                              if (!frontStageMuted) {
+                                try {
+                                  frontStageIframeRef.current?.contentWindow?.postMessage(
+                                    JSON.stringify({ event: 'command', func: 'unMute', args: [] }),
+                                    '*',
+                                  );
+                                } catch {
+                                  // ignore
+                                }
+                              }
+                            }}
                             className="w-full h-full object-cover pointer-events-auto"
                           />
                         ) : (
