@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   ExternalLink,
+  Instagram,
   MapPin,
   Play,
   Radio,
   RefreshCw,
+  Shirt,
   Sparkles,
   Users,
   X,
@@ -27,6 +29,12 @@ interface SelectorVideo {
   posterUrl: string;
 }
 
+interface SocialLink {
+  label: string;
+  url: string;
+  kind: 'instagram' | 'youtube' | 'web';
+}
+
 interface SelectorCrew {
   id: string;
   name: string;
@@ -41,6 +49,7 @@ interface SelectorCrew {
   roster: string[];
   query: string;
   youtubeSearchUrl: string;
+  socialLinks?: SocialLink[];
   verifiedSeedVideos: SelectorVideo[];
 }
 
@@ -71,10 +80,15 @@ const SELECTOR_CREWS: SelectorCrew[] = [
     imageAlt: 'Law Vybz Thursdays live performance featuring Jahshii & Dane Ray',
     description:
       'Authentic performances, event nights, and studio sessions from DJ Energy & Buggylaw alongside the Law Vybz Team — featuring real live appearances with DJ Rella, Boom Boom, Jahshii, and Dane Ray.',
-    roster: ['DJ Energy', 'Buggylaw', 'Law Vybz Team'],
+    roster: ['DJ Energy (@314energy)', 'Buggylaw', 'Law Vybz Team'],
     query: 'Law Vybz Team Jamaica Energy Buggy Law',
     youtubeSearchUrl:
       'https://www.youtube.com/results?search_query=Law+Vybz+Team+Jamaica',
+    socialLinks: [
+      { label: 'IG @314energy', url: 'https://www.instagram.com/314energy/', kind: 'instagram' },
+      { label: 'Find Buggylaw on IG', url: 'https://www.instagram.com/explore/tags/buggylaw/', kind: 'instagram' },
+      { label: 'IG #lawvybz', url: 'https://www.instagram.com/explore/tags/lawvybz/', kind: 'instagram' },
+    ],
     verifiedSeedVideos: [
       {
         videoId: 'y83gFzKHu8U',
@@ -132,10 +146,15 @@ const SELECTOR_CREWS: SelectorCrew[] = [
     imageAlt: 'DJ Rella performing live at Touch of Red from the official DJ RELLA channel',
     description:
       'Direct from the official DJ RELLA channel and live Jamaican TV appearances (TVJ WiFi Choice & CVM TV) — powering Waspness Music, Tun Tun Wasp, and La-Fam Ent parties alongside I-Octane, DJ Energy, and Buggylaw.',
-    roster: ['DJ Rella', 'Tun Tun Wasp', 'Waspness Music', 'La-Fam Ent'],
+    roster: ['DJ Rella (@realdjrella)', 'Waspness Fashions', 'Tun Tun Wasp', 'La-Fam Ent'],
     query: 'DJ Rella Waspness music Jamaica',
     youtubeSearchUrl:
       'https://www.youtube.com/results?search_query=DJ+Rella+waspnesmusic',
+    socialLinks: [
+      { label: 'IG @realdjrella', url: 'https://www.instagram.com/realdjrella/', kind: 'instagram' },
+      { label: 'Waspness Fashions IG', url: 'https://www.instagram.com/explore/tags/waspnessfashions/', kind: 'instagram' },
+      { label: 'IG #waspnesmusic', url: 'https://www.instagram.com/explore/tags/waspnesmusic/', kind: 'instagram' },
+    ],
     verifiedSeedVideos: [
       {
         videoId: 'HwFd3kcxlFo',
@@ -272,6 +291,250 @@ const SELECTOR_CREWS: SelectorCrew[] = [
         posterUrl: ytHdThumb('W9AGZUA0GpQ'),
       },
     ],
+  },
+  {
+    id: 'kevin-genius',
+    name: 'Kevin Genius',
+    crew: 'Kevin Genius .TV · Hot Steppa Sound',
+    eventTitle: 'Brave & Bold Riddim (2026) & St. Thomas Live Sets',
+    schedule: 'Live Event Nights & Riddim Mixes',
+    location: 'St. Thomas · Kingston · Diaspora',
+    badge: 'Selector & DJ',
+    imageUrl: ytHdThumb('OZ1LO9o9ztc'),
+    imageAlt: 'Kevin Genius — Brave And Bold Riddim 2026 Mixed by East Vibration Records',
+    description:
+      'Jamaican selector, MC, and event personality behind Kevin Genius .TV and associated with Hot Steppa Sound System — delivering 2026 riddim mixes, Reggae Falls live sets, and classic sound clashes.',
+    roster: ['Kevin Genius', 'Hot Steppa Sound', 'East Vibration Records'],
+    query: 'Kevin Genius Jamaica selector riddim',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=Kevin+Genius+TV+Jamaica',
+    socialLinks: [
+      { label: 'hotsteppamusic.com', url: 'https://www.hotsteppamusic.com', kind: 'web' },
+      { label: 'Find Kevin Genius IG', url: 'https://www.instagram.com/explore/tags/kevingenius/', kind: 'instagram' },
+      { label: 'Kevin Genius .TV', url: 'https://www.youtube.com/results?search_query=Kevin+Genius+.TV', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'OZ1LO9o9ztc',
+        title: 'Kevin Genius — Brave And Bold Riddim (2026 Mixed)',
+        channelName: 'East Vibration Records',
+        posterUrl: ytHdThumb('OZ1LO9o9ztc'),
+      },
+      {
+        videoId: '2Lalz1qf1cc',
+        title: 'Kevin Genius — Holy Mountain Riddim Mix',
+        channelName: 'East Vibration Records',
+        posterUrl: ytHdThumb('2Lalz1qf1cc'),
+      },
+      {
+        videoId: 'kpbXijzSr4Y',
+        title: 'Kevin Genius — @ Who Who Badda Part 4',
+        channelName: 'Kevin Genius .TV',
+        posterUrl: ytHdThumb('kpbXijzSr4Y'),
+      },
+      {
+        videoId: 'EPajrTh7N2U',
+        title: 'Kevin Genius at Reggae Falls, Hillside, St. Thomas Part 2',
+        channelName: 'Kevin Genius .TV',
+        posterUrl: ytHdThumb('EPajrTh7N2U'),
+      },
+      {
+        videoId: 'n0fmvWvNvE8',
+        title: 'Kevin Genius, Boom Boom & Richie Stephens @ Under The Light',
+        channelName: 'Kevin Genius .TV',
+        posterUrl: ytHdThumb('n0fmvWvNvE8'),
+      },
+      {
+        videoId: 'nwr4cHqjjpg',
+        title: 'Kevin Genius & Avalanche Live @ Red & Black',
+        channelName: 'Kevin Genius .TV',
+        posterUrl: ytHdThumb('nwr4cHqjjpg'),
+      },
+    ],
+  },
+  {
+    id: 'kemar-genius',
+    name: 'Kemar Genius',
+    crew: 'RJR 94 FM Night Stalker · Radio & Selector',
+    eventTitle: 'RJR 94 FM Broadcasts & All-Genre Live Mixes',
+    schedule: 'Live Radio Premieres & Nightlife Sets',
+    location: 'Kingston · St. Elizabeth · RJR 94 FM',
+    badge: 'Radio & DJ',
+    imageUrl: ytHdThumb('rUvxMoxBFvE'),
+    imageAlt: 'Kemar Genius live on RJR 94 FM Night Stalker playing Dancehall and Reggae',
+    description:
+      'Jamaican radio personality, DJ, and selector hosting Night Stalker sessions on RJR 94 FM (Radio Jamaica) — premiering fresh dancehall, reggae, soca, hip-hop, R&B, and island nightlife sets.',
+    roster: ['Kemar Genius', 'RJR 94 FM Night Stalker'],
+    query: 'Kemar Genius RJR94 Jamaica selector',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=Kemar+Genius+RJR',
+    socialLinks: [
+      { label: 'Find Kemar Genius IG', url: 'https://www.instagram.com/explore/tags/kemargenius/', kind: 'instagram' },
+      { label: 'Kemar Genius YouTube', url: 'https://www.youtube.com/results?search_query=Kemar+Genius+RJR94', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'rUvxMoxBFvE',
+        title: 'Kemar Genius On RJR 94 FM 12am–5am (Night Stalker)',
+        channelName: 'Kemar Genius',
+        posterUrl: ytHdThumb('rUvxMoxBFvE'),
+      },
+      {
+        videoId: '0uZAZsjNndE',
+        title: 'Kemar Genius Premieres New Single On RJR 94 FM',
+        channelName: 'Kemar Genius',
+        posterUrl: ytHdThumb('0uZAZsjNndE'),
+      },
+      {
+        videoId: 'juzSCtr_UCA',
+        title: 'Kemar Genius Plays All-Genre Mix (Reggae, Dancehall, Soca)',
+        channelName: 'Kemar Genius',
+        posterUrl: ytHdThumb('juzSCtr_UCA'),
+      },
+      {
+        videoId: 'a0TGDMkKK8c',
+        title: "KB — Can't Satisfy (Kemar Genius RJR94 Premiere)",
+        channelName: 'Kemar Genius',
+        posterUrl: ytHdThumb('a0TGDMkKK8c'),
+      },
+      {
+        videoId: 'Cj5dVvr2m5k',
+        title: 'Kemar Genius Birthday Bash — All White Edition',
+        channelName: 'EDMOND WHOLLERY',
+        posterUrl: ytHdThumb('Cj5dVvr2m5k'),
+      },
+      {
+        videoId: 'xRIGYN0_FZE',
+        title: 'Kemar Genius Outside Wid Da G Dem & Bullseye',
+        channelName: 'Kemar Genius',
+        posterUrl: ytHdThumb('xRIGYN0_FZE'),
+      },
+    ],
+  },
+  {
+    id: 'bazzle-champain',
+    name: 'Bazzle Champain',
+    crew: 'Bazzle Champain Records · Selector & Mixtapes',
+    eventTitle: 'Official Dancehall Mixtapes & 1Law Tapes',
+    schedule: 'New Mixtape Drops & Street Rotations',
+    location: 'Jamaica · Global Streaming',
+    badge: 'Mixtape DJ',
+    imageUrl: ytHdThumb('o9zjrRViATU'),
+    imageAlt: 'Bazzle Champain 2K25 Dancehall Mix from Bazzle Champain Records',
+    description:
+      'Selector and mixtape curator behind Bazzle Champain Records — delivering Chronic Law 1Law tapes, 6ixxStreet dancehall mixes, Jamal dunce mixtapes, and non-stop juggling sessions.',
+    roster: ['Bazzle Champain', 'Bazzle Champain Records'],
+    query: 'Bazzle Champain dancehall mixtape Jamaica',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=Bazzle+Champain+Records',
+    socialLinks: [
+      { label: 'Find Bazzle Champain IG', url: 'https://www.instagram.com/explore/tags/bazzlechampain/', kind: 'instagram' },
+      { label: 'Bazzle Champain Records', url: 'https://www.youtube.com/results?search_query=Bazzle+Champain+Records', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'o9zjrRViATU',
+        title: 'Bazzle Champain 2K25 Dancehall Mix',
+        channelName: 'Bazzle Champain Records',
+        posterUrl: ytHdThumb('o9zjrRViATU'),
+      },
+      {
+        videoId: 'RnPlikAkTUY',
+        title: 'Chronic Law — Tropical Oasis [Bazzle Champain]',
+        channelName: 'Bazzle Champain Records',
+        posterUrl: ytHdThumb('RnPlikAkTUY'),
+      },
+      {
+        videoId: 'jh8NYyj3zJM',
+        title: 'Chronic Law — Meditation 1Law Tape ft. Bazzle Champain',
+        channelName: 'Bazzle Champain Records',
+        posterUrl: ytHdThumb('jh8NYyj3zJM'),
+      },
+      {
+        videoId: '3TUY2O3Vi_E',
+        title: '6ixxStreet Dancehall Mix By Bazzle Champain',
+        channelName: 'Bazzle Champain Records',
+        posterUrl: ytHdThumb('3TUY2O3Vi_E'),
+      },
+      {
+        videoId: 'RcNqrOR4y9w',
+        title: 'Jamal Dunce Mixtape — Bazzle Champain',
+        channelName: 'Bazzle Champain Records',
+        posterUrl: ytHdThumb('RcNqrOR4y9w'),
+      },
+      {
+        videoId: 'SSN6A2adJn8',
+        title: 'Geralmusik — Mixtape Bazzle Champagne',
+        channelName: 'dung A yaad',
+        posterUrl: ytHdThumb('SSN6A2adJn8'),
+      },
+    ],
+  },
+];
+
+interface InstagramSpotlight {
+  id: string;
+  handle: string;
+  title: string;
+  role: string;
+  note: string;
+  url: string;
+  fallbackSearchUrl: string;
+  posterUrl: string;
+  posterAlt: string;
+  accent: string;
+  isFashion?: boolean;
+}
+
+const INSTAGRAM_SPOTLIGHTS: InstagramSpotlight[] = [
+  {
+    id: 'ig-realdjrella',
+    handle: '@realdjrella',
+    title: 'DJ Rella',
+    role: 'Instagram Spotlight · Selector & DJ',
+    note: 'Waspness Music · Tun Tun Wasp · La-Fam Ent & live Jamaican TV appearances.',
+    url: 'https://www.instagram.com/realdjrella/',
+    fallbackSearchUrl: 'https://www.instagram.com/explore/tags/djrella/',
+    posterUrl: ytHdThumb('HwFd3kcxlFo'),
+    posterAlt: 'DJ Rella official live performance spotlight',
+    accent: 'from-fuchsia-600/30 via-[#1C0F24] to-[#071A18]',
+  },
+  {
+    id: 'ig-waspness-fashions',
+    handle: 'Waspness Fashions',
+    title: 'Waspness Fashions',
+    role: 'Instagram Spotlight · Fashion & Lifestyle',
+    note: 'Official fashion, event drip, and street style linked to Waspness Music & DJ Rella.',
+    url: 'https://www.instagram.com/explore/tags/waspnessfashions/',
+    fallbackSearchUrl: 'https://www.instagram.com/waspnessfashions/',
+    posterUrl: ytHdThumb('jaeXGTq6LaQ'),
+    posterAlt: 'Waspness Fashions and Waspness Music glow party style',
+    accent: 'from-amber-500/30 via-[#241607] to-[#071A18]',
+    isFashion: true,
+  },
+  {
+    id: 'ig-314energy',
+    handle: '@314energy',
+    title: 'DJ Energy',
+    role: 'Instagram Spotlight · Law Vybz Team',
+    note: 'Official @314energy DJ spotlight — Law Vybz Thursdays & live sessions with Buggylaw.',
+    url: 'https://www.instagram.com/314energy/',
+    fallbackSearchUrl: 'https://www.instagram.com/explore/tags/314energy/',
+    posterUrl: ytHdThumb('y83gFzKHu8U'),
+    posterAlt: 'DJ Energy 314energy and Law Vybz Thursdays live set',
+    accent: 'from-emerald-500/30 via-[#08241C] to-[#071A18]',
+  },
+  {
+    id: 'ig-buggylaw',
+    handle: 'Buggylaw',
+    title: 'Buggylaw (Law Vybz)',
+    role: 'Find on Instagram · Selector & Promoter',
+    note: 'Partnering with @314energy on Run Road, Law Vybz Thursdays & Clean N Fresh Fridayz.',
+    url: 'https://www.instagram.com/explore/tags/buggylaw/',
+    fallbackSearchUrl: 'https://www.youtube.com/results?search_query=Buggy+Law+Energy+Law+Vybz',
+    posterUrl: ytHdThumb('3XZjjxtOdIo'),
+    posterAlt: 'Buggylaw and DJ Energy — Run Road live visual',
+    accent: 'from-sky-500/30 via-[#091F2C] to-[#071A18]',
   },
 ];
 
@@ -457,7 +720,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
             Jamaica Selectors &amp; Party Crews
           </h2>
           <p className="text-xs sm:text-sm text-[#526562] max-w-2xl leading-relaxed">
-            Real performances and high-resolution imagery featuring <strong className="text-[#0B2523]">DJ Energy &amp; Buggylaw (Law Vybz Team)</strong>, <strong className="text-[#0B2523]">DJ Rella (Waspness Music · Tun Tun Wasp)</strong>, <strong className="text-[#0B2523]">Boom Boom (Uptown Mondays)</strong>, and <strong className="text-[#0B2523]">Stone Love Sound</strong>.
+            Live feeds and Instagram spotlights featuring <strong className="text-[#0B2523]">@realdjrella</strong>, <strong className="text-[#0B2523]">Waspness Fashions</strong>, <strong className="text-[#0B2523]">@314energy &amp; Buggylaw (Law Vybz Team)</strong>, <strong className="text-[#0B2523]">Kevin Genius</strong>, <strong className="text-[#0B2523]">Kemar Genius</strong>, <strong className="text-[#0B2523]">Bazzle Champain</strong>, <strong className="text-[#0B2523]">Boom Boom</strong>, and <strong className="text-[#0B2523]">Stone Love Sound</strong>.
           </p>
         </div>
 
@@ -473,7 +736,77 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
         </button>
       </div>
 
-      {/* Real HD Photo Grid of All 4 Selector Crews */}
+      {/* Featured Instagram Spotlights: @realdjrella · Waspness Fashions · @314energy · Buggylaw */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#0B2523] flex items-center gap-1.5">
+            <Instagram className="w-4 h-4 text-fuchsia-600" />
+            Instagram Spotlights · Waspness Fashions, @realdjrella, @314energy &amp; Buggylaw
+          </p>
+          <span className="text-[11px] text-[#526562]">Tap any card to open their Instagram page</span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {INSTAGRAM_SPOTLIGHTS.map((ig) => (
+            <div
+              key={ig.id}
+              className={`rounded-2xl overflow-hidden border border-[#E3DAC9] bg-gradient-to-br ${ig.accent} text-white shadow-md flex flex-col`}
+            >
+              <div className="relative aspect-[16/9] overflow-hidden bg-black">
+                <HighResYtImage
+                  src={ig.posterUrl}
+                  alt={ig.posterAlt}
+                  className="w-full h-full object-cover"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                <div className="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-amber-300 truncate flex items-center gap-1">
+                      {ig.isFashion ? (
+                        <Shirt className="w-3 h-3 shrink-0" />
+                      ) : (
+                        <Instagram className="w-3 h-3 shrink-0" />
+                      )}
+                      {ig.handle}
+                    </p>
+                    <p className="font-display text-base font-bold text-white leading-tight truncate">
+                      {ig.title}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-[11px] font-semibold text-emerald-200">{ig.role}</p>
+                  <p className="text-xs text-white/80 line-clamp-2 leading-relaxed">{ig.note}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={ig.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white text-[#0B2523] hover:bg-amber-300 text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    <Instagram className="w-3.5 h-3.5" />
+                    Open IG
+                  </a>
+                  <a
+                    href={ig.fallbackSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+                    title={`Search more for ${ig.title}`}
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Real HD Photo Grid of All Selector & DJ Crews */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {SELECTOR_CREWS.map((crew) => {
           const isSelected = crew.id === selectedCrewId;
@@ -586,7 +919,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
               </p>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-2">
               <a
                 href={selectedCrew.youtubeSearchUrl}
                 target="_blank"
@@ -596,6 +929,22 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
                 <ExternalLink className="w-3.5 h-3.5" />
                 More {selectedCrew.name.split(' ')[0]} Videos on YouTube
               </a>
+              {selectedCrew.socialLinks?.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors"
+                >
+                  {link.kind === 'instagram' ? (
+                    <Instagram className="w-3.5 h-3.5 text-fuchsia-300" />
+                  ) : (
+                    <ExternalLink className="w-3.5 h-3.5 text-emerald-300" />
+                  )}
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
         </div>

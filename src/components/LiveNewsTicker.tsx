@@ -24,7 +24,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n2',
     category: 'Culture',
-    text: 'DJ Energy & Buggylaw (Law Vybz Team) & DJ Rella (Waspness Music) HD sets live · Rebel Salute Jan 2027 · Reggae Sumfest Jul 11–17, 2027.',
+    text: 'SPOTLIGHTS & LIVE FEEDS: Waspness Fashions · @realdjrella · @314energy & Buggylaw (Law Vybz) · Kevin Genius · Kemar Genius (RJR 94 FM) · Bazzle Champain Records.',
     time: 'Updated',
   },
   {
