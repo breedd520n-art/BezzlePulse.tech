@@ -1400,6 +1400,21 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     listenUrl: 'https://www.youtube.com/results?search_query=Sevana+Mango',
   },
   {
+    id: 'prap-king-believe-in-yourself',
+    artist: 'Prap King',
+    title: 'Believe in Yourself',
+    parishOrCity: 'St. Thomas & Kingston, Jamaica',
+    genre: 'Trending Dancehall · PrapKingVEVO',
+    musicCategory: 'dancehall',
+    bpm: 96,
+    riddimStyle: 'dancehall_bounce',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    vibeNote:
+      'Inspirational flagship anthem from Prap King celebrating hustle and resilience.',
+    listenUrl: 'https://www.youtube.com/watch?v=WEEYOodYGuQ',
+  },
+  {
     id: 'prap-king-nuh-response',
     artist: 'Prap King',
     title: 'Nuh Response',
@@ -1411,7 +1426,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     featuredSpot: true,
     pairedEnvironment: 'urban',
     vibeNote:
-      'Hard-hitting Vybrant Prap King anthem on LiveWyah Records Villa Riddim.',
+      'Hard-hitting Prap King anthem on LiveWyah Records Villa Riddim.',
     listenUrl: 'https://www.youtube.com/watch?v=E7s2vLx_jZk',
   },
   {
@@ -1441,7 +1456,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     featuredSpot: true,
     pairedEnvironment: 'urban',
     vibeNote:
-      'High-voltage crew link-up uniting Vybrant Prap King, Money Pallet, and Flash Point.',
+      'High-voltage crew link-up uniting Prap King, Money Pallet, and Flash Point.',
     listenUrl: 'https://www.youtube.com/watch?v=QqlSTuMzKRw',
   },
   {

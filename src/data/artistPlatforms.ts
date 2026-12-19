@@ -2,7 +2,8 @@ export type ArtistPlatformId =
   | 'bishmeezy'
   | 'money-pallet'
   | 'short-ghad'
-  | 'vybrant-prap-king'
+  | 'prap-king'
+  | 'vybrant'
   | 'howie-d'
   | 'bosey-d'
   | 'fire-banton'
@@ -342,18 +343,18 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     ],
   },
   {
-    id: 'vybrant-prap-king',
-    name: 'Vybrant Prap King',
-    akaLabel: 'Prap King · D’Vybrant & PrapKingVEVO Collective',
+    id: 'prap-king',
+    name: 'Prap King',
+    akaLabel: 'PrapKingVEVO · LiveWyah Records & Drizzy Beatz',
     roleLabel: 'Dancehall Deejay & Riddim Lyricist',
     labelName: 'PrapKingVEVO / Drizzy Beatz & LiveWyah',
     origin: 'St. Thomas & Kingston, Jamaica',
-    badgeText: 'Rising Star',
+    badgeText: 'Dancehall Deejay',
     heroImage: ytHd('WEEYOodYGuQ'),
-    heroAlt: 'Vybrant Prap King Believe In Your Self official visual frame',
+    heroAlt: 'Prap King Believe In Your Self official music video frame',
     tagline:
-      'Relentless Jamaican dancehall lyricism uniting PrapKingVEVO classics, "Spin Time" with Money Pallet, and Obadan studio sessions.',
-    bio: 'Vybrant Prap King brings unapologetic Jamaican energy across riddim singles, street-dance jugglings, and crew anthems. Featuring breakout tracks like "Believe In Your Self", "Nuh Response", "Summer Time Again", "Spin Time" alongside Money Pallet & Flash Point, "Kick Ova" with Dizzle JA, and classic Obadan studio link-ups with Bishmeezy.',
+      'Relentless Jamaican dancehall energy uniting PrapKingVEVO singles, "Spin Time" with Money Pallet, and Obadan studio sessions.',
+    bio: 'Prap King delivers unapologetic Jamaican dancehall fire across riddim singles, street-dance jugglings, and crew anthems. Key releases include "Believe In Your Self", "Nuh Response" (Villa Riddim), "Summer Time Again", "Spin Time" with Money Pallet & Flash Point, "Early Morning Duppy", "Homicide", and "Kick Ova" alongside Dizzle JA.',
     highlights: [
       'Believe In Your Self',
       'Spin Time ft. Money Pallet',
@@ -362,22 +363,17 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       'Early Morning Duppy',
       'Kick Ova w/ Dizzle JA',
     ],
-    trackMatchTokens: ['prap king', 'vybrant'],
+    trackMatchTokens: ['prap king'],
     accentText: 'text-violet-300',
     accentBorder: 'border-violet-400/50',
     accentBg: 'from-[#1B0930] via-[#260D42] to-[#0B0414]',
     glowColor: 'shadow-[0_24px_64px_-20px_rgba(167,139,250,0.45)]',
     ctaClass: 'bg-violet-400 hover:bg-violet-300 text-[#140424]',
-    searchQuery: 'Prap King PrapKingVEVO Vybrant dancehall',
+    searchQuery: 'Prap King PrapKingVEVO official dancehall',
     socialLinks: [
       {
         label: 'YouTube PrapKingVEVO',
         url: 'https://www.youtube.com/results?search_query=PrapKingVEVO',
-        kind: 'youtube',
-      },
-      {
-        label: 'YouTube Vybrant Releases',
-        url: 'https://www.youtube.com/results?search_query=Vybrant+Prap+King+dancehall',
         kind: 'youtube',
       },
       {
@@ -424,16 +420,107 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         posterUrl: ytHd('zAr476HTDY8'),
       },
       {
+        videoId: 'jbdR1fDOJ4I',
+        title: 'Dizzle JA ft. Prap King — Kick Ova (Bence Riddim)',
+        channelName: 'DJ RIZZLE Williams',
+        posterUrl: ytHd('jbdR1fDOJ4I'),
+      },
+      {
+        videoId: 'HS5p1Kwp-8g',
+        title: 'Prap King — Big Black Boot (Blaze Up Riddim)',
+        channelName: 'OBADAN PRODUKTIONZ',
+        posterUrl: ytHd('HS5p1Kwp-8g'),
+      },
+    ],
+  },
+  {
+    id: 'vybrant',
+    name: 'Vybrant',
+    akaLabel: 'Jamaican Dancehall Artist · D’Vybrant',
+    roleLabel: 'Reggae & Dancehall Recording Artist',
+    labelName: 'Daron Bailey / Reggae Earth United',
+    origin: 'Kingston, Jamaica',
+    badgeText: 'Dancehall Vocalist',
+    heroImage: ytHd('9ile4LXk5js'),
+    heroAlt: 'Vybrant Ears Hard official Jamaican dancehall music video frame',
+    tagline:
+      'Commanding Jamaican vocals and high-energy riddim singles — "Ears Hard", "Walk In", "On The Grind", and "Rainfall Medley" ft. Bugle.',
+    bio: 'Jamaican reggae and dancehall artist Vybrant brings distinct melodic command across modern street-dance riddims and conscious collaborations. Celebrated for standout visuals and releases including "Ears Hard" (92K+ views), "Rainfall Medley" alongside Bugle, "Walk In", "Dem Strike Again" (Bitta Vine Riddim), "On The Grind", and "Let Them See".',
+    highlights: [
+      'Ears Hard (Official Video)',
+      'Rainfall Medley w/ Bugle',
+      'Walk In (Official Video)',
+      'Dem Strike Again (Bitta Vine)',
+      'On The Grind',
+      'Let Them See',
+    ],
+    trackMatchTokens: ['vybrant'],
+    accentText: 'text-fuchsia-300',
+    accentBorder: 'border-fuchsia-400/50',
+    accentBg: 'from-[#22092B] via-[#310E3E] to-[#0D0312]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(232,121,249,0.45)]',
+    ctaClass: 'bg-fuchsia-400 hover:bg-fuchsia-300 text-[#1D0424]',
+    searchQuery: 'Vybrant Ears Hard Walk In Jamaica dancehall',
+    socialLinks: [
+      {
+        label: 'YouTube Vybrant',
+        url: 'https://www.youtube.com/results?search_query=Vybrant+Ears+Hard+Jamaica',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram #Vybrant',
+        url: 'https://www.instagram.com/explore/tags/vybrant/',
+        kind: 'instagram',
+      },
+    ],
+    verifiedVideos: [
+      {
         videoId: '9ile4LXk5js',
         title: 'Vybrant — Ears Hard (Official Music Video)',
         channelName: 'Daron Bailey',
         posterUrl: ytHd('9ile4LXk5js'),
       },
       {
-        videoId: 'jbdR1fDOJ4I',
-        title: 'Dizzle JA ft. Prap King — Kick Ova (Bence Riddim)',
-        channelName: 'DJ RIZZLE Williams',
-        posterUrl: ytHd('jbdR1fDOJ4I'),
+        videoId: '5XhrnmgbK6Q',
+        title: 'Bugle & Vybrant — Rainfall Medley (Official Video)',
+        channelName: 'unpluggedmm',
+        posterUrl: ytHd('5XhrnmgbK6Q'),
+      },
+      {
+        videoId: 'TxEXw5JB5V4',
+        title: 'Vybrant — Walk In (Official Video)',
+        channelName: 'Daron Bailey',
+        posterUrl: ytHd('TxEXw5JB5V4'),
+      },
+      {
+        videoId: 'L7avmR3Vtn0',
+        title: 'Vybrant — Dem Strike Again (Bitta Vine Riddim)',
+        channelName: 'Daron Bailey',
+        posterUrl: ytHd('L7avmR3Vtn0'),
+      },
+      {
+        videoId: 'SIMW1C3DxhQ',
+        title: 'Vybrant — On The Grind (Dancehall Music)',
+        channelName: 'reggaeearthunited',
+        posterUrl: ytHd('SIMW1C3DxhQ'),
+      },
+      {
+        videoId: '2vctnhqvEhk',
+        title: 'Vybrant — Let Them See (Official Release)',
+        channelName: 'Daron Bailey',
+        posterUrl: ytHd('2vctnhqvEhk'),
+      },
+      {
+        videoId: 'wgWpE8MMub0',
+        title: 'Vybrant — What You’re Fighting For',
+        channelName: 'Daron Bailey',
+        posterUrl: ytHd('wgWpE8MMub0'),
+      },
+      {
+        videoId: 'AGP5iPRfwuY',
+        title: 'Vybrant Interview — Creating His #1 Hit Song in Jamaica',
+        channelName: "The Lion's Voice Network",
+        posterUrl: ytHd('AGP5iPRfwuY'),
       },
     ],
   },

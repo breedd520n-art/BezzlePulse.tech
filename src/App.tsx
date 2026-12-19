@@ -2526,7 +2526,7 @@ function TerraPulseApp() {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Artist Pages (10)
+                  Artist Pages (11)
                 </button>
                 <button
                   type="button"
