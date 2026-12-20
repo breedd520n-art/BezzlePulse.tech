@@ -15,6 +15,7 @@ import {
   type VideoReelItem,
 } from '../data/videoReels';
 import { SocialActionBar } from './SocialActionBar';
+import { HighResYtImage } from './HighResYtImage';
 
 interface VideoReelsSectionProps {
   userVideoScenes: LiveScene[];
@@ -206,7 +207,7 @@ export function VideoReelsSection({
                 className="w-full h-full object-cover cursor-pointer"
               />
             ) : (
-              <img
+              <HighResYtImage
                 src={activeReel.posterUrl}
                 alt={activeReel.title}
                 referrerPolicy="no-referrer"
@@ -324,7 +325,7 @@ export function VideoReelsSection({
                 }`}
               >
                 <div className="relative w-28 aspect-[16/10] rounded-lg overflow-hidden bg-[#071A18] shrink-0">
-                  <img
+                  <HighResYtImage
                     src={reel.posterUrl}
                     alt={reel.title}
                     referrerPolicy="no-referrer"

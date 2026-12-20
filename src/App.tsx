@@ -58,10 +58,12 @@ import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { DanceCrewsHub } from './components/DanceCrewsHub';
+import { DancerMonthlySpotlight } from './components/DancerMonthlySpotlight';
 import { DjFreshAirHub } from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
+import { HighResYtImage } from './components/HighResYtImage';
 import { JamaicaLegendsShowcase } from './components/JamaicaLegendsShowcase';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
@@ -77,6 +79,9 @@ import { SelectorsShowcase } from './components/SelectorsShowcase';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { StardomSpotlight } from './components/StardomSpotlight';
 import { TalentSearchBanner } from './components/TalentSearchBanner';
+import { TikTokFraternityHub } from './components/TikTokFraternityHub';
+import { TropicalLeafCorners } from './components/TropicalLeafCorners';
+import tropicalOceanLeavesBg from './assets/images/tropical_ocean_leaves_bg_1797786992839.jpg';
 import {
   SocialConnectHub,
   type SocialSubTab,
@@ -2538,20 +2543,28 @@ function TerraPulseApp() {
   };
 
   return (
-    <div className="relative isolate min-h-screen flex flex-col bg-[#FAF7F0] text-[#0B2523]">
-      {/* Ambient Brand Page Background (Pulsing Watermark Logo + Neon Halo) */}
+    <div className="relative isolate min-h-screen overflow-x-clip flex flex-col bg-[#e9f6f4] text-[#0B2523]">
+      {/* Pronounced Full-Page Tropical Banana Leaf & Turquoise Ocean Watermark Backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,245,212,0.09),rgba(245,158,11,0.06)_40%,transparent_72%)]" />
-        <div className="relative flex items-center justify-center w-[min(90vw,700px)] aspect-square">
-          <div className="bezzle-backdrop-halo absolute inset-[10%] rounded-full blur-3xl opacity-55" />
-          <img
-            src="/assets/aistudio/logo_dd1cb3d5.png"
-            alt=""
-            className="bezzle-backdrop-watermark relative w-[min(86vw,660px)] h-auto object-contain mix-blend-multiply"
-          />
+        <img
+          src={tropicalOceanLeavesBg}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.42] saturate-[1.22] contrast-[1.04]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#eaf7f5]/52 via-[#e2f5f2]/40 to-[#def3ef]/58" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,245,212,0.12),rgba(245,158,11,0.08)_44%,transparent_76%)]" />
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative flex items-center justify-center w-[min(86vw,640px)] aspect-square opacity-70">
+            <div className="bezzle-backdrop-halo absolute inset-[10%] rounded-full blur-3xl opacity-50" />
+            <img
+              src="/assets/aistudio/logo_dd1cb3d5.png"
+              alt=""
+              className="bezzle-backdrop-watermark relative w-[min(80vw,600px)] h-auto object-contain mix-blend-multiply"
+            />
+          </div>
         </div>
       </div>
 
@@ -2650,6 +2663,16 @@ function TerraPulseApp() {
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Stardom Spotlight
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('tiktok-fraternity-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 text-[#03131A] shadow-[0_0_16px_rgba(34,211,238,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Radio className="w-3.5 h-3.5" />
+                  TikTok Fraternity Live
                 </button>
                 <button
                   type="button"
@@ -2773,7 +2796,7 @@ function TerraPulseApp() {
               </div>
             </div>
 
-            {/* #1 Headline Feature: Bezzle Bezzle Ent. AI Stardom Spotlight */}
+            {/* PERMANENT #1 TOP HEADER: Bezzle Bezzle Ent. AI Stardom Spotlight — keep all promos and monthly spotlights underneath this */}
             <StardomSpotlight
               onToast={showToast}
               onOpenUploader={() => setIsMp4UploaderOpen(true)}
@@ -2782,6 +2805,23 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* Spotlight of the Month (Underneath Stardom Spotlight): Clinical Team x Xqlusiv x Donn & Jah Vinci "Basic" with Pulsing BeZzle Pulse AI Celebration */}
+            <DancerMonthlySpotlight
+              onToast={showToast}
+              onJumpToDanceCrews={() =>
+                document.getElementById('dance-crews-hub')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                })
+              }
+            />
+
+            {/* PINNED SEGMENT: Unified Jamaica & Diaspora TikTok Live Fraternity & Matches (Deeman Visit, Swissly, Rosealee, Short Ghad / Shorty Short, The Rollerz, Hauto, Quite Perry) */}
+            <TikTokFraternityHub
+              onToast={showToast}
+              onOpenShortGhad={() => openArtistPlatform('short-ghad')}
             />
 
             {/* Featured Promotion Directly Underneath Spotlight Header: Owna Gun Riddim 10-Artist Talent Search */}
@@ -2803,7 +2843,7 @@ function TerraPulseApp() {
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
             <ArtistSpotlightsStrip onOpenPlatform={openArtistPlatform} />
 
-            {/* Fresh Selectors Photos (DJ Rella, DJ Energy & Buggila, Mr. Jamaica) & Legends Gallery */}
+            {/* Original Selectors Photos (DJ Rella, DJ Energy & BUGGYLAW, Mr. Jamaica) & Legends Gallery */}
             <JamaicaLegendsShowcase
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
@@ -2812,10 +2852,12 @@ function TerraPulseApp() {
             />
 
             {/* Second Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
-            <section
-              aria-label="BezzlePulse AI Tropical Welcome"
-              className="relative rounded-3xl overflow-hidden border border-[#E3DAC9] shadow-[0_24px_56px_-22px_rgba(7,37,33,0.42)] min-h-[360px] sm:min-h-[420px] lg:min-h-[460px] flex items-center bg-[#072521]"
-            >
+            <div className="relative">
+              <TropicalLeafCorners variant="dark" size="lg" edges />
+              <section
+                aria-label="BezzlePulse AI Tropical Welcome"
+                className="modern-shell relative overflow-hidden min-h-[360px] sm:min-h-[420px] lg:min-h-[460px] flex items-center bg-[#072521]"
+              >
               {!heroBackdropError ? (
                 <img
                   src="/src/assets/images/jamaica_overhead_beach_attraction_1797516418996.jpg"
@@ -2923,7 +2965,8 @@ function TerraPulseApp() {
                   </div>
                 </div>
               </div>
-            </section>
+              </section>
+            </div>
 
             <LiveViewfinder
               scene={activeScene}
@@ -2949,7 +2992,9 @@ function TerraPulseApp() {
             />
 
             {/* Quick Jamaican Soundtrack Selector Strip */}
-            <section className="panel-watermark bg-white/88 backdrop-blur-xs border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="relative">
+              <TropicalLeafCorners variant="light" size="sm" />
+              <section className="panel-watermark modern-light-shell relative p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 {activeTrack?.artworkUrl ? (
                   <img
@@ -3024,7 +3069,8 @@ function TerraPulseApp() {
                   All {tracks.length} Songs →
                 </button>
               </div>
-            </section>
+              </section>
+            </div>
 
             <RvssianProducerHub
               onPlayTrack={(t) => void handleToggleTrack(t)}
@@ -3038,13 +3084,15 @@ function TerraPulseApp() {
             <DanceCrewsHub onToast={showToast} />
 
             {/* PulseReels Live Stage & Island Social Studio */}
-            <section
-              id="pulsereels-front-stage"
-              aria-label="BezzlePulse PulseReels Live Stage"
-              onMouseEnter={() => setFrontStageHoverPaused(true)}
-              onMouseLeave={() => setFrontStageHoverPaused(false)}
-              className="relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white rounded-3xl p-5 sm:p-7 shadow-[0_24px_64px_-20px_rgba(2,19,16,0.65)] space-y-6 border border-emerald-500/30"
-            >
+            <div className="relative">
+              <TropicalLeafCorners variant="dark" size="lg" edges />
+              <section
+                id="pulsereels-front-stage"
+                aria-label="BezzlePulse PulseReels Live Stage"
+                onMouseEnter={() => setFrontStageHoverPaused(true)}
+                onMouseLeave={() => setFrontStageHoverPaused(false)}
+                className="modern-shell relative overflow-hidden bg-[#041B19] text-white p-5 sm:p-7 space-y-6"
+              >
               {/* Ambient Radiant Lighting Orbs */}
               <div className="pointer-events-none absolute -right-20 -top-20 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl" />
               <div className="pointer-events-none absolute -left-20 -bottom-20 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl" />
@@ -3141,9 +3189,9 @@ function TerraPulseApp() {
                           <iframe
                             ref={frontStageIframeRef}
                             key={currentReel.youtubeId}
-                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1`}
+                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
                             title={currentReel.title}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                             allowFullScreen
                             onLoad={() => {
                               if (!frontStageMuted) {
@@ -3160,7 +3208,7 @@ function TerraPulseApp() {
                             className="w-full h-full object-cover pointer-events-auto"
                           />
                         ) : (
-                          <img
+                          <HighResYtImage
                             src={currentReel.posterUrl}
                             alt={currentReel.title}
                             className="w-full h-full object-cover"
@@ -3424,7 +3472,7 @@ function TerraPulseApp() {
                             }`}
                           >
                             <div className="relative aspect-[9/16] bg-black overflow-hidden">
-                              <img
+                              <HighResYtImage
                                 src={reel.posterUrl}
                                 alt={reel.title}
                                 referrerPolicy="no-referrer"
@@ -3459,12 +3507,15 @@ function TerraPulseApp() {
                 </div>
               </div>
             </section>
+            </div>
 
             {/* Compact Launch Strip into the Dedicated TV & Videos Slot */}
-            <section
-              aria-label="BezzlePulse TV Preview"
-              className="bg-gradient-to-br from-[#071D1A] via-[#0B2523] to-[#113A35] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(7,29,26,0.45)] space-y-5"
-            >
+            <div className="relative">
+              <TropicalLeafCorners variant="dark" size="md" edges />
+              <section
+                aria-label="BezzlePulse TV Preview"
+                className="modern-shell relative overflow-hidden bg-gradient-to-br from-[#071D1A] via-[#0B2523] to-[#113A35] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(7,29,26,0.45)] space-y-5"
+              >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-medium text-[#FDE68A] flex items-center gap-1.5">
@@ -3520,7 +3571,7 @@ function TerraPulseApp() {
                     className="group text-left rounded-2xl overflow-hidden bg-white/8 hover:bg-white/12 border border-white/12 transition-colors cursor-pointer"
                   >
                     <div className="relative aspect-[16/9] bg-[#041412] overflow-hidden">
-                      <img
+                      <HighResYtImage
                         src={item.posterUrl}
                         alt={item.title}
                         referrerPolicy="no-referrer"
@@ -3550,7 +3601,8 @@ function TerraPulseApp() {
                   </button>
                 ))}
               </div>
-            </section>
+              </section>
+            </div>
 
             <LivePulseFeed
               tracks={tracks}
@@ -3581,7 +3633,9 @@ function TerraPulseApp() {
             />
 
             {/* Quick Tourist Shuttles & inDrive Ride Strip */}
-            <section className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="relative">
+              <TropicalLeafCorners variant="light" size="sm" />
+              <section className="modern-light-shell relative p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5 min-w-0">
                 <img
                   src={pairedShuttle.imageUrl}
@@ -3618,9 +3672,12 @@ function TerraPulseApp() {
                 </button>
               </div>
             </section>
+            </div>
 
             {/* Social, Messaging & Live Calling Launch Strip */}
-            <section className="bg-white border border-[#E3DAC9] rounded-2xl p-4 sm:p-5 shadow-[0_2px_12px_-4px_rgba(11,37,35,0.06)] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="relative">
+              <TropicalLeafCorners variant="light" size="sm" />
+              <section className="modern-light-shell relative p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-medium text-[#0F766E]">
                   BezzlePulse Social · Stories, DMs, Channels & Live Calls
@@ -3665,7 +3722,8 @@ function TerraPulseApp() {
                   Calls
                 </button>
               </div>
-            </section>
+              </section>
+            </div>
 
             <SmartTrackerV8Hub onToast={showToast} />
 
@@ -3974,7 +4032,7 @@ function TerraPulseApp() {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-[#E3DAC9] bg-[#F1ECE1]/90 backdrop-blur-xs py-6">
+      <footer className="relative z-10 border-t border-teal-800/15 bg-white/72 backdrop-blur-xl py-6">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#526562]">
           <div className="flex flex-wrap items-center gap-2.5">
             <BrandLogo size="sm" />

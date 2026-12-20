@@ -33,6 +33,9 @@ import type {
   PulseReelItem,
 } from '../types';
 import { compressImageToDataUrl } from '../utils/imageUpload';
+import { HighResYtImage } from './HighResYtImage';
+import { TikTokFraternityHub } from './TikTokFraternityHub';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 interface PulseReelsHubProps {
@@ -547,9 +550,9 @@ export function PulseReelsHub({
         title,
         authorName: userDisplayName || 'My Creator Studio',
         authorHandle: (userDisplayName || 'creator').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 18),
-        authorAvatarUrl: uploadMediaUrl || 'https://i.ytimg.com/vi/CPqf-TzSCd4/hqdefault.jpg',
+        authorAvatarUrl: uploadMediaUrl || 'https://i.ytimg.com/vi/CPqf-TzSCd4/maxresdefault.jpg',
         verified: true,
-        posterUrl: uploadMediaUrl || 'https://i.ytimg.com/vi/CPqf-TzSCd4/hqdefault.jpg',
+        posterUrl: uploadMediaUrl || 'https://i.ytimg.com/vi/CPqf-TzSCd4/maxresdefault.jpg',
         videoUrl: uploadMediaUrl,
         caption: `${uploadCaption.trim()} — ${title}`,
         hashtags: tags.length > 0 ? tags : ['#PulseReels', '#Dancehall', '#Jamaica', '#BezzlePulse'],
@@ -586,11 +589,16 @@ export function PulseReelsHub({
 
   return (
     <div className="space-y-6">
+      {/* Pinned Jamaica & Diaspora TikTok Live Fraternity & Matches Banner */}
+      <TikTokFraternityHub onToast={onToast} />
+
       {/* Super-Hub PulseReels Header & Recommendation Switcher */}
-      <section className="panel-watermark relative overflow-hidden bg-gradient-to-br from-[#021310] via-[#05221E] to-[#0A1A18] text-white border border-emerald-500/20 rounded-3xl p-5 sm:p-7 shadow-[0_24px_56px_-22px_rgba(2,19,16,0.6)] space-y-5">
+      <div className="relative">
+        <TropicalLeafCorners variant="dark" size="md" edges />
+        <section className="panel-watermark modern-shell relative overflow-hidden bg-[#041B19] text-white p-5 sm:p-7 space-y-5">
         {/* Ambient Glow Orbs */}
-        <div className="pointer-events-none absolute -right-16 -top-16 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -top-16 w-80 h-80 rounded-full bg-emerald-400/16 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-cyan-400/14 blur-3xl" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
@@ -695,7 +703,8 @@ export function PulseReelsHub({
             </button>
           </form>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* Main PulseReels Full Vertical Player Viewport */}
       <div className="flex flex-col lg:flex-row items-center justify-center gap-8">
@@ -722,9 +731,9 @@ export function PulseReelsHub({
                 <iframe
                   ref={iframeRef}
                   key={activeReel.youtubeId}
-                  src={`https://www.youtube.com/embed/${activeReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${activeReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1`}
+                  src={`https://www.youtube.com/embed/${activeReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${activeReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
                   title={activeReel.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
                   onLoad={() => {
                     if (!isMuted) {
@@ -741,7 +750,7 @@ export function PulseReelsHub({
                   className="w-full h-full object-cover pointer-events-auto"
                 />
               ) : (
-                <img
+                <HighResYtImage
                   src={activeReel.posterUrl}
                   alt={activeReel.title}
                   className="w-full h-full object-cover"
@@ -1048,7 +1057,7 @@ export function PulseReelsHub({
                       : 'bg-white hover:bg-[#FAF7F0] text-[#0B2523] border-[#E3DAC9]'
                   }`}
                 >
-                  <img
+                  <HighResYtImage
                     src={reel.posterUrl}
                     alt={reel.title}
                     className="w-10 h-10 rounded-lg object-cover shrink-0"

@@ -79,10 +79,10 @@ function extractVideosFromYtData(
     const sorted = [...list]
       .filter((t) => typeof t?.url === 'string' && t.url.startsWith('https://'))
       .sort((a, b) => Number(b.width || 0) - Number(a.width || 0));
-    if (sorted.length > 0 && Number(sorted[0].width || 0) >= 640 && sorted[0].url) {
-      return sorted[0].url;
+    if (sorted[0]?.url) {
+      return sorted[0].url.split('?')[0];
     }
-    return `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
+    return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
   };
 
   const pushItem = (candidate: LiveSearchVideoItem) => {

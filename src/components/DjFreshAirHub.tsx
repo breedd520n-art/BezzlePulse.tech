@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import type { ArtistAudition, NavTab } from '../types';
 import ownaGunCampaignBanner from '../assets/images/owna_gun_campaign_banner_1797775292029.jpg';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface DjFreshAirHubProps {
   onNavigateTab: (tab: NavTab) => void;
@@ -125,10 +126,12 @@ export function DjFreshAirHub({
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* HERO SECTION: DJ FRESH AIR OFFICIAL BRANDING & BIG CAMPAIGN BANNER */}
-      <section
-        aria-label="DJ Fresh Air Producer Showcase"
-        className="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-[#051412] text-white shadow-[0_28px_80px_-20px_rgba(0,0,0,0.85)]"
-      >
+      <div className="relative">
+        <TropicalLeafCorners variant="dark" size="lg" edges />
+        <section
+          aria-label="DJ Fresh Air Producer Showcase"
+          className="modern-shell relative overflow-hidden bg-[#051412] text-white"
+        >
         <img
           src={ownaGunCampaignBanner}
           alt="DJ Fresh Air sound system concert stage over Kingston at night"
@@ -147,7 +150,7 @@ export function DjFreshAirHub({
         <div className="relative z-10 p-5 sm:p-8 lg:p-11 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left: Big Owna Gun Riddim Official Poster JPEG */}
           <div className="lg:col-span-5 flex flex-col items-center gap-3">
-            <div className="relative w-full max-w-[400px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-400/75 bg-black shadow-[0_24px_60px_-10px_rgba(0,0,0,0.85),0_0_40px_rgba(245,158,11,0.25)]">
+            <div className="relative w-full max-w-[400px] aspect-square rounded-2xl overflow-hidden ring-1 ring-white/15 bg-black shadow-[0_24px_60px_-10px_rgba(0,0,0,0.85),0_0_36px_rgba(245,158,11,0.18)]">
               <img
                 src="/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg"
                 alt="Official Owna Gun Riddim poster produced by DJ Fresh Air and Bezzle Bezzle Ent"
@@ -197,7 +200,7 @@ export function DjFreshAirHub({
             </p>
 
             {/* Unboxed Stats Strip */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-white/12 py-3.5 text-xs sm:text-sm text-white/85 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-white/[0.08] py-3.5 text-xs sm:text-sm text-white/85 tabular-nums">
               <span>
                 <strong className="text-amber-300 font-semibold">10</strong> Artist Slots Open
               </span>
@@ -262,7 +265,8 @@ export function DjFreshAirHub({
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* NAVIGATION TABS FOR DJ FRESH AIR */}
       <div className="flex flex-wrap items-center gap-3 border-b border-black/10 pb-2">
@@ -442,10 +446,10 @@ export function DjFreshAirHub({
           {FRESH_AIR_RELEASES.map((rel) => (
             <div
               key={rel.id}
-              className="rounded-3xl bg-white border border-[#E3DAC9] p-5 space-y-4 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
+              className="modern-light-card p-5 space-y-4 flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-black border border-[#E3DAC9]">
+                <div className="relative aspect-square rounded-2xl overflow-hidden bg-black ring-1 ring-slate-900/[0.07]">
                   <img
                     src={rel.coverUrl}
                     alt={rel.title}
@@ -491,7 +495,9 @@ export function DjFreshAirHub({
 
       {/* TAB CONTENT: BOOKINGS & DUBPLATES */}
       {activeReleaseTab === 'booking' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-9 shadow-sm">
+        <div className="relative">
+          <TropicalLeafCorners variant="light" size="md" edges />
+          <div className="modern-light-shell relative grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-9">
           <div className="lg:col-span-5 space-y-4">
             <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
               DJ Fresh Air Studio Bookings
@@ -504,15 +510,15 @@ export function DjFreshAirHub({
             </p>
 
             <div className="space-y-2 pt-2 text-xs text-[#0B2523]">
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9]">
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
                 <Sparkles className="w-4 h-4 text-[#D97706]" />
                 <span>Custom Dubplates voiced in 48-72 hours</span>
               </div>
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9]">
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
                 <Radio className="w-4 h-4 text-[#0F766E]" />
                 <span>Radio &amp; Sound System jingles</span>
               </div>
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9]">
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
                 <Zap className="w-4 h-4 text-emerald-600" />
                 <span>Exclusive unreleased beats for serious projects</span>
               </div>
@@ -530,7 +536,7 @@ export function DjFreshAirHub({
                     value={bookingName}
                     onChange={(e) => setBookingName(e.target.value)}
                     placeholder="e.g. Bass Odyssey, Stone Love, Selector Kemar"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#E3DAC9] bg-[#FAF7F0] text-[#0B2523] outline-none focus:border-[#0F766E]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50 text-[#0B2523] outline-none focus:border-[#0F766E]"
                   />
                 </div>
 
@@ -542,7 +548,7 @@ export function DjFreshAirHub({
                     value={bookingContact}
                     onChange={(e) => setBookingContact(e.target.value)}
                     placeholder="+1 (876) ... or email"
-                    className="w-full px-3 py-2.5 rounded-xl border border-[#E3DAC9] bg-[#FAF7F0] text-[#0B2523] outline-none focus:border-[#0F766E]"
+                    className="w-full px-3 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50 text-[#0B2523] outline-none focus:border-[#0F766E]"
                   />
                 </div>
               </div>
@@ -552,7 +558,7 @@ export function DjFreshAirHub({
                 <select
                   value={bookingType}
                   onChange={(e) => setBookingType(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E3DAC9] bg-[#FAF7F0] text-[#0B2523] outline-none focus:border-[#0F766E]"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50 text-[#0B2523] outline-none focus:border-[#0F766E]"
                 >
                   <option value="Dubplate Special">Custom Dubplate Special</option>
                   <option value="Riddim Licensing">Owna Gun Riddim Stems / License</option>
@@ -568,7 +574,7 @@ export function DjFreshAirHub({
                   value={bookingMessage}
                   onChange={(e) => setBookingMessage(e.target.value)}
                   placeholder="Tell DJ Fresh Air about your event date, artist, or production scope..."
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E3DAC9] bg-[#FAF7F0] text-[#0B2523] outline-none focus:border-[#0F766E]"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200/80 bg-slate-50 text-[#0B2523] outline-none focus:border-[#0F766E]"
                 />
               </div>
 
@@ -582,12 +588,15 @@ export function DjFreshAirHub({
               </button>
             </form>
           </div>
+          </div>
         </div>
       )}
 
       {/* TAB CONTENT: ABOUT DJ FRESH AIR BIO */}
       {activeReleaseTab === 'bio' && (
-        <div className="bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-9 space-y-6 shadow-sm">
+        <div className="relative">
+          <TropicalLeafCorners variant="light" size="md" edges />
+          <div className="modern-light-shell relative p-6 sm:p-9 space-y-6">
           <div className="max-w-3xl space-y-4">
             <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523]">
               Biography: DJ Fresh Air &amp; The Bezzle Bezzle Sound
@@ -620,6 +629,7 @@ export function DjFreshAirHub({
                 <p className="text-[#526562]">Web3 USDC Payouts + Worldwide Streaming</p>
               </div>
             </div>
+          </div>
           </div>
         </div>
       )}

@@ -44,6 +44,7 @@ import type {
   VocalAuditionStyle,
 } from '../types';
 import ownaGunCampaignBanner from '../assets/images/owna_gun_campaign_banner_1797775292029.jpg';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface OwnaGunTalentSearchPlatformProps {
   onNavigateTab: (tab: NavTab) => void;
@@ -328,11 +329,13 @@ export function OwnaGunTalentSearchPlatform({
   }
 
   return (
-    <section
-      id="owna-gun-talent-search"
-      aria-label="Owna Gun Riddim Talent Search Platform"
-      className="relative overflow-hidden rounded-3xl border border-amber-400/35 bg-[#051412] text-white shadow-[0_28px_80px_-20px_rgba(0,0,0,0.85)]"
-    >
+    <div className="relative">
+      <TropicalLeafCorners variant="dark" size="lg" edges />
+      <section
+        id="owna-gun-talent-search"
+        aria-label="Owna Gun Riddim Talent Search Platform"
+        className="modern-shell relative overflow-hidden bg-[#050C0B] text-white"
+      >
       {/* BIG FULL-BLEED CINEMATIC CAMPAIGN HERO BANNER WITH HUGE OFFICIAL POSTER JPEG */}
       <div className="relative overflow-hidden border-b border-white/10">
         {!bannerImgError ? (
@@ -363,7 +366,7 @@ export function OwnaGunTalentSearchPlatform({
               type="button"
               onClick={() => setIsPosterZoomOpen(true)}
               aria-label="Open full-size Owna Gun Riddim campaign poster JPEG"
-              className="group relative w-full max-w-[440px] aspect-square rounded-2xl overflow-hidden border-2 border-amber-400/75 bg-black shadow-[0_24px_60px_-10px_rgba(0,0,0,0.85),0_0_40px_rgba(245,158,11,0.28)] cursor-pointer transition-transform duration-200 hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
+              className="group relative w-full max-w-[440px] aspect-square rounded-2xl overflow-hidden ring-1 ring-white/15 bg-black shadow-[0_28px_70px_-14px_rgba(0,0,0,0.88),0_0_48px_-14px_rgba(245,158,11,0.3)] cursor-pointer transition-transform duration-200 hover:scale-[1.015] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400"
             >
               {!posterImgError ? (
                 <img
@@ -1442,6 +1445,7 @@ export function OwnaGunTalentSearchPlatform({
         </div>
       )}
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

@@ -1,4 +1,5 @@
 import { ShieldCheck, Navigation, ExternalLink, Zap, Compass, Radio } from 'lucide-react';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface SmartTrackerV8HubProps {
   onToast: (msg: string) => void;
@@ -6,10 +7,12 @@ interface SmartTrackerV8HubProps {
 
 export function SmartTrackerV8Hub({ onToast }: SmartTrackerV8HubProps) {
   return (
-    <section className="panel-watermark relative overflow-hidden bg-gradient-to-br from-[#0B2523] via-[#0F3530] to-[#041412] text-white border border-[#E3DAC9]/20 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-      {/* Ambient Glow */}
-      <div className="pointer-events-none absolute -right-20 -top-20 w-80 h-80 rounded-full bg-[#D97706]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-[#0F766E]/20 blur-3xl" />
+    <div className="relative">
+      <TropicalLeafCorners variant="dark" size="md" edges />
+      <section className="panel-watermark modern-shell relative overflow-hidden bg-[#06201E] text-white p-6 sm:p-8 space-y-6">
+      {/* Ambient Tropical Glow */}
+      <div className="pointer-events-none absolute -right-20 -top-20 w-80 h-80 rounded-full bg-teal-400/18 blur-3xl" />
+      <div className="pointer-events-none absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-amber-400/14 blur-3xl" />
 
       <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
         <div className="space-y-1.5">
@@ -77,6 +80,7 @@ export function SmartTrackerV8Hub({ onToast }: SmartTrackerV8HubProps) {
           </p>
         </div>
       </div>
-    </section>
+      </section>
+    </div>
   );
 }

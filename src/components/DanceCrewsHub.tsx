@@ -10,7 +10,9 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { CelebrationFireworks } from './CelebrationFireworks';
 import { HighResYtImage } from './HighResYtImage';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface DanceCrewsHubProps {
   onToast?: (msg: string) => void;
@@ -82,6 +84,16 @@ const SKANKAZ_DIRECTORY: Array<{
     channelName: 'Clinical_Team_ Newpage',
     instagramUrl: 'https://www.instagram.com/explore/tags/clinicalteam/',
     facebookUrl: 'https://www.facebook.com/search/top?q=Clinical%20Team%20Dancers%20Jamaica',
+  },
+  {
+    name: 'Jah Vinci — "Basic" (Original Official Video)',
+    origin: 'Official VEVO · Notnice Records',
+    highlight: 'The original official music video behind Clinical · Xqlusiv · Donn',
+    videoId: 'sLkObB7DxlE',
+    videoTitle: 'Jah Vinci — Basic (Official Music Video)',
+    channelName: 'JahVinciOfficialVEVO',
+    instagramUrl: 'https://www.instagram.com/jahvinciofficial/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Jah%20Vinci%20Basic',
   },
   {
     name: 'Ghetto Legacy',
@@ -249,6 +261,12 @@ const DANCE_CREWS: DanceCrewProfile[] = [
         posterUrl: ytThumb('EXmlgcpc1L0'),
       },
       {
+        videoId: 'sLkObB7DxlE',
+        title: 'Jah Vinci — Basic (Original Official Music Video)',
+        channelName: 'JahVinciOfficialVEVO',
+        posterUrl: ytThumb('sLkObB7DxlE'),
+      },
+      {
         videoId: 'lOhl6KrxldM',
         title: 'Xqlusiv Dancers / Smashing Skankazz Link Up',
         channelName: 'Xqlusiv Dance Crew',
@@ -299,6 +317,18 @@ const DANCE_CREWS: DanceCrewProfile[] = [
         title: 'Jah Vinci — Basic (Clinical · Xqlusiv · Donn)',
         channelName: 'Clinical_Team_ Newpage',
         posterUrl: ytThumb('uz9dCPWjWMg'),
+      },
+      {
+        videoId: 'sLkObB7DxlE',
+        title: 'Jah Vinci — Basic (Original Official Music Video)',
+        channelName: 'JahVinciOfficialVEVO',
+        posterUrl: ytThumb('sLkObB7DxlE'),
+      },
+      {
+        videoId: '3A4hkIDdL_s',
+        title: 'Jah Vinci — Basic (Official Audio)',
+        channelName: 'JahVinciOfficialVEVO',
+        posterUrl: ytThumb('3A4hkIDdL_s'),
       },
       {
         videoId: 'BZFpdOwVYy4',
@@ -560,12 +590,22 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
   }, [activeCrew.id]);
 
   return (
-    <section
-      id="dance-crews-hub"
-      aria-label="Trending Jamaican Dance Crews and Street Movement"
-      className="panel-watermark bg-gradient-to-br from-[#120A04] via-[#1C1208] to-[#071A18] text-white border border-amber-500/35 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
+    <div className="relative">
+      <TropicalLeafCorners variant="dark" size="md" edges />
+      <section
+        id="dance-crews-hub"
+        aria-label="Trending Jamaican Dance Crews and Street Movement"
+        className="panel-watermark modern-shell relative overflow-hidden bg-gradient-to-br from-[#070B0B] via-[#0B1211] to-[#061210] text-white p-5 sm:p-8 space-y-6"
+      >
+      <CelebrationFireworks
+        intensity={
+          activeCrew.id === 'clinical-team' || activeCrew.id === 'xqlusiv-dancers'
+            ? 'party'
+            : 'ambient'
+        }
+        className="absolute inset-0 w-full h-full z-0 opacity-75"
+      />
+      <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
         <div className="space-y-1.5">
           <p className="text-xs font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
             <Flame className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
@@ -592,7 +632,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
       </div>
 
       {/* Real Crew Cards Grid (All 7 Crews) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {DANCE_CREWS.map((crew) => {
           const isSelected = crew.id === selectedId;
           return (
@@ -600,10 +640,10 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
               key={crew.id}
               type="button"
               onClick={() => setSelectedId(crew.id)}
-              className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer flex flex-col bg-black/60 ${
+              className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer flex flex-col bg-white/[0.04] backdrop-blur-md ${
                 isSelected
-                  ? 'border-amber-400 ring-2 ring-amber-400/35 shadow-xl -translate-y-0.5'
-                  : 'border-white/15 hover:border-amber-300/60'
+                  ? 'border-amber-400/75 ring-1 ring-amber-400/40 shadow-[0_14px_34px_-12px_rgba(245,158,11,0.35)] -translate-y-0.5'
+                  : 'border-white/[0.08] hover:border-white/25'
               }`}
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-black">
@@ -639,7 +679,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
       </div>
 
       {/* Selected Crew Bio, Direct IG/FB Links & Real Footage Grid */}
-      <div className="rounded-2xl border border-white/15 bg-black/45 p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="relative z-10 rounded-[1.5rem] bg-white/[0.035] ring-1 ring-white/[0.08] backdrop-blur-xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4 space-y-4">
           <div className="space-y-1">
             <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
@@ -723,7 +763,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
                 key={vid.videoId}
                 type="button"
                 onClick={() => setPlayingVideo(vid)}
-                className="group text-left rounded-2xl overflow-hidden bg-black/60 border border-white/12 hover:border-amber-400 transition-all cursor-pointer flex flex-col"
+                className="group text-left rounded-2xl overflow-hidden bg-white/[0.04] ring-1 ring-white/[0.08] hover:ring-white/25 transition-all cursor-pointer flex flex-col"
               >
                 <div className="relative aspect-[16/9] bg-black overflow-hidden">
                   <HighResYtImage
@@ -752,7 +792,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
       </div>
 
       {/* Complete Official List of Skankaz Crews Directory */}
-      <div className="rounded-2xl border border-amber-500/30 bg-gradient-to-br from-black/60 via-[#160E05] to-[#061816] p-5 space-y-4">
+      <div className="relative z-10 rounded-[1.5rem] bg-white/[0.03] ring-1 ring-white/[0.07] backdrop-blur-xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
@@ -771,7 +811,7 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
           {SKANKAZ_DIRECTORY.map((item) => (
             <div
               key={item.name}
-              className="rounded-xl border border-white/12 bg-black/50 hover:border-amber-400/60 p-3.5 flex flex-col justify-between gap-3 transition-colors"
+              className="rounded-xl bg-white/[0.04] ring-1 ring-white/[0.08] hover:ring-white/22 p-3.5 flex flex-col justify-between gap-3 transition-all"
             >
               <div className="space-y-1">
                 <p className="text-sm font-bold text-white leading-snug">
@@ -833,9 +873,13 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
           onClick={() => setPlayingVideo(null)}
           className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
         >
+          <CelebrationFireworks
+            intensity="party"
+            className="absolute inset-0 w-full h-full opacity-90"
+          />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-[#071A18] border border-white/20 rounded-2xl overflow-hidden shadow-2xl"
+            className="modern-shell relative z-10 pulse-card-glow w-full max-w-3xl bg-[#061110] overflow-hidden"
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
               <div className="min-w-0">
@@ -857,16 +901,17 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
             </div>
             <div className="aspect-[16/9] bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                 title={playingVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full"
+                className="w-full h-full border-0"
               />
             </div>
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 }

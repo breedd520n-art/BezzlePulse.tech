@@ -20,6 +20,7 @@ import {
   type LiveFeedPost,
 } from '../utils/liveFeedStream';
 import { SocialActionBar } from './SocialActionBar';
+import { HighResYtImage } from './HighResYtImage';
 
 interface LivePulseFeedProps {
   tracks: SoundtrackItem[];
@@ -577,11 +578,11 @@ export function LivePulseFeed({
                 <div className="relative aspect-[16/9] bg-[#071A18] overflow-hidden">
                   {isYtPlaying ? (
                     <iframe
-                      src={`https://www.youtube.com/embed/${post.youtubeId}?autoplay=1&rel=0`}
+                      src={`https://www.youtube.com/embed/${post.youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                       title={post.message}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                       allowFullScreen
-                      className="w-full h-full"
+                      className="w-full h-full border-0"
                     />
                   ) : (
                     <button
@@ -589,8 +590,8 @@ export function LivePulseFeed({
                       onClick={() => setActiveYoutubePostId(post.id)}
                       className="relative w-full h-full block cursor-pointer group"
                     >
-                      <img
-                        src={post.posterUrl}
+                      <HighResYtImage
+                        src={post.posterUrl || ''}
                         alt={post.author}
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -646,8 +647,8 @@ export function LivePulseFeed({
               {/* Fallback Photo or Check-in Photo */}
               {!post.youtubeId && (post.imageUrl || (post.video && failedMedia[post.id])) && (
                 <div className="aspect-[16/9] max-h-[380px] bg-[#071A18] overflow-hidden">
-                  <img
-                    src={post.video?.posterUrl || post.imageUrl}
+                  <HighResYtImage
+                    src={post.video?.posterUrl || post.imageUrl || ''}
                     alt={post.author}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"

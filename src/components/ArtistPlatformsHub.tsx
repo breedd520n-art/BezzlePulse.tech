@@ -696,11 +696,11 @@ export function ArtistPlatformsHub({
             </div>
             <div className="aspect-[16/9] bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                 title={playingVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full"
+                className="w-full h-full border-0"
               />
             </div>
           </div>

@@ -14,6 +14,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { HighResYtImage } from './HighResYtImage';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface SelectorsShowcaseProps {
   onToast?: (msg: string) => void;
@@ -70,26 +71,33 @@ const ytHdThumb = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jp
 const SELECTOR_CREWS: SelectorCrew[] = [
   {
     id: 'live-vibes-team',
-    name: 'DJ Energy & Buggila (Buggylaw)',
+    name: 'DJ Energy & BUGGYLAW',
     crew: 'Law Vybz Team',
-    eventTitle: 'Law Vybz Thursdays & Live Performance Sessions',
+    eventTitle: 'Law Vybz Thursdays & Live Console Sessions',
     schedule: 'Weekly Rotating Events & Pop-Up Sessions',
     location: 'Kingston · St. Thomas · Diaspora Circuit',
     badge: 'Law Vybz Team',
-    imageUrl: '/src/assets/images/dj_energy_buggila_photo_1797725271509.jpg',
-    imageAlt: 'DJ Energy and Buggila (Buggylaw) beside Kingston sound system speaker stacks',
+    imageUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=2',
+    imageAlt: 'DJ Energy and crew live at the club party — real LiveStush photo alongside BUGGYLAW and the Law Vybz Team',
     description:
-      'Authentic performances, event nights, and studio sessions from DJ Energy & Buggila (Buggylaw) alongside the Law Vybz Team — featuring real live appearances with DJ Rella, Boom Boom, Jahshii, and Dane Ray.',
-    roster: ['DJ Energy (@314energy)', 'Buggila (Buggylaw)', 'Law Vybz Team'],
-    query: 'Law Vybz Team Jamaica Energy Buggy Law',
+      'Original console sessions, event nights, and live street dances from DJ Energy & BUGGYLAW alongside the Law Vybz Team — featuring real live appearances with DJ Rella, Boom Boom, Jahshii, and Dane Ray.',
+    roster: ['DJ Energy (@314energy)', 'BUGGYLAW', 'Law Vybz Team'],
+    query: 'Law Vybz Team Jamaica Energy BUGGYLAW',
     youtubeSearchUrl:
-      'https://www.youtube.com/results?search_query=Law+Vybz+Team+Jamaica',
+      'https://www.youtube.com/results?search_query=Law+Vybz+Team+Jamaica+BUGGYLAW',
     socialLinks: [
       { label: 'IG @314energy', url: 'https://www.instagram.com/314energy/', kind: 'instagram' },
-      { label: 'Find Buggylaw on IG', url: 'https://www.instagram.com/explore/tags/buggylaw/', kind: 'instagram' },
+      { label: 'BUGGYLAW on IG', url: 'https://www.instagram.com/explore/tags/buggylaw/', kind: 'instagram' },
+      { label: 'BUGGYLAW on FB', url: 'https://www.facebook.com/search/top?q=BUGGYLAW%20Law%20Vybz', kind: 'web' },
       { label: 'IG #lawvybz', url: 'https://www.instagram.com/explore/tags/lawvybz/', kind: 'instagram' },
     ],
     verifiedSeedVideos: [
+      {
+        videoId: 'IscRfEvQVTI',
+        title: 'Boom Boom Along Side Law Vybz Thursday — Live Console & Dancing',
+        channelName: 'RichieRoyalProductions Richies&Royalty',
+        posterUrl: '/assets/aistudio/energy_buggylaw_console_live.jpg',
+      },
       {
         videoId: 'y83gFzKHu8U',
         title: 'PPRODUCT (Jahshii & Dane Ray) — Law Vybz Thursdays',
@@ -97,32 +105,26 @@ const SELECTOR_CREWS: SelectorCrew[] = [
         posterUrl: ytHdThumb('y83gFzKHu8U'),
       },
       {
-        videoId: 'IscRfEvQVTI',
-        title: 'Boom Boom Along Side Law Vybz Thursday — Sounds of Jamaica',
-        channelName: 'RichieRoyalProductions Richies&Royalty',
-        posterUrl: ytHdThumb('IscRfEvQVTI'),
-      },
-      {
-        videoId: 'HbFE1DFxtEg',
-        title: 'DJ Rella and Law Vybz Team Live',
-        channelName: 'DJ RELLA',
-        posterUrl: ytHdThumb('HbFE1DFxtEg'),
+        videoId: 'AHnyEBs1pjg',
+        title: 'Law Vybz Thursday in Kingston Jamaica — Every Thursday Night Party',
+        channelName: 'Kingston Live Session',
+        posterUrl: ytHdThumb('AHnyEBs1pjg'),
       },
       {
         videoId: '3XZjjxtOdIo',
-        title: 'Run Road — Buggy Law & Energy',
+        title: 'Run Road — BUGGYLAW & Energy',
         channelName: '300Records VEVO',
-        posterUrl: ytHdThumb('3XZjjxtOdIo'),
+        posterUrl: '/assets/aistudio/buggylaw_energy_runroad.jpg',
       },
       {
         videoId: 'athJV1ljjIs',
-        title: 'Buggy Law & Energy After Pool Party',
+        title: 'BUGGYLAW & Energy After Pool Party',
         channelName: 'Team Short Ghad Music',
         posterUrl: ytHdThumb('athJV1ljjIs'),
       },
       {
         videoId: 'O8ubqL0acXY',
-        title: 'DJ Rella & Buggy Law Rep Clean N Fresh Fridayz',
+        title: 'DJ Rella & BUGGYLAW Rep Clean N Fresh Fridayz',
         channelName: 'Team Short Ghad Music',
         posterUrl: ytHdThumb('O8ubqL0acXY'),
       },
@@ -130,7 +132,7 @@ const SELECTOR_CREWS: SelectorCrew[] = [
         videoId: 'fEoM5NF2BmY',
         title: 'Boxing Match: DJ Rella vs Energy',
         channelName: 'East House Productions',
-        posterUrl: ytHdThumb('fEoM5NF2BmY'),
+        posterUrl: '/assets/aistudio/dj_energy_live_club.jpg',
       },
     ],
   },
@@ -145,7 +147,7 @@ const SELECTOR_CREWS: SelectorCrew[] = [
     imageUrl: '/src/assets/images/dj_rella_real_portrait.jpg',
     imageAlt: 'Demar DJ Rella Harrison authentic portrait with sunglasses and chain in Kingston Jamaica',
     description:
-      'Official portrait and live appearances of Demar "DJ Rella" Harrison from the official DJ RELLA channel and TV broadcasts (TVJ WiFi Choice & CVM TV) — powering Waspness Music, Tun Tun Wasp, and La-Fam Ent parties alongside I-Octane, DJ Energy, and Buggila (Buggylaw).',
+      'Official portrait and live appearances of Demar "DJ Rella" Harrison from the official DJ RELLA channel and TV broadcasts (TVJ WiFi Choice & CVM TV) — powering Waspness Music, Tun Tun Wasp, and La-Fam Ent parties alongside I-Octane, DJ Energy, and BUGGYLAW.',
     roster: ['DJ Rella (@realdjrella)', 'Waspness Fashions', 'Tun Tun Wasp', 'La-Fam Ent'],
     query: 'DJ Rella Waspness music Jamaica',
     youtubeSearchUrl:
@@ -517,23 +519,23 @@ const INSTAGRAM_SPOTLIGHTS: InstagramSpotlight[] = [
     handle: '@314energy',
     title: 'DJ Energy',
     role: 'Instagram Spotlight · Law Vybz Team',
-    note: 'Official @314energy DJ spotlight — Law Vybz Thursdays & live sessions with Buggila.',
+    note: 'Official @314energy DJ spotlight — live console sessions & Law Vybz Thursdays with BUGGYLAW.',
     url: 'https://www.instagram.com/314energy/',
-    fallbackSearchUrl: 'https://www.instagram.com/explore/tags/314energy/',
-    posterUrl: '/src/assets/images/dj_energy_buggila_photo_1797725271509.jpg',
-    posterAlt: 'DJ Energy 314energy and Buggila standing beside sound system speakers',
+    fallbackSearchUrl: 'https://www.facebook.com/search/top?q=DJ%20Energy%20314energy%20Law%20Vybz',
+    posterUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=3',
+    posterAlt: 'Original club photo of DJ Energy and DJ Rella live at Live Stush',
     accent: 'from-emerald-500/30 via-[#08241C] to-[#071A18]',
   },
   {
     id: 'ig-buggylaw',
-    handle: 'Buggila (Buggylaw)',
-    title: 'Buggila · Law Vybz',
-    role: 'Find on Instagram · Selector & Promoter',
-    note: 'Partnering with @314energy on Run Road, Law Vybz Thursdays & Clean N Fresh Fridayz.',
+    handle: 'BUGGYLAW',
+    title: 'BUGGYLAW · Law Vybz',
+    role: 'Instagram & Facebook · Selector & Promoter',
+    note: 'Live Law Vybz Thursdays & Kingston party selector playing alongside @314energy & DJ Rella.',
     url: 'https://www.instagram.com/explore/tags/buggylaw/',
-    fallbackSearchUrl: 'https://www.youtube.com/results?search_query=Buggy+Law+Energy+Law+Vybz',
-    posterUrl: '/src/assets/images/dj_energy_buggila_photo_1797725271509.jpg',
-    posterAlt: 'Buggila (Buggylaw) and DJ Energy portrait at Kingston sound system sunset',
+    fallbackSearchUrl: 'https://www.facebook.com/search/top?q=BUGGYLAW%20Law%20Vybz',
+    posterUrl: ytHdThumb('AHnyEBs1pjg'),
+    posterAlt: 'Law Vybz Thursday live night party in Kingston Jamaica featuring BUGGYLAW and DJ Energy crew',
     accent: 'from-sky-500/30 via-[#091F2C] to-[#071A18]',
   },
 ];
@@ -704,13 +706,15 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
   const activeVideos = videosByCrew[selectedCrew.id] || selectedCrew.verifiedSeedVideos;
 
   return (
-    <section
-      id="selectors-showcase"
-      aria-label="Selectors, Sound Crews and Upcoming Events"
-      className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-5 sm:p-8 shadow-[0_12px_36px_-18px_rgba(11,37,35,0.22)] space-y-7"
-    >
+    <div className="relative">
+      <TropicalLeafCorners variant="light" size="md" edges />
+      <section
+        id="selectors-showcase"
+        aria-label="Selectors, Sound Crews and Upcoming Events"
+        className="panel-watermark modern-light-shell relative p-5 sm:p-8 space-y-7"
+      >
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E3DAC9] pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-900/[0.07] pb-5">
         <div className="space-y-1.5">
           <p className="text-xs font-bold text-[#0F766E] uppercase tracking-wider flex items-center gap-1.5">
             <Radio className="w-3.5 h-3.5 text-[#D97706] animate-pulse" />
@@ -720,7 +724,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
             Jamaica Selectors &amp; Party Crews
           </h2>
           <p className="text-xs sm:text-sm text-[#526562] max-w-2xl leading-relaxed">
-            Live feeds and Instagram spotlights featuring <strong className="text-[#0B2523]">@realdjrella</strong>, <strong className="text-[#0B2523]">Waspness Fashions</strong>, <strong className="text-[#0B2523]">@314energy &amp; Buggylaw (Law Vybz Team)</strong>, <strong className="text-[#0B2523]">Kevin Genius</strong>, <strong className="text-[#0B2523]">Kemar Genius</strong>, <strong className="text-[#0B2523]">Bazzle Champain</strong>, <strong className="text-[#0B2523]">Boom Boom</strong>, and <strong className="text-[#0B2523]">Stone Love Sound</strong>.
+            Live feeds and Instagram spotlights featuring <strong className="text-[#0B2523]">@realdjrella</strong>, <strong className="text-[#0B2523]">Waspness Fashions</strong>, <strong className="text-[#0B2523]">@314energy &amp; BUGGYLAW (Law Vybz Team)</strong>, <strong className="text-[#0B2523]">Kevin Genius</strong>, <strong className="text-[#0B2523]">Kemar Genius</strong>, <strong className="text-[#0B2523]">Bazzle Champain</strong>, <strong className="text-[#0B2523]">Boom Boom</strong>, and <strong className="text-[#0B2523]">Stone Love Sound</strong>.
           </p>
         </div>
 
@@ -736,12 +740,12 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
         </button>
       </div>
 
-      {/* Featured Instagram Spotlights: @realdjrella · Waspness Fashions · @314energy · Buggylaw */}
+      {/* Featured Instagram Spotlights: @realdjrella · Waspness Fashions · @314energy · BUGGYLAW */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-bold uppercase tracking-wider text-[#0B2523] flex items-center gap-1.5">
             <Instagram className="w-4 h-4 text-fuchsia-600" />
-            Instagram Spotlights · Waspness Fashions, @realdjrella, @314energy &amp; Buggylaw
+            Instagram Spotlights · Waspness Fashions, @realdjrella, @314energy &amp; BUGGYLAW
           </p>
           <span className="text-[11px] text-[#526562]">Tap any card to open their Instagram page</span>
         </div>
@@ -750,7 +754,7 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
           {INSTAGRAM_SPOTLIGHTS.map((ig) => (
             <div
               key={ig.id}
-              className={`rounded-2xl overflow-hidden border border-[#E3DAC9] bg-gradient-to-br ${ig.accent} text-white shadow-md flex flex-col`}
+              className={`rounded-2xl overflow-hidden ring-1 ring-white/[0.12] bg-gradient-to-br ${ig.accent} text-white shadow-[0_14px_34px_-14px_rgba(11,37,35,0.45)] flex flex-col`}
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-black">
                 <HighResYtImage
@@ -817,8 +821,8 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
               onClick={() => setSelectedCrewId(crew.id)}
               className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer flex flex-col bg-[#071A18] ${
                 isSelected
-                  ? 'border-[#D97706] ring-2 ring-[#D97706]/35 shadow-xl -translate-y-0.5'
-                  : 'border-[#E3DAC9] hover:border-[#0F766E]'
+                  ? 'border-[#D97706] ring-1 ring-[#D97706]/45 shadow-xl -translate-y-0.5'
+                  : 'border-slate-900/[0.08] hover:border-[#0F766E]/60 shadow-[0_10px_28px_-14px_rgba(11,37,35,0.2)]'
               }`}
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-black">
@@ -1108,16 +1112,17 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
             </div>
             <div className="aspect-[16/9] bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                 title={playingVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full"
+                className="w-full h-full border-0"
               />
             </div>
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 }

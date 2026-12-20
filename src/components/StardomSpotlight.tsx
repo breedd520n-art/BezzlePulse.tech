@@ -12,7 +12,9 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { CelebrationFireworks } from './CelebrationFireworks';
 import { HighResYtImage } from './HighResYtImage';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface StardomSpotlightProps {
   onToast?: (msg: string) => void;
@@ -244,6 +246,14 @@ const VERIFIED_STARDOM_SEED: TalentVideoCard[] = [
     posterUrl: ytHd('uz9dCPWjWMg'),
   },
   {
+    videoId: 'sLkObB7DxlE',
+    title: 'Jah Vinci — Basic (Original Official Music Video)',
+    channelName: 'JahVinciOfficialVEVO',
+    lane: 'dancers_skankaz',
+    laneLabel: 'Official Video',
+    posterUrl: ytHd('sLkObB7DxlE'),
+  },
+  {
     videoId: 'JjRv1ssbTRE',
     title: 'Ghetto Legacy Dancers Live @ DanceJa Awards',
     channelName: "Bubblin' Crew",
@@ -442,19 +452,25 @@ export function StardomSpotlight({
   };
 
   return (
-    <section
-      id="stardom-spotlight"
-      aria-label="Bezzle Bezzle Ent. AI Headline Feature & Stardom Spotlight"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="panel-watermark relative overflow-hidden rounded-[2rem] border border-[#6BFF3E]/35 bg-[#030D08] text-white shadow-[0_28px_80px_-24px_rgba(0,0,0,0.9),0_0_50px_-20px_rgba(107,255,62,0.35)]"
-    >
+    <div className="relative">
+      <TropicalLeafCorners variant="dark" size="lg" edges />
+      <section
+        id="stardom-spotlight"
+        aria-label="Bezzle Bezzle Ent. AI Headline Feature & Stardom Spotlight"
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="panel-watermark modern-shell relative overflow-hidden bg-[#050C0B] text-white"
+      >
       {/* Ambient Neon Emerald + Gold Stage Glow */}
       <div className="pointer-events-none absolute -top-28 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#39FF14]/15 blur-[110px]" />
       <div className="pointer-events-none absolute -bottom-24 -right-24 w-[26rem] h-[26rem] rounded-full bg-amber-500/15 blur-[110px]" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.07] bg-[linear-gradient(to_right,#6BFF3E_1px,transparent_1px),linear-gradient(to_bottom,#6BFF3E_1px,transparent_1px)] bg-[size:44px_44px]"
+      />
+      <CelebrationFireworks
+        intensity="ambient"
+        className="absolute inset-0 w-full h-full z-0 opacity-75"
       />
 
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-5 sm:p-8 lg:p-10 items-stretch">
@@ -478,7 +494,7 @@ export function StardomSpotlight({
               aria-hidden="true"
               className="pointer-events-none absolute -inset-1.5 rounded-[1.75rem] bg-gradient-to-tr from-[#39FF14]/65 via-emerald-400/25 to-amber-400/55 blur-md opacity-80 group-hover:opacity-100 transition-opacity duration-500"
             />
-            <div className="relative aspect-square w-full rounded-3xl overflow-hidden border border-[#6BFF3E]/60 bg-black shadow-2xl">
+            <div className="relative aspect-square w-full rounded-[1.5rem] overflow-hidden ring-1 ring-white/15 bg-black shadow-[0_24px_60px_-14px_rgba(0,0,0,0.85)]">
               {!avatarFailed ? (
                 <img
                   src="/assets/aistudio/avatar_0c89ecc8.png"
@@ -540,7 +556,7 @@ export function StardomSpotlight({
         </div>
 
         {/* RIGHT: Flowing Stardom Showcase (New Talents · Trending · Dancers/Skankaz · TikTokers) */}
-        <div className="lg:col-span-7 flex flex-col justify-between gap-4 rounded-3xl border border-white/12 bg-gradient-to-br from-white/[0.06] via-black/45 to-emerald-950/35 p-4 sm:p-5 backdrop-blur-sm">
+        <div className="lg:col-span-7 flex flex-col justify-between gap-4 rounded-[1.5rem] bg-white/[0.035] ring-1 ring-white/[0.07] p-4 sm:p-5 backdrop-blur-xl">
           {/* Lane Switcher Tabs + Fresh Pull Button */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3.5">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
@@ -579,7 +595,7 @@ export function StardomSpotlight({
             <button
               type="button"
               onClick={() => setPlayingCard(leadCard)}
-              className="group relative w-full text-left rounded-2xl overflow-hidden border border-white/15 hover:border-[#6BFF3E]/80 bg-black transition-all cursor-pointer shadow-xl"
+              className="group relative w-full text-left rounded-2xl overflow-hidden ring-1 ring-white/[0.1] hover:ring-white/[0.28] bg-black transition-all cursor-pointer shadow-[0_18px_48px_-14px_rgba(0,0,0,0.85)]"
             >
               <div className="relative aspect-[16/9] w-full overflow-hidden">
                 <HighResYtImage
@@ -630,7 +646,7 @@ export function StardomSpotlight({
                 key={card.videoId}
                 type="button"
                 onClick={() => setPlayingCard(card)}
-                className="group text-left rounded-xl overflow-hidden bg-black/60 border border-white/12 hover:border-[#6BFF3E]/70 transition-all cursor-pointer flex flex-col"
+                className="group text-left rounded-2xl overflow-hidden bg-white/[0.04] ring-1 ring-white/[0.07] hover:ring-white/[0.22] transition-all cursor-pointer flex flex-col"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-black">
                   <HighResYtImage
@@ -714,16 +730,17 @@ export function StardomSpotlight({
             </div>
             <div className="aspect-[16/9] bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${playingCard.videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${playingCard.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                 title={playingCard.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full"
+                className="w-full h-full border-0"
               />
             </div>
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 }

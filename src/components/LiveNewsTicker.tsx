@@ -24,7 +24,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n2',
     category: 'Culture',
-    text: 'SPOTLIGHTS & LIVE FEEDS: Waspness Fashions · @realdjrella · @314energy & Buggylaw (Law Vybz) · Kevin Genius · Kemar Genius (RJR 94 FM) · Bazzle Champain Records.',
+    text: 'SPOTLIGHTS & LIVE FEEDS: Waspness Fashions · @realdjrella · @314energy & BUGGYLAW (Law Vybz) · Kevin Genius · Kemar Genius (RJR 94 FM) · Bazzle Champain Records.',
     time: 'Updated',
   },
   {

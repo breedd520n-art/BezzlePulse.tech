@@ -64,7 +64,7 @@ export const LIVE_SCENES: LiveScene[] = [
     environment: 'urban',
     eventDateIso: '2026-12-22T22:00:00Z',
     scheduleSummary: 'Weekly Street Jam · Live Jugglin & Sound Clash',
-    hostLineup: 'Stone Love · DJ Rella (Waspness) · DJ Energy & Buggylaw (Law Vybz Team)',
+    hostLineup: 'Stone Love · DJ Rella (Waspness) · DJ Energy & BUGGYLAW (Law Vybz Team)',
     capacityLabel: '1,800 Ravers · Upcoming Session',
     timezone: 'America/Jamaica',
     coordinates: '17.9714° N, 76.8125° W',
@@ -74,7 +74,7 @@ export const LIVE_SCENES: LiveScene[] = [
     cameraSpec: 'Street Cam 4K',
     imageUrl: 'https://i.ytimg.com/vi/4HRJ4R4HJGs/maxresdefault.jpg',
     summary:
-      'Authentic Kingston sound system heritage with non-stop juggling by Stone Love, DJ Rella (Waspness Music), DJ Energy & Buggylaw (Law Vybz Team), and Bass Odyssey.',
+      'Authentic Kingston sound system heritage with non-stop juggling by Stone Love, DJ Rella (Waspness Music), DJ Energy & BUGGYLAW (Law Vybz Team), and Bass Odyssey.',
     soundProfile: 'tulum_bonfire',
     atmosphereEffect: 'sunset_embers',
     initialWatchers: 1980,

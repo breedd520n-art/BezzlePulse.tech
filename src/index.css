@@ -2,14 +2,14 @@
 
 @layer base {
   :root {
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #faf7f0;
+    background-color: #e9f6f4;
     color: #0b2523;
   }
 
@@ -250,6 +250,173 @@
   .panel-watermark::after {
     animation: none !important;
   }
+}
+
+@keyframes pulseCelebrationSweep {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate3d(-12%, 0, 0);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(12%, 0, 0);
+  }
+}
+
+@keyframes pulseCelebrationCrest {
+  0%, 100% {
+    transform: scale(0.95);
+    filter: drop-shadow(0 0 8px rgba(0, 245, 212, 0.55));
+  }
+  50% {
+    transform: scale(1.06);
+    filter:
+      drop-shadow(0 0 14px rgba(251, 191, 36, 0.8))
+      drop-shadow(0 0 24px rgba(0, 245, 212, 0.65));
+  }
+}
+
+@keyframes pulseCardGlowGold {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 22px 54px -18px rgba(0, 0, 0, 0.8),
+      0 0 36px -14px rgba(251, 191, 36, 0.38);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 26px 64px -16px rgba(0, 0, 0, 0.88),
+      0 0 48px -10px rgba(251, 191, 36, 0.56);
+  }
+}
+
+@keyframes pulseCardGlowTeal {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 22px 54px -18px rgba(0, 0, 0, 0.8),
+      0 0 36px -14px rgba(0, 245, 212, 0.36);
+  }
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 26px 64px -16px rgba(0, 0, 0, 0.88),
+      0 0 48px -10px rgba(0, 245, 212, 0.54);
+  }
+}
+
+.pulse-celebration-sweep {
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(251, 191, 36, 0.14) 38%,
+    rgba(0, 245, 212, 0.16) 50%,
+    rgba(107, 255, 62, 0.1) 62%,
+    transparent 82%
+  );
+  animation: pulseCelebrationSweep 7.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.pulse-celebration-crest {
+  animation: pulseCelebrationCrest 2.8s ease-in-out infinite;
+  will-change: transform, filter;
+}
+
+.pulse-card-glow {
+  animation: pulseCardGlowGold 3.2s ease-in-out infinite;
+}
+
+.pulse-card-glow-alt {
+  animation: pulseCardGlowTeal 3.2s ease-in-out infinite;
+  animation-delay: 0.9s;
+}
+
+.video-hd-crisp {
+  image-rendering: auto;
+  filter: contrast(1.04) saturate(1.06) brightness(1.02);
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-celebration-sweep,
+  .pulse-celebration-crest,
+  .pulse-card-glow,
+  .pulse-card-glow-alt {
+    animation: none !important;
+  }
+}
+
+.tropical-watermark-img {
+  background-image: url('/assets/aistudio/tropical_ocean_leaves_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.modern-shell {
+  border-radius: 1.75rem;
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  background-image:
+    linear-gradient(155deg, rgba(4, 26, 24, 0.84) 0%, rgba(5, 34, 32, 0.78) 48%, rgba(4, 20, 22, 0.9) 100%),
+    url('/assets/aistudio/tropical_ocean_leaves_bg.jpg');
+  background-size: cover, cover;
+  background-position: center, center;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 28px 80px -24px rgba(4, 36, 34, 0.62);
+}
+
+.modern-media-card {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(94, 234, 212, 0.18);
+  background: rgba(6, 24, 23, 0.74);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -18px rgba(0, 0, 0, 0.68);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 240ms ease,
+              box-shadow 240ms ease;
+}
+
+.modern-media-card:hover {
+  border-color: rgba(94, 234, 212, 0.42);
+}
+
+.modern-light-shell {
+  border-radius: 1.75rem;
+  border: 1px solid rgba(15, 118, 110, 0.18);
+  background-image:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(235, 250, 247, 0.78) 52%, rgba(255, 253, 246, 0.86) 100%),
+    url('/assets/aistudio/tropical_ocean_leaves_bg.jpg');
+  background-size: cover, cover;
+  background-position: center, center bottom;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 22px 58px -22px rgba(7, 56, 52, 0.2);
+}
+
+.modern-light-card {
+  border-radius: 1.25rem;
+  border: 1px solid rgba(15, 118, 110, 0.14);
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px -14px rgba(7, 56, 52, 0.15);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 240ms ease,
+              border-color 240ms ease;
+}
+
+.modern-light-card:hover {
+  border-color: rgba(13, 148, 136, 0.38);
+  box-shadow: 0 18px 42px -16px rgba(7, 56, 52, 0.24);
 }
 
 .no-scrollbar::-webkit-scrollbar {

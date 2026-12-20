@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { SoundtrackItem } from '../types';
 import { HighResYtImage } from './HighResYtImage';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 interface JamaicaLegendsShowcaseProps {
   tracks: SoundtrackItem[];
@@ -92,37 +93,42 @@ const FRESH_PHOTO_SPOTLIGHTS: SelectorPhotoCard[] = [
     ],
   },
   {
-    id: 'photo-dj-energy-buggila',
-    name: 'DJ Energy & Buggila (Buggylaw)',
+    id: 'photo-dj-energy-buggylaw',
+    name: 'DJ Energy & BUGGYLAW',
     handle: '@314energy · Law Vybz Team',
     role: 'Selectors, Promoters & Street Sound Curators',
-    photoUrl: '/src/assets/images/dj_energy_buggila_photo_1797725271509.jpg',
-    photoAlt: 'DJ Energy and Buggila standing beside Kingston sound system speaker stacks at sunset',
+    photoUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=2',
+    photoAlt: 'DJ Energy and crew live at the club party — real LiveStush photo alongside BUGGYLAW and the Law Vybz Team',
     summary:
-      'Co-headlining Law Vybz Thursdays, Run Road, Clean N Fresh Fridayz, and live sessions alongside Boom Boom and DJ Rella.',
+      'Real live footage from the DJ console, club nights, and street sessions — co-headlining Law Vybz Thursdays, Run Road, Clean N Fresh Fridayz, and live juggling alongside Boom Boom and DJ Rella.',
     primaryUrl: 'https://www.instagram.com/314energy/',
     primaryLabel: 'IG @314energy',
     secondaryUrl: 'https://www.instagram.com/explore/tags/buggylaw/',
-    secondaryLabel: 'Buggila / Buggylaw',
+    secondaryLabel: 'BUGGYLAW on IG',
     videos: [
       {
+        videoId: 'IscRfEvQVTI',
+        title: 'Boom Boom & Law Vybz Thursday — Live Console & Dancing',
+        subtitle: 'Law Vybz Thursday · Sounds of Jamaica',
+      },
+      {
+        videoId: 'AHnyEBs1pjg',
+        title: 'Law Vybz Thursday in Kingston Jamaica — Every Thursday Night Party',
+        subtitle: 'Kingston Live Party Session',
+      },
+      {
         videoId: '3XZjjxtOdIo',
-        title: 'Run Road — Buggy Law & Energy',
+        title: 'Run Road — BUGGYLAW & Energy',
         subtitle: '300Records VEVO',
       },
       {
-        videoId: 'HbFE1DFxtEg',
-        title: 'DJ Rella and Law Vybz Team Live',
-        subtitle: 'Kingston Live Session',
-      },
-      {
         videoId: 'athJV1ljjIs',
-        title: 'Buggy Law & Energy After Pool Party',
+        title: 'BUGGYLAW & Energy After Pool Party',
         subtitle: 'Team Short Ghad Music',
       },
       {
         videoId: 'O8ubqL0acXY',
-        title: 'DJ Rella & Buggy Law Rep Clean N Fresh Fridayz',
+        title: 'DJ Rella & BUGGYLAW Rep Clean N Fresh Fridayz',
         subtitle: 'Street Dance Visual',
       },
     ],
@@ -368,20 +374,22 @@ export function JamaicaLegendsShowcase({
       aria-label="Fresh Selector Photos and Jamaica Legends Gallery"
       className="space-y-8"
     >
-      {/* Part 1: Fresh Photos — DJ Rella, DJ Energy & Buggila (Buggylaw), Mr. Jamaica */}
-      <div className="rounded-3xl border border-[#E3DAC9] bg-white p-5 sm:p-8 shadow-[0_16px_44px_-22px_rgba(11,37,35,0.22)] space-y-6">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E3DAC9] pb-5">
+      {/* Part 1: Original Photos — DJ Rella, DJ Energy & BUGGYLAW, Mr. Jamaica */}
+      <div className="relative">
+        <TropicalLeafCorners variant="light" size="md" edges />
+        <div className="modern-light-shell relative p-5 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-900/[0.07] pb-5">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold text-[#0F766E]">
-              Fresh Photography · Verified Live Footage · Official Social Links
+              Original Photography · Verified Live Footage · Official Social Links
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523] tracking-tight text-balance">
-              DJ Rella, DJ Energy &amp; Buggila, &amp; Mr. Jamaica
+              DJ Rella, DJ Energy &amp; BUGGYLAW, &amp; Mr. Jamaica
             </h2>
             <p className="text-sm text-[#526562] max-w-2xl leading-relaxed">
-              Fresh editorial photography alongside verified performance reels and Instagram hubs for{' '}
+              Original photos around the console and stage alongside verified live reels and Instagram hubs for{' '}
               <strong className="text-[#0B2523]">@realdjrella</strong>,{' '}
-              <strong className="text-[#0B2523]">@314energy &amp; Buggila (Buggylaw)</strong>, and{' '}
+              <strong className="text-[#0B2523]">@314energy &amp; BUGGYLAW</strong>, and{' '}
               <strong className="text-[#0B2523]">Mr. Jamaica</strong>.
             </p>
           </div>
@@ -397,7 +405,7 @@ export function JamaicaLegendsShowcase({
           {FRESH_PHOTO_SPOTLIGHTS.map((card) => (
             <article
               key={card.id}
-              className="rounded-2xl overflow-hidden border border-[#E3DAC9] bg-[#FAF7F0] flex flex-col justify-between"
+              className="modern-light-card overflow-hidden flex flex-col justify-between"
             >
               <div>
                 <div className="relative aspect-[4/3] bg-[#071A18] overflow-hidden">
@@ -434,7 +442,7 @@ export function JamaicaLegendsShowcase({
                   </p>
 
                   {/* Clickable Live Video Thumbnail Strip */}
-                  <div className="pt-2 border-t border-[#E3DAC9] space-y-2">
+                  <div className="pt-2 border-t border-slate-900/[0.07] space-y-2">
                     <p className="text-xs font-semibold text-[#0B2523]">
                       Featured Video Highlights
                     </p>
@@ -444,7 +452,7 @@ export function JamaicaLegendsShowcase({
                           key={vid.videoId}
                           type="button"
                           onClick={() => setPlayingVideo(vid)}
-                          className="group text-left rounded-xl overflow-hidden border border-[#E3DAC9] bg-white hover:border-[#0F766E] transition-colors cursor-pointer"
+                          className="group text-left rounded-xl overflow-hidden ring-1 ring-slate-900/[0.08] bg-white hover:ring-[#0F766E]/45 transition-all cursor-pointer"
                         >
                           <div className="relative aspect-[16/9] bg-[#071A18] overflow-hidden">
                             <HighResYtImage
@@ -483,7 +491,7 @@ export function JamaicaLegendsShowcase({
                     href={card.secondaryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white border border-[#E3DAC9] hover:border-[#0B2523] text-[#0B2523] text-xs font-semibold transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white ring-1 ring-slate-900/[0.09] hover:ring-slate-900/25 text-[#0B2523] text-xs font-semibold transition-all whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     {card.secondaryLabel}
@@ -493,10 +501,13 @@ export function JamaicaLegendsShowcase({
             </article>
           ))}
         </div>
+        </div>
       </div>
 
       {/* Part 2: Jamaica Legends Hall of Fame — Broad Previews & Big Highlights */}
-      <div className="rounded-3xl overflow-hidden border border-[#193B36] bg-[#061513] text-white p-5 sm:p-8 shadow-[0_26px_70px_-24px_rgba(3,18,16,0.85)] space-y-6">
+      <div className="relative">
+        <TropicalLeafCorners variant="dark" size="lg" edges />
+        <div className="modern-shell relative overflow-hidden bg-[#061513] text-white p-5 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-5">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[#FDE68A] font-medium">
@@ -531,7 +542,7 @@ export function JamaicaLegendsShowcase({
                 className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
                   active
                     ? 'bg-[#D97706] text-white border-[#D97706] shadow-lg'
-                    : 'bg-white/5 text-[#D8ECE8] border-white/15 hover:bg-white/10'
+                    : 'bg-white/[0.05] text-[#D8ECE8] border-white/[0.08] hover:bg-white/[0.1]'
                 }`}
               >
                 {legend.name}
@@ -543,7 +554,7 @@ export function JamaicaLegendsShowcase({
         {/* Broad Highlight Feature Split (Matching Height Photography + Official Previews) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Broad 16:9 Stage Highlight */}
-          <div className="lg:col-span-6 relative rounded-2xl overflow-hidden border border-white/15 bg-black min-h-[280px] sm:min-h-[340px]">
+          <div className="lg:col-span-6 relative rounded-2xl overflow-hidden ring-1 ring-white/[0.1] bg-black min-h-[280px] sm:min-h-[340px]">
             {!failedPhotos[activeLegend.id] ? (
               <img
                 src={activeLegend.photoUrl}
@@ -600,7 +611,7 @@ export function JamaicaLegendsShowcase({
           </div>
 
           {/* Right Broad Official Video Previews for Active Legend */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-4 rounded-2xl border border-white/12 bg-white/[0.04] p-4 sm:p-5">
+          <div className="lg:col-span-6 flex flex-col justify-between gap-4 rounded-2xl ring-1 ring-white/[0.08] bg-white/[0.035] backdrop-blur-xl p-4 sm:p-5">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#FDE68A] flex items-center gap-1.5">
@@ -622,7 +633,7 @@ export function JamaicaLegendsShowcase({
                   key={vid.videoId}
                   type="button"
                   onClick={() => setPlayingVideo(vid)}
-                  className="group text-left rounded-xl overflow-hidden bg-black/55 border border-white/12 hover:border-[#F59E0B] transition-all cursor-pointer flex flex-col"
+                  className="group text-left rounded-xl overflow-hidden bg-white/[0.04] ring-1 ring-white/[0.08] hover:ring-[#F59E0B]/60 transition-all cursor-pointer flex flex-col"
                 >
                   <div className="relative aspect-[16/9] bg-black overflow-hidden">
                     <HighResYtImage
@@ -659,10 +670,10 @@ export function JamaicaLegendsShowcase({
             return (
               <div
                 key={legend.id}
-                className={`rounded-2xl overflow-hidden border transition-all bg-[#0B221F] flex flex-col ${
+                className={`rounded-2xl overflow-hidden border transition-all bg-[#0B221F]/90 flex flex-col ${
                   selected
-                    ? 'border-[#F59E0B] shadow-lg'
-                    : 'border-white/12 hover:border-white/30'
+                    ? 'border-[#F59E0B]/80 shadow-lg'
+                    : 'border-white/[0.08] hover:border-white/25'
                 }`}
               >
                 <button
@@ -743,16 +754,17 @@ export function JamaicaLegendsShowcase({
             </div>
             <div className="aspect-[16/9] bg-black">
               <iframe
-                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0`}
+                src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
                 title={playingVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
-                className="w-full h-full"
+                className="w-full h-full border-0"
               />
             </div>
           </div>
         </div>
       )}
+      </div>
     </section>
   );
 }
