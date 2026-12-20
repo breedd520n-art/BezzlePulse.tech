@@ -1641,6 +1641,84 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
       'Classic tribute by Alton Ellis, honored globally as Mr. Soul of Jamaica.',
     listenUrl: 'https://www.youtube.com/watch?v=0OZMP72anfc',
   },
+  {
+    id: 'kemikal-gwan',
+    artist: 'Kemikal',
+    title: 'Gwan',
+    parishOrCity: 'Kingston, Jamaica',
+    genre: 'Modern Dancehall · Kemikal',
+    musicCategory: 'dancehall',
+    bpm: 102,
+    riddimStyle: 'dancehall_bounce',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/c6/e7/2e/c6e72e85-1133-0402-3a23-024e2a1b025d/0769498447284.png/300x300bb.jpg',
+    previewUrl:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3f/c8/1e/3fc81ebe-40a0-daa4-acbf-fe08ca80ac37/mzaf_289749137668004571.plus.aac.p.m4a',
+    vibeNote: 'High-grade Kingston dancehall vocal showcase by Kemikal.',
+    listenUrl: 'https://www.youtube.com/results?search_query=Kemikal+Gwan',
+  },
+  {
+    id: 'kemikal-equiknoxx-the-link',
+    artist: 'Equiknoxx Music & Alozade (feat. Kemikal & Chico)',
+    title: 'The Link',
+    parishOrCity: 'Kingston, Jamaica',
+    genre: 'Modern Dancehall · Equiknoxx Music',
+    musicCategory: 'dancehall',
+    bpm: 105,
+    riddimStyle: 'bashment_pulse',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/d8/e3/ee/d8e3ee2f-b60e-78d9-be82-ec95bc0ce918/889326173601.jpg/300x300bb.jpg',
+    previewUrl:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/b5/c2/7c/b5c27cd3-abb0-6853-e702-cb56573f9a36/mzaf_2479078976202527300.plus.aac.p.m4a',
+    vibeNote:
+      'Experimental Kingston street riddim uniting Equiknoxx, Alozade, Kemikal, and Chico.',
+    listenUrl:
+      'https://www.youtube.com/results?search_query=Equiknoxx+Music+Alozade+Kemikal+The+Link',
+  },
+  {
+    id: 'kemikal-swing-ting-play-another-one',
+    artist: 'Swing Ting, Blvk H3ro & Kemikal',
+    title: 'Play Another One (feat. Bobby Blackbird)',
+    parishOrCity: 'Kingston / Manchester',
+    genre: 'Modern Dancehall · Swing Ting',
+    musicCategory: 'dancehall',
+    bpm: 104,
+    riddimStyle: 'bashment_pulse',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/7b/6e/9a/7b6e9a2a-b569-0e8a-1bab-64bf69ff2c8f/5050580713901.png/300x300bb.jpg',
+    previewUrl:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/dc/08/1a/dc081aef-8df0-2ea9-7d65-4c7cdd3c4789/mzaf_4489443526819994842.plus.aac.p.m4a',
+    vibeNote:
+      'Sound system crossover anthem pairing Blvk H3ro and Kemikal over heavy club bass.',
+    listenUrl:
+      'https://www.youtube.com/results?search_query=Swing+Ting+Blvk+H3ro+Kemikal+Play+Another+One',
+  },
+  {
+    id: 'kemikal-tremma-fire-pon-fire',
+    artist: 'Tremma Muzik & Kemikal',
+    title: 'Fire Pon Fire',
+    parishOrCity: 'Kingston, Jamaica',
+    genre: 'Modern Dancehall · Tremma Muzik',
+    musicCategory: 'dancehall',
+    bpm: 100,
+    riddimStyle: 'trap_yard',
+    featuredSpot: true,
+    pairedEnvironment: 'urban',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/08/5a/7b/085a7b02-31c5-669b-7d7e-9b4dcf598b9d/196626861436.jpg/300x300bb.jpg',
+    previewUrl:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/d7/20/80/d7208064-3996-a270-9bb7-59255c1825b8/mzaf_483113181475425056.plus.aac.p.m4a',
+    vibeNote: 'Blazing hardcore Dancehall cut featuring Kemikal with Tremma Muzik.',
+    listenUrl:
+      'https://www.youtube.com/results?search_query=Tremma+Muzik+Kemikal+Fire+Pon+Fire',
+  },
 ];
+
 
 

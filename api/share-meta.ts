@@ -39,6 +39,16 @@ const ARTIST_META: Record<string, { title: string; description: string }> = {
     description:
       'Stream Dizzle JA official Dancehall tracks, live reels & Sound System exclusives on BezzlePulse.',
   },
+  kemikal: {
+    title: 'Kemikal — Official BezzlePulse Artist Page',
+    description:
+      'Stream Kemikal official Dancehall videos ("Rattatat", "Dallaz", "Not A Program") & playable Sound System tracks on BezzlePulse.',
+  },
+  chemical: {
+    title: 'Kemikal — Official BezzlePulse Artist Page',
+    description:
+      'Stream Kemikal official Dancehall videos ("Rattatat", "Dallaz", "Not A Program") & playable Sound System tracks on BezzlePulse.',
+  },
   'orizon-global': {
     title: "Trapaneur · Orize'n Global — Official BezzlePulse Label Page",
     description:
@@ -48,6 +58,29 @@ const ARTIST_META: Record<string, { title: string; description: string }> = {
     title: 'Triple D Lava Don — Official BezzlePulse Label Page',
     description:
       'Explore Triple D Lava Don official riddims, Dancehall releases & featured videos on BezzlePulse.',
+  },
+};
+
+const AD_META: Record<string, { title: string; description: string }> = {
+  'fb-rooftop-anthem': {
+    title: 'Feel the Island Pulse Live Worldwide — BezzlePulse Commercial',
+    description:
+      'Kingston rooftop parties, live DJs, TikTok fraternity & streaming rewards on BezzlePulse.',
+  },
+  'ig-reels-boardwalk': {
+    title: 'Everybody Talking About The Pulse — BezzlePulse Creators Ad',
+    description:
+      'Watch Jamaican & diaspora dancers, vocalists, selectors and beach feeds shining live on BezzlePulse.',
+  },
+  'fb-sound-system-drop': {
+    title: 'Turn Up the Sound System Everywhere — Owna Gun Riddim & Live Feeds',
+    description:
+      'Stream DJ Fresh Air riddims, vote in the 10-Artist Talent Search, and lock in live on BezzlePulse.',
+  },
+  'ig-story-creator-rewards': {
+    title: 'Share Free or Boost on The Pulse — BezzlePulse Promo Ad',
+    description:
+      'Drop flyers, music links or shoutouts free anytime — or glow up on The Pulse spotlight with coins or wallet.',
   },
 };
 
@@ -74,14 +107,18 @@ export function buildFacebookShareHtml(options: {
   shareUrl: string;
   canonicalUrl: string;
   artistId?: string;
+  adId?: string;
 }): string {
-  const { origin, shareUrl, canonicalUrl, artistId } = options;
+  const { origin, shareUrl, canonicalUrl, artistId, adId } = options;
   const artistMeta = artistId ? ARTIST_META[artistId] : undefined;
+  const adMeta = adId ? AD_META[adId] : undefined;
 
   const title =
+    adMeta?.title ||
     artistMeta?.title ||
     'BezzlePulse — Tropical Live Events, Parties & Island Vacations';
   const description =
+    adMeta?.description ||
     artistMeta?.description ||
     'Live feeds of upcoming tropical events, beachfront parties, and island vacations with Jamaican Sound System tracks, Web3 payouts, and 50/50 AdSense revenue sharing.';
 
@@ -170,18 +207,25 @@ export default function handler(
     (Array.isArray(req.query?.artist) ? req.query?.artist[0] : req.query?.artist) ||
     parsed.searchParams.get('artist') ||
     '';
+  const adFromQuery =
+    (Array.isArray(req.query?.ad) ? req.query?.ad[0] : req.query?.ad) ||
+    parsed.searchParams.get('ad') ||
+    '';
 
-  const shareUrl = artistFromQuery
-    ? `${origin}/?artist=${encodeURIComponent(artistFromQuery)}`
-    : parsed.pathname === '/' && !parsed.search
-      ? origin
-      : `${origin}${parsed.pathname}${parsed.search}`;
+  const shareUrl = adFromQuery
+    ? `${origin}/?ad=${encodeURIComponent(adFromQuery)}`
+    : artistFromQuery
+      ? `${origin}/?artist=${encodeURIComponent(artistFromQuery)}`
+      : parsed.pathname === '/' && !parsed.search
+        ? origin
+        : `${origin}${parsed.pathname}${parsed.search}`;
 
   const html = buildFacebookShareHtml({
     origin,
     shareUrl,
     canonicalUrl: shareUrl,
     artistId: artistFromQuery.trim() || undefined,
+    adId: adFromQuery.trim() || undefined,
   });
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

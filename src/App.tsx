@@ -303,10 +303,16 @@ function loadLocalState(): LocalExplorerState {
 }
 
 function TerraPulseApp() {
+  const normalizeArtistParam = (raw: string | null): ArtistPlatformId | null => {
+    if (!raw) return null;
+    const lower = raw.trim().toLowerCase();
+    if (lower === 'chemical') return 'kemikal';
+    return isArtistPlatformId(lower) ? lower : null;
+  };
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (isArtistPlatformId(params.get('artist'))) return 'artists';
+      if (normalizeArtistParam(params.get('artist'))) return 'artists';
       return params.get('video') ? 'tv' : 'scenes';
     } catch {
       return 'scenes';
@@ -314,8 +320,10 @@ function TerraPulseApp() {
   });
   const [selectedArtistId, setSelectedArtistId] = useState<ArtistPlatformId>(() => {
     try {
-      const paramArtist = new URLSearchParams(window.location.search).get('artist');
-      return isArtistPlatformId(paramArtist) ? paramArtist : 'bishmeezy';
+      return (
+        normalizeArtistParam(new URLSearchParams(window.location.search).get('artist')) ||
+        'bishmeezy'
+      );
     } catch {
       return 'bishmeezy';
     }
@@ -3227,7 +3235,7 @@ function TerraPulseApp() {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  Artist Pages (10)
+                  Artist Pages (11)
                 </button>
                 <button
                   type="button"
@@ -3249,6 +3257,13 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/45 text-sky-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Short Ghad
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openArtistPlatform('kemikal')}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-lime-500/20 hover:bg-lime-500/35 border border-lime-400/45 text-lime-200 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Kemikal
                 </button>
                 <button
                   type="button"

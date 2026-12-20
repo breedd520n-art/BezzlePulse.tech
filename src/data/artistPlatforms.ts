@@ -7,6 +7,7 @@ export type ArtistPlatformId =
   | 'howie-d'
   | 'bosey-d'
   | 'dizzle-ja'
+  | 'kemikal'
   | 'orizon-global'
   | 'triple-d-lava-don';
 
@@ -774,6 +775,95 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         title: 'Dizzle JA — Off Top (Official Release)',
         channelName: 'VydiaVEVO',
         posterUrl: ytHd('OgrEqcMJjeM'),
+      },
+    ],
+  },
+  {
+    id: 'kemikal',
+    name: 'Kemikal',
+    akaLabel: 'Kemikalsplash · Equiknoxx Music Collective',
+    roleLabel: 'Dancehall Artist · Official Spotlight',
+    labelName: 'KemikalVEVO · Kemikalsplash',
+    origin: 'Kingston, Jamaica',
+    badgeText: 'Artist Platform',
+    heroImage: ytHd('j5m7yCM958o'),
+    heroAlt: 'Kemikal — Rattatat official Dancehall music video',
+    tagline:
+      'Authentic Kingston dancehall vocals, riddim heat & Equiknoxx crossover cuts including “Rattatat”, “Dallaz”, “Gwan”, and “The Link”.',
+    bio: 'Jamaican dancehall recording artist Kemikal (Kemikalsplash / KemikalVEVO), celebrated across Kingston sound systems and global club circuits for explosive street records including “Rattatat”, “Dallaz”, “Vaccine”, “Not A Program”, “Gwan”, “Fire Pon Fire”, and his standout Equiknoxx Music collaboration “The Link” alongside Alozade and Chico.',
+    highlights: [
+      'Rattatat (Official Video)',
+      'Dallaz',
+      'Not A Program',
+      'Vaccine',
+      'Gwan',
+      'The Link (Equiknoxx x Alozade)',
+    ],
+    trackMatchTokens: ['kemikal'],
+    accentText: 'text-lime-300',
+    accentBorder: 'border-lime-400/50',
+    accentBg: 'from-[#0C2008] via-[#13320D] to-[#061105]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(132,204,22,0.38)]',
+    ctaClass: 'bg-lime-400 hover:bg-lime-300 text-[#091804]',
+    searchQuery: 'Kemikal Jamaica dancehall official video',
+    socialLinks: [
+      {
+        label: 'YouTube · KemikalVEVO',
+        url: 'https://www.youtube.com/results?search_query=Kemikal+Rattatat+official+video',
+        kind: 'youtube',
+      },
+      {
+        label: 'YouTube · Kemikalsplash',
+        url: 'https://www.youtube.com/results?search_query=Kemikalsplash+Kemikal+Dallaz',
+        kind: 'youtube',
+      },
+      {
+        label: 'Instagram Search',
+        url: 'https://www.instagram.com/explore/tags/kemikal/',
+        kind: 'instagram',
+      },
+      {
+        label: 'TikTok Sounds',
+        url: 'https://www.tiktok.com/search?q=Kemikal%20Jamaica',
+        kind: 'tiktok',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'j5m7yCM958o',
+        title: 'Kemikal — Rattatat (Official Video)',
+        channelName: 'KemikalVEVO',
+        posterUrl: ytHd('j5m7yCM958o'),
+      },
+      {
+        videoId: 'W8NOJ2u5dr8',
+        title: 'Kemikal — Rattatat (Official Audio)',
+        channelName: 'KemikalVEVO',
+        posterUrl: ytHd('W8NOJ2u5dr8'),
+      },
+      {
+        videoId: 'b3UmNtmWr0M',
+        title: 'Kemikal — Dallaz (Official Video)',
+        channelName: 'Kemikalsplash',
+        posterUrl: ytHd('b3UmNtmWr0M'),
+      },
+      {
+        videoId: 'aeymLC5EaGk',
+        title: 'Kemikal — Dallaz (Official Dancehall Audio)',
+        channelName: 'Kingston Signals Official',
+        posterUrl: ytHd('aeymLC5EaGk'),
+      },
+      {
+        videoId: 'on5chAHemKw',
+        title: 'Kemikal — Not A Program (Official Audio)',
+        channelName: 'Kemikalsplash',
+        posterUrl: ytHd('on5chAHemKw'),
+      },
+      {
+        videoId: 'bmuF1imshcY',
+        title: 'Kemikal — Vaccine',
+        channelName: 'Dream-Sound Media',
+        posterUrl: ytHd('bmuF1imshcY'),
       },
     ],
   },

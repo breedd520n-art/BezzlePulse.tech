@@ -38,11 +38,11 @@ interface ArtistSpotlightsStripProps {
 /**
  * Gallery showcase mounted on the front page featuring dedicated pages for
  * Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D,
- * Dizzle JA, Trapaneur · Orize'n Global, and Triple D Lava Don.
+ * Dizzle JA, Kemikal, Trapaneur · Orize'n Global, and Triple D Lava Don.
  */
 export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripProps) {
-  const rosterLead = ARTIST_PLATFORMS.slice(0, 8);
-  const labelPlatforms = ARTIST_PLATFORMS.slice(8);
+  const rosterLead = ARTIST_PLATFORMS.slice(0, 9);
+  const labelPlatforms = ARTIST_PLATFORMS.slice(9);
 
   return (
     <section
@@ -61,7 +61,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
             Official Artist Directory
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-            Explore individual artist platforms for Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, and Dizzle JA — each with bios, playable tracks, and HD music videos.
+            Explore individual artist platforms for Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, Dizzle JA, and Kemikal — each with bios, playable tracks, and HD music videos.
           </p>
         </div>
 
@@ -79,8 +79,8 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
         </div>
       </div>
 
-      {/* Primary 8-Artist Roster Grid (2 balanced rows of 4) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Primary 9-Artist Roster Grid (3 balanced rows of 3) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {rosterLead.map((artist) => (
           <button
             key={artist.id}

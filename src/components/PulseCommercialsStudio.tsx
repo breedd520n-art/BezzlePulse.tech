@@ -4,6 +4,7 @@ import {
   Copy,
   Film,
   Image as ImageIcon,
+  Link2,
   Pause,
   Play,
   RotateCcw,
@@ -374,14 +375,33 @@ function paintAdCanvasFrame(params: {
 
 export function PulseCommercialsStudio({ onToast }: PulseCommercialsStudioProps) {
   const [filterAspect, setFilterAspect] = useState<AdFilter>('all');
-  const [selectedId, setSelectedId] = useState<string>(AD_CAMPAIGNS[0].id);
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    if (typeof window === 'undefined') return AD_CAMPAIGNS[0].id;
+    const adParam = new URLSearchParams(window.location.search).get('ad');
+    return AD_CAMPAIGNS.some((c) => c.id === adParam)
+      ? (adParam as string)
+      : AD_CAMPAIGNS[0].id;
+  });
   const [sceneIndex, setSceneIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
   const [isExportingVideo, setIsExportingVideo] = useState(false);
   const [exportProgressPct, setExportProgressPct] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const adParam = new URLSearchParams(window.location.search).get('ad');
+    if (adParam && AD_CAMPAIGNS.some((c) => c.id === adParam)) {
+      window.setTimeout(() => {
+        document
+          .getElementById('pulse-commercials-studio')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 280);
+    }
+  }, []);
 
   const selectedCampaign = useMemo(
     () => AD_CAMPAIGNS.find((c) => c.id === selectedId) || AD_CAMPAIGNS[0],
@@ -1029,11 +1049,33 @@ export function PulseCommercialsStudio({ onToast }: PulseCommercialsStudioProps)
 
               <button
                 type="button"
+                onClick={() => {
+                  const directUrl =
+                    typeof window !== 'undefined'
+                      ? `${window.location.origin}/?ad=${encodeURIComponent(selectedCampaign.id)}#pulse-commercials-studio`
+                      : `https://bezzlepulse.tech/?ad=${encodeURIComponent(selectedCampaign.id)}#pulse-commercials-studio`;
+                  void navigator.clipboard?.writeText(directUrl);
+                  setCopiedLinkId(selectedCampaign.id);
+                  window.setTimeout(() => setCopiedLinkId(null), 2200);
+                  onToast?.(`Copied direct link for "${selectedCampaign.title}".`);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {copiedLinkId === selectedCampaign.id ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                ) : (
+                  <Link2 className="w-3.5 h-3.5 text-[#00F5D4]" />
+                )}
+                {copiedLinkId === selectedCampaign.id ? 'Link Copied' : 'Copy Ad Link'}
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   void sharePulsingLogoLink(
                     typeof window !== 'undefined'
-                      ? `${window.location.origin}/?ad=${encodeURIComponent(selectedCampaign.id)}`
-                      : 'https://bezzlepulse.tech',
+                      ? `${window.location.origin}/?ad=${encodeURIComponent(selectedCampaign.id)}#pulse-commercials-studio`
+                      : `https://bezzlepulse.tech/?ad=${encodeURIComponent(selectedCampaign.id)}#pulse-commercials-studio`,
                     `BezzlePulse Commercial — ${selectedCampaign.title}`,
                   ).then(() =>
                     onToast?.('Shared BezzlePulse commercial with pulsing emblem!'),
