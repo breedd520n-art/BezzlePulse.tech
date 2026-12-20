@@ -1,4 +1,4 @@
-import { LogOut, MessageCircle, Video } from 'lucide-react';
+import { Download, LogOut, MessageCircle, Smartphone, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -115,9 +115,11 @@ export function Navbar({
               type="button"
               onClick={onInstallApp}
               title="Download or install BezzlePulse on your phone or computer"
-              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0B2523] hover:bg-[#0F766E] text-white border border-[#0F766E]/50 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
             >
-              <span>Download App</span>
+              <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
+              <span className="hidden sm:inline">Download App</span>
+              <span className="sm:hidden">Install</span>
             </button>
           )}
 

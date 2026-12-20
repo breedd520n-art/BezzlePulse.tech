@@ -36,6 +36,7 @@ import {
   Play,
   Radio,
   RefreshCw,
+  Smartphone,
   Sparkles,
   Tv,
   Users,
@@ -67,6 +68,7 @@ import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { PulseReelsHub } from './components/PulseReelsHub';
+import { PwaInstallModal } from './components/PwaInstallModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
 import { SceneDirectory } from './components/SceneDirectory';
 import { SelectorsShowcase } from './components/SelectorsShowcase';
@@ -443,6 +445,7 @@ function TerraPulseApp() {
 
   const [wallet, setWallet] = useState<WalletConnection | null>(null);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
+  const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
   const [recentRoyalty, setRecentRoyalty] = useState<{
     amount: number;
@@ -548,17 +551,8 @@ function TerraPulseApp() {
     }
   }, []);
 
-  const handleInstallApp = async () => {
-    if (installPromptEvent) {
-      installPromptEvent.prompt();
-      const choice = await installPromptEvent.userChoice;
-      if (choice.outcome === 'accepted') {
-        showToast('BezzlePulse installed successfully.');
-      }
-      setInstallPromptEvent(null);
-    } else {
-      showToast('To install BezzlePulse as an app, tap browser menu and select "Add to Home Screen" or "Install App".');
-    }
+  const handleInstallApp = () => {
+    setIsPwaModalOpen(true);
   };
 
   useEffect(() => {
@@ -2670,11 +2664,15 @@ function TerraPulseApp() {
 
               <div className="relative z-10 w-full px-6 py-8 sm:px-10 sm:py-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 {/* Big Featured Logo with Pulsing Neon Halo */}
-                <div className="lg:col-span-6 flex items-center justify-center">
-                  <div className="relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px] flex items-center justify-center">
+                <div className="lg:col-span-6 flex flex-col items-center justify-center">
+                  <div
+                    onClick={() => setIsPwaModalOpen(true)}
+                    className="group relative w-[270px] h-[270px] sm:w-[340px] sm:h-[340px] lg:w-[380px] lg:h-[380px] flex items-center justify-center cursor-pointer"
+                    title="Tap to download and install BezzlePulse on your phone"
+                  >
                     <div
                       aria-hidden="true"
-                      className="bezzle-neon-ring pointer-events-none absolute -inset-3 sm:-inset-4 rounded-full blur-xl opacity-80"
+                      className="bezzle-neon-ring pointer-events-none absolute -inset-3 sm:-inset-4 rounded-full blur-xl opacity-80 group-hover:opacity-100 transition-opacity"
                     />
                     <div
                       aria-hidden="true"
@@ -2686,12 +2684,22 @@ function TerraPulseApp() {
                         alt="BezzlePulse AI official emblem"
                         referrerPolicy="no-referrer"
                         onError={() => setHeroLogoError(true)}
-                        className="relative z-10 w-[248px] h-[248px] sm:w-[308px] sm:h-[308px] lg:w-[346px] lg:h-[346px] object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_78%,transparent_100%)] drop-shadow-[0_0_24px_rgba(0,245,212,0.55)] transition-transform duration-500 hover:scale-[1.03]"
+                        className="relative z-10 w-[248px] h-[248px] sm:w-[308px] sm:h-[308px] lg:w-[346px] lg:h-[346px] object-contain mix-blend-multiply [mask-image:radial-gradient(ellipse_96%_96%_at_50%_50%,black_78%,transparent_100%)] drop-shadow-[0_0_24px_rgba(0,245,212,0.55)] transition-transform duration-500 group-hover:scale-[1.04]"
                       />
                     ) : (
                       <BrandLogo size="lg" />
                     )}
                   </div>
+
+                  {/* Prominent Button directly below the glowing logo */}
+                  <button
+                    type="button"
+                    onClick={() => setIsPwaModalOpen(true)}
+                    className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-black/75 hover:bg-black/90 border-2 border-[#00F5D4]/70 hover:border-[#00F5D4] text-white text-xs sm:text-sm font-bold shadow-[0_0_25px_rgba(0,245,212,0.4)] hover:shadow-[0_0_35px_rgba(0,245,212,0.7)] transition-all cursor-pointer whitespace-nowrap active:scale-95 hover:scale-[1.03]"
+                  >
+                    <Smartphone className="w-4 h-4 text-[#F59E0B]" />
+                    <span>Download App with this Glowing Logo</span>
+                  </button>
                 </div>
 
                 {/* Editorial Headline & Primary CTA */}
@@ -2710,7 +2718,7 @@ function TerraPulseApp() {
                     Tune into sunset sessions from Negril to Kingston, stream Dancehall and Reggae masters, and earn USDC from the verified community reward pool.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-5 pt-1">
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
                     <button
                       type="button"
                       onClick={() => {
@@ -2722,6 +2730,15 @@ function TerraPulseApp() {
                     >
                       Explore Live Viewfinder
                       <ArrowDown className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsPwaModalOpen(true)}
+                      className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold bg-[#0B2523] hover:bg-[#0F766E] border border-[#00F5D4]/60 text-white rounded-xl transition-all shadow-[0_0_20px_rgba(0,245,212,0.3)] cursor-pointer whitespace-nowrap shrink-0 hover:scale-[1.02]"
+                    >
+                      <Smartphone className="w-4 h-4 text-[#00F5D4]" />
+                      <span>Download App on Phone</span>
                     </button>
 
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#E2F2EF] font-mono-num">
@@ -3825,6 +3842,13 @@ function TerraPulseApp() {
         onSignOut={handleSignOut}
         onWalletConnected={handleWalletConnected}
         onDisconnectWallet={handleDisconnectWallet}
+      />
+
+      <PwaInstallModal
+        isOpen={isPwaModalOpen}
+        onClose={() => setIsPwaModalOpen(false)}
+        installPromptEvent={installPromptEvent}
+        onToast={showToast}
       />
 
       {recentRoyalty && (

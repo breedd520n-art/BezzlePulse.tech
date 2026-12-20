@@ -1,16 +1,38 @@
 {
-  "name": "BezzlePulse — Jamaica & Diaspora Hub",
+  "id": "/",
+  "name": "BezzlePulse — Tropical Events & Sound System",
   "short_name": "BezzlePulse",
-  "description": "Tropical live event feeds, upcoming parties, Jamaican Sound System streaming royalties, and tourist transport hub.",
+  "description": "Tropical live event feeds, Jamaican Sound System streaming royalties, and island vacation guides.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#FAF7F0",
+  "orientation": "portrait-primary",
+  "background_color": "#071A18",
   "theme_color": "#0B2523",
   "icons": [
     {
       "src": "/assets/aistudio/logo_dd1cb3d5.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png"
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/logo_dd1cb3d5.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/logo_share_card.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/aistudio/logo_neon_pulse.gif",
+      "sizes": "400x400",
+      "type": "image/gif",
+      "purpose": "any"
     }
   ]
 }
