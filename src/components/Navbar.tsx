@@ -53,7 +53,7 @@ export function Navbar({
       : 'Sign In & Wallet';
 
   const visibleItems = NAV_ITEMS.filter(
-    (item) => item.id !== 'creator' || isFounderVerified,
+    (item) => (item.id !== 'creator' && item.id !== 'analytics') || isFounderVerified,
   );
 
   return (

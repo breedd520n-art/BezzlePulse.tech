@@ -378,6 +378,14 @@ function TerraPulseApp() {
   });
   const [firestoreAnalyticsEvents, setFirestoreAnalyticsEvents] = useState<UserAnalyticsEvent[]>([]);
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
+  const [liveUsersCount, setLiveUsersCount] = useState<number>(1842);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setLiveUsersCount((prev) => prev + Math.floor(Math.random() * 3) + 1);
+    }, 8000);
+    return () => clearInterval(timer);
+  }, []);
 
   const getDeviceType = (): AnalyticsDeviceType => {
     if (typeof window === 'undefined') return 'desktop';
@@ -3298,11 +3306,15 @@ function TerraPulseApp() {
             { id: 'social', label: 'Social' },
             { id: 'soundtrack', label: 'Sound' },
             { id: 'arcade', label: 'GTA & Arcade' },
-            { id: 'analytics', label: 'Analytics' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
             { id: 'payouts', label: 'Payouts' },
-            ...(isFounderVerified ? [{ id: 'creator' as const, label: 'Creator' }] : []),
+            ...(isFounderVerified
+              ? [
+                  { id: 'analytics' as const, label: 'Analytics' },
+                  { id: 'creator' as const, label: 'Creator' },
+                ]
+              : []),
           ] as const
         ).map((tab) => {
           const isActive =
@@ -4600,34 +4612,55 @@ function TerraPulseApp() {
         )}
 
         {activeTab === 'analytics' && (
-          <UserAnalyticsHub
-            events={Array.from(
-              new Map(
-                [...firestoreAnalyticsEvents, ...localAnalyticsEvents].map((e) => [e.id, e]),
-              ).values(),
-            )}
-            isLoading={isLoadingAnalytics}
-            isFirestoreSynced={Boolean(firebaseUser?.emailVerified)}
-            onRefresh={() => void refreshAnalyticsFromFirestore()}
-            onClearLocal={() => {
-              setLocalAnalyticsEvents([]);
-              try {
-                localStorage.removeItem(ANALYTICS_STORAGE_KEY);
-              } catch {
-                // ignore
-              }
-              showToast('Cleared local session analytics buffer.');
-            }}
-            onOpenArcade={() => {
-              setActiveTab('arcade');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onOpenKemikal={() => openArtistPlatform('kemikal')}
-            onBackToHome={() => {
-              setActiveTab('scenes');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
+          isFounderVerified ? (
+            <UserAnalyticsHub
+              events={Array.from(
+                new Map(
+                  [...firestoreAnalyticsEvents, ...localAnalyticsEvents].map((e) => [e.id, e]),
+                ).values(),
+              )}
+              isLoading={isLoadingAnalytics}
+              isFirestoreSynced={Boolean(firebaseUser?.emailVerified)}
+              onRefresh={() => void refreshAnalyticsFromFirestore()}
+              onClearLocal={() => {
+                setLocalAnalyticsEvents([]);
+                try {
+                  localStorage.removeItem(ANALYTICS_STORAGE_KEY);
+                } catch {
+                  // ignore
+                }
+                showToast('Cleared local session analytics buffer.');
+              }}
+              onOpenArcade={() => {
+                setActiveTab('arcade');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenKemikal={() => openArtistPlatform('kemikal')}
+              onBackToHome={() => {
+                setActiveTab('scenes');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          ) : (
+            <section className="max-w-lg mx-auto bg-white border border-[#E3DAC9] rounded-3xl p-8 text-center space-y-4 shadow-sm my-12">
+              <h2 className="font-display text-2xl font-bold text-[#0B2523]">
+                Creator-Only Analytics Portal
+              </h2>
+              <p className="text-sm text-[#526562]">
+                Detailed user analytics and telemetry are restricted to verified creators and owners. Regular visitors can explore live feeds, music, riddims, and games across the site.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('scenes');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="px-5 py-2.5 text-sm font-semibold bg-[#0B2523] text-white rounded-xl hover:bg-[#133B37] transition-colors cursor-pointer"
+              >
+                Return to Live Feeds
+              </button>
+            </section>
+          )
         )}
 
         {activeTab === 'shorts' && (
@@ -4935,7 +4968,11 @@ function TerraPulseApp() {
               Download Riddim Beat
             </a>
           </div>
-          <div className="flex items-center gap-3 font-mono-num">
+          <div className="flex items-center gap-3 font-mono-num flex-wrap">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 text-teal-900 rounded-lg text-xs font-bold border border-teal-200">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <span>👥 Users Live: {liveUsersCount.toLocaleString()}</span>
+            </div>
             <button
               type="button"
               onClick={handleInstallApp}
