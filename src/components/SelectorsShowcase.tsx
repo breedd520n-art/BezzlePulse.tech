@@ -136,16 +136,16 @@ const SELECTOR_CREWS: SelectorCrew[] = [
   },
   {
     id: 'dj-rella-waspness',
-    name: 'DJ Rella',
+    name: 'DJ Rella (Demar Harrison)',
     crew: 'Waspness Music · Tun Tun Wasp · La-Fam Ent',
     eventTitle: 'DJ Rella Official Channel, TV & Live Events',
     schedule: 'Weekend Rotations & Special Fetes',
     location: 'St. Thomas · Kingston · TVJ & CVM Live',
     badge: 'Official Channel',
-    imageUrl: '/src/assets/images/dj_rella_turntable_photo_1797725271489.jpg',
-    imageAlt: 'DJ Rella performing live behind turntables at a Kingston party',
+    imageUrl: '/src/assets/images/dj_rella_real_portrait.jpg',
+    imageAlt: 'Demar DJ Rella Harrison authentic portrait with sunglasses and chain in Kingston Jamaica',
     description:
-      'Direct from the official DJ RELLA channel and live Jamaican TV appearances (TVJ WiFi Choice & CVM TV) — powering Waspness Music, Tun Tun Wasp, and La-Fam Ent parties alongside I-Octane, DJ Energy, and Buggila (Buggylaw).',
+      'Official portrait and live appearances of Demar "DJ Rella" Harrison from the official DJ RELLA channel and TV broadcasts (TVJ WiFi Choice & CVM TV) — powering Waspness Music, Tun Tun Wasp, and La-Fam Ent parties alongside I-Octane, DJ Energy, and Buggila (Buggylaw).',
     roster: ['DJ Rella (@realdjrella)', 'Waspness Fashions', 'Tun Tun Wasp', 'La-Fam Ent'],
     query: 'DJ Rella Waspness music Jamaica',
     youtubeSearchUrl:
@@ -490,13 +490,13 @@ const INSTAGRAM_SPOTLIGHTS: InstagramSpotlight[] = [
   {
     id: 'ig-realdjrella',
     handle: '@realdjrella',
-    title: 'DJ Rella',
+    title: 'DJ Rella (Demar Harrison)',
     role: 'Instagram Spotlight · Selector & DJ',
-    note: 'Waspness Music · Tun Tun Wasp · La-Fam Ent & live Jamaican TV appearances.',
+    note: 'Official Demar "DJ Rella" Harrison photo — Waspness Music · Tun Tun Wasp · La-Fam Ent.',
     url: 'https://www.instagram.com/realdjrella/',
     fallbackSearchUrl: 'https://www.instagram.com/explore/tags/djrella/',
-    posterUrl: '/src/assets/images/dj_rella_turntable_photo_1797725271489.jpg',
-    posterAlt: 'DJ Rella live turntable performance photo',
+    posterUrl: '/src/assets/images/dj_rella_real_portrait.jpg',
+    posterAlt: 'Real photo of Demar DJ Rella Harrison in sunglasses and chain',
     accent: 'from-fuchsia-600/30 via-[#1C0F24] to-[#071A18]',
   },
   {

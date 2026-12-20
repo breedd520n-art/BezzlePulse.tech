@@ -57,26 +57,26 @@ const ytPoster = (id: string) => `https://i.ytimg.com/vi/${id}/maxresdefault.jpg
 const FRESH_PHOTO_SPOTLIGHTS: SelectorPhotoCard[] = [
   {
     id: 'photo-dj-rella',
-    name: 'DJ Rella',
+    name: 'DJ Rella (Demar Harrison)',
     handle: '@realdjrella · Waspness Music',
-    role: 'Selector, Turntablist & Jamaican TV Host',
-    photoUrl: '/src/assets/images/dj_rella_turntable_photo_1797725271489.jpg',
-    photoAlt: 'DJ Rella performing live behind turntables under warm Kingston stage lights',
+    role: 'Selector, Producer & Jamaican TV Host',
+    photoUrl: '/src/assets/images/dj_rella_real_portrait.jpg',
+    photoAlt: 'Real photo of Demar DJ Rella Harrison with sunglasses and chain in Kingston Jamaica',
     summary:
-      'Powering Touch of Red, Waspness Fashions, Tun Tun Wasp, and La-Fam Ent live broadcasts on TVJ WiFi Choice and CVM TV.',
+      'Official portrait of Demar "DJ Rella" Harrison — powering Touch of Red, Waspness Fashions, Tun Tun Wasp, Street Action Mixtapes with Bishmeezy, and live TV appearances on TVJ WiFi Choice & CVM TV.',
     primaryUrl: 'https://www.instagram.com/realdjrella/',
     primaryLabel: 'Instagram @realdjrella',
-    secondaryUrl: 'https://www.instagram.com/explore/tags/waspnessfashions/',
-    secondaryLabel: 'Waspness Fashions',
+    secondaryUrl: 'https://www.youtube.com/@djrella7365',
+    secondaryLabel: 'DJ Rella Channel',
     videos: [
+      {
+        videoId: '1slgBbL-StY',
+        title: 'DJ Rella, Bishmeezy & La-Fam — Street Action Mixtape',
+        subtitle: 'Official Street Session',
+      },
       {
         videoId: 'HwFd3kcxlFo',
         title: 'TOUCH OF RED (DJ Rella Official)',
-        subtitle: 'DJ RELLA Official Channel',
-      },
-      {
-        videoId: 'dziFePqFbrk',
-        title: 'I-Octane Representing for DJ Rella',
         subtitle: 'DJ RELLA Official Channel',
       },
       {
@@ -85,9 +85,9 @@ const FRESH_PHOTO_SPOTLIGHTS: SelectorPhotoCard[] = [
         subtitle: 'Live Jamaican TV Appearance',
       },
       {
-        videoId: 'tMAvWD53YaM',
-        title: 'DJ Rella @ CVM TV Live at La Fam Pool Party',
-        subtitle: 'CVM TV Live Broadcast',
+        videoId: 'dziFePqFbrk',
+        title: 'I-Octane Representing for DJ Rella',
+        subtitle: 'DJ RELLA Official Channel',
       },
     ],
   },
