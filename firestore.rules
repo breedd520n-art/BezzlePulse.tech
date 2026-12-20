@@ -292,6 +292,27 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidUserAnalyticsEvent(data) {
+      return data.keys().hasAll([
+        'sessionId', 'userId', 'actorLabel', 'eventType', 'targetId',
+        'targetLabel', 'deviceType', 'metricValue', 'visibility', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'sessionId', 'userId', 'actorLabel', 'eventType', 'targetId',
+        'targetLabel', 'deviceType', 'metricValue', 'visibility', 'createdAt'
+      ]) &&
+      isValidId(data.sessionId) &&
+      isValidId(data.userId) &&
+      data.actorLabel is string && data.actorLabel.size() >= 1 && data.actorLabel.size() <= 40 &&
+      data.eventType in ['page_view', 'game_play', 'track_play', 'artist_view', 'ad_action', 'share_post'] &&
+      data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 80 &&
+      data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 100 &&
+      data.deviceType in ['desktop', 'mobile', 'tablet'] &&
+      data.metricValue is number && data.metricValue >= 0 && data.metricValue <= 10000000 &&
+      data.visibility == 'public' &&
+      data.createdAt is timestamp;
+    }
+
     // Social, Messaging & Calling Validation Blueprints
     function isValidPublicProfile(data) {
       return data.keys().hasAll([
@@ -940,6 +961,19 @@ service cloud.firestore {
         )
       );
       allow delete: if isValidId(riddimId) && (isAuthorizedDjFreshAir() || isAdmin());
+    }
+
+    // 17. Live User Analytics Events (Zero PII — strict verified create & bounded public read)
+    match /analyticsEvents/{eventId} {
+      allow get: if isValidId(eventId) && existing().visibility == 'public';
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(eventId) &&
+        isVerifiedUser() &&
+        isValidUserAnalyticsEvent(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(eventId) && isAdmin();
+      allow delete: if isValidId(eventId) && (isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
     }
   }
 }

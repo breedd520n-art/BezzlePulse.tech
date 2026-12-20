@@ -13,6 +13,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
@@ -24,6 +25,7 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowDown,
+  BarChart3,
   Bus,
   Car,
   Disc3,
@@ -103,6 +105,7 @@ import {
   type TransportSubMode,
 } from './components/TransportHubView';
 import { WalletModal } from './components/WalletModal';
+import { UserAnalyticsHub } from './components/UserAnalyticsHub';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
 import { PULSE_REELS_CATALOG } from './data/pulseReels';
@@ -122,6 +125,8 @@ import {
 } from './firebase';
 import type {
   AdsenseLedgerEntry,
+  AnalyticsDeviceType,
+  AnalyticsEventType,
   ArtistAudition,
   CallSession,
   ChatThread,
@@ -139,6 +144,7 @@ import type {
   SoundtrackItem,
   StoryItem,
   TransportBooking,
+  UserAnalyticsEvent,
   UserProfile,
   WalletConnection,
   Web3Network,
@@ -341,10 +347,180 @@ function TerraPulseApp() {
       // ignore history errors
     }
   };
+  const ANALYTICS_STORAGE_KEY = 'bezzlepulse_user_analytics_v1';
+  const ANALYTICS_SESSION_KEY = 'bezzlepulse_session_id_v1';
+  const analyticsSessionIdRef = useRef<string>('');
+  if (!analyticsSessionIdRef.current) {
+    try {
+      const existingSess = sessionStorage.getItem(ANALYTICS_SESSION_KEY);
+      if (existingSess && /^[a-zA-Z0-9_-]{4,64}$/.test(existingSess)) {
+        analyticsSessionIdRef.current = existingSess;
+      } else {
+        const nextSess = `sess_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        sessionStorage.setItem(ANALYTICS_SESSION_KEY, nextSess);
+        analyticsSessionIdRef.current = nextSess;
+      }
+    } catch {
+      analyticsSessionIdRef.current = `sess_${Date.now().toString(36)}`;
+    }
+  }
+
+  const [localAnalyticsEvents, setLocalAnalyticsEvents] = useState<UserAnalyticsEvent[]>(() => {
+    try {
+      const raw = localStorage.getItem(ANALYTICS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as UserAnalyticsEvent[]).slice(0, 120) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [firestoreAnalyticsEvents, setFirestoreAnalyticsEvents] = useState<UserAnalyticsEvent[]>([]);
+  const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
+
+  const getDeviceType = (): AnalyticsDeviceType => {
+    if (typeof window === 'undefined') return 'desktop';
+    const w = window.innerWidth;
+    if (w < 640) return 'mobile';
+    if (w < 1024) return 'tablet';
+    return 'desktop';
+  };
+
+  const trackUserAnalytics = (
+    eventType: AnalyticsEventType,
+    targetId: string,
+    targetLabel: string,
+    metricValue = 0,
+  ) => {
+    const safeId = `ev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    const uid = auth.currentUser?.uid || 'guest_explorer';
+    const actorLabel = (
+      auth.currentUser?.displayName ||
+      auth.currentUser?.email?.split('@')[0] ||
+      'Visitor'
+    )
+      .trim()
+      .slice(0, 40) || 'Visitor';
+
+    const entry: UserAnalyticsEvent = {
+      id: safeId,
+      sessionId: analyticsSessionIdRef.current,
+      userId: uid,
+      actorLabel,
+      eventType,
+      targetId: targetId.slice(0, 80) || 'home',
+      targetLabel: targetLabel.slice(0, 100) || 'Home',
+      deviceType: getDeviceType(),
+      metricValue: Math.max(0, Math.min(10000000, Math.round(metricValue))),
+      visibility: 'public',
+      createdAtMs: Date.now(),
+    };
+
+    setLocalAnalyticsEvents((prev) => {
+      const next = [entry, ...prev].slice(0, 120);
+      try {
+        localStorage.setItem(ANALYTICS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+
+    if (auth.currentUser?.uid && auth.currentUser?.emailVerified) {
+      void setDoc(doc(db, 'analyticsEvents', safeId), {
+        sessionId: entry.sessionId,
+        userId: auth.currentUser.uid,
+        actorLabel: entry.actorLabel,
+        eventType: entry.eventType,
+        targetId: entry.targetId,
+        targetLabel: entry.targetLabel,
+        deviceType: entry.deviceType,
+        metricValue: entry.metricValue,
+        visibility: 'public',
+        createdAt: serverTimestamp(),
+      }).catch(() => {
+        // Non-blocking background telemetry sync
+      });
+    }
+  };
+
+  const refreshAnalyticsFromFirestore = async () => {
+    setIsLoadingAnalytics(true);
+    try {
+      const snap = await getDocs(
+        query(
+          collection(db, 'analyticsEvents'),
+          where('visibility', '==', 'public'),
+          limit(100),
+        ),
+      );
+      const list: UserAnalyticsEvent[] = snap.docs.map((d) => {
+        const data = d.data();
+        const tsMs =
+          typeof data.createdAt?.toMillis === 'function'
+            ? data.createdAt.toMillis()
+            : Date.now();
+        return {
+          id: d.id,
+          sessionId: String(data.sessionId || 'sess'),
+          userId: String(data.userId || 'user'),
+          actorLabel: String(data.actorLabel || 'Member'),
+          eventType: (data.eventType as AnalyticsEventType) || 'page_view',
+          targetId: String(data.targetId || 'scenes'),
+          targetLabel: String(data.targetLabel || 'Live Feeds'),
+          deviceType: (data.deviceType as AnalyticsDeviceType) || 'desktop',
+          metricValue: Number(data.metricValue) || 0,
+          visibility: 'public',
+          createdAtMs: tsMs,
+        };
+      });
+      setFirestoreAnalyticsEvents(list);
+    } catch {
+      // Offline or rules fallback relies seamlessly on local session log
+    } finally {
+      setIsLoadingAnalytics(false);
+    }
+  };
+
+  const lastTrackedTabRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (lastTrackedTabRef.current === activeTab) return;
+    lastTrackedTabRef.current = activeTab;
+    const labelMap: Record<NavTab, string> = {
+      scenes: 'Live Feeds',
+      freshair: 'DJ Fresh Air Studio',
+      artists: 'Dedicated Artist Pages',
+      shorts: 'PulseReels',
+      tv: 'TV & Videos',
+      social: 'Social & Video Calls',
+      shuttles: 'Island Shuttles',
+      quests: 'VIP Passes',
+      soundtrack: 'Sound System',
+      arcade: 'GTA & Games Arcade',
+      analytics: 'Users Analytics',
+      payouts: 'Payouts',
+      adsense: 'AdSense 50/50',
+      creator: 'Creator Portal',
+    };
+    trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab === 'analytics') {
+      void refreshAnalyticsFromFirestore();
+    }
+  }, [activeTab]);
+
   const openArtistPlatform = (artistId: ArtistPlatformId) => {
     setSelectedArtistId(artistId);
     setActiveTab('artists');
     syncArtistUrlParam(artistId);
+    trackUserAnalytics(
+      'artist_view',
+      artistId,
+      artistId === 'kemikal' ? 'Kemikal (GTA Online OST Highlight)' : `Artist: ${artistId}`,
+      1,
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const [tvInitialCategory, setTvInitialCategory] = useState<TvCategory>('all');
@@ -1660,6 +1836,7 @@ function TerraPulseApp() {
     setIsTrackPlaying(false);
 
     playedTrackIdsRef.current.add(track.id);
+    trackUserAnalytics('track_play', track.id, `${track.artist} — ${track.title}`, track.bpm || 1);
 
     // Credit the streaming royalty IMMEDIATELY on click so the user sees +$0.05 added right away
     void handleCreditStreamingRoyalty(track);
@@ -3119,7 +3296,8 @@ function TerraPulseApp() {
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
             { id: 'soundtrack', label: 'Sound' },
-            { id: 'arcade', label: 'Arcade' },
+            { id: 'arcade', label: 'GTA & Arcade' },
+            { id: 'analytics', label: 'Analytics' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
             { id: 'payouts', label: 'Payouts' },
@@ -3261,9 +3439,10 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => openArtistPlatform('kemikal')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-lime-500/20 hover:bg-lime-500/35 border border-lime-400/45 text-lime-200 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-lime-400/25 hover:bg-lime-400/40 border border-lime-400/70 text-lime-200 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_0_14px_rgba(163,230,53,0.28)]"
                 >
-                  Kemikal
+                  <Sparkles className="w-3.5 h-3.5 text-lime-300" />
+                  Kemikal · GTA OST
                 </button>
                 <button
                   type="button"
@@ -3293,10 +3472,21 @@ function TerraPulseApp() {
                     setActiveTab('arcade');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/50 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-lime-400/30 to-amber-400/30 hover:from-lime-400/45 hover:to-amber-400/45 border border-lime-400/60 text-lime-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Gamepad2 className="w-3.5 h-3.5 text-amber-300" />
-                  Games Arcade
+                  <Gamepad2 className="w-3.5 h-3.5 text-lime-300" />
+                  GTA &amp; Games Arcade
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('analytics');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/50 text-cyan-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <BarChart3 className="w-3.5 h-3.5 text-cyan-300" />
+                  Users Analytics
                 </button>
                 <button
                   type="button"
@@ -4353,6 +4543,66 @@ function TerraPulseApp() {
 
         {activeTab === 'arcade' && (
           <GamesArcadeHub
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onPlayGtaSoundtrack={() => {
+              const gtaTrack = tracks.find((t) => t.id === 'kemikal-a-wah-gta');
+              if (gtaTrack) {
+                void handleToggleTrack(gtaTrack);
+              }
+            }}
+            isGtaTrackPlaying={isTrackPlaying && activeTrack?.id === 'kemikal-a-wah-gta'}
+            isGtaTrackLoading={isTrackLoading && activeTrack?.id === 'kemikal-a-wah-gta'}
+            onOpenKemikalPage={() => openArtistPlatform('kemikal')}
+            onGameEvent={(gameId, eventType, value) => {
+              const labels: Record<string, string> = {
+                gta: 'GTA: Vice-Island Run',
+                riddim: 'Riddim Rush',
+                dominoes: 'Yard Dominoes',
+                snake: 'Sound Snake',
+                breakout: 'Neon Brick Breaker',
+                memory: 'Dancehall Memory Match',
+                pulse2048: '2048 Yard Merge',
+                reflex: 'Soundclash Reflex',
+                trivia: 'Culture Trivia',
+              };
+              const baseLabel = labels[gameId] || gameId;
+              trackUserAnalytics(
+                'game_play',
+                gameId,
+                eventType === 'start' ? `Played ${baseLabel}` : `Completed ${baseLabel}`,
+                value || 0,
+              );
+            }}
+          />
+        )}
+
+        {activeTab === 'analytics' && (
+          <UserAnalyticsHub
+            events={Array.from(
+              new Map(
+                [...firestoreAnalyticsEvents, ...localAnalyticsEvents].map((e) => [e.id, e]),
+              ).values(),
+            )}
+            isLoading={isLoadingAnalytics}
+            isFirestoreSynced={Boolean(firebaseUser?.emailVerified)}
+            onRefresh={() => void refreshAnalyticsFromFirestore()}
+            onClearLocal={() => {
+              setLocalAnalyticsEvents([]);
+              try {
+                localStorage.removeItem(ANALYTICS_STORAGE_KEY);
+              } catch {
+                // ignore
+              }
+              showToast('Cleared local session analytics buffer.');
+            }}
+            onOpenArcade={() => {
+              setActiveTab('arcade');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenKemikal={() => openArtistPlatform('kemikal')}
             onBackToHome={() => {
               setActiveTab('scenes');
               window.scrollTo({ top: 0, behavior: 'smooth' });

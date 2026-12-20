@@ -1642,6 +1642,23 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     listenUrl: 'https://www.youtube.com/watch?v=0OZMP72anfc',
   },
   {
+    id: 'kemikal-a-wah-gta',
+    artist: 'Kemikal',
+    title: 'A Wah! (GTA Online · Still Slipping Los Santos)',
+    parishOrCity: 'Kingston, Jamaica',
+    genre: 'GTA Online OST · Still Slipping Los Santos Radio',
+    musicCategory: 'dancehall',
+    bpm: 103,
+    riddimStyle: 'bashment_pulse',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://cdn-images.dzcdn.net/images/cover/7cfa09514d3bd639ece81ca06bc5a0e9/250x250-000000-80-0-0.jpg',
+    vibeNote:
+      'Official Kemikal soundtrack featured on Grand Theft Auto Online — Still Slipping Los Santos Radio!',
+    listenUrl: 'https://www.youtube.com/watch?v=nfl0Q1RYwzE',
+  },
+  {
     id: 'kemikal-gwan',
     artist: 'Kemikal',
     title: 'Gwan',

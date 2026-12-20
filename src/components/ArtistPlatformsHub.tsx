@@ -95,6 +95,13 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/10" />
+              {artist.id === 'kemikal' && (
+                <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-lime-400 text-[#071403] text-[10px] font-black uppercase tracking-wider shadow-[0_0_16px_rgba(163,230,53,0.65)]">
+                    ★ GTA Online OST · “A Wah!”
+                  </span>
+                </div>
+              )}
               <div className="absolute bottom-3 left-3.5 right-3.5 space-y-0.5">
                 <p className={`text-[11px] font-medium truncate ${artist.accentText}`}>
                   {artist.origin} · <span className="font-mono tabular-nums">{artist.verifiedVideos.length}</span> HD clips

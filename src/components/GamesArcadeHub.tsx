@@ -5,43 +5,87 @@ import {
   ArrowRight,
   ArrowUp,
   Award,
+  Car,
+  Disc3,
+  Flame,
   Gamepad2,
+  Grid3X3,
   HelpCircle,
+  Layers,
   LayoutGrid,
+  Loader2,
   Music2,
   Pause,
   Play,
+  Radio,
   RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  Star,
+  Timer,
   Trophy,
   Volume2,
   VolumeX,
+  X,
+  Zap,
 } from 'lucide-react';
 
-type GameId = 'riddim' | 'dominoes' | 'snake' | 'trivia';
+type GameId =
+  | 'gta'
+  | 'riddim'
+  | 'dominoes'
+  | 'snake'
+  | 'breakout'
+  | 'memory'
+  | 'pulse2048'
+  | 'reflex'
+  | 'trivia';
 type GameState = 'TITLE_MENU' | 'PLAYING' | 'GAME_OVER';
 
 interface ArcadeScores {
+  gta: number;
   riddim: number;
   dominoesWins: number;
   snake: number;
+  breakout: number;
+  memoryBestMoves: number;
+  pulse2048: number;
+  reflex: number;
   trivia: number;
 }
 
 const STORAGE_KEY = 'bezzlepulse_arcade_scores_v1';
 
+const DEFAULT_SCORES: ArcadeScores = {
+  gta: 0,
+  riddim: 0,
+  dominoesWins: 0,
+  snake: 0,
+  breakout: 0,
+  memoryBestMoves: 0,
+  pulse2048: 0,
+  reflex: 0,
+  trivia: 0,
+};
+
 function loadScores(): ArcadeScores {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { riddim: 0, dominoesWins: 0, snake: 0, trivia: 0 };
+    if (!raw) return { ...DEFAULT_SCORES };
     const parsed = JSON.parse(raw) as Partial<ArcadeScores>;
     return {
+      gta: Number(parsed.gta) || 0,
       riddim: Number(parsed.riddim) || 0,
       dominoesWins: Number(parsed.dominoesWins) || 0,
       snake: Number(parsed.snake) || 0,
+      breakout: Number(parsed.breakout) || 0,
+      memoryBestMoves: Number(parsed.memoryBestMoves) || 0,
+      pulse2048: Number(parsed.pulse2048) || 0,
+      reflex: Number(parsed.reflex) || 0,
       trivia: Number(parsed.trivia) || 0,
     };
   } catch {
-    return { riddim: 0, dominoesWins: 0, snake: 0, trivia: 0 };
+    return { ...DEFAULT_SCORES };
   }
 }
 
@@ -1217,10 +1261,1273 @@ function CultureTriviaGame({
 }
 
 /* ============================================================================
+ * 5. GTA: ISLAND VICE RUN (Highlighted + Kemikal "A Wah!" GTA Soundtrack)
+ * ============================================================================ */
+interface GtaObstacle {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  speed: number;
+  kind: 'sedan' | 'taxi' | 'police';
+  color: string;
+}
+
+interface GtaPickup {
+  x: number;
+  y: number;
+  r: number;
+  kind: 'cash' | 'vinyl';
+}
+
+function GtaIslandRunGame({
+  bestScore,
+  onNewBest,
+  onGameEvent,
+  sfx,
+  onPlayGtaSoundtrack,
+  isGtaTrackPlaying,
+  isGtaTrackLoading,
+  onOpenKemikalPage,
+}: {
+  bestScore: number;
+  onNewBest: (score: number) => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+  sfx: ReturnType<typeof useArcadeSfx>;
+  onPlayGtaSoundtrack?: () => void;
+  isGtaTrackPlaying?: boolean;
+  isGtaTrackLoading?: boolean;
+  onOpenKemikalPage?: () => void;
+}) {
+  const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
+  const [paused, setPaused] = useState(false);
+  const [hud, setHud] = useState({ cash: 0, stars: 1, nitro: 100, mph: 78 });
+  const [showOstVideo, setShowOstVideo] = useState(false);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const keysRef = useRef<Record<string, boolean>>({});
+  const stateRef = useRef({
+    playerX: 340,
+    playerY: 325,
+    playerW: 34,
+    playerH: 58,
+    cash: 0,
+    stars: 1,
+    nitro: 100,
+    roadScroll: 0,
+    spawnTimer: 0,
+    pickupTimer: 0,
+    obstacles: [] as GtaObstacle[],
+    pickups: [] as GtaPickup[],
+    invulnFrames: 0,
+  });
+
+  const bestRef = useRef(bestScore);
+  bestRef.current = bestScore;
+
+  const startGame = useCallback(() => {
+    stateRef.current = {
+      playerX: 340,
+      playerY: 320,
+      playerW: 34,
+      playerH: 58,
+      cash: 0,
+      stars: 1,
+      nitro: 100,
+      roadScroll: 0,
+      spawnTimer: 0,
+      pickupTimer: 0,
+      obstacles: [],
+      pickups: [],
+      invulnFrames: 40,
+    };
+    setHud({ cash: 0, stars: 1, nitro: 100, mph: 80 });
+    setPaused(false);
+    setGameState('PLAYING');
+    sfx.tap();
+    onGameEvent?.('gta', 'start', 0);
+  }, [sfx, onGameEvent]);
+
+  useEffect(() => {
+    if (gameState !== 'PLAYING') return;
+    const onDown = (e: KeyboardEvent) => {
+      if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+      keysRef.current[e.key.toLowerCase()] = true;
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keysRef.current[e.key.toLowerCase()] = false;
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+    return () => {
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+      keysRef.current = {};
+    };
+  }, [gameState]);
+
+  useEffect(() => {
+    if (gameState !== 'PLAYING' || paused) return;
+    let animId = 0;
+    let frameCount = 0;
+
+    const LANE_X = [178, 254, 336, 418, 496];
+    const CAR_COLORS = ['#38BDF8', '#E11D48', '#10B981', '#A855F7', '#F97316'];
+
+    const loop = () => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) {
+        animId = requestAnimationFrame(loop);
+        return;
+      }
+
+      const st = stateRef.current;
+      const keys = keysRef.current;
+      const boosting = Boolean(keys[' '] || keys['shift']) && st.nitro > 4;
+      const baseSpeed = 4.2 + st.stars * 0.72 + (boosting ? 3.4 : 0);
+
+      if (boosting) {
+        st.nitro = Math.max(0, st.nitro - 0.65);
+      } else {
+        st.nitro = Math.min(100, st.nitro + 0.18);
+      }
+
+      const moveSpeed = boosting ? 7.2 : 5.4;
+      if (keys['arrowleft'] || keys['a']) st.playerX -= moveSpeed;
+      if (keys['arrowright'] || keys['d']) st.playerX += moveSpeed;
+      if (keys['arrowup'] || keys['w']) st.playerY -= 3.8;
+      if (keys['arrowdown'] || keys['s']) st.playerY += 3.8;
+
+      st.playerX = Math.max(150, Math.min(536, st.playerX));
+      st.playerY = Math.max(120, Math.min(344, st.playerY));
+      st.roadScroll = (st.roadScroll + baseSpeed * 2.1) % 56;
+      if (st.invulnFrames > 0) st.invulnFrames -= 1;
+
+      st.spawnTimer += 1;
+      const spawnCadence = Math.max(18, 42 - st.stars * 4);
+      if (st.spawnTimer >= spawnCadence) {
+        st.spawnTimer = 0;
+        const laneX = LANE_X[Math.floor(Math.random() * LANE_X.length)];
+        const isPolice = Math.random() < Math.min(0.45, 0.14 + st.stars * 0.06);
+        const isTaxi = !isPolice && Math.random() < 0.35;
+        st.obstacles.push({
+          x: laneX,
+          y: -76,
+          w: isPolice ? 36 : 33,
+          h: isPolice ? 60 : 54,
+          speed: isPolice ? baseSpeed + 1.5 : baseSpeed * 0.74,
+          kind: isPolice ? 'police' : isTaxi ? 'taxi' : 'sedan',
+          color: isPolice
+            ? '#0F172A'
+            : isTaxi
+              ? '#FACC15'
+              : CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)],
+        });
+      }
+
+      st.pickupTimer += 1;
+      if (st.pickupTimer >= 52) {
+        st.pickupTimer = 0;
+        const laneX = LANE_X[Math.floor(Math.random() * LANE_X.length)] + 16;
+        const isVinyl = Math.random() < 0.36;
+        st.pickups.push({
+          x: laneX,
+          y: -30,
+          r: isVinyl ? 15 : 13,
+          kind: isVinyl ? 'vinyl' : 'cash',
+        });
+      }
+
+      // Move & collide obstacles
+      let crashed = false;
+      st.obstacles = st.obstacles.filter((obs) => {
+        obs.y += obs.speed;
+        const hitX = st.playerX < obs.x + obs.w - 4 && st.playerX + st.playerW > obs.x + 4;
+        const hitY = st.playerY < obs.y + obs.h - 4 && st.playerY + st.playerH > obs.y + 4;
+        if (hitX && hitY && st.invulnFrames === 0) {
+          crashed = true;
+        }
+        return obs.y < canvas.height + 90;
+      });
+
+      // Collect cash & Kemikal A Wah! gold vinyls
+      st.pickups = st.pickups.filter((pk) => {
+        pk.y += baseSpeed * 0.92;
+        const cx = st.playerX + st.playerW / 2;
+        const cy = st.playerY + st.playerH / 2;
+        const dist = Math.hypot(cx - pk.x, cy - pk.y);
+        if (dist < pk.r + 22) {
+          const bonus = pk.kind === 'vinyl' ? 500 : 250;
+          st.cash += bonus;
+          if (pk.kind === 'vinyl') {
+            st.nitro = Math.min(100, st.nitro + 30);
+            sfx.win();
+          } else {
+            sfx.score();
+          }
+          return false;
+        }
+        return pk.y < canvas.height + 40;
+      });
+
+      frameCount += 1;
+      if (frameCount % 12 === 0) {
+        st.cash += 25;
+        st.stars = Math.min(5, 1 + Math.floor(st.cash / 2000));
+        setHud({
+          cash: st.cash,
+          stars: st.stars,
+          nitro: Math.round(st.nitro),
+          mph: Math.round(74 + st.stars * 12 + (boosting ? 42 : 0)),
+        });
+      }
+
+      // --- DRAW SCENE ---
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Night ocean & palm shoulder backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, w, 0);
+      skyGrad.addColorStop(0, '#042F2E');
+      skyGrad.addColorStop(0.18, '#0B2523');
+      skyGrad.addColorStop(0.82, '#0B2523');
+      skyGrad.addColorStop(1, '#1E1B4B');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Neon Vice Boulevard Asphalt
+      ctx.fillStyle = '#181C24';
+      ctx.fillRect(140, 0, 440, h);
+
+      // Neon curbs
+      ctx.fillStyle = '#00F5D4';
+      ctx.fillRect(138, 0, 4, h);
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(578, 0, 4, h);
+
+      // Palm trees scrolling along shoulders
+      for (let py = (st.roadScroll * 2) % 140 - 140; py < h + 80; py += 140) {
+        ctx.fillStyle = '#10B981';
+        ctx.beginPath();
+        ctx.arc(72, py + 40, 22, 0, Math.PI * 2);
+        ctx.arc(648, py + 95, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#F43F5E';
+        ctx.fillRect(622, py + 24, 14, 24);
+      }
+
+      // Road lane stripes
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      for (let lx = 228; lx <= 500; lx += 88) {
+        for (let y = st.roadScroll - 56; y < h; y += 56) {
+          ctx.fillRect(lx, y, 4, 28);
+        }
+      }
+
+      // Pickups
+      for (const pk of st.pickups) {
+        if (pk.kind === 'vinyl') {
+          ctx.fillStyle = '#A3E635';
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#061105';
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, 5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#FBBF24';
+          ctx.fillRect(pk.x - 11, pk.y - 8, 22, 16);
+          ctx.fillStyle = '#1A0D02';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.fillText('$', pk.x - 3, pk.y + 4);
+        }
+      }
+
+      // Traffic & Police Cars
+      for (const obs of st.obstacles) {
+        ctx.fillStyle = obs.color;
+        ctx.beginPath();
+        ctx.roundRect(obs.x, obs.y, obs.w, obs.h, 7);
+        ctx.fill();
+        ctx.fillStyle = '#94A3B8';
+        ctx.fillRect(obs.x + 5, obs.y + 12, obs.w - 10, 14);
+        if (obs.kind === 'police') {
+          const flash = Math.floor(frameCount / 6) % 2 === 0;
+          ctx.fillStyle = flash ? '#EF4444' : '#3B82F6';
+          ctx.fillRect(obs.x + 4, obs.y + obs.h * 0.45, obs.w / 2 - 4, 6);
+          ctx.fillStyle = flash ? '#3B82F6' : '#EF4444';
+          ctx.fillRect(obs.x + obs.w / 2, obs.y + obs.h * 0.45, obs.w / 2 - 4, 6);
+        }
+      }
+
+      // Player Sunset Vice Coupe
+      const px = st.playerX;
+      const py = st.playerY;
+      if (boosting) {
+        ctx.fillStyle = 'rgba(0, 245, 212, 0.78)';
+        ctx.beginPath();
+        ctx.ellipse(px + 9, py + st.playerH + 9, 5, 11, 0, 0, Math.PI * 2);
+        ctx.ellipse(px + st.playerW - 9, py + st.playerH + 9, 5, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = st.invulnFrames % 4 > 1 ? '#FDE68A' : '#F59E0B';
+      ctx.beginPath();
+      ctx.roundRect(px, py, st.playerW, st.playerH, 8);
+      ctx.fill();
+      ctx.fillStyle = '#00F5D4';
+      ctx.fillRect(px + st.playerW / 2 - 3, py + 4, 6, st.playerH - 8);
+      ctx.fillStyle = '#0B2523';
+      ctx.fillRect(px + 5, py + 14, st.playerW - 10, 15);
+
+      if (crashed) {
+        sfx.over();
+        const finalCash = st.cash;
+        if (finalCash > bestRef.current) {
+          onNewBest(finalCash);
+        }
+        onGameEvent?.('gta', 'score', finalCash);
+        setHud((hPrev) => ({ ...hPrev, cash: finalCash }));
+        setGameState('GAME_OVER');
+        return;
+      }
+
+      animId = requestAnimationFrame(loop);
+    };
+
+    animId = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(animId);
+  }, [gameState, paused, sfx, onNewBest, onGameEvent]);
+
+  return (
+    <div className="space-y-4">
+      {/* HIGHLIGHT BANNER: Kemikal — "A Wah!" Official GTA Online Soundtrack */}
+      <div className="relative overflow-hidden rounded-2xl border-2 border-lime-400/75 bg-gradient-to-r from-[#0B1E08] via-[#13320D] to-[#081C1A] p-4 sm:p-5 text-white shadow-[0_0_32px_rgba(163,230,53,0.28)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <img
+              src="https://cdn-images.dzcdn.net/images/cover/7cfa09514d3bd639ece81ca06bc5a0e9/250x250-000000-80-0-0.jpg"
+              alt="Kemikal — A Wah! GTA Online Soundtrack Artwork"
+              className="w-16 h-16 rounded-xl object-cover border border-lime-400/60 shrink-0 shadow-md"
+            />
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-lime-400 text-[#071403] text-[10px] font-black uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" />
+                  GTA Soundtrack Highlight
+                </span>
+                <span className="text-[11px] font-semibold text-amber-300 flex items-center gap-1">
+                  <Radio className="w-3.5 h-3.5" />
+                  Still Slipping Los Santos Radio
+                </span>
+              </div>
+              <h3 className="font-display text-lg sm:text-xl font-extrabold text-white">
+                Kemikal — &ldquo;A Wah!&rdquo; (Official GTA Online OST)
+              </h3>
+              <p className="text-xs text-lime-100/80">
+                Stream Jamaican star Kemikal&apos;s official Grand Theft Auto soundtrack while cruising Vice-Island Run (+$0.05 USDC Sound System drop).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onPlayGtaSoundtrack && (
+              <button
+                type="button"
+                onClick={onPlayGtaSoundtrack}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-lime-400 hover:bg-lime-300 text-[#071403] text-xs font-extrabold cursor-pointer transition-colors whitespace-nowrap"
+              >
+                {isGtaTrackLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : isGtaTrackPlaying ? (
+                  <Pause className="w-4 h-4" />
+                ) : (
+                  <Play className="w-4 h-4" />
+                )}
+                {isGtaTrackPlaying ? 'Pause “A Wah!”' : 'Play “A Wah!” Radio'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowOstVideo((s) => !s)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <Disc3 className="w-4 h-4 text-amber-300" />
+              {showOstVideo ? 'Hide GTA Radio Clip' : 'Watch GTA OST Video'}
+            </button>
+            {onOpenKemikalPage && (
+              <button
+                type="button"
+                onClick={onOpenKemikalPage}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] text-xs font-bold cursor-pointer whitespace-nowrap"
+              >
+                Kemikal Page
+              </button>
+            )}
+          </div>
+        </div>
+
+        {showOstVideo && (
+          <div className="mt-4 pt-4 border-t border-white/15 space-y-2">
+            <div className="flex items-center justify-between text-xs text-lime-200">
+              <span>Kemikal — &ldquo;A Wah!&rdquo; / GTA 5 Still Slipping Los Santos Radio FM</span>
+              <button
+                type="button"
+                onClick={() => setShowOstVideo(false)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" /> Close
+              </button>
+            </div>
+            <div className="aspect-video max-h-[300px] w-full rounded-xl overflow-hidden bg-black border border-lime-400/40">
+              <iframe
+                title="Kemikal A Wah GTA Online Still Slipping Los Santos Radio"
+                src="https://www.youtube.com/embed/nfl0Q1RYwzE?autoplay=1&rel=0"
+                className="w-full h-full"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main GTA Game Stage */}
+      <div className="bg-[#071419] text-white rounded-2xl border border-amber-400/40 overflow-hidden shadow-xl">
+        <div className="px-4 py-3 bg-[#0B2228] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="font-display text-sm font-extrabold text-amber-300">
+              GTA: Vice-Island Run
+            </span>
+            <span>
+              Cash: <strong className="text-emerald-300">${hud.cash.toLocaleString()}</strong>
+            </span>
+            <span className="flex items-center gap-0.5 text-amber-300" aria-label={`Wanted ${hud.stars} stars`}>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-3.5 h-3.5 ${i < hud.stars ? 'fill-amber-400 text-amber-400' : 'text-white/20'}`}
+                />
+              ))}
+            </span>
+            <span>Nitro: <strong className="text-cyan-300">{hud.nitro}%</strong></span>
+            <span>Best: <strong className="text-lime-300">${bestScore.toLocaleString()}</strong></span>
+          </div>
+
+          {gameState === 'PLAYING' && (
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold cursor-pointer"
+            >
+              {paused ? 'Resume' : 'Pause'}
+            </button>
+          )}
+        </div>
+
+        <div className="relative bg-black flex justify-center">
+          <canvas
+            ref={canvasRef}
+            width={720}
+            height={420}
+            className="w-full max-w-[720px] aspect-[720/420] block"
+          />
+
+          {gameState === 'TITLE_MENU' && (
+            <div className="absolute inset-0 bg-[#051014]/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-lime-400/20 border border-lime-400/50 text-lime-300 text-xs font-bold">
+                <Car className="w-4 h-4" />
+                Open Boulevard Pursuit · Sound System: Kemikal — &ldquo;A Wah!&rdquo;
+              </div>
+              <h3 className="font-display text-2xl sm:text-4xl font-extrabold text-white">
+                GTA: Kingston &amp; Vice Run
+              </h3>
+              <p className="text-xs sm:text-sm text-emerald-100/80 max-w-md">
+                Steer with Arrow Keys or WASD, hold Space for Nitro Boost, grab Gold Cash &amp; Kemikal Vinyls, and evade 5-star Police Interceptors.
+              </p>
+              <button
+                type="button"
+                onClick={startGame}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-extrabold text-sm cursor-pointer shadow-lg"
+              >
+                <Play className="w-4 h-4" />
+                Hit the Road
+              </button>
+            </div>
+          )}
+
+          {gameState === 'GAME_OVER' && (
+            <div className="absolute inset-0 bg-[#1B070B]/90 backdrop-blur-xs flex flex-col items-center justify-center text-center p-6 space-y-4">
+              <ShieldAlert className="w-10 h-10 text-rose-400" />
+              <h3 className="font-display text-3xl font-extrabold text-rose-300">BUSTED / WRECKED!</h3>
+              <p className="text-lg font-mono-num">
+                Heist Cash: <strong className="text-amber-300">${hud.cash.toLocaleString()}</strong> ·{' '}
+                Best: <strong className="text-emerald-300">${Math.max(bestScore, hud.cash).toLocaleString()}</strong>
+              </p>
+              <button
+                type="button"
+                onClick={startGame}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-extrabold text-sm cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Play Again
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Touch & On-Screen Controls */}
+        <div className="p-3 bg-[#091D23] border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onMouseDown={() => (keysRef.current['arrowleft'] = true)}
+              onMouseUp={() => (keysRef.current['arrowleft'] = false)}
+              onMouseLeave={() => (keysRef.current['arrowleft'] = false)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                keysRef.current['arrowleft'] = true;
+              }}
+              onTouchEnd={() => (keysRef.current['arrowleft'] = false)}
+              className="px-4 py-2.5 rounded-xl bg-white/10 active:bg-amber-400 active:text-black font-bold text-xs cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4 inline mr-1" /> Left
+            </button>
+            <button
+              type="button"
+              onMouseDown={() => (keysRef.current['arrowright'] = true)}
+              onMouseUp={() => (keysRef.current['arrowright'] = false)}
+              onMouseLeave={() => (keysRef.current['arrowright'] = false)}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                keysRef.current['arrowright'] = true;
+              }}
+              onTouchEnd={() => (keysRef.current['arrowright'] = false)}
+              className="px-4 py-2.5 rounded-xl bg-white/10 active:bg-amber-400 active:text-black font-bold text-xs cursor-pointer"
+            >
+              Right <ArrowRight className="w-4 h-4 inline ml-1" />
+            </button>
+          </div>
+          <button
+            type="button"
+            onMouseDown={() => (keysRef.current[' '] = true)}
+            onMouseUp={() => (keysRef.current[' '] = false)}
+            onMouseLeave={() => (keysRef.current[' '] = false)}
+            onTouchStart={(e) => {
+              e.preventDefault();
+              keysRef.current[' '] = true;
+            }}
+            onTouchEnd={() => (keysRef.current[' '] = false)}
+            className="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-[#021C22] font-extrabold text-xs cursor-pointer"
+          >
+            <Flame className="w-4 h-4 inline mr-1" /> NITRO BOOST (Space)
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 6. NEON BRICK BREAKER (Canvas Arcade)
+ * ============================================================================ */
+function NeonBrickBreakerGame({
+  bestScore,
+  onNewBest,
+  onGameEvent,
+  sfx,
+}: {
+  bestScore: number;
+  onNewBest: (score: number) => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+  sfx: ReturnType<typeof useArcadeSfx>;
+}) {
+  const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
+  const [score, setScore] = useState(0);
+  const [lives, setLives] = useState(3);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bestRef = useRef(bestScore);
+  bestRef.current = bestScore;
+
+  const gameRef = useRef({
+    paddleX: 270,
+    ballX: 320,
+    ballY: 310,
+    dx: 3.4,
+    dy: -3.8,
+    score: 0,
+    lives: 3,
+    bricks: [] as { x: number; y: number; w: number; h: number; alive: boolean; color: string }[],
+  });
+
+  const buildBricks = () => {
+    const colors = ['#10B981', '#84CC16', '#F59E0B', '#06B6D4', '#EC4899'];
+    const list: { x: number; y: number; w: number; h: number; alive: boolean; color: string }[] = [];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 8; c++) {
+        list.push({
+          x: 24 + c * 75,
+          y: 34 + r * 24,
+          w: 66,
+          h: 16,
+          alive: true,
+          color: colors[r % colors.length],
+        });
+      }
+    }
+    return list;
+  };
+
+  const startGame = useCallback(() => {
+    gameRef.current = {
+      paddleX: 270,
+      ballX: 320,
+      ballY: 310,
+      dx: 3.6,
+      dy: -3.8,
+      score: 0,
+      lives: 3,
+      bricks: buildBricks(),
+    };
+    setScore(0);
+    setLives(3);
+    setGameState('PLAYING');
+    sfx.tap();
+    onGameEvent?.('breakout', 'start', 0);
+  }, [sfx, onGameEvent]);
+
+  useEffect(() => {
+    if (gameState !== 'PLAYING') return;
+    const keys: Record<string, boolean> = {};
+    const onDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault();
+      keys[e.key.toLowerCase()] = true;
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keys[e.key.toLowerCase()] = false;
+    };
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('keyup', onUp);
+
+    let animId = 0;
+    const loop = () => {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !ctx) {
+        animId = requestAnimationFrame(loop);
+        return;
+      }
+      const g = gameRef.current;
+      if (keys['arrowleft'] || keys['a']) g.paddleX -= 7;
+      if (keys['arrowright'] || keys['d']) g.paddleX += 7;
+      g.paddleX = Math.max(0, Math.min(canvas.width - 104, g.paddleX));
+
+      g.ballX += g.dx;
+      g.ballY += g.dy;
+
+      if (g.ballX < 8 || g.ballX > canvas.width - 8) g.dx *= -1;
+      if (g.ballY < 8) g.dy *= -1;
+
+      // Paddle bounce
+      if (
+        g.ballY >= canvas.height - 28 &&
+        g.ballY <= canvas.height - 14 &&
+        g.ballX >= g.paddleX &&
+        g.ballX <= g.paddleX + 104 &&
+        g.dy > 0
+      ) {
+        const hitOffset = (g.ballX - (g.paddleX + 52)) / 52;
+        g.dx = hitOffset * 5.2;
+        g.dy = -Math.abs(g.dy);
+        sfx.hit(1);
+      }
+
+      // Brick collisions
+      for (const b of g.bricks) {
+        if (!b.alive) continue;
+        if (g.ballX > b.x && g.ballX < b.x + b.w && g.ballY > b.y && g.ballY < b.y + b.h) {
+          b.alive = false;
+          g.dy *= -1;
+          g.score += 25;
+          setScore(g.score);
+          sfx.score();
+          break;
+        }
+      }
+
+      // Wave clear respawn
+      if (g.bricks.every((b) => !b.alive)) {
+        g.bricks = buildBricks();
+        g.dy = Math.sign(g.dy) * Math.min(6, Math.abs(g.dy) + 0.5);
+        sfx.win();
+      }
+
+      // Bottom miss
+      if (g.ballY > canvas.height + 10) {
+        g.lives -= 1;
+        setLives(g.lives);
+        if (g.lives <= 0) {
+          sfx.over();
+          if (g.score > bestRef.current) onNewBest(g.score);
+          onGameEvent?.('breakout', 'score', g.score);
+          setGameState('GAME_OVER');
+          return;
+        }
+        sfx.miss();
+        g.ballX = g.paddleX + 52;
+        g.ballY = canvas.height - 40;
+        g.dy = -Math.abs(g.dy);
+      }
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#071A18';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (const b of g.bricks) {
+        if (!b.alive) continue;
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, b.h, 4);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = '#00F5D4';
+      ctx.beginPath();
+      ctx.roundRect(g.paddleX, canvas.height - 22, 104, 12, 6);
+      ctx.fill();
+
+      ctx.fillStyle = '#FBBF24';
+      ctx.beginPath();
+      ctx.arc(g.ballX, g.ballY, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      animId = requestAnimationFrame(loop);
+    };
+
+    animId = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('keydown', onDown);
+      window.removeEventListener('keyup', onUp);
+    };
+  }, [gameState, sfx, onNewBest, onGameEvent]);
+
+  return (
+    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 overflow-hidden shadow-lg">
+      <div className="px-4 py-3 bg-[#0B2523] border-b border-white/10 flex items-center justify-between text-xs font-mono-num">
+        <span>Neon Brick Breaker</span>
+        <div className="flex items-center gap-4">
+          <span>Lives: <strong className="text-rose-300">{lives}</strong></span>
+          <span>Score: <strong className="text-amber-300">{score}</strong></span>
+          <span>Best: <strong className="text-emerald-300">{Math.max(bestScore, score)}</strong></span>
+        </div>
+      </div>
+
+      <div className="relative flex justify-center bg-[#04110F]">
+        <canvas
+          ref={canvasRef}
+          width={640}
+          height={380}
+          onMouseMove={(e) => {
+            if (gameState !== 'PLAYING' || !canvasRef.current) return;
+            const rect = canvasRef.current.getBoundingClientRect();
+            const relX = ((e.clientX - rect.left) / rect.width) * 640;
+            gameRef.current.paddleX = Math.max(0, Math.min(640 - 104, relX - 52));
+          }}
+          onTouchMove={(e) => {
+            if (gameState !== 'PLAYING' || !canvasRef.current || !e.touches[0]) return;
+            const rect = canvasRef.current.getBoundingClientRect();
+            const relX = ((e.touches[0].clientX - rect.left) / rect.width) * 640;
+            gameRef.current.paddleX = Math.max(0, Math.min(640 - 104, relX - 52));
+          }}
+          className="w-full max-w-[640px] aspect-[640/380] block touch-none"
+        />
+
+        {gameState === 'TITLE_MENU' && (
+          <div className="absolute inset-0 bg-[#071A18]/90 flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <Layers className="w-10 h-10 text-emerald-300" />
+            <h3 className="font-display text-2xl font-bold">Neon Brick Breaker</h3>
+            <p className="text-xs text-emerald-100/80 max-w-sm">
+              Move your paddle with Mouse, Touch, or Arrow Keys to clear endless neon brick waves.
+            </p>
+            <button
+              type="button"
+              onClick={startGame}
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-bold text-sm cursor-pointer"
+            >
+              <Play className="w-4 h-4" /> Start Breaker
+            </button>
+          </div>
+        )}
+
+        {gameState === 'GAME_OVER' && (
+          <div className="absolute inset-0 bg-[#1B070B]/90 flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <h3 className="font-display text-2xl font-extrabold text-amber-300">Wave Ended!</h3>
+            <p className="text-sm font-mono-num">
+              Final Score: <strong>{score}</strong> · Best: <strong>{Math.max(bestScore, score)}</strong>
+            </p>
+            <button
+              type="button"
+              onClick={startGame}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-bold text-sm cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" /> Play Again
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 7. DANCEHALL MEMORY MATCH (4x4 Flip Concentration)
+ * ============================================================================ */
+const MEMORY_TOKENS = [
+  'A Wah!',
+  'Kingston',
+  'Vinyl',
+  'Dubplate',
+  'Vice GT',
+  'Negril',
+  'Sub-Bass',
+  'Crown',
+];
+
+function DancehallMemoryGame({
+  bestMoves,
+  onNewBestMoves,
+  onGameEvent,
+  sfx,
+}: {
+  bestMoves: number;
+  onNewBestMoves: (moves: number) => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+  sfx: ReturnType<typeof useArcadeSfx>;
+}) {
+  const makeDeck = () =>
+    [...MEMORY_TOKENS, ...MEMORY_TOKENS]
+      .sort(() => Math.random() - 0.5)
+      .map((label, idx) => ({ id: idx, label, matched: false }));
+
+  const [cards, setCards] = useState(makeDeck);
+  const [flipped, setFlipped] = useState<number[]>([]);
+  const [moves, setMoves] = useState(0);
+  const [won, setWon] = useState(false);
+
+  const resetDeck = () => {
+    setCards(makeDeck());
+    setFlipped([]);
+    setMoves(0);
+    setWon(false);
+    sfx.tap();
+    onGameEvent?.('memory', 'start', 0);
+  };
+
+  const handleFlip = (index: number) => {
+    if (won || flipped.length >= 2 || flipped.includes(index) || cards[index].matched) return;
+    const nextFlipped = [...flipped, index];
+    setFlipped(nextFlipped);
+    sfx.tap();
+
+    if (nextFlipped.length === 2) {
+      const nextMoves = moves + 1;
+      setMoves(nextMoves);
+      const [a, b] = nextFlipped;
+      if (cards[a].label === cards[b].label) {
+        sfx.score();
+        const updated = cards.map((c, idx) =>
+          idx === a || idx === b ? { ...c, matched: true } : c,
+        );
+        setCards(updated);
+        setFlipped([]);
+        if (updated.every((c) => c.matched)) {
+          sfx.win();
+          setWon(true);
+          if (bestMoves === 0 || nextMoves < bestMoves) {
+            onNewBestMoves(nextMoves);
+          }
+          onGameEvent?.('memory', 'score', nextMoves);
+        }
+      } else {
+        window.setTimeout(() => setFlipped([]), 620);
+      }
+    }
+  };
+
+  return (
+    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
+        <span className="font-display text-base font-bold text-amber-300">Dancehall Memory Match</span>
+        <div className="flex items-center gap-4">
+          <span>Pairs: <strong className="text-emerald-300">{cards.filter((c) => c.matched).length / 2}/8</strong></span>
+          <span>Moves: <strong>{moves}</strong></span>
+          <span>Best: <strong className="text-amber-300">{bestMoves > 0 ? `${bestMoves} moves` : '—'}</strong></span>
+          <button
+            type="button"
+            onClick={resetDeck}
+            className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-bold cursor-pointer"
+          >
+            New Shuffle
+          </button>
+        </div>
+      </div>
+
+      {won && (
+        <div className="p-3 rounded-xl bg-emerald-500/20 border border-emerald-400 text-xs sm:text-sm font-semibold text-emerald-200 flex items-center justify-between">
+          <span>Set Cleared in {moves} moves!</span>
+          <button
+            type="button"
+            onClick={resetDeck}
+            className="px-3 py-1 rounded-lg bg-emerald-400 text-[#041C14] font-bold cursor-pointer"
+          >
+            Play Again
+          </button>
+        </div>
+      )}
+
+      <div className="grid grid-cols-4 gap-2.5 max-w-md mx-auto">
+        {cards.map((card, i) => {
+          const isOpen = flipped.includes(i) || card.matched;
+          return (
+            <button
+              key={card.id}
+              type="button"
+              onClick={() => handleFlip(i)}
+              className={`aspect-square rounded-xl border text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center p-2 text-center ${
+                card.matched
+                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200'
+                  : isOpen
+                    ? 'bg-amber-400 text-[#1A0D02] border-amber-300'
+                    : 'bg-[#0F312D] hover:bg-[#14443F] border-white/15 text-emerald-200/70'
+              }`}
+            >
+              {isOpen ? card.label : '?'}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 8. 2048 YARD MERGE (4x4 Tile Puzzle)
+ * ============================================================================ */
+function Pulse2048Game({
+  bestScore,
+  onNewBest,
+  onGameEvent,
+  sfx,
+}: {
+  bestScore: number;
+  onNewBest: (score: number) => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+  sfx: ReturnType<typeof useArcadeSfx>;
+}) {
+  const spawnTile = (board: number[][]) => {
+    const empty: [number, number][] = [];
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (board[r][c] === 0) empty.push([r, c]);
+      }
+    }
+    if (!empty.length) return board;
+    const [rr, cc] = empty[Math.floor(Math.random() * empty.length)];
+    const copy = board.map((row) => [...row]);
+    copy[rr][cc] = Math.random() < 0.85 ? 2 : 4;
+    return copy;
+  };
+
+  const initBoard = () => {
+    let b = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+    b = spawnTile(b);
+    b = spawnTile(b);
+    return b;
+  };
+
+  const [board, setBoard] = useState<number[][]>(initBoard);
+  const [score, setScore] = useState(0);
+
+  const reset = () => {
+    setBoard(initBoard());
+    setScore(0);
+    sfx.tap();
+    onGameEvent?.('pulse2048', 'start', 0);
+  };
+
+  const slideLine = (line: number[]) => {
+    const nums = line.filter((n) => n !== 0);
+    const out: number[] = [];
+    let gained = 0;
+    for (let i = 0; i < nums.length; i++) {
+      if (i + 1 < nums.length && nums[i] === nums[i + 1]) {
+        const merged = nums[i] * 2;
+        out.push(merged);
+        gained += merged;
+        i += 1;
+      } else {
+        out.push(nums[i]);
+      }
+    }
+    while (out.length < 4) out.push(0);
+    return { out, gained };
+  };
+
+  const move = useCallback(
+    (dir: 'left' | 'right' | 'up' | 'down') => {
+      let moved = false;
+      let totalGained = 0;
+      const next = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+
+      for (let i = 0; i < 4; i++) {
+        const raw: number[] = [];
+        for (let j = 0; j < 4; j++) {
+          if (dir === 'left') raw.push(board[i][j]);
+          if (dir === 'right') raw.push(board[i][3 - j]);
+          if (dir === 'up') raw.push(board[j][i]);
+          if (dir === 'down') raw.push(board[3 - j][i]);
+        }
+        const { out, gained } = slideLine(raw);
+        totalGained += gained;
+        for (let j = 0; j < 4; j++) {
+          const val = out[j];
+          if (dir === 'left') {
+            next[i][j] = val;
+            if (board[i][j] !== val) moved = true;
+          } else if (dir === 'right') {
+            next[i][3 - j] = val;
+            if (board[i][3 - j] !== val) moved = true;
+          } else if (dir === 'up') {
+            next[j][i] = val;
+            if (board[j][i] !== val) moved = true;
+          } else {
+            next[3 - j][i] = val;
+            if (board[3 - j][i] !== val) moved = true;
+          }
+        }
+      }
+
+      if (!moved) return;
+      const spawned = spawnTile(next);
+      setBoard(spawned);
+      const nextScore = score + totalGained;
+      setScore(nextScore);
+      if (totalGained > 0) sfx.score();
+      else sfx.tap();
+      if (nextScore > bestScore) {
+        onNewBest(nextScore);
+        onGameEvent?.('pulse2048', 'score', nextScore);
+      }
+    },
+    [board, score, bestScore, onNewBest, onGameEvent, sfx],
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); move('left'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); move('right'); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); move('up'); }
+      if (e.key === 'ArrowDown') { e.preventDefault(); move('down'); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [move]);
+
+  return (
+    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
+        <span className="font-display text-base font-bold text-amber-300">2048 Yard Merge</span>
+        <div className="flex items-center gap-4">
+          <span>Score: <strong className="text-emerald-300">{score}</strong></span>
+          <span>Best: <strong className="text-amber-300">{Math.max(bestScore, score)}</strong></span>
+          <button
+            type="button"
+            onClick={reset}
+            className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-bold cursor-pointer"
+          >
+            New Board
+          </button>
+        </div>
+      </div>
+
+      <div className="max-w-xs mx-auto grid grid-cols-4 gap-2 bg-[#04110F] p-3 rounded-2xl border border-white/10">
+        {board.flatMap((row, r) =>
+          row.map((val, c) => (
+            <div
+              key={`${r}-${c}`}
+              className={`aspect-square rounded-xl flex items-center justify-center font-mono-num font-extrabold text-base sm:text-lg border ${
+                val === 0
+                  ? 'bg-white/5 border-white/5 text-transparent'
+                  : val >= 128
+                    ? 'bg-amber-400 text-[#1A0D02] border-amber-300'
+                    : val >= 16
+                      ? 'bg-emerald-500 text-white border-emerald-300'
+                      : 'bg-[#12423D] text-emerald-100 border-emerald-500/40'
+              }`}
+            >
+              {val || 0}
+            </div>
+          )),
+        )}
+      </div>
+
+      <div className="flex items-center justify-center gap-2">
+        <button type="button" onClick={() => move('left')} className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Left"><ArrowLeft className="w-4 h-4" /></button>
+        <button type="button" onClick={() => move('up')} className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Up"><ArrowUp className="w-4 h-4" /></button>
+        <button type="button" onClick={() => move('down')} className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Down"><ArrowDown className="w-4 h-4" /></button>
+        <button type="button" onClick={() => move('right')} className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Right"><ArrowRight className="w-4 h-4" /></button>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+ * 9. SOUNDCLASH REFLEX (3x3 Lightning DJ Pad Challenge)
+ * ============================================================================ */
+function SoundclashReflexGame({
+  bestScore,
+  onNewBest,
+  onGameEvent,
+  sfx,
+}: {
+  bestScore: number;
+  onNewBest: (score: number) => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+  sfx: ReturnType<typeof useArcadeSfx>;
+}) {
+  const [running, setRunning] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [score, setScore] = useState(0);
+  const [combo, setCombo] = useState(0);
+  const [activePad, setActivePad] = useState(0);
+  const bestRef = useRef(bestScore);
+  bestRef.current = bestScore;
+
+  const startRound = () => {
+    setScore(0);
+    setCombo(0);
+    setTimeLeft(30);
+    setActivePad(Math.floor(Math.random() * 9));
+    setRunning(true);
+    sfx.tap();
+    onGameEvent?.('reflex', 'start', 0);
+  };
+
+  useEffect(() => {
+    if (!running) return;
+    const t = window.setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          setRunning(false);
+          sfx.win();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [running, sfx]);
+
+  useEffect(() => {
+    if (!running && timeLeft === 0 && score > 0) {
+      if (score > bestRef.current) onNewBest(score);
+      onGameEvent?.('reflex', 'score', score);
+    }
+  }, [running, timeLeft, score, onNewBest, onGameEvent]);
+
+  const hitPad = (idx: number) => {
+    if (!running) return;
+    if (idx === activePad) {
+      const nextCombo = combo + 1;
+      const pts = 10 + Math.min(25, nextCombo * 2);
+      setCombo(nextCombo);
+      setScore((s) => s + pts);
+      setActivePad((prev) => {
+        let next = Math.floor(Math.random() * 9);
+        if (next === prev) next = (prev + 1) % 9;
+        return next;
+      });
+      sfx.hit(idx);
+    } else {
+      setCombo(0);
+      sfx.miss();
+    }
+  };
+
+  return (
+    <div className="bg-[#071A18] text-white rounded-2xl border border-emerald-500/30 p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-num">
+        <span className="font-display text-base font-bold text-amber-300">Soundclash Reflex</span>
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1"><Timer className="w-3.5 h-3.5 text-cyan-300" /> {timeLeft}s</span>
+          <span>Combo: <strong className="text-emerald-300">{combo}x</strong></span>
+          <span>Score: <strong className="text-amber-300">{score}</strong></span>
+          <span>Best: <strong>{Math.max(bestScore, score)}</strong></span>
+        </div>
+      </div>
+
+      <div className="max-w-xs mx-auto grid grid-cols-3 gap-3">
+        {Array.from({ length: 9 }).map((_, idx) => {
+          const lit = running && activePad === idx;
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => hitPad(idx)}
+              className={`aspect-square rounded-2xl border font-extrabold text-sm transition-all cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                lit
+                  ? 'bg-gradient-to-br from-lime-400 to-amber-400 text-[#071403] border-white scale-105 shadow-[0_0_24px_rgba(163,230,53,0.75)]'
+                  : 'bg-[#0C2B27] hover:bg-[#123D37] border-white/15 text-emerald-200/70'
+              }`}
+            >
+              <Zap className={`w-5 h-5 ${lit ? 'fill-[#071403]' : 'opacity-40'}`} />
+              <span>PAD {idx + 1}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {!running && (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={startRound}
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-bold text-sm cursor-pointer"
+          >
+            <Play className="w-4 h-4" />
+            {timeLeft === 0 ? 'Play 30s Again' : 'Start 30s Reflex'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================================
  * MAIN ARCADE HUB
  * ============================================================================ */
-export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) {
-  const [selectedGame, setSelectedGame] = useState<GameId>('riddim');
+export interface GamesArcadeHubProps {
+  onBackToHome?: () => void;
+  onPlayGtaSoundtrack?: () => void;
+  isGtaTrackPlaying?: boolean;
+  isGtaTrackLoading?: boolean;
+  onOpenKemikalPage?: () => void;
+  onGameEvent?: (gameId: string, eventType: 'start' | 'score', value?: number) => void;
+}
+
+export function GamesArcadeHub({
+  onBackToHome,
+  onPlayGtaSoundtrack,
+  isGtaTrackPlaying = false,
+  isGtaTrackLoading = false,
+  onOpenKemikalPage,
+  onGameEvent,
+}: GamesArcadeHubProps) {
+  const [selectedGame, setSelectedGame] = useState<GameId>('gta');
   const [soundOn, setSoundOn] = useState(true);
   const [scores, setScores] = useState<ArcadeScores>(() => loadScores());
   const sfx = useArcadeSfx(soundOn);
@@ -1238,8 +2545,17 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
     title: string;
     subtitle: string;
     stat: string;
+    badge?: string;
     icon: typeof Music2;
   }> = [
+    {
+      id: 'gta',
+      title: 'GTA: Vice-Island Run',
+      subtitle: 'Kemikal "A Wah!" GTA Soundtrack',
+      stat: `Best $${scores.gta.toLocaleString()}`,
+      badge: 'FEATURED OST',
+      icon: Car,
+    },
     {
       id: 'riddim',
       title: 'Riddim Rush',
@@ -1262,6 +2578,34 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
       icon: Gamepad2,
     },
     {
+      id: 'breakout',
+      title: 'Neon Brick Breaker',
+      subtitle: 'Canvas paddle & wave smash',
+      stat: `Best ${scores.breakout}`,
+      icon: Layers,
+    },
+    {
+      id: 'memory',
+      title: 'Dancehall Memory Match',
+      subtitle: '4×4 concentration card flip',
+      stat: scores.memoryBestMoves ? `Best ${scores.memoryBestMoves} moves` : '0/8 pairs',
+      icon: Grid3X3,
+    },
+    {
+      id: 'pulse2048',
+      title: '2048 Yard Merge',
+      subtitle: '4×4 sliding tile puzzle',
+      stat: `Best ${scores.pulse2048}`,
+      icon: Sparkles,
+    },
+    {
+      id: 'reflex',
+      title: 'Soundclash Reflex',
+      subtitle: '30-sec DJ pad blitz',
+      stat: `Best ${scores.reflex}`,
+      icon: Zap,
+    },
+    {
       id: 'trivia',
       title: 'Culture Trivia',
       subtitle: '10-question island quiz',
@@ -1270,22 +2614,35 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
     },
   ];
 
+  const totalBestPoints =
+    scores.gta +
+    scores.riddim +
+    scores.snake +
+    scores.breakout +
+    scores.pulse2048 +
+    scores.reflex +
+    scores.trivia;
+
   return (
     <section className="space-y-6" aria-label="BezzlePulse Games Arcade">
       {/* Arcade Header */}
       <div className="panel-watermark bg-gradient-to-br from-[#071A18] via-[#0B2523] to-[#113B37] border border-white/10 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2">
-          <p className="text-xs font-semibold text-amber-300">BezzlePulse Arcade · Instant Browser Play</p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">Games Arcade</h1>
-          <p className="text-sm text-emerald-100/80 max-w-xl">
-            Four playable island &amp; sound-system games with local high-score tracking and optional arcade sound effects.
+          <p className="text-xs font-semibold text-amber-300">
+            BezzlePulse Arcade · 9 Instant Browser Games · Featured Kemikal GTA OST
+          </p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+            GTA &amp; Games Arcade
+          </h1>
+          <p className="text-sm text-emerald-100/80 max-w-2xl">
+            Play Grand Theft Auto: Vice-Island Run with Kemikal&apos;s official GTA Online soundtrack (&ldquo;A Wah!&rdquo;) highlighted, plus 8 more instant browser games.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <div className="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-mono-num flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-300" />
-            <span>Total Best: <strong className="text-amber-300">{scores.riddim + scores.snake + scores.trivia}</strong></span>
+            <span>Total Best: <strong className="text-amber-300">{totalBestPoints.toLocaleString()}</strong></span>
           </div>
           <button
             type="button"
@@ -1307,11 +2664,12 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
         </div>
       </div>
 
-      {/* Game Selector Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      {/* 3x3 Balanced Game Selector Grid (9 Playable Games) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {games.map((g) => {
           const Icon = g.icon;
           const active = selectedGame === g.id;
+          const isFeaturedGta = g.id === 'gta';
           return (
             <button
               key={g.id}
@@ -1322,51 +2680,118 @@ export function GamesArcadeHub({ onBackToHome }: { onBackToHome?: () => void }) 
               }}
               className={`text-left p-4 rounded-2xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
                 active
-                  ? 'bg-[#0B2523] border-amber-400 text-white shadow-md'
-                  : 'bg-white border-[#E3DAC9] text-[#0B2523] hover:border-[#0F766E]'
+                  ? isFeaturedGta
+                    ? 'bg-gradient-to-br from-[#0E2608] to-[#0B2523] border-lime-400 text-white shadow-[0_0_24px_rgba(163,230,53,0.28)]'
+                    : 'bg-[#0B2523] border-amber-400 text-white shadow-md'
+                  : isFeaturedGta
+                    ? 'bg-lime-50 border-lime-500 text-[#0B2523] hover:border-lime-600'
+                    : 'bg-white border-[#E3DAC9] text-[#0B2523] hover:border-[#0F766E]'
               }`}
             >
               <div className="space-y-1 min-w-0">
-                <p className="font-display text-base font-bold truncate">{g.title}</p>
-                <p className={`text-xs truncate ${active ? 'text-emerald-200/80' : 'text-[#526562]'}`}>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="font-display text-base font-bold truncate">{g.title}</p>
+                  {g.badge && (
+                    <span className="px-2 py-0.5 rounded-md bg-lime-400 text-[#071403] text-[10px] font-black tracking-wider uppercase">
+                      {g.badge}
+                    </span>
+                  )}
+                </div>
+                <p className={`text-xs truncate ${active ? 'text-emerald-200/85' : 'text-[#526562]'}`}>
                   {g.subtitle}
                 </p>
                 <p className={`text-xs font-mono-num pt-1 ${active ? 'text-amber-300' : 'text-[#0F766E]'}`}>
                   {g.stat}
                 </p>
               </div>
-              <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-amber-300' : 'text-[#0F766E]'}`} />
+              <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-lime-300' : 'text-[#0F766E]'}`} />
             </button>
           );
         })}
       </div>
 
       {/* Active Game Viewport */}
+      {selectedGame === 'gta' && (
+        <GtaIslandRunGame
+          bestScore={scores.gta}
+          onNewBest={(v) => updateScore({ gta: v })}
+          onGameEvent={onGameEvent}
+          sfx={sfx}
+          onPlayGtaSoundtrack={onPlayGtaSoundtrack}
+          isGtaTrackPlaying={isGtaTrackPlaying}
+          isGtaTrackLoading={isGtaTrackLoading}
+          onOpenKemikalPage={onOpenKemikalPage}
+        />
+      )}
       {selectedGame === 'riddim' && (
         <RiddimRushGame
           bestScore={scores.riddim}
-          onNewBest={(v) => updateScore({ riddim: v })}
+          onNewBest={(v) => {
+            updateScore({ riddim: v });
+            onGameEvent?.('riddim', 'score', v);
+          }}
           sfx={sfx}
         />
       )}
       {selectedGame === 'dominoes' && (
         <YardDominoesGame
           wins={scores.dominoesWins}
-          onWin={() => updateScore({ dominoesWins: scores.dominoesWins + 1 })}
+          onWin={() => {
+            updateScore({ dominoesWins: scores.dominoesWins + 1 });
+            onGameEvent?.('dominoes', 'score', scores.dominoesWins + 1);
+          }}
           sfx={sfx}
         />
       )}
       {selectedGame === 'snake' && (
         <SoundSnakeGame
           bestScore={scores.snake}
-          onNewBest={(v) => updateScore({ snake: v })}
+          onNewBest={(v) => {
+            updateScore({ snake: v });
+            onGameEvent?.('snake', 'score', v);
+          }}
+          sfx={sfx}
+        />
+      )}
+      {selectedGame === 'breakout' && (
+        <NeonBrickBreakerGame
+          bestScore={scores.breakout}
+          onNewBest={(v) => updateScore({ breakout: v })}
+          onGameEvent={onGameEvent}
+          sfx={sfx}
+        />
+      )}
+      {selectedGame === 'memory' && (
+        <DancehallMemoryGame
+          bestMoves={scores.memoryBestMoves}
+          onNewBestMoves={(v) => updateScore({ memoryBestMoves: v })}
+          onGameEvent={onGameEvent}
+          sfx={sfx}
+        />
+      )}
+      {selectedGame === 'pulse2048' && (
+        <Pulse2048Game
+          bestScore={scores.pulse2048}
+          onNewBest={(v) => updateScore({ pulse2048: v })}
+          onGameEvent={onGameEvent}
+          sfx={sfx}
+        />
+      )}
+      {selectedGame === 'reflex' && (
+        <SoundclashReflexGame
+          bestScore={scores.reflex}
+          onNewBest={(v) => updateScore({ reflex: v })}
+          onGameEvent={onGameEvent}
           sfx={sfx}
         />
       )}
       {selectedGame === 'trivia' && (
         <CultureTriviaGame
           bestScore={scores.trivia}
-          onNewBest={(v) => updateScore({ trivia: v })}
+          onNewBest={(v) => {
+            updateScore({ trivia: v });
+            onGameEvent?.('trivia', 'score', v);
+          }}
           sfx={sfx}
         />
       )}

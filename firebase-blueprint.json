@@ -368,6 +368,30 @@
         "mediaKind", "coverUrl", "description", "playsCount", "createdByUid",
         "visibility", "createdAt", "updatedAt"
       ]
+    },
+    "UserAnalyticsEvent": {
+      "title": "UserAnalyticsEvent",
+      "description": "Anonymized live user engagement and analytics telemetry record (zero PII).",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "eventType": {
+          "type": "string",
+          "enum": ["page_view", "game_play", "track_play", "artist_view", "ad_action", "share_post"]
+        },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "deviceType": { "type": "string", "enum": ["desktop", "mobile", "tablet"] },
+        "metricValue": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId", "userId", "actorLabel", "eventType", "targetId",
+        "targetLabel", "deviceType", "metricValue", "visibility", "createdAt"
+      ]
     }
   },
   "firestore": {
@@ -446,6 +470,10 @@
     "/freshAirRiddims/{riddimId}": {
       "schema": { "$ref": "#/entities/FreshAirRiddimUpload" },
       "description": "Exclusive riddims uploaded strictly by DJ Fresh Air's verified producer email."
+    },
+    "/analyticsEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/UserAnalyticsEvent" },
+      "description": "Real-time user engagement analytics across arcade, music, artist pages, and feeds."
     }
   }
 }

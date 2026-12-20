@@ -9,6 +9,7 @@ export type NavTab =
   | 'quests'
   | 'soundtrack'
   | 'arcade'
+  | 'analytics'
   | 'payouts'
   | 'adsense'
   | 'creator';
@@ -518,4 +519,27 @@ export interface FreshAirRiddimUpload {
   updatedAt?: any;
 }
 
+export type AnalyticsEventType =
+  | 'page_view'
+  | 'game_play'
+  | 'track_play'
+  | 'artist_view'
+  | 'ad_action'
+  | 'share_post';
 
+export type AnalyticsDeviceType = 'desktop' | 'mobile' | 'tablet';
+
+export interface UserAnalyticsEvent {
+  id: string;
+  sessionId: string;
+  userId: string;
+  actorLabel: string;
+  eventType: AnalyticsEventType;
+  targetId: string;
+  targetLabel: string;
+  deviceType: AnalyticsDeviceType;
+  metricValue: number;
+  visibility: 'public';
+  createdAtMs: number;
+  createdAt?: any;
+}
