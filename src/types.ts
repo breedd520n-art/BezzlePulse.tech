@@ -442,3 +442,80 @@ export interface ArtistAudition {
   createdAt: any;
   updatedAt: any;
 }
+
+export type PulseShareTier = 'free' | 'spark' | 'party' | 'takeover';
+
+export type PulseShareCategory =
+  | 'Party & Event'
+  | 'Music Drop'
+  | 'Video Clip'
+  | 'Island Shoutout'
+  | 'Business & Promo';
+
+export type PulseSharePaymentMethod =
+  | 'free'
+  | 'coins'
+  | 'card'
+  | 'reward_wallet'
+  | 'web3_wallet';
+
+export interface PulseShareItem {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorHandle: string;
+  category: PulseShareCategory;
+  title: string;
+  content: string;
+  mediaUrl: string;
+  mediaType: 'none' | 'photo' | 'video';
+  location: string;
+  tier: PulseShareTier;
+  paymentMethod: PulseSharePaymentMethod;
+  amountUsd: number;
+  coinsSpent: number;
+  receiptId: string;
+  cardMasked: string;
+  pulseExpiresAtIso: string;
+  likesCount: number;
+  sharesCount: number;
+  visibility: 'public';
+  createdAt?: any;
+  updatedAt?: any;
+}
+
+export type FreshAirRiddimGenre =
+  | 'Hardcore Dancehall'
+  | 'Trap Dancehall'
+  | 'Sound Clash Dubplate'
+  | 'One Drop Roots'
+  | 'Bashment / Soca'
+  | '808 Instrumental';
+
+export interface ProducerAccessConfig {
+  producerKey: 'djfreshair';
+  producerName: string;
+  authorizedEmail: string;
+  updatedBy: string;
+  updatedAt?: any;
+}
+
+export interface FreshAirRiddimUpload {
+  id: string;
+  producerName: string;
+  title: string;
+  genre: FreshAirRiddimGenre;
+  bpm: number;
+  musicalKey: string;
+  mediaUrl: string;
+  mediaKind: 'audio' | 'video';
+  coverUrl: string;
+  description: string;
+  playsCount: number;
+  createdByUid: string;
+  visibility: 'public';
+  createdAt?: any;
+  updatedAt?: any;
+}
+
+

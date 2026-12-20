@@ -206,6 +206,92 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidPulseShare(data) {
+      return data.keys().hasAll([
+        'authorId', 'authorName', 'authorHandle', 'category', 'title', 'content',
+        'mediaUrl', 'mediaType', 'location', 'tier', 'paymentMethod', 'amountUsd',
+        'coinsSpent', 'receiptId', 'cardMasked', 'pulseExpiresAtIso', 'likesCount',
+        'sharesCount', 'visibility', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'authorId', 'authorName', 'authorHandle', 'category', 'title', 'content',
+        'mediaUrl', 'mediaType', 'location', 'tier', 'paymentMethod', 'amountUsd',
+        'coinsSpent', 'receiptId', 'cardMasked', 'pulseExpiresAtIso', 'likesCount',
+        'sharesCount', 'visibility', 'createdAt', 'updatedAt'
+      ]) &&
+      isValidId(data.authorId) &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 60 &&
+      data.authorHandle is string && data.authorHandle.size() <= 42 &&
+      data.category in ['Party & Event', 'Music Drop', 'Video Clip', 'Island Shoutout', 'Business & Promo'] &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+      data.content is string && data.content.size() >= 1 && data.content.size() <= 1200 &&
+      data.mediaUrl is string && data.mediaUrl.size() <= 90000 &&
+      data.mediaType in ['none', 'photo', 'video'] &&
+      data.location is string && data.location.size() <= 80 &&
+      data.tier in ['free', 'spark', 'party', 'takeover'] &&
+      data.paymentMethod in ['free', 'coins', 'card', 'reward_wallet', 'web3_wallet'] &&
+      data.amountUsd is number && data.amountUsd >= 0 && data.amountUsd <= 100 &&
+      data.coinsSpent is number && data.coinsSpent >= 0 && data.coinsSpent <= 10000 &&
+      data.receiptId is string && data.receiptId.size() <= 64 &&
+      data.cardMasked is string && data.cardMasked.size() <= 48 &&
+      data.pulseExpiresAtIso is string && data.pulseExpiresAtIso.size() <= 40 &&
+      data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 10000000 &&
+      data.sharesCount is number && data.sharesCount >= 0 && data.sharesCount <= 10000000 &&
+      data.visibility == 'public' &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isAuthorizedDjFreshAir() {
+      return isVerifiedUser() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        exists(/databases/$(database)/documents/producerConfig/djfreshair) &&
+        request.auth.token.email.lower() == get(/databases/$(database)/documents/producerConfig/djfreshair).data.authorizedEmail;
+    }
+
+    function isValidProducerAccessConfig(data) {
+      return data.keys().hasAll([
+        'producerKey', 'producerName', 'authorizedEmail', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'producerKey', 'producerName', 'authorizedEmail', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.producerKey == 'djfreshair' &&
+      data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 60 &&
+      data.authorizedEmail is string && data.authorizedEmail.size() >= 5 && data.authorizedEmail.size() <= 120 &&
+      data.authorizedEmail.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$') &&
+      isValidId(data.updatedBy) &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidFreshAirRiddim(data) {
+      return data.keys().hasAll([
+        'producerName', 'title', 'genre', 'bpm', 'musicalKey', 'mediaUrl',
+        'mediaKind', 'coverUrl', 'description', 'playsCount', 'createdByUid',
+        'visibility', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'producerName', 'title', 'genre', 'bpm', 'musicalKey', 'mediaUrl',
+        'mediaKind', 'coverUrl', 'description', 'playsCount', 'createdByUid',
+        'visibility', 'createdAt', 'updatedAt'
+      ]) &&
+      data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 60 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+      data.genre in ['Hardcore Dancehall', 'Trap Dancehall', 'Sound Clash Dubplate', 'One Drop Roots', 'Bashment / Soca', '808 Instrumental'] &&
+      data.bpm is number && data.bpm >= 50 && data.bpm <= 220 &&
+      data.musicalKey is string && data.musicalKey.size() <= 24 &&
+      data.mediaUrl is string && data.mediaUrl.size() >= 1 && data.mediaUrl.size() <= 680000 &&
+      data.mediaKind in ['audio', 'video'] &&
+      data.coverUrl is string && data.coverUrl.size() <= 70000 &&
+      data.description is string && data.description.size() <= 600 &&
+      data.playsCount is number && data.playsCount >= 0 && data.playsCount <= 10000000 &&
+      isValidId(data.createdByUid) &&
+      data.visibility == 'public' &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     // Social, Messaging & Calling Validation Blueprints
     function isValidPublicProfile(data) {
       return data.keys().hasAll([
@@ -767,6 +853,93 @@ service cloud.firestore {
         )
       );
       allow delete: if isValidId(auditionId) && isAdmin();
+    }
+
+    // 14. Share & Post Wall (Free Posts + Paid Pulse Boosts)
+    match /pulseShares/{shareId} {
+      allow get: if isValidId(shareId) && existing().visibility == 'public';
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(shareId) &&
+        isValidPulseShare(incoming()) &&
+        incoming().likesCount == 0 &&
+        incoming().sharesCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (!isSignedIn() || incoming().authorId == request.auth.uid);
+      allow update: if isValidId(shareId) && isValidPulseShare(incoming()) && (
+        isAdmin() || (
+          incoming().authorId == existing().authorId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt']) &&
+              incoming().likesCount == existing().likesCount + 1
+            ) || (
+              incoming().diff(existing()).affectedKeys().hasOnly(['sharesCount', 'updatedAt']) &&
+              incoming().sharesCount == existing().sharesCount + 1
+            ) || (
+              existing().tier == 'free' &&
+              incoming().tier in ['spark', 'party', 'takeover'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'tier', 'paymentMethod', 'amountUsd', 'coinsSpent',
+                'receiptId', 'cardMasked', 'pulseExpiresAtIso', 'updatedAt'
+              ])
+            )
+          )
+        )
+      );
+      allow delete: if isValidId(shareId) && (isAdmin() || (isSignedIn() && existing().authorId == request.auth.uid));
+    }
+
+    // 15. Producer Email Registry (Strict PII Isolation — No public read of emails)
+    match /producerConfig/{configId} {
+      allow get: if isValidId(configId) && isVerifiedUser() && (
+        isAdmin() || (
+          'email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email.lower() == existing().authorizedEmail
+        )
+      );
+      allow list: if isAdmin();
+      allow create: if isValidId(configId) && configId == 'djfreshair' && isAdmin() &&
+        isValidProducerAccessConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) && configId == 'djfreshair' && isAdmin() &&
+        isValidProducerAccessConfig(incoming()) &&
+        incoming().producerKey == existing().producerKey &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // 16. DJ Fresh Air Exclusive Riddim Drops (Create/Delete ONLY by DJ Fresh Air's verified email)
+    match /freshAirRiddims/{riddimId} {
+      allow get: if isValidId(riddimId) && existing().visibility == 'public';
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isValidId(riddimId) &&
+        isAuthorizedDjFreshAir() &&
+        isValidFreshAirRiddim(incoming()) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().playsCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(riddimId) && isValidFreshAirRiddim(incoming()) && (
+        (
+          isAuthorizedDjFreshAir() &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time
+        ) || (
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['playsCount', 'updatedAt']) &&
+          incoming().playsCount == existing().playsCount + 1
+        )
+      );
+      allow delete: if isValidId(riddimId) && (isAuthorizedDjFreshAir() || isAdmin());
     }
   }
 }

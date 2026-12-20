@@ -10,6 +10,7 @@ import {
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   limit,
@@ -29,6 +30,7 @@ import {
   Flame,
   Gamepad2,
   Heart,
+  Megaphone,
   MessageCircle,
   Music2,
   Pause,
@@ -59,7 +61,10 @@ import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { DancerMonthlySpotlight } from './components/DancerMonthlySpotlight';
-import { DjFreshAirHub } from './components/DjFreshAirHub';
+import {
+  DjFreshAirHub,
+  type CreateFreshAirRiddimPayload,
+} from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
@@ -76,6 +81,12 @@ import { PwaInstallModal } from './components/PwaInstallModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
 import { SceneDirectory } from './components/SceneDirectory';
 import { SelectorsShowcase } from './components/SelectorsShowcase';
+import {
+  ShareAndPostModal,
+  ShareAndPulseHub,
+  type CreatePulseSharePayload,
+  type UpgradePulsePayload,
+} from './components/ShareAndPulseHub';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { StardomSpotlight } from './components/StardomSpotlight';
 import { TalentSearchBanner } from './components/TalentSearchBanner';
@@ -114,12 +125,14 @@ import type {
   CallSession,
   ChatThread,
   FieldNote,
+  FreshAirRiddimUpload,
   Friendship,
   LiveScene,
   MoodTag,
   NavTab,
   PayoutRequest,
   PublicProfile,
+  PulseShareItem,
   SceneHotspot,
   SocialPost,
   SoundtrackItem,
@@ -185,6 +198,18 @@ function loadLocalPayouts(): PayoutRequest[] {
 }
 
 const LOCAL_AUDITIONS_KEY = 'bezzlepulse_artist_auditions_v1';
+const LOCAL_PULSE_SHARES_KEY = 'bezzlepulse_share_pulse_posts_v1';
+
+function loadLocalPulseShares(): PulseShareItem[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_PULSE_SHARES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as PulseShareItem[]) : [];
+  } catch {
+    return [];
+  }
+}
 
 const INITIAL_SEEDED_AUDITIONS: ArtistAudition[] = [
   {
@@ -542,6 +567,16 @@ function TerraPulseApp() {
   const [auditions, setAuditions] = useState<ArtistAudition[]>(loadLocalAuditions);
   const [targetAuditionSlot, setTargetAuditionSlot] = useState<number | null>(null);
   const [isAuditionModalOpen, setIsAuditionModalOpen] = useState(false);
+  const [localPulseShares, setLocalPulseShares] =
+    useState<PulseShareItem[]>(loadLocalPulseShares);
+  const [firestorePulseShares, setFirestorePulseShares] = useState<PulseShareItem[]>([]);
+  const [isSharePostModalOpen, setIsSharePostModalOpen] = useState(false);
+  const [sharePostModalMode, setSharePostModalMode] = useState<'free' | 'pulse'>('free');
+  const [sharePostUpgradeTarget, setSharePostUpgradeTarget] =
+    useState<PulseShareItem | null>(null);
+  const [freshAirRiddims, setFreshAirRiddims] = useState<FreshAirRiddimUpload[]>([]);
+  const [djFreshAirAuthorizedEmail, setDjFreshAirAuthorizedEmail] = useState<string>('');
+  const playedFreshAirRiddimIdsRef = useRef<Set<string>>(new Set());
   const [communityPoolTopUp, setCommunityPoolTopUp] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('bezzlepulse_founder_pool_topup_v1');
@@ -634,6 +669,109 @@ function TerraPulseApp() {
   useEffect(() => {
     localStorage.setItem(LOCAL_AUDITIONS_KEY, JSON.stringify(auditions));
   }, [auditions]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_PULSE_SHARES_KEY, JSON.stringify(localPulseShares));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [localPulseShares]);
+
+  useEffect(() => {
+    if (!authReady) return;
+    const unsubShares = onSnapshot(
+      query(
+        collection(db, 'pulseShares'),
+        where('visibility', '==', 'public'),
+        limit(40),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<PulseShareItem, 'id'>),
+        }));
+        const toMs = (v: unknown): number => {
+          if (!v) return 0;
+          if (typeof v === 'object' && v !== null && 'toMillis' in v) {
+            return (v as { toMillis: () => number }).toMillis();
+          }
+          if (typeof v === 'object' && v !== null && 'seconds' in v) {
+            return (v as { seconds: number }).seconds * 1000;
+          }
+          return typeof v === 'string' ? new Date(v).getTime() : 0;
+        };
+        list.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+        setFirestorePulseShares(list);
+      },
+      (err) => {
+        console.warn('pulseShares listener error:', err);
+      },
+    );
+    return () => unsubShares();
+  }, [authReady]);
+
+  useEffect(() => {
+    if (!authReady) return;
+    const unsubRiddims = onSnapshot(
+      query(
+        collection(db, 'freshAirRiddims'),
+        where('visibility', '==', 'public'),
+        limit(50),
+      ),
+      (snapshot) => {
+        const list = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<FreshAirRiddimUpload, 'id'>),
+        }));
+        const toMs = (v: unknown): number => {
+          if (!v) return 0;
+          if (typeof v === 'object' && v !== null && 'toMillis' in v) {
+            return (v as { toMillis: () => number }).toMillis();
+          }
+          if (typeof v === 'object' && v !== null && 'seconds' in v) {
+            return (v as { seconds: number }).seconds * 1000;
+          }
+          return typeof v === 'string' ? new Date(v).getTime() : 0;
+        };
+        list.sort((a, b) => toMs(b.createdAt) - toMs(a.createdAt));
+        setFreshAirRiddims(list);
+      },
+      (err) => {
+        console.warn('freshAirRiddims listener error:', err);
+      },
+    );
+    return () => unsubRiddims();
+  }, [authReady]);
+
+  useEffect(() => {
+    let active = true;
+    if (!authReady || !firebaseUser?.emailVerified) {
+      setDjFreshAirAuthorizedEmail('');
+      return () => {
+        active = false;
+      };
+    }
+    void getDoc(doc(db, 'producerConfig', 'djfreshair'))
+      .then((snap) => {
+        if (!active) return;
+        if (snap.exists()) {
+          const emailVal = String(snap.data()?.authorizedEmail || '')
+            .trim()
+            .toLowerCase();
+          setDjFreshAirAuthorizedEmail(emailVal);
+        } else {
+          setDjFreshAirAuthorizedEmail('');
+        }
+      })
+      .catch(() => {
+        // Non-matching emails are intentionally denied read access by Firestore rules
+        if (active) setDjFreshAirAuthorizedEmail('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [authReady, firebaseUser?.uid, firebaseUser?.email, firebaseUser?.emailVerified]);
 
   const handleAddAudition = async (
     data: Omit<ArtistAudition, 'id' | 'createdAt' | 'updatedAt' | 'votesCount'>,
@@ -1831,6 +1969,303 @@ function TerraPulseApp() {
     showToast(`Tipped ${video.channelName} $${amountUsd.toFixed(2)} USDC!`);
   };
 
+  const handleSpendPulseCoins = async (coins: number, label: string): Promise<boolean> => {
+    if (coins <= 0 || effectiveXp < coins) {
+      return false;
+    }
+    await applyRewardDelta({
+      deltaXp: -coins,
+      deltaBalanceUsd: 0,
+      deltaEarnedUsd: 0,
+    });
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    showToast(`Spent ${coins} Pulse Coins for ${label}!`);
+    return true;
+  };
+
+  const handleSpendWalletUsd = async (amountUsd: number, label: string): Promise<boolean> => {
+    if (amountUsd <= 0 || effectiveRewardBalance < amountUsd) {
+      return false;
+    }
+    await applyRewardDelta({
+      deltaXp: 0,
+      deltaBalanceUsd: -amountUsd,
+      deltaEarnedUsd: 0,
+    });
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    showToast(`Paid $${amountUsd.toFixed(2)} USDC from wallet for ${label}!`);
+    return true;
+  };
+
+  const handleCreatePulseShare = async (payload: CreatePulseSharePayload) => {
+    const nowIso = new Date().toISOString();
+    const authorId = firebaseUser?.uid || relayedUser?.uid || 'guest-member';
+    const localId = `local-share-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const newItem: PulseShareItem = {
+      id: localId,
+      authorId,
+      ...payload,
+      likesCount: 0,
+      sharesCount: 0,
+      visibility: 'public',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    setLocalPulseShares((prev) => [newItem, ...prev]);
+
+    if (payload.tier === 'free') {
+      await applyRewardDelta({
+        deltaXp: 25,
+        deltaBalanceUsd: 0,
+        deltaEarnedUsd: 0,
+      });
+      showToast('Free Post published! +25 Pulse Coins earned.');
+    } else {
+      showToast('Paid Pulse Spotlight is live in the Pulse Area!');
+    }
+
+    try {
+      const docRef = await addDoc(collection(db, 'pulseShares'), {
+        authorId,
+        authorName: payload.authorName,
+        authorHandle: payload.authorHandle,
+        category: payload.category,
+        title: payload.title,
+        content: payload.content,
+        mediaUrl: payload.mediaUrl,
+        mediaType: payload.mediaType,
+        location: payload.location,
+        tier: payload.tier,
+        paymentMethod: payload.paymentMethod,
+        amountUsd: payload.amountUsd,
+        coinsSpent: payload.coinsSpent,
+        receiptId: payload.receiptId,
+        cardMasked: payload.cardMasked,
+        pulseExpiresAtIso: payload.pulseExpiresAtIso,
+        likesCount: 0,
+        sharesCount: 0,
+        visibility: 'public',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setLocalPulseShares((prev) => prev.filter((item) => item.id !== localId && item.id !== docRef.id));
+    } catch {
+      // Keep cleanly in localPulseShares if Firestore is offline
+    }
+  };
+
+  const handleUpgradeShareToPulse = async (payload: UpgradePulsePayload) => {
+    const nowIso = new Date().toISOString();
+    setLocalPulseShares((prev) => {
+      const exists = prev.some((item) => item.id === payload.shareId);
+      if (exists) {
+        return prev.map((item) =>
+          item.id === payload.shareId
+            ? {
+                ...item,
+                tier: payload.tier,
+                paymentMethod: payload.paymentMethod,
+                amountUsd: payload.amountUsd,
+                coinsSpent: payload.coinsSpent,
+                receiptId: payload.receiptId,
+                cardMasked: payload.cardMasked,
+                pulseExpiresAtIso: payload.pulseExpiresAtIso,
+                updatedAt: nowIso,
+              }
+            : item,
+        );
+      }
+      const fsItem = firestorePulseShares.find((s) => s.id === payload.shareId);
+      if (!fsItem && payload.shareId === 'seed-free-post-1') {
+        return [
+          {
+            id: 'seed-free-post-1',
+            authorId: 'seed-island-fan',
+            authorName: 'Yardie Vibes Crew',
+            authorHandle: '@yardievibes',
+            category: 'Island Shoutout',
+            title: 'Big Up Every Selector & Dancer Live Tonight!',
+            content:
+              'Dropping love in the Free Post Area for BUGGYLAW, DJ Energy, DJ Rella, Deeman Visit, Swissly, Rosealee & Short Ghad. Post your free shoutout or upgrade it to Paid Pulse anytime!',
+            mediaUrl: '',
+            mediaType: 'none',
+            location: 'Portmore, St. Catherine',
+            tier: payload.tier,
+            paymentMethod: payload.paymentMethod,
+            amountUsd: payload.amountUsd,
+            coinsSpent: payload.coinsSpent,
+            receiptId: payload.receiptId,
+            cardMasked: payload.cardMasked,
+            pulseExpiresAtIso: payload.pulseExpiresAtIso,
+            likesCount: 38,
+            sharesCount: 12,
+            visibility: 'public',
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          },
+          ...prev,
+        ];
+      }
+      return prev;
+    });
+    showToast('Post upgraded into the Paid Pulse Spotlight Area!');
+
+    if (firestorePulseShares.some((s) => s.id === payload.shareId)) {
+      try {
+        await updateDoc(doc(db, 'pulseShares', payload.shareId), {
+          tier: payload.tier,
+          paymentMethod: payload.paymentMethod,
+          amountUsd: payload.amountUsd,
+          coinsSpent: payload.coinsSpent,
+          receiptId: payload.receiptId,
+          cardMasked: payload.cardMasked,
+          pulseExpiresAtIso: payload.pulseExpiresAtIso,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `pulseShares/${payload.shareId}`);
+      }
+    }
+  };
+
+  const handleLikePulseShare = async (shareId: string) => {
+    setLocalPulseShares((prev) =>
+      prev.map((item) =>
+        item.id === shareId
+          ? { ...item, likesCount: item.likesCount + 1 }
+          : item,
+      ),
+    );
+    showToast('Liked post! ❤️');
+    const fsMatch = firestorePulseShares.find((s) => s.id === shareId);
+    if (fsMatch) {
+      try {
+        await updateDoc(doc(db, 'pulseShares', shareId), {
+          likesCount: fsMatch.likesCount + 1,
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // ignore optimistic increment failure
+      }
+    }
+  };
+
+  const handleCountPulseShare = async (shareId: string) => {
+    setLocalPulseShares((prev) =>
+      prev.map((item) =>
+        item.id === shareId
+          ? { ...item, sharesCount: item.sharesCount + 1 }
+          : item,
+      ),
+    );
+    const fsMatch = firestorePulseShares.find((s) => s.id === shareId);
+    if (fsMatch) {
+      try {
+        await updateDoc(doc(db, 'pulseShares', shareId), {
+          sharesCount: fsMatch.sharesCount + 1,
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const signedInVerifiedEmail = firebaseUser?.emailVerified
+    ? (firebaseUser.email || '').trim().toLowerCase()
+    : null;
+  const isAuthorizedDjFreshAir = Boolean(
+    signedInVerifiedEmail &&
+      djFreshAirAuthorizedEmail &&
+      signedInVerifiedEmail === djFreshAirAuthorizedEmail,
+  );
+
+  const handleSaveDjFreshAirEmail = async (email: string) => {
+    if (!firebaseUser || !isFounderVerified) {
+      showToast('Only the verified founder can assign DJ Fresh Air producer access.');
+      return;
+    }
+    const cleanEmail = email.trim().toLowerCase();
+    try {
+      await setDoc(doc(db, 'producerConfig', 'djfreshair'), {
+        producerKey: 'djfreshair',
+        producerName: 'DJ Fresh Air',
+        authorizedEmail: cleanEmail,
+        updatedBy: firebaseUser.uid,
+        updatedAt: serverTimestamp(),
+      });
+      setDjFreshAirAuthorizedEmail(cleanEmail);
+      showToast(`DJ Fresh Air upload access locked to ${cleanEmail}!`);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'producerConfig/djfreshair');
+    }
+  };
+
+  const handleUploadFreshAirRiddim = async (
+    payload: CreateFreshAirRiddimPayload,
+  ) => {
+    if (!firebaseUser || !isAuthorizedDjFreshAir) {
+      showToast('Access denied. Sign in with DJ Fresh Air verified email to upload.');
+      return;
+    }
+    try {
+      await addDoc(collection(db, 'freshAirRiddims'), {
+        producerName: 'DJ Fresh Air',
+        title: payload.title,
+        genre: payload.genre,
+        bpm: payload.bpm,
+        musicalKey: payload.musicalKey,
+        mediaUrl: payload.mediaUrl,
+        mediaKind: payload.mediaKind,
+        coverUrl: payload.coverUrl,
+        description: payload.description,
+        playsCount: 0,
+        createdByUid: firebaseUser.uid,
+        visibility: 'public',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      showToast(`Published "${payload.title}" to DJ Fresh Air Riddim Vault!`);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'freshAirRiddims');
+    }
+  };
+
+  const handleDeleteFreshAirRiddim = async (riddimId: string) => {
+    if (!firebaseUser || (!isAuthorizedDjFreshAir && !isFounderVerified)) {
+      showToast('Only DJ Fresh Air or the founder can remove riddims.');
+      return;
+    }
+    try {
+      await deleteDoc(doc(db, 'freshAirRiddims', riddimId));
+      showToast('Removed riddim from DJ Fresh Air vault.');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `freshAirRiddims/${riddimId}`);
+    }
+  };
+
+  const handleIncrementFreshAirPlay = (riddimId: string) => {
+    if (playedFreshAirRiddimIdsRef.current.has(riddimId)) return;
+    playedFreshAirRiddimIdsRef.current.add(riddimId);
+    const match = freshAirRiddims.find((r) => r.id === riddimId);
+    if (!match) return;
+    void updateDoc(doc(db, 'freshAirRiddims', riddimId), {
+      playsCount: match.playsCount + 1,
+      updatedAt: serverTimestamp(),
+    }).catch(() => {
+      // ignore offline play counter errors
+    });
+  };
+
   const handleDeleteVideoFeed = async (sceneId: string) => {
     const target = scenes.find((s) => s.id === sceneId);
     if (target?.videoUrl && target.videoUrl.startsWith('blob:')) {
@@ -2578,6 +3013,11 @@ function TerraPulseApp() {
         onOpenConnect={() => setIsWalletModalOpen(true)}
         onSignOut={handleSignOut}
         onInstallApp={handleInstallApp}
+        onOpenSharePost={() => {
+          setSharePostUpgradeTarget(null);
+          setSharePostModalMode('free');
+          setIsSharePostModalOpen(true);
+        }}
         isFounderVerified={isFounderVerified}
       />
 
@@ -2673,6 +3113,16 @@ function TerraPulseApp() {
                 >
                   <Radio className="w-3.5 h-3.5" />
                   TikTok Fraternity Live
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('share-and-pulse-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] text-[#041816] shadow-[0_0_16px_rgba(245,158,11,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Megaphone className="w-3.5 h-3.5" />
+                  Share &amp; Post (Free / Pulse)
                 </button>
                 <button
                   type="button"
@@ -2838,6 +3288,31 @@ function TerraPulseApp() {
               onClearTargetSlot={() => setTargetAuditionSlot(null)}
               isAuditionModalOpen={isAuditionModalOpen}
               onCloseAuditionModal={() => setIsAuditionModalOpen(false)}
+            />
+
+            {/* Community Share & Post Area (Free Posts $0 + Paid Pulse Boosts via Card, Coins, or Wallets) */}
+            <ShareAndPulseHub
+              shares={[
+                ...firestorePulseShares,
+                ...localPulseShares.filter(
+                  (loc) => !firestorePulseShares.some((fs) => fs.id === loc.id),
+                ),
+              ]}
+              xpCoins={effectiveXp}
+              rewardBalanceUsd={effectiveRewardBalance}
+              onOpenComposer={(mode) => {
+                setSharePostUpgradeTarget(null);
+                setSharePostModalMode(mode);
+                setIsSharePostModalOpen(true);
+              }}
+              onUpgradePost={(post) => {
+                setSharePostUpgradeTarget(post);
+                setSharePostModalMode('pulse');
+                setIsSharePostModalOpen(true);
+              }}
+              onLikeShare={(id) => void handleLikePulseShare(id)}
+              onCountShare={(id) => void handleCountPulseShare(id)}
+              onToast={showToast}
             />
 
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
@@ -3744,6 +4219,20 @@ function TerraPulseApp() {
             onOpenAuditionModal={handleOpenAuditionModal}
             auditions={auditions}
             onToast={showToast}
+            isFounderVerified={isFounderVerified}
+            signedInVerifiedEmail={signedInVerifiedEmail}
+            djFreshAirAuthorizedEmail={djFreshAirAuthorizedEmail}
+            isAuthorizedDjFreshAir={isAuthorizedDjFreshAir}
+            uploadedRiddims={freshAirRiddims}
+            onSaveProducerEmail={handleSaveDjFreshAirEmail}
+            onUploadRiddim={handleUploadFreshAirRiddim}
+            onDeleteRiddim={handleDeleteFreshAirRiddim}
+            onIncrementRiddimPlay={handleIncrementFreshAirPlay}
+            onOpenSignIn={() => setIsWalletModalOpen(true)}
+            onAddTrackToSoundSystem={(track) => {
+              handleAddCustomTrack(track);
+              void handleToggleTrack(track);
+            }}
           />
         )}
 
@@ -4115,6 +4604,44 @@ function TerraPulseApp() {
         isOpen={isPwaModalOpen}
         onClose={() => setIsPwaModalOpen(false)}
         installPromptEvent={installPromptEvent}
+        onToast={showToast}
+      />
+
+      <ShareAndPostModal
+        isOpen={isSharePostModalOpen}
+        onClose={() => {
+          setIsSharePostModalOpen(false);
+          setSharePostUpgradeTarget(null);
+        }}
+        onJumpToBoard={() => {
+          setActiveTab('scenes');
+          window.setTimeout(() => {
+            document
+              .getElementById('share-and-pulse-hub')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 80);
+        }}
+        initialMode={sharePostModalMode}
+        upgradePost={sharePostUpgradeTarget}
+        currentUserName={
+          myPublicProfile?.displayName ||
+          userProfile?.displayName ||
+          activeUser?.displayName ||
+          'Island Member'
+        }
+        currentUserHandle={
+          myPublicProfile?.handle
+            ? `@${myPublicProfile.handle}`
+            : '@bezzlemember'
+        }
+        xpCoins={effectiveXp}
+        rewardBalanceUsd={effectiveRewardBalance}
+        wallet={wallet}
+        onOpenConnectWallet={() => setIsWalletModalOpen(true)}
+        onSpendCoins={handleSpendPulseCoins}
+        onSpendRewardUsd={handleSpendWalletUsd}
+        onCreateShare={handleCreatePulseShare}
+        onUpgradeShareToPulse={handleUpgradeShareToPulse}
         onToast={showToast}
       />
 

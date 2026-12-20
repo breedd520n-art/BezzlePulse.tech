@@ -292,6 +292,82 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["slotNumber", "artistName", "stageName", "contactPhone", "location", "vocalStyle", "trackTitle", "demoUrl", "status", "votesCount", "submittedBy", "createdAt", "updatedAt"]
+    },
+    "PulseShareItem": {
+      "title": "PulseShareItem",
+      "description": "Free community Share & Post entry or Paid Pulse promoted spotlight card.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "maxLength": 42 },
+        "category": { "type": "string", "enum": ["Party & Event", "Music Drop", "Video Clip", "Island Shoutout", "Business & Promo"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "mediaUrl": { "type": "string", "maxLength": 90000 },
+        "mediaType": { "type": "string", "enum": ["none", "photo", "video"] },
+        "location": { "type": "string", "maxLength": 80 },
+        "tier": { "type": "string", "enum": ["free", "spark", "party", "takeover"] },
+        "paymentMethod": { "type": "string", "enum": ["free", "coins", "card", "reward_wallet", "web3_wallet"] },
+        "amountUsd": { "type": "number" },
+        "coinsSpent": { "type": "number" },
+        "receiptId": { "type": "string", "maxLength": 64 },
+        "cardMasked": { "type": "string", "maxLength": 48 },
+        "pulseExpiresAtIso": { "type": "string", "maxLength": 40 },
+        "likesCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorId", "authorName", "authorHandle", "category", "title", "content",
+        "mediaUrl", "mediaType", "location", "tier", "paymentMethod", "amountUsd",
+        "coinsSpent", "receiptId", "cardMasked", "pulseExpiresAtIso", "likesCount",
+        "sharesCount", "visibility", "createdAt", "updatedAt"
+      ]
+    },
+    "ProducerAccessConfig": {
+      "title": "ProducerAccessConfig",
+      "description": "Founder-managed authorized producer email mapping for exclusive studio uploads.",
+      "type": "object",
+      "properties": {
+        "producerKey": { "type": "string", "enum": ["djfreshair"] },
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorizedEmail": { "type": "string", "minLength": 5, "maxLength": 120 },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["producerKey", "producerName", "authorizedEmail", "updatedBy", "updatedAt"]
+    },
+    "FreshAirRiddimUpload": {
+      "title": "FreshAirRiddimUpload",
+      "description": "Official riddim uploaded exclusively by DJ Fresh Air via his verified producer email.",
+      "type": "object",
+      "properties": {
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "genre": {
+          "type": "string",
+          "enum": ["Hardcore Dancehall", "Trap Dancehall", "Sound Clash Dubplate", "One Drop Roots", "Bashment / Soca", "808 Instrumental"]
+        },
+        "bpm": { "type": "number" },
+        "musicalKey": { "type": "string", "maxLength": 24 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 680000 },
+        "mediaKind": { "type": "string", "enum": ["audio", "video"] },
+        "coverUrl": { "type": "string", "maxLength": 70000 },
+        "description": { "type": "string", "maxLength": 600 },
+        "playsCount": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "producerName", "title", "genre", "bpm", "musicalKey", "mediaUrl",
+        "mediaKind", "coverUrl", "description", "playsCount", "createdByUid",
+        "visibility", "createdAt", "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -358,6 +434,18 @@
     "/artistAuditions/{auditionId}": {
       "schema": { "$ref": "#/entities/ArtistAudition" },
       "description": "Artist demo submissions and community votes for Owna Gun Riddim talent search."
+    },
+    "/pulseShares/{shareId}": {
+      "schema": { "$ref": "#/entities/PulseShareItem" },
+      "description": "Community Share & Post wall (free posts + paid Pulse boosted features)."
+    },
+    "/producerConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ProducerAccessConfig" },
+      "description": "Authorized producer email config (strictly owner/admin read & admin write)."
+    },
+    "/freshAirRiddims/{riddimId}": {
+      "schema": { "$ref": "#/entities/FreshAirRiddimUpload" },
+      "description": "Exclusive riddims uploaded strictly by DJ Fresh Air's verified producer email."
     }
   }
 }

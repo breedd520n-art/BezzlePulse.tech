@@ -1,45 +1,67 @@
-import { useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Award,
-  Calendar,
-  Check,
-  Clock,
+  CheckCircle2,
   Compass,
   Download,
-  ExternalLink,
   Flame,
-  Globe,
-  Headphones,
-  Instagram,
-  Mail,
-  MapPin,
+  ImagePlus,
+  KeyRound,
+  Lock,
   MessageCircle,
   Mic2,
-  Music,
   Music2,
   Pause,
   Phone,
   Play,
   Radio,
   Send,
-  Share2,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
-  Tv,
+  Trash2,
+  Unlock,
   Upload,
-  Volume2,
-  VolumeX,
-  Youtube,
   Zap,
 } from 'lucide-react';
-import type { ArtistAudition, NavTab } from '../types';
+import type {
+  ArtistAudition,
+  FreshAirRiddimGenre,
+  FreshAirRiddimUpload,
+  NavTab,
+  SoundtrackItem,
+} from '../types';
 import ownaGunCampaignBanner from '../assets/images/owna_gun_campaign_banner_1797775292029.jpg';
+import { compressImageToDataUrl, formatTimeAgo } from '../utils/imageUpload';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+
+export interface CreateFreshAirRiddimPayload {
+  title: string;
+  genre: FreshAirRiddimGenre;
+  bpm: number;
+  musicalKey: string;
+  mediaUrl: string;
+  mediaKind: 'audio' | 'video';
+  coverUrl: string;
+  description: string;
+}
 
 interface DjFreshAirHubProps {
   onNavigateTab: (tab: NavTab) => void;
   onOpenAuditionModal: (slotNumber?: number) => void;
   auditions: ArtistAudition[];
   onToast: (msg: string) => void;
+  isFounderVerified?: boolean;
+  signedInVerifiedEmail?: string | null;
+  djFreshAirAuthorizedEmail?: string;
+  isAuthorizedDjFreshAir?: boolean;
+  uploadedRiddims?: FreshAirRiddimUpload[];
+  onSaveProducerEmail?: (email: string) => Promise<void>;
+  onUploadRiddim?: (payload: CreateFreshAirRiddimPayload) => Promise<void>;
+  onDeleteRiddim?: (riddimId: string) => Promise<void>;
+  onIncrementRiddimPlay?: (riddimId: string) => void;
+  onOpenSignIn?: () => void;
+  onAddTrackToSoundSystem?: (track: SoundtrackItem) => void;
 }
 
 const FRESH_AIR_RELEASES = [
@@ -79,15 +101,94 @@ const FRESH_AIR_RELEASES = [
   },
 ];
 
+const RIDDIM_GENRES: FreshAirRiddimGenre[] = [
+  'Hardcore Dancehall',
+  'Trap Dancehall',
+  'Sound Clash Dubplate',
+  'One Drop Roots',
+  'Bashment / Soca',
+  '808 Instrumental',
+];
+
+function isSafeHttpsOrDataMedia(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('data:audio/') || trimmed.startsWith('data:video/') || trimmed.startsWith('data:image/')) {
+    return true;
+  }
+  if (trimmed.startsWith('/')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        resolve(reader.result);
+      } else {
+        reject(new Error('Could not read selected file.'));
+      }
+    };
+    reader.onerror = () => reject(new Error('Unable to read selected file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function DjFreshAirHub({
-  onNavigateTab,
+  onNavigateTab: _onNavigateTab,
   onOpenAuditionModal,
-  auditions,
+  auditions: _auditions,
   onToast,
+  isFounderVerified = false,
+  signedInVerifiedEmail = null,
+  djFreshAirAuthorizedEmail = '',
+  isAuthorizedDjFreshAir = false,
+  uploadedRiddims = [],
+  onSaveProducerEmail,
+  onUploadRiddim,
+  onDeleteRiddim,
+  onIncrementRiddimPlay,
+  onOpenSignIn,
+  onAddTrackToSoundSystem,
 }: DjFreshAirHubProps) {
   const [isPlayingRiddim, setIsPlayingRiddim] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
-  const [activeReleaseTab, setActiveReleaseTab] = useState<'featured' | 'discography' | 'booking' | 'bio'>('featured');
+  const [activeReleaseTab, setActiveReleaseTab] = useState<
+    'featured' | 'upload' | 'discography' | 'booking' | 'bio'
+  >('featured');
+
+  // Founder Email Lock Config State
+  const [producerEmailInput, setProducerEmailInput] = useState(
+    djFreshAirAuthorizedEmail || '',
+  );
+  const [isSavingEmail, setIsSavingEmail] = useState(false);
+
+  useEffect(() => {
+    if (djFreshAirAuthorizedEmail) {
+      setProducerEmailInput(djFreshAirAuthorizedEmail);
+    }
+  }, [djFreshAirAuthorizedEmail]);
+
+  // Exclusive DJ Fresh Air Riddim Upload State
+  const [riddimTitle, setRiddimTitle] = useState('');
+  const [riddimGenre, setRiddimGenre] =
+    useState<FreshAirRiddimGenre>('Hardcore Dancehall');
+  const [riddimBpm, setRiddimBpm] = useState(105);
+  const [riddimKey, setRiddimKey] = useState('F# Minor');
+  const [riddimDescription, setRiddimDescription] = useState('');
+  const [riddimMediaUrl, setRiddimMediaUrl] = useState('');
+  const [riddimMediaKind, setRiddimMediaKind] = useState<'audio' | 'video'>('audio');
+  const [riddimCoverUrl, setRiddimCoverUrl] = useState('');
+  const [mediaFileName, setMediaFileName] = useState('');
+  const [isProcessingMedia, setIsProcessingMedia] = useState(false);
+  const [isUploadingRiddim, setIsUploadingRiddim] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [playingUploadId, setPlayingUploadId] = useState<string | null>(null);
 
   // Booking Form State
   const [bookingName, setBookingName] = useState('');
@@ -95,6 +196,121 @@ export function DjFreshAirHub({
   const [bookingType, setBookingType] = useState('Dubplate Special');
   const [bookingMessage, setBookingMessage] = useState('');
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
+
+  const handleSaveProducerEmailSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!onSaveProducerEmail) return;
+    const cleaned = producerEmailInput.trim().toLowerCase();
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(cleaned)) {
+      onToast('Enter a valid email address for DJ Fresh Air (e.g. djfreshair@gmail.com).');
+      return;
+    }
+    setIsSavingEmail(true);
+    try {
+      await onSaveProducerEmail(cleaned);
+    } finally {
+      setIsSavingEmail(false);
+    }
+  };
+
+  const handlePickRiddimMediaFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+    const isAudio =
+      file.type.startsWith('audio/') ||
+      /\.(mp3|wav|m4a|ogg|aac)$/i.test(file.name);
+    const isVideo =
+      file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+    if (!isAudio && !isVideo) {
+      setUploadError('Choose an MP3, WAV, M4A, OGG audio file or MP4/WebM beat video.');
+      return;
+    }
+    if (file.size > 460 * 1024) {
+      setUploadError(
+        `This file is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Direct cloud-synced uploads support audio/clips up to 450 KB, or paste a direct https:// audio/MP4 stream URL below for larger studio masters.`,
+      );
+      e.target.value = '';
+      return;
+    }
+
+    setIsProcessingMedia(true);
+    try {
+      const encoded = await readFileAsDataUrl(file);
+      if (encoded.length > 670000) {
+        setUploadError('Encoded file exceeds 670 KB limit. Use a smaller MP3 clip or paste a direct https:// URL.');
+        return;
+      }
+      setRiddimMediaUrl(encoded);
+      setRiddimMediaKind(isVideo ? 'video' : 'audio');
+      setMediaFileName(file.name);
+      if (!riddimTitle.trim()) {
+        setRiddimTitle(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 90));
+      }
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to read media file.');
+    } finally {
+      setIsProcessingMedia(false);
+      e.target.value = '';
+    }
+  };
+
+  const handlePickCoverArt = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadError(null);
+    try {
+      const compressed = await compressImageToDataUrl(file, 640, 0.72, 60000);
+      setRiddimCoverUrl(compressed);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Unable to process cover image.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handlePublishRiddim = async (e: FormEvent) => {
+    e.preventDefault();
+    setUploadError(null);
+    if (!isAuthorizedDjFreshAir || !onUploadRiddim) {
+      setUploadError('Only DJ Fresh Air signed in with his verified producer email can upload riddims.');
+      return;
+    }
+    if (riddimTitle.trim().length < 2) {
+      setUploadError('Enter a riddim title.');
+      return;
+    }
+    if (!isSafeHttpsOrDataMedia(riddimMediaUrl)) {
+      setUploadError('Upload a compact MP3/MP4 file (<= 450 KB) or paste a valid https:// audio/video URL.');
+      return;
+    }
+    const safeBpm = Math.max(50, Math.min(220, Math.round(Number(riddimBpm) || 105)));
+
+    setIsUploadingRiddim(true);
+    try {
+      await onUploadRiddim({
+        title: riddimTitle.trim().slice(0, 100),
+        genre: riddimGenre,
+        bpm: safeBpm,
+        musicalKey: riddimKey.trim().slice(0, 24) || 'C Minor',
+        mediaUrl: riddimMediaUrl.trim(),
+        mediaKind: riddimMediaKind,
+        coverUrl: riddimCoverUrl.trim().slice(0, 68000),
+        description: riddimDescription.trim().slice(0, 600),
+      });
+      setRiddimTitle('');
+      setRiddimDescription('');
+      setRiddimMediaUrl('');
+      setRiddimCoverUrl('');
+      setMediaFileName('');
+    } catch (err) {
+      setUploadError(
+        err instanceof Error ? err.message : 'Could not publish riddim. Verify producer email authorization.',
+      );
+    } finally {
+      setIsUploadingRiddim(false);
+    }
+  };
 
   const toggleRiddimBeat = () => {
     const video = document.getElementById('freshair-owna-gun-video') as HTMLVideoElement | null;
@@ -253,6 +469,30 @@ export function DjFreshAirHub({
                 Download Riddim
               </a>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveReleaseTab('upload');
+                  window.setTimeout(() => {
+                    document
+                      .getElementById('freshair-exclusive-upload-studio')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 60);
+                }}
+                className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm transition-colors cursor-pointer whitespace-nowrap border ${
+                  isAuthorizedDjFreshAir
+                    ? 'bg-emerald-400 hover:bg-emerald-300 text-[#031F1B] border-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.4)]'
+                    : 'bg-white/10 hover:bg-white/20 text-emerald-100 border-emerald-400/45'
+                }`}
+              >
+                {isAuthorizedDjFreshAir ? (
+                  <Unlock className="w-4 h-4" />
+                ) : (
+                  <Lock className="w-4 h-4 text-amber-300" />
+                )}
+                Producer Riddim Upload
+              </button>
+
               <a
                 href="https://wa.me/18765550199?text=Hello%20DJ%20Fresh%20Air%20and%20Bezzle%20Bezzle%20Ent,%20I%20am%20interested%20in%20Owna%20Gun%20Riddim%20demo%20or%20dubplate%20booking"
                 target="_blank"
@@ -281,6 +521,23 @@ export function DjFreshAirHub({
         >
           <Flame className="w-4 h-4 text-amber-500" />
           <span>Owna Gun Riddim (Lead Collab)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveReleaseTab('upload')}
+          className={`px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+            activeReleaseTab === 'upload'
+              ? 'bg-gradient-to-r from-[#0B2523] to-[#0F766E] text-white shadow-sm'
+              : 'bg-emerald-50 text-emerald-950 border border-emerald-300/80 hover:bg-emerald-100'
+          }`}
+        >
+          {isAuthorizedDjFreshAir ? (
+            <Unlock className="w-4 h-4 text-emerald-400" />
+          ) : (
+            <Lock className="w-4 h-4 text-amber-600" />
+          )}
+          <span>DJ Fresh Air Riddim Vault &amp; Upload</span>
         </button>
 
         <button
@@ -633,6 +890,431 @@ export function DjFreshAirHub({
           </div>
         </div>
       )}
+
+      {/* DEDICATED DJ FRESH AIR EXCLUSIVE RIDDIM UPLOAD STUDIO & PUBLIC RIDDIM DROPS */}
+      <section
+        id="freshair-exclusive-upload-studio"
+        className={`relative scroll-mt-24 ${
+          activeReleaseTab === 'upload' ? 'ring-2 ring-emerald-400/60 rounded-3xl' : ''
+        }`}
+      >
+        <TropicalLeafCorners variant="dark" size="lg" edges />
+        <div className="modern-shell p-5 sm:p-8 bg-gradient-to-br from-[#041D1A] via-[#062722] to-[#0B1C19] text-white border border-emerald-400/35 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.65)] space-y-6">
+          {/* Section Header */}
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-400/15 border border-amber-400/40 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+                {isAuthorizedDjFreshAir ? (
+                  <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                ) : (
+                  <Lock className="w-4 h-4 text-amber-300" />
+                )}
+                DJ Fresh Air Exclusive Studio · Verified Email Lock
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                DJ Fresh Air Riddim Vault &amp; Producer Upload Area
+              </h2>
+              <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl">
+                Dedicated studio dropbox where DJ Fresh Air uploads his official riddims from his own verified email account. Public visitors can stream and download his uploaded riddims below, while uploads are locked strictly to his email.
+              </p>
+            </div>
+
+            {!isAuthorizedDjFreshAir && onOpenSignIn && (
+              <button
+                type="button"
+                onClick={onOpenSignIn}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 text-[#061816] text-xs font-black shadow-lg hover:brightness-105 cursor-pointer shrink-0"
+              >
+                <KeyRound className="w-4 h-4" />
+                Producer Sign In (DJ Fresh Air Only)
+              </button>
+            )}
+          </div>
+
+          {/* FOUNDER-ONLY PRODUCER EMAIL LOCK CONTROL (Visible strictly to verified Founder Admin) */}
+          {isFounderVerified && onSaveProducerEmail && (
+            <form
+              onSubmit={(e) => void handleSaveProducerEmailSubmit(e)}
+              className="relative z-10 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/45 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs font-extrabold text-amber-200">
+                  <ShieldCheck className="w-4 h-4 text-amber-300" />
+                  <span>Founder Control: Assign DJ Fresh Air&apos;s Authorized Upload Email</span>
+                </div>
+                {djFreshAirAuthorizedEmail && (
+                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-mono-num">
+                    Active Lock: {djFreshAirAuthorizedEmail}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] text-amber-100/85">
+                Only the verified Google email saved here is allowed by database security rules to upload or remove riddims in DJ Fresh Air&apos;s studio. No other user can upload.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  type="email"
+                  required
+                  value={producerEmailInput}
+                  onChange={(e) => setProducerEmailInput(e.target.value)}
+                  placeholder="Enter DJ Fresh Air's Google email (e.g. djfreshair...@gmail.com)"
+                  className="flex-1 px-3.5 py-2 rounded-xl bg-black/40 border border-amber-300/35 text-xs text-white placeholder:text-white/45 focus:outline-none focus:border-amber-300"
+                />
+                <button
+                  type="submit"
+                  disabled={isSavingEmail}
+                  className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061816] text-xs font-black cursor-pointer disabled:opacity-60 whitespace-nowrap"
+                >
+                  {isSavingEmail ? 'Saving Lock...' : 'Save Authorized Email'}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* EMAIL ACCESS STATUS & EXCLUSIVE UPLOADER FORM */}
+          <div className="relative z-10">
+            {isAuthorizedDjFreshAir ? (
+              <form
+                onSubmit={(e) => void handlePublishRiddim(e)}
+                className="p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#083129] via-[#05231E] to-[#081F1B] border-2 border-emerald-400/60 shadow-[0_0_32px_rgba(16,185,129,0.2)] space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-emerald-300 text-sm font-extrabold">
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>Producer Studio Unlocked ({signedInVerifiedEmail})</span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-400/20 border border-emerald-300/40 text-[11px] font-bold text-emerald-200">
+                    DJ Fresh Air Official Uploader
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                      Riddim Title *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={100}
+                      value={riddimTitle}
+                      onChange={(e) => setRiddimTitle(e.target.value)}
+                      placeholder="e.g. St. Thomas Street Riddim 2026"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/20 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                      Genre / Vibe
+                    </label>
+                    <select
+                      value={riddimGenre}
+                      onChange={(e) => setRiddimGenre(e.target.value as FreshAirRiddimGenre)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/20 text-sm text-white focus:outline-none focus:border-emerald-400"
+                    >
+                      {RIDDIM_GENRES.map((g) => (
+                        <option key={g} value={g} className="bg-[#05231E] text-white">
+                          {g}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                        BPM
+                      </label>
+                      <input
+                        type="number"
+                        min={50}
+                        max={220}
+                        value={riddimBpm}
+                        onChange={(e) => setRiddimBpm(Number(e.target.value) || 105)}
+                        className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/20 text-sm font-mono-num text-white focus:outline-none focus:border-emerald-400"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                        Key
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={24}
+                        value={riddimKey}
+                        onChange={(e) => setRiddimKey(e.target.value)}
+                        placeholder="F# Min"
+                        className="w-full px-3 py-2.5 rounded-xl bg-black/40 border border-white/20 text-sm text-white focus:outline-none focus:border-emerald-400"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Audio/Video File Picker + Direct URL */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 p-4 rounded-2xl bg-black/30 border border-white/15">
+                  <div className="lg:col-span-7 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-emerald-100">
+                        Upload Riddim Audio/MP4 (&lt;= 450 KB) or Direct Stream URL *
+                      </span>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061816] text-xs font-black cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        {isProcessingMedia ? 'Encoding...' : 'Choose MP3 / MP4'}
+                        <input
+                          type="file"
+                          accept="audio/*,video/mp4,video/webm"
+                          className="hidden"
+                          onChange={(e) => void handlePickRiddimMediaFile(e)}
+                        />
+                      </label>
+                    </div>
+                    <input
+                      type="url"
+                      value={riddimMediaUrl.startsWith('data:') ? '' : riddimMediaUrl}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setRiddimMediaUrl(val);
+                        setRiddimMediaKind(/\.(mp4|webm|mov)/i.test(val) ? 'video' : 'audio');
+                        setMediaFileName('');
+                      }}
+                      placeholder={
+                        riddimMediaUrl.startsWith('data:')
+                          ? `File ready: ${mediaFileName || 'Riddim audio/clip'} ✓`
+                          : 'Or paste direct https:// MP3, WAV, or MP4 riddim link'
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-emerald-100">
+                        Cover Art (Optional)
+                      </span>
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
+                        <ImagePlus className="w-3.5 h-3.5 text-[#00F5D4]" />
+                        {riddimCoverUrl ? 'Cover Ready ✓' : 'Pick Cover JPEG'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => void handlePickCoverArt(e)}
+                        />
+                      </label>
+                    </div>
+                    <input
+                      type="text"
+                      maxLength={600}
+                      value={riddimDescription}
+                      onChange={(e) => setRiddimDescription(e.target.value)}
+                      placeholder="Short note (stems info, tempo vibe, vocalist call...)"
+                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                </div>
+
+                {uploadError && (
+                  <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs font-semibold text-rose-100">
+                    {uploadError}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={isUploadingRiddim || isProcessingMedia}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 text-[#041816] text-sm font-black shadow-lg hover:brightness-105 cursor-pointer disabled:opacity-60"
+                  >
+                    <Upload className="w-4 h-4" />
+                    {isUploadingRiddim ? 'Publishing Riddim...' : 'Publish Riddim Live'}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="p-5 sm:p-6 rounded-2xl bg-black/40 border border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-300/40 flex items-center justify-center shrink-0">
+                    {signedInVerifiedEmail ? (
+                      <ShieldAlert className="w-5 h-5 text-amber-300" />
+                    ) : (
+                      <Lock className="w-5 h-5 text-amber-300" />
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-sm sm:text-base font-extrabold text-white">
+                      {signedInVerifiedEmail
+                        ? 'Upload Area Restricted to DJ Fresh Air'
+                        : 'DJ Fresh Air Exclusive Upload Lock'}
+                    </h3>
+                    <p className="text-xs text-emerald-100/80 max-w-xl">
+                      {signedInVerifiedEmail
+                        ? `Signed in as ${signedInVerifiedEmail}. Only DJ Fresh Air's authorized verified email can upload riddims here.`
+                        : 'No public uploads are allowed. DJ Fresh Air must sign in with his verified Google email to unlock the riddim uploader.'}
+                    </p>
+                  </div>
+                </div>
+
+                {onOpenSignIn && (
+                  <button
+                    type="button"
+                    onClick={onOpenSignIn}
+                    className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061816] text-xs font-black cursor-pointer shrink-0 whitespace-nowrap"
+                  >
+                    {signedInVerifiedEmail ? 'Switch Account' : 'Sign In with Email'}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* PUBLIC SHOWCASE OF DJ FRESH AIR'S UPLOADED RIDDIMS */}
+          <div className="relative z-10 space-y-3 pt-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
+                <Music2 className="w-4 h-4" />
+                Latest Riddims Uploaded by DJ Fresh Air ({uploadedRiddims.length})
+              </h3>
+              <span className="text-[11px] text-emerald-200/80">
+                Stream &amp; Download Direct from Studio
+              </span>
+            </div>
+
+            {uploadedRiddims.length === 0 ? (
+              <div className="p-5 rounded-2xl bg-black/25 border border-white/10 text-xs text-emerald-100/75 text-center">
+                No extra studio riddims uploaded yet — DJ Fresh Air&apos;s featured Owna Gun Riddim is streaming above!
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {uploadedRiddims.map((item) => (
+                  <article
+                    key={item.id}
+                    className="rounded-2xl p-4 bg-black/40 border border-emerald-400/35 space-y-3"
+                  >
+                    <div className="flex items-start gap-3">
+                      <img
+                        src={
+                          item.coverUrl ||
+                          '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg'
+                        }
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-16 h-16 rounded-xl object-cover border border-white/20 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 text-[10px] font-bold">
+                            {item.genre} · {item.bpm} BPM
+                          </span>
+                          <span className="text-[11px] text-white/60">
+                            {formatTimeAgo(item.createdAt)}
+                          </span>
+                        </div>
+                        <h4 className="text-sm sm:text-base font-extrabold text-white truncate mt-1">
+                          {item.title}
+                        </h4>
+                        <p className="text-[11px] text-amber-200/90">
+                          Key: {item.musicalKey} · {item.playsCount} plays
+                        </p>
+                      </div>
+                    </div>
+
+                    {item.description && (
+                      <p className="text-xs text-emerald-100/80 leading-relaxed">
+                        {item.description}
+                      </p>
+                    )}
+
+                    {item.mediaKind === 'video' ? (
+                      <video
+                        src={item.mediaUrl}
+                        controls
+                        preload="metadata"
+                        onPlay={() => {
+                          setPlayingUploadId(item.id);
+                          onIncrementRiddimPlay?.(item.id);
+                        }}
+                        className="w-full max-h-48 rounded-xl bg-black border border-white/15"
+                      />
+                    ) : (
+                      <audio
+                        src={item.mediaUrl}
+                        controls
+                        preload="metadata"
+                        onPlay={() => {
+                          setPlayingUploadId(item.id);
+                          onIncrementRiddimPlay?.(item.id);
+                        }}
+                        className="w-full h-10"
+                      />
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+                      <div className="flex items-center gap-2">
+                        <a
+                          href={item.mediaUrl}
+                          download={`${item.title.replace(/\s+/g, '_')}_DJ_Fresh_Air`}
+                          onClick={() => onToast(`Downloading ${item.title}...`)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#00F5D4]" />
+                          Download
+                        </a>
+                        {onAddTrackToSoundSystem && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onAddTrackToSoundSystem({
+                                id: `freshair-drop-${item.id}`,
+                                artist: 'DJ Fresh Air',
+                                title: item.title,
+                                parishOrCity: 'Kingston & St. Thomas, Jamaica',
+                                genre: item.genre,
+                                musicCategory:
+                                  item.genre === 'One Drop Roots' ? 'reggae' : 'dancehall',
+                                bpm: item.bpm,
+                                riddimStyle: 'dancehall_bounce',
+                                featuredSpot: true,
+                                pairedEnvironment: 'both',
+                                vibeNote: item.description || 'Official DJ Fresh Air studio riddim upload.',
+                                listenUrl: item.mediaUrl,
+                                customAudioUrl: item.mediaUrl,
+                                artworkUrl:
+                                  item.coverUrl ||
+                                  '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg',
+                              });
+                              onToast(`Added "${item.title}" to Sound System deck!`);
+                            }}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
+                              playingUploadId === item.id
+                                ? 'bg-amber-400 text-[#061816]'
+                                : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100'
+                            }`}
+                          >
+                            <Radio className="w-3.5 h-3.5" />
+                            Send to Sound System
+                          </button>
+                        )}
+                      </div>
+
+                      {(isAuthorizedDjFreshAir || isFounderVerified) && onDeleteRiddim && (
+                        <button
+                          type="button"
+                          onClick={() => void onDeleteRiddim(item.id)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Delete
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
