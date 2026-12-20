@@ -76,6 +76,7 @@ import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
+import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
@@ -940,11 +941,72 @@ function TerraPulseApp() {
         alignAndRefreshScenes(prev, nowMs, feedTickRef.current),
       );
       setLastFeedSyncIso(new Date(nowMs).toISOString());
-    }, 30_000);
+    }, 25_000);
 
     const weatherRefreshTimer = window.setInterval(() => {
       void applyLiveWeather();
-    }, 180_000);
+    }, 90_000);
+
+    // Silent stability & health watchdog: checks /api/health, recovers from transient blips,
+    // and keeps the app guarded against unhandled media/network rejections.
+    let wasBackendDegraded = false;
+    const healthWatchdogTimer = window.setInterval(async () => {
+      if (!active) return;
+      try {
+        const controller = new AbortController();
+        const tid = window.setTimeout(() => controller.abort(), 5000);
+        const res = await fetch('/api/health', {
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        window.clearTimeout(tid);
+        if (res.ok && wasBackendDegraded) {
+          wasBackendDegraded = false;
+          feedTickRef.current += 1;
+          setScenes((prev) =>
+            alignAndRefreshScenes(prev, Date.now(), feedTickRef.current),
+          );
+          void applyLiveWeather();
+        }
+      } catch {
+        wasBackendDegraded = true;
+      }
+    }, 35_000);
+
+    const handleOnlineRecovery = () => {
+      if (!active) return;
+      feedTickRef.current += 1;
+      setScenes((prev) =>
+        alignAndRefreshScenes(prev, Date.now(), feedTickRef.current),
+      );
+      void applyLiveWeather();
+    };
+
+    const handleWindowError = (event: ErrorEvent) => {
+      console.warn('BezzlePulse automated stability guard caught:', event.message);
+      setIsTrackLoading(false);
+    };
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      const reasonMsg =
+        event.reason instanceof Error ? event.reason.message : String(event.reason || '');
+      // Prevent transient media autoplay / network timeouts from crashing runtime
+      if (
+        reasonMsg.includes('AbortError') ||
+        reasonMsg.includes('NotAllowedError') ||
+        reasonMsg.includes('play()') ||
+        reasonMsg.includes('Failed to fetch') ||
+        reasonMsg.includes('NetworkError')
+      ) {
+        event.preventDefault();
+      }
+      setIsTrackLoading(false);
+      console.warn('BezzlePulse automated promise guard handled:', reasonMsg);
+    };
+
+    window.addEventListener('online', handleOnlineRecovery);
+    window.addEventListener('error', handleWindowError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
 
     const featuredIds = [
       'bishmeezy-roll-out',
@@ -969,6 +1031,10 @@ function TerraPulseApp() {
       active = false;
       window.clearInterval(feedRefreshTimer);
       window.clearInterval(weatherRefreshTimer);
+      window.clearInterval(healthWatchdogTimer);
+      window.removeEventListener('online', handleOnlineRecovery);
+      window.removeEventListener('error', handleWindowError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
       prefetchTimers.forEach((tId) => window.clearTimeout(tId));
       createdBlobUrlsRef.current.forEach((url) => {
         try {
@@ -3127,6 +3193,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('pulse-commercials-studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-[#00F5D4] to-emerald-400 text-[#031715] shadow-[0_0_14px_rgba(0,245,212,0.35)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Video className="w-3.5 h-3.5" />
+                  Social Ads (FB/IG)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('selectors-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-emerald-600 text-white shadow-xs hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3314,6 +3390,9 @@ function TerraPulseApp() {
               onCountShare={(id) => void handleCountPulseShare(id)}
               onToast={showToast}
             />
+
+            {/* BezzlePulse Social Commercials & Ads Studio (16:9 Facebook & 9:16 Instagram/TikTok) */}
+            <PulseCommercialsStudio onToast={showToast} />
 
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
             <ArtistSpotlightsStrip onOpenPlatform={openArtistPlatform} />

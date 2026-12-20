@@ -427,3 +427,71 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+@keyframes tropicalLeafBreezeA {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(2.6deg) scale(1.025);
+  }
+}
+
+@keyframes tropicalLeafBreezeB {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(-2.4deg) scale(1.02);
+  }
+}
+
+@keyframes tropicalLeafEdgeBreeze {
+  0%, 100% {
+    transform: rotate(0deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(3.2deg) translate3d(0, -2px, 0);
+  }
+}
+
+.tropical-leaf-sway-tl {
+  transform-origin: 14px 14px;
+  animation: tropicalLeafBreezeA 7.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tropical-leaf-sway-tr {
+  transform-origin: 14px 14px;
+  animation: tropicalLeafBreezeB 7.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tropical-leaf-sway-bl {
+  transform-origin: 14px 14px;
+  animation: tropicalLeafBreezeB 8.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tropical-leaf-sway-br {
+  transform-origin: 14px 14px;
+  animation: tropicalLeafBreezeA 7.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tropical-leaf-sway-edge {
+  transform-origin: 14px 140px;
+  animation: tropicalLeafEdgeBreeze 6.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tropical-leaf-sway-tl,
+  .tropical-leaf-sway-tr,
+  .tropical-leaf-sway-bl,
+  .tropical-leaf-sway-br,
+  .tropical-leaf-sway-edge {
+    animation: none !important;
+  }
+}
+

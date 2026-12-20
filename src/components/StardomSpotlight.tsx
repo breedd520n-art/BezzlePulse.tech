@@ -370,6 +370,16 @@ export function StardomSpotlight({
     return () => clearInterval(timer);
   }, [isHovered, playingCard, laneFiltered.length]);
 
+  // Periodically pull fresh verified clips on autopilot without stealing focus
+  useEffect(() => {
+    const autoPullTimer = window.setInterval(() => {
+      if (!playingCard) {
+        void handleRefreshTalent(activeLane, false);
+      }
+    }, 180_000);
+    return () => window.clearInterval(autoPullTimer);
+  }, [activeLane, playingCard]);
+
   useEffect(() => {
     setRotationOffset(0);
   }, [activeLane]);
