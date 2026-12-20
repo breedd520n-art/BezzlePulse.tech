@@ -77,6 +77,7 @@ import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
+import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseReelsHub } from './components/PulseReelsHub';
@@ -3389,6 +3390,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('neura-ai-sponsored-feature')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-400/25 hover:bg-teal-400/40 border border-teal-400/65 text-teal-100 shadow-[0_0_14px_rgba(45,212,191,0.28)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Megaphone className="w-3.5 h-3.5 text-amber-300" />
+                  Neura AI · Orize’n Global Ad
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('selectors-showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-emerald-600 text-white shadow-xs hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3546,6 +3557,15 @@ function TerraPulseApp() {
                   behavior: 'smooth',
                   block: 'start',
                 })
+              }
+            />
+
+            {/* SPONSORED FEATURE & OFFICIAL YOUTUBE ADVERTISEMENT: Classic Neura AI for Orize'n Global */}
+            <NeuraAiSponsoredAd
+              onToast={showToast}
+              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+              onTrackAdInteraction={(targetId, targetLabel, metricValue) =>
+                trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
               }
             />
 

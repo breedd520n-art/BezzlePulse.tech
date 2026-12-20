@@ -895,23 +895,24 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     heroImage: ytHd('bc1PNb5wdzE'),
     heroAlt: "Trapaneur — Flip Mi Chip on Orize'n Global",
     tagline:
-      "Flagship artist Trapaneur and the Orize'n Global ecosystem — featuring Vybz Kartel, Sizzla, Di Genius, Sustane & OG Radio.",
-    bio: "Trapaneur (Rockcliffe Garth Pinnock) is a Jamaican recording artist, songwriter, and entrepreneur leading the Orize'n Global entertainment ecosystem. Home to flagship releases including \"More Money\" ft. Vybz Kartel, the Dark EP, \"Disco Light\" (prod. DJ Fresh Air), \"World Peace\" ft. Sustane, \"SKCOR Pon Table\" (prod. Stephen \"Di Genius\" McGregor), Right Time Riddim, and OG Radio.",
+      "Flagship artist Trapaneur, AI ambassador Neura AI, and the Orize'n Global ecosystem — featuring Vybz Kartel, Sizzla, Di Genius, Sustane & OG Radio.",
+    bio: "Trapaneur (Rockcliffe Garth Pinnock) is a Jamaican recording artist, songwriter, and entrepreneur leading the Orize'n Global entertainment ecosystem alongside AI digital brand ambassador Neura AI and Kairo. Home to the viral Caribbean Unity YouTube campaign and flagship releases including \"More Money\" ft. Vybz Kartel, \"Your Grace\", the Dark EP, \"Disco Light\" (prod. DJ Fresh Air), \"World Peace\" ft. Sustane, \"SKCOR Pon Table\" (prod. Stephen \"Di Genius\" McGregor), Right Time Riddim, and OG Radio.",
     highlights: [
+      'Neura AI · Caribbean Unity Ad',
       'More Money ft. Vybz Kartel',
+      'Your Grace (Official Video)',
       'Dark EP (7 Tracks)',
       'Disco Light (Prod. DJ Fresh Air)',
-      'World Peace ft. Sustane',
       'SKCOR Pon Table (Di Genius)',
       'Right Time Riddim · Sizzla',
     ],
-    trackMatchTokens: ['trapaneur', 'orize'],
+    trackMatchTokens: ['trapaneur', 'orize', 'neura'],
     accentText: 'text-teal-300',
     accentBorder: 'border-teal-400/50',
     accentBg: 'from-[#061826] via-[#0A2538] to-[#040D14]',
     glowColor: 'shadow-[0_24px_64px_-20px_rgba(45,212,191,0.4)]',
     ctaClass: 'bg-teal-400 hover:bg-teal-300 text-[#03141F]',
-    searchQuery: "Trapaneur Orize'n Global official video",
+    searchQuery: "Trapaneur Orize'n Global Neura AI official video",
     socialLinks: [
       {
         label: 'orizenglobal.com & OG Radio',
@@ -940,6 +941,24 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       },
     ],
     verifiedVideos: [
+      {
+        videoId: '6ejSatN-X1I',
+        title: "Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World (Official Ad)",
+        channelName: "TRAPANEUR · Orize'n Global",
+        posterUrl: ytHd('6ejSatN-X1I'),
+      },
+      {
+        videoId: 'XlVpuqh2IBU',
+        title: "Trapaneur Hustling Promo (Orize'n Global)",
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('XlVpuqh2IBU'),
+      },
+      {
+        videoId: '9C1zTyhceyQ',
+        title: "Trapaneur – Your Grace (Official Music Video)",
+        channelName: "Orize'n Global",
+        posterUrl: ytHd('9C1zTyhceyQ'),
+      },
       {
         videoId: 'bc1PNb5wdzE',
         title: "Flip Mi Chip — Trapaneur (Orize'n Global)",

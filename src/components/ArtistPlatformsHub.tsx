@@ -148,6 +148,13 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                {artist.id === 'orizon-global' && (
+                  <div className="absolute top-2.5 left-2.5 pointer-events-none">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-400 text-[#03141F] text-[10px] font-black uppercase tracking-wider shadow-[0_0_16px_rgba(45,212,191,0.5)]">
+                      ★ Sponsored · Neura AI YouTube Ad
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-7 p-4 flex flex-col justify-between gap-2.5">
