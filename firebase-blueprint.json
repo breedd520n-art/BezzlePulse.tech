@@ -270,6 +270,28 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["referrerUid", "referrerCode", "referredUid", "referredName", "rewardUsd", "status", "source", "createdAt"]
+    },
+    "ArtistAudition": {
+      "title": "ArtistAudition",
+      "description": "Artist audition demo submission for the 10 spots on Owna Gun Riddim by DJ Fresh Air & Bezzle Bezzle Ent.",
+      "type": "object",
+      "properties": {
+        "slotNumber": { "type": "number" },
+        "artistName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "stageName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "contactPhone": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "vocalStyle": { "type": "string", "enum": ["Hardcore Dancehall", "Singjay", "Trap Dancehall", "Conscious Reggae", "Rap / Melodic"] },
+        "trackTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "demoUrl": { "type": "string", "maxLength": 80000 },
+        "pitchNotes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Audition Received", "Under Review", "Shortlisted", "Confirmed on Riddim"] },
+        "votesCount": { "type": "number" },
+        "submittedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slotNumber", "artistName", "stageName", "contactPhone", "location", "vocalStyle", "trackTitle", "demoUrl", "status", "votesCount", "submittedBy", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -332,6 +354,10 @@
     "/referrals/{referralId}": {
       "schema": { "$ref": "#/entities/ReferralRecord" },
       "description": "Community referral credits and source attribution."
+    },
+    "/artistAuditions/{auditionId}": {
+      "schema": { "$ref": "#/entities/ArtistAudition" },
+      "description": "Artist demo submissions and community votes for Owna Gun Riddim talent search."
     }
   }
 }

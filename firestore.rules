@@ -179,6 +179,33 @@ service cloud.firestore {
       data.createdAt is timestamp;
     }
 
+    function isValidArtistAudition(data) {
+      return data.keys().hasAll([
+        'slotNumber', 'artistName', 'stageName', 'contactPhone', 'location',
+        'vocalStyle', 'trackTitle', 'demoUrl', 'status', 'votesCount',
+        'submittedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slotNumber', 'artistName', 'stageName', 'contactPhone', 'location',
+        'vocalStyle', 'trackTitle', 'demoUrl', 'pitchNotes', 'status', 'votesCount',
+        'submittedBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.slotNumber is number && data.slotNumber >= 1 && data.slotNumber <= 10 &&
+      data.artistName is string && data.artistName.size() >= 1 && data.artistName.size() <= 60 &&
+      data.stageName is string && data.stageName.size() >= 1 && data.stageName.size() <= 60 &&
+      data.contactPhone is string && data.contactPhone.size() >= 3 && data.contactPhone.size() <= 32 &&
+      data.location is string && data.location.size() >= 1 && data.location.size() <= 60 &&
+      data.vocalStyle in ['Hardcore Dancehall', 'Singjay', 'Trap Dancehall', 'Conscious Reggae', 'Rap / Melodic'] &&
+      data.trackTitle is string && data.trackTitle.size() >= 1 && data.trackTitle.size() <= 80 &&
+      data.demoUrl is string && data.demoUrl.size() <= 80000 &&
+      (!('pitchNotes' in data) || (data.pitchNotes is string && data.pitchNotes.size() <= 500)) &&
+      data.status in ['Audition Received', 'Under Review', 'Shortlisted', 'Confirmed on Riddim'] &&
+      data.votesCount is number && data.votesCount >= 0 && data.votesCount <= 1000000 &&
+      data.submittedBy is string && data.submittedBy.size() <= 128 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     // Social, Messaging & Calling Validation Blueprints
     function isValidPublicProfile(data) {
       return data.keys().hasAll([
@@ -717,6 +744,29 @@ service cloud.firestore {
         )
       );
       allow delete: if isValidId(referralId) && isAdmin();
+    }
+
+    // 13. Artist Auditions (Owna Gun Riddim Talent Search)
+    match /artistAuditions/{auditionId} {
+      allow get: if isValidId(auditionId);
+      allow list: if true;
+      allow create: if isValidId(auditionId) &&
+        isValidArtistAudition(incoming()) &&
+        incoming().votesCount == 0 &&
+        incoming().status == 'Audition Received' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(auditionId) && isValidArtistAudition(incoming()) && (
+        isAdmin() || (
+          incoming().slotNumber == existing().slotNumber &&
+          incoming().stageName == existing().stageName &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['votesCount', 'updatedAt']) &&
+          incoming().votesCount == existing().votesCount + 1
+        )
+      );
+      allow delete: if isValidId(auditionId) && isAdmin();
     }
   }
 }

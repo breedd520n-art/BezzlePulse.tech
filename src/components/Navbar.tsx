@@ -1,4 +1,4 @@
-import { Download, LogOut, MessageCircle, Smartphone, Video } from 'lucide-react';
+import { Download, Flame, Headphones, LogOut, MessageCircle, Smartphone, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -18,6 +18,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
   { id: 'scenes', label: 'Live Feeds' },
+  { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
   { id: 'artists', label: 'Artists' },
   { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
@@ -95,12 +96,20 @@ export function Navbar({
               >
                 {item.highlight && (
                   <span className="inline-flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        item.id === 'freshair' ? 'bg-amber-400' : 'bg-emerald-500'
+                      } animate-pulse`}
+                    />
+                    {item.id === 'freshair' ? (
+                      <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                    ) : (
+                      <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    )}
                   </span>
                 )}
                 {item.label}
-                {item.highlight && !isActive && (
+                {item.highlight && !isActive && item.id !== 'freshair' && (
                   <Video className="w-3.5 h-3.5 text-[#D97706] shrink-0 hidden xl:inline" />
                 )}
               </button>

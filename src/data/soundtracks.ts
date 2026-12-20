@@ -2,6 +2,23 @@ import type { SoundtrackItem } from '../types';
 
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
+    id: 'dj-fresh-air-owna-gun-riddim',
+    artist: 'DJ Fresh Air x Bezzle Bezzle Ent',
+    title: 'Owna Gun Riddim (Instrumental Demo)',
+    parishOrCity: 'Kingston, Jamaica',
+    genre: 'Hardcore Dancehall · Official 10-Artist Talent Search',
+    musicCategory: 'dancehall',
+    bpm: 105,
+    riddimStyle: 'bashment_pulse',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl: '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg',
+    customAudioUrl: '/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4',
+    previewUrl: '/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4',
+    vibeNote: 'Official Owna Gun Riddim produced by DJ Fresh Air and Bezzle Bezzle Ent. 10 artist demo spots open worldwide!',
+    listenUrl: '/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4',
+  },
+  {
     id: 'sean-paul-temperature',
     artist: 'Sean Paul',
     title: 'Temperature',

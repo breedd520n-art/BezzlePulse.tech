@@ -58,6 +58,7 @@ import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
 import { DanceCrewsHub } from './components/DanceCrewsHub';
+import { DjFreshAirHub } from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
@@ -67,6 +68,7 @@ import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
+import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
@@ -74,6 +76,7 @@ import { SceneDirectory } from './components/SceneDirectory';
 import { SelectorsShowcase } from './components/SelectorsShowcase';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { StardomSpotlight } from './components/StardomSpotlight';
+import { TalentSearchBanner } from './components/TalentSearchBanner';
 import {
   SocialConnectHub,
   type SocialSubTab,
@@ -102,6 +105,7 @@ import {
 } from './firebase';
 import type {
   AdsenseLedgerEntry,
+  ArtistAudition,
   CallSession,
   ChatThread,
   FieldNote,
@@ -172,6 +176,58 @@ function loadLocalPayouts(): PayoutRequest[] {
     return Array.isArray(parsed) ? (parsed as PayoutRequest[]) : [];
   } catch {
     return [];
+  }
+}
+
+const LOCAL_AUDITIONS_KEY = 'bezzlepulse_artist_auditions_v1';
+
+const INITIAL_SEEDED_AUDITIONS: ArtistAudition[] = [
+  {
+    id: 'audition-demo-slot-1',
+    slotNumber: 1,
+    artistName: 'Demar "Jah Banton" Miller',
+    stageName: 'Jah Banton',
+    contactPhone: '+1 (876) 555-0891',
+    location: 'Kingston & St. Andrew, Jamaica',
+    vocalStyle: 'Hardcore Dancehall',
+    trackTitle: 'Lock Di City (Owna Gun Freestyle)',
+    demoUrl: '/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4',
+    pitchNotes: 'Heavy 16 bars recorded for Slot 1. Ready fi voice the master in Kingston with DJ Fresh Air!',
+    status: 'Shortlisted',
+    votesCount: 38,
+    submittedBy: 'artist',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+  {
+    id: 'audition-demo-slot-4',
+    slotNumber: 4,
+    artistName: 'Tavaris "Trap Don" Sterling',
+    stageName: 'Trap Don JA',
+    contactPhone: '+1 (876) 555-0322',
+    location: 'St. Thomas, Jamaica (Bezzle Ent Home)',
+    vocalStyle: 'Trap Dancehall',
+    trackTitle: 'Eastern Highway Anthem',
+    demoUrl: '/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4',
+    pitchNotes: 'Representing the East coast with fresh trap melody over Owna Gun heavy 808s.',
+    status: 'Audition Received',
+    votesCount: 24,
+    submittedBy: 'artist',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  },
+];
+
+function loadLocalAuditions(): ArtistAudition[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_AUDITIONS_KEY);
+    if (!raw) return INITIAL_SEEDED_AUDITIONS;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) && parsed.length > 0
+      ? (parsed as ArtistAudition[])
+      : INITIAL_SEEDED_AUDITIONS;
+  } catch {
+    return INITIAL_SEEDED_AUDITIONS;
   }
 }
 
@@ -478,6 +534,9 @@ function TerraPulseApp() {
   const [activeCallSession, setActiveCallSession] = useState<CallSession | null>(null);
   const [socialInitialSubTab, setSocialInitialSubTab] =
     useState<SocialSubTab>('feed');
+  const [auditions, setAuditions] = useState<ArtistAudition[]>(loadLocalAuditions);
+  const [targetAuditionSlot, setTargetAuditionSlot] = useState<number | null>(null);
+  const [isAuditionModalOpen, setIsAuditionModalOpen] = useState(false);
   const [communityPoolTopUp, setCommunityPoolTopUp] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('bezzlepulse_founder_pool_topup_v1');
@@ -566,6 +625,64 @@ function TerraPulseApp() {
   useEffect(() => {
     localStorage.setItem(LOCAL_PAYOUTS_KEY, JSON.stringify(localPayoutRequests));
   }, [localPayoutRequests]);
+
+  useEffect(() => {
+    localStorage.setItem(LOCAL_AUDITIONS_KEY, JSON.stringify(auditions));
+  }, [auditions]);
+
+  const handleAddAudition = async (
+    data: Omit<ArtistAudition, 'id' | 'createdAt' | 'updatedAt' | 'votesCount'>,
+  ) => {
+    const newAudition: ArtistAudition = {
+      id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      ...data,
+      votesCount: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    setAuditions((prev) => [newAudition, ...prev]);
+    setLocalState((prev) => ({
+      ...prev,
+      xp: (prev.xp || 0) + 100,
+      rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.10).toFixed(2)),
+    }));
+    showToast(`🔥 Demo submitted for Slot #${data.slotNumber}! +100 XP & +$0.10 USDC bonus credited.`);
+
+    try {
+      await addDoc(collection(db, 'artistAuditions'), {
+        ...data,
+        votesCount: 0,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.CREATE, 'artistAuditions');
+    }
+  };
+
+  const handleVoteAudition = async (id: string) => {
+    setAuditions((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, votesCount: a.votesCount + 1 } : a)),
+    );
+    showToast('🔥 Upvote added for artist demo!');
+    try {
+      const ref = doc(db, 'artistAuditions', id);
+      await updateDoc(ref, {
+        votesCount: (auditions.find((a) => a.id === id)?.votesCount || 0) + 1,
+        updatedAt: serverTimestamp(),
+      });
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleOpenAuditionModal = (slotNum?: number) => {
+    if (typeof slotNum === 'number') {
+      setTargetAuditionSlot(slotNum);
+    }
+    setIsAuditionModalOpen(true);
+  };
 
   const feedTickRef = useRef(0);
   const playedTrackIdsRef = useRef<Set<string>>(new Set());
@@ -1128,6 +1245,20 @@ function TerraPulseApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, 'callSessions'),
     );
 
+    const unsubAuditions = onSnapshot(
+      query(collection(db, 'artistAuditions'), limit(50)),
+      (snapshot) => {
+        if (!snapshot.empty) {
+          const list = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...(d.data() as Omit<ArtistAudition, 'id'>),
+          }));
+          setAuditions(list);
+        }
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'artistAuditions'),
+    );
+
     return () => {
       unsubNotes();
       unsubPayouts();
@@ -1140,6 +1271,7 @@ function TerraPulseApp() {
       unsubPublicChannels();
       unsubPrivateThreads();
       unsubCalls();
+      unsubAuditions();
     };
   }, [authReady, firebaseUser?.uid, firebaseUser?.email, firebaseUser?.emailVerified]);
 
@@ -2438,11 +2570,23 @@ function TerraPulseApp() {
 
       <LiveNewsTicker />
 
+      {/* Universal Campaign Banner for Owna Gun Riddim Talent Search (shown above content on secondary tabs so it never sits above Stardom Spotlight on Live Feeds) */}
+      {activeTab !== 'scenes' && activeTab !== 'freshair' && (
+        <TalentSearchBanner
+          onNavigateTab={(tab) => {
+            setActiveTab(tab);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onOpenAuditionModal={handleOpenAuditionModal}
+        />
+      )}
+
       {/* Mobile Tab Bar (compact, non-overflowing) */}
       <div className="relative z-10 md:hidden bg-white/90 backdrop-blur-md border-b border-[#E3DAC9] px-3 py-2.5 flex items-center justify-between gap-1.5 overflow-x-auto shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
         {(
           [
             { id: 'scenes', label: 'Feeds' },
+            { id: 'freshair', label: 'Fresh Air 🔥' },
             { id: 'artists', label: 'Artists' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
@@ -2487,6 +2631,16 @@ function TerraPulseApp() {
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-wider hidden sm:inline">Vibe Switcher</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('owna-gun-talent-search')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-black shadow-[0_0_15px_rgba(245,158,11,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Flame className="w-3.5 h-3.5 fill-black" />
+                  10 Artist Search
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -2628,6 +2782,22 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* Featured Promotion Directly Underneath Spotlight Header: Owna Gun Riddim 10-Artist Talent Search */}
+            <OwnaGunTalentSearchPlatform
+              onNavigateTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              auditions={auditions}
+              onAddAudition={handleAddAudition}
+              onVoteAudition={handleVoteAudition}
+              onToast={showToast}
+              targetSlotNumber={targetAuditionSlot}
+              onClearTargetSlot={() => setTargetAuditionSlot(null)}
+              isAuditionModalOpen={isAuditionModalOpen}
+              onCloseAuditionModal={() => setIsAuditionModalOpen(false)}
             />
 
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
@@ -3507,6 +3677,18 @@ function TerraPulseApp() {
           </>
         )}
 
+        {activeTab === 'freshair' && (
+          <DjFreshAirHub
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenAuditionModal={handleOpenAuditionModal}
+            auditions={auditions}
+            onToast={showToast}
+          />
+        )}
+
         {activeTab === 'artists' && (
           <ArtistPlatformsHub
             selectedArtistId={selectedArtistId}
@@ -3813,6 +3995,33 @@ function TerraPulseApp() {
             <span aria-hidden="true">·</span>
             <a href="/contact.html" className="hover:text-[#0B2523] underline underline-offset-2">
               Contact
+            </a>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('freshair');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="hover:text-[#0F766E] font-bold text-amber-700 cursor-pointer"
+            >
+              DJ Fresh Air Hub
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => handleOpenAuditionModal()}
+              className="hover:text-[#0F766E] font-bold text-[#0F766E] cursor-pointer"
+            >
+              10 Artist Search
+            </button>
+            <span aria-hidden="true">·</span>
+            <a
+              href="/assets/aistudio/VID-20261220-WA0007_de1c6fa3.mp4"
+              download="Owna_Gun_Riddim_Demo_Track.mp4"
+              className="hover:text-[#0F766E] font-bold text-[#D97706] cursor-pointer"
+            >
+              Download Riddim Beat
             </a>
           </div>
           <div className="flex items-center gap-3 font-mono-num">

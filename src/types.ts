@@ -1,5 +1,6 @@
 export type NavTab =
   | 'scenes'
+  | 'freshair'
   | 'artists'
   | 'shorts'
   | 'tv'
@@ -411,4 +412,33 @@ export interface PulseReelComment {
 
 export type TikTokShortComment = PulseReelComment;
 
+export type VocalAuditionStyle =
+  | 'Hardcore Dancehall'
+  | 'Singjay'
+  | 'Trap Dancehall'
+  | 'Conscious Reggae'
+  | 'Rap / Melodic';
 
+export type AuditionStatus =
+  | 'Audition Received'
+  | 'Under Review'
+  | 'Shortlisted'
+  | 'Confirmed on Riddim';
+
+export interface ArtistAudition {
+  id: string;
+  slotNumber: number;
+  artistName: string;
+  stageName: string;
+  contactPhone: string;
+  location: string;
+  vocalStyle: VocalAuditionStyle;
+  trackTitle: string;
+  demoUrl: string;
+  pitchNotes?: string;
+  status: AuditionStatus;
+  votesCount: number;
+  submittedBy: string;
+  createdAt: any;
+  updatedAt: any;
+}
