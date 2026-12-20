@@ -60,6 +60,7 @@ import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
+import { JamaicaLegendsShowcase } from './components/JamaicaLegendsShowcase';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
@@ -2637,6 +2638,14 @@ function TerraPulseApp() {
 
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
             <ArtistSpotlightsStrip onOpenPlatform={openArtistPlatform} />
+
+            {/* Fresh Selectors Photos (DJ Rella, DJ Energy & Buggila, Mr. Jamaica) & Legends Gallery */}
+            <JamaicaLegendsShowcase
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+            />
 
             {/* Second Panel: Big BezzlePulse AI Logo Blended with Tropical Paradise */}
             <section
