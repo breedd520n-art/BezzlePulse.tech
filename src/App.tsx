@@ -29,6 +29,7 @@ import {
   Bus,
   Car,
   Disc3,
+  Film,
   Flame,
   Gamepad2,
   Heart,
@@ -80,6 +81,7 @@ import { Navbar } from './components/Navbar';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
+import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
@@ -3402,6 +3404,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('pulse-video-campaigns')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-teal-400 to-cyan-400 text-[#041816] shadow-[0_0_16px_rgba(245,158,11,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Film className="w-3.5 h-3.5" />
+                  Master Video Ads (3)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('neura-ai-sponsored-feature')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-400/25 hover:bg-teal-400/40 border border-teal-400/65 text-teal-100 shadow-[0_0_14px_rgba(45,212,191,0.28)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3577,6 +3589,15 @@ function TerraPulseApp() {
               onToast={showToast}
               onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
               onTrackAdInteraction={(targetId, targetLabel, metricValue) =>
+                trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
+              }
+            />
+
+            {/* MASTER VIDEO COMMERCIALS CAMPAIGN: Feel the Pulse, Two Creators One Pulse, Orize'n Global Product Pulse */}
+            <PulseVideoCampaignsShowcase
+              onToast={showToast}
+              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+              onTrackInteraction={(targetId, targetLabel, metricValue) =>
                 trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
               }
             />
