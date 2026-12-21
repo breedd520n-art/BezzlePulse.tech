@@ -10,6 +10,12 @@ interface NewsItem {
 
 const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
+    id: 'n-og-radio',
+    category: 'Culture',
+    text: "OG RADIO LIVE 24/7 ON FRONT PAGE: Stream Trapaneur, Niarbym, Yungg Muta, Triple D Lava Dan, Rod Pinnock & Kemikal on Orize'n Global & earn +$0.05 USDC royalties per play + every 30s airtime!",
+    time: 'ON AIR',
+  },
+  {
     id: 'n0',
     category: 'Culture',
     text: "SQUASH & CHRONIC LAW UPDATES: Squash passes 800M+ YouTube views & drops 'Shame On You (FDO)' after returning to Jamaica · Chronic Law 'Fi the Streets' & 'Badness Upgrade 2.0' (20M+ views) lead 1Law updates!",

@@ -29,6 +29,21 @@ interface NewsAndSportsHubProps {
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-og-radio-live-royalties',
+    title: 'OG Radio Live 24/7 on BezzlePulse — Stream Orize’n Global & Earn Instant USDC Royalties',
+    source: 'OG Radio · Orize’n Global',
+    category: 'Orize’n Global',
+    summary: 'Tune into Clean & Positive, Reggae & Dancehall, Gospel & Inspirational, and Competition Spotlight directly on the front page to earn +$0.05 USDC + 10 XP every stream and every 30s of airtime.',
+    content: 'Kingston, Jamaica · Orize’n Global — OG Radio is now live right on the BezzlePulse front page with verified audio rotations from Trapaneur, Niarbym, Yungg Muta, Triple D Lava Dan, Rod Pinnock, Mr. Gallimore, and Kemikal — paying automated streaming royalties directly into user wallets.',
+    imageUrl: 'https://orizenglobal.com/assets/images/radio/more-money-official-cover.webp',
+    externalUrl: 'https://orizenglobal.com/orizen-radio',
+    publishedAtLabel: 'ON AIR · Royalties Live',
+    likesCount: 4690,
+    sharesCount: 1640,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 2400,
+  },
+  {
     id: 'news-orizen-college-classroom-002',
     title: 'Orize’n College Classroom 002: Dr. Elvis Paisley (King Swagah), Rockcliffe Pinnock, Bishmeezy & Kemikal Lead Business & AI Session',
     source: 'Orize’n College · Classroom 002',

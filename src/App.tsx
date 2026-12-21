@@ -83,6 +83,7 @@ import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
+import { OgRadioStationHub } from './components/OgRadioStationHub';
 import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModal';
 import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
 import { KingSwagahBillboard } from './components/KingSwagahBillboard';
@@ -840,6 +841,9 @@ function TerraPulseApp() {
 
   const toastTimerRef = useRef<number | null>(null);
   const royaltyTimerRef = useRef<number | null>(null);
+  const [sessionRadioRoyaltiesUsd, setSessionRadioRoyaltiesUsd] = useState<number>(0);
+  const [sessionRadioTicks, setSessionRadioTicks] = useState<number>(0);
+  const [radioCountdownSec, setRadioCountdownSec] = useState<number>(30);
   const createdBlobUrlsRef = useRef<Set<string>>(new Set());
   const trackSelectSeqRef = useRef(0);
 
@@ -2123,6 +2127,15 @@ function TerraPulseApp() {
       deltaEarnedUsd: royaltyUsd,
     });
 
+    const isOgRadioTrack =
+      track.id.startsWith('og-radio-') ||
+      track.id.startsWith('orizen-') ||
+      track.genre.toLowerCase().includes('og radio');
+    if (isOgRadioTrack) {
+      setSessionRadioRoyaltiesUsd((prev) => Number((prev + royaltyUsd).toFixed(2)));
+      setSessionRadioTicks((prev) => prev + 1);
+    }
+
     setRecentRoyalty({
       amount: royaltyUsd,
       title: `${track.artist} — ${track.title}`,
@@ -2139,6 +2152,42 @@ function TerraPulseApp() {
       `🎵 Royalty Paid: +$${royaltyUsd.toFixed(2)} USDC & +${royaltyXp} XP for "${track.title}"! Total: $${nextBalance.toFixed(2)} USDC`,
     );
   };
+
+  const creditRoyaltyRef = useRef(handleCreditStreamingRoyalty);
+  creditRoyaltyRef.current = handleCreditStreamingRoyalty;
+
+  const isActiveTrackOgRadio = Boolean(
+    activeTrack &&
+      (activeTrack.id.startsWith('og-radio-') ||
+        activeTrack.id.startsWith('orizen-') ||
+        activeTrack.genre.toLowerCase().includes('og radio')),
+  );
+
+  useEffect(() => {
+    if (!isTrackPlaying || !isActiveTrackOgRadio || !activeTrack) {
+      setRadioCountdownSec(30);
+      return;
+    }
+
+    let remaining = 30;
+    setRadioCountdownSec(30);
+
+    const interval = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        remaining = 30;
+        setRadioCountdownSec(30);
+        void creditRoyaltyRef.current({
+          ...activeTrack,
+          title: `${activeTrack.title} · OG Radio Live Airtime`,
+        });
+      } else {
+        setRadioCountdownSec(remaining);
+      }
+    }, 1000);
+
+    return () => window.clearInterval(interval);
+  }, [isTrackPlaying, isActiveTrackOgRadio, activeTrack]);
 
   const handleChangeSongVolume = (vol: number) => {
     setSongVolume(vol);
@@ -3398,6 +3447,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('og-radio-live-station')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-[#041815] shadow-[0_0_18px_rgba(245,158,11,0.55)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Radio className="w-3.5 h-3.5 text-black" />
+                  OG Radio · Earn Royalties
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('owna-gun-talent-search')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-[#D97706] to-[#F59E0B] text-black shadow-[0_0_15px_rgba(245,158,11,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
@@ -3695,6 +3754,27 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* OG RADIO · ORIZE'N GLOBAL LIVE STATION & ROYALTIES CONSOLE */}
+            <OgRadioStationHub
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              rewardBalanceUsd={effectiveRewardBalance}
+              sessionRadioRoyaltiesUsd={sessionRadioRoyaltiesUsd}
+              sessionRadioTicks={sessionRadioTicks}
+              radioCountdownSec={radioCountdownSec}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onOpenPayouts={() => {
+                setActiveTab('payouts');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onToast={showToast}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* BIG 4 VIRAL BILLBOARD: BISHMEEZY, TRAPANEUR, SHORT GHAD & MONEY PALLET */}

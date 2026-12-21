@@ -1986,6 +1986,256 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     listenUrl:
       'https://www.youtube.com/results?search_query=Tremma+Muzik+Kemikal+Fire+Pon+Fire',
   },
+  {
+    id: 'og-radio-more-money-trapaneur-kartel',
+    artist: 'Trapaneur ft. Vybz Kartel',
+    title: 'More Money (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Main Rotation · Orize’n Global',
+    musicCategory: 'dancehall',
+    bpm: 98,
+    riddimStyle: 'dancehall_bounce',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/radio/more-money-official-cover.webp',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/more-money-competition.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/more-money-competition.mp3',
+    vibeNote:
+      'Flagship Orize’n Global Music release anchored in 24/7 OG Radio main rotation.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
+  },
+  {
+    id: 'og-radio-niarbym-god-save-my-soul',
+    artist: 'Niarbym',
+    title: 'God Save My Soul (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Clean & Gospel Rotation',
+    musicCategory: 'reggae',
+    bpm: 92,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/niarbym/god-save-my-soul-promo.jpg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3',
+    vibeNote:
+      'Uplifting debut on the Won’t Let Go Riddim featured on Smile Jamaica and OG Radio.',
+    listenUrl: 'https://orizenglobal.com/listen',
+  },
+  {
+    id: 'og-radio-yungg-muta-omnipresent',
+    artist: 'Yungg Muta',
+    title: 'Omnipresent (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Promotional Rotation',
+    musicCategory: 'reggae',
+    bpm: 95,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/yungg-muta-omnipresent-cover.png',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/yungg-muta-omnipresent.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/yungg-muta-omnipresent.mp3',
+    vibeNote:
+      'Conscious Alike-ebulan Records rotation feature spinning daily on OG Radio.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
+  },
+  {
+    id: 'og-radio-triple-d-believe',
+    artist: 'Triple D Lava Dan',
+    title: 'Believe In Your Self (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Clean & Positive',
+    musicCategory: 'reggae',
+    bpm: 96,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/triple-d-believe-in-yourself-ep-cover.jpeg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/triple-d-believe-in-yourself.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/triple-d-believe-in-yourself.mp3',
+    vibeNote:
+      'Motivational OG Radio staple encouraging self-belief and resilience worldwide.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
+  },
+  {
+    id: 'og-radio-triple-d-mi-amor',
+    artist: 'Triple D Lava Dan',
+    title: 'Mi Amor (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Love Evol(VE) Rotation',
+    musicCategory: 'reggae',
+    bpm: 94,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/triple-d-believe-in-yourself-ep-cover.jpeg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/triple-d-mi-amor.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/triple-d-mi-amor.mp3',
+    vibeNote:
+      'Melodic Lovers Rock and Reggae soul featured on OG Radio.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=love-evolve',
+  },
+  {
+    id: 'og-radio-trapaneur-jamaica',
+    artist: 'RP N’Trapaneur & King Dawad',
+    title: 'Jamaica (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Reggae & Conscious',
+    musicCategory: 'reggae',
+    bpm: 96,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/jamaica-rp-ntrapaneur-king-dawad-cover.jpg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-jamaica-king-david.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-jamaica-king-david.mp3',
+    vibeNote:
+      'Island pride tribute uniting RP N’Trapaneur and King Dawad on Orize’n Global.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
+  },
+  {
+    id: 'og-radio-trapaneur-eyes-on-me',
+    artist: 'Trapaneur',
+    title: 'Eyes on Me (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Dancehall Originals',
+    musicCategory: 'dancehall',
+    bpm: 101,
+    riddimStyle: 'dancehall_bounce',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/trapaneur-eyes-on-me-cover.jpeg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-eyes-on-me.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-eyes-on-me.mp3',
+    vibeNote:
+      'Sharp modern Dancehall cut from Orize’n Global founder Trapaneur.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
+  },
+  {
+    id: 'og-radio-trapaneur-world-peace',
+    artist: 'Trapaneur ft. Sustane',
+    title: 'World Peace (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Conscious Reggae',
+    musicCategory: 'reggae',
+    bpm: 93,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/world-peace-trapaneur-sustane-cover.jpeg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-world-peace-sustane.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/trapaneur-world-peace-sustane.mp3',
+    vibeNote:
+      'Global peace message carried across OG Radio’s Clean & Reggae rotations.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
+  },
+  {
+    id: 'og-radio-rod-pinnock-i-love-you-lord',
+    artist: 'Rod Pinnock & Monster Twins',
+    title: 'I Love You Lord (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Gospel & Inspirational',
+    musicCategory: 'reggae',
+    bpm: 90,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/releases/rod-pinnock-i-love-you-lord-range-rover-riddim-2003.jpeg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/rod-pinnock-monster-man-i-love-u-god.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/rod-pinnock-monster-man-i-love-u-god.mp3',
+    vibeNote:
+      'Classic 2003 Range Rover Riddim inspirational cut in OG Radio’s Gospel block.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=gospel-inspirational',
+  },
+  {
+    id: 'og-radio-mr-gallimore-what-a-hell',
+    artist: 'Mr. Gallimore',
+    title: 'What A Hell (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Gospel & Inspirational',
+    musicCategory: 'reggae',
+    bpm: 96,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/radio/mr-gallimore-what-a-hell-cover.webp',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/mr-gallimore-what-a-hell.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/mr-gallimore-what-a-hell.mp3',
+    vibeNote:
+      'Official P&W Music gospel broadcast spinning in OG Radio Inspirational rotation.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=gospel-inspirational',
+  },
+  {
+    id: 'og-radio-kemikal-rattatat',
+    artist: 'Kemikal',
+    title: 'Rattatat (OG Radio)',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio Dancehall Rotation',
+    musicCategory: 'dancehall',
+    bpm: 104,
+    riddimStyle: 'bashment_pulse',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl: 'https://orizenglobal.com/assets/images/kemikal/rattatat.png',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/kemikal/rattatat.mp3',
+    previewUrl: 'https://orizenglobal.com/assets/audio/kemikal/rattatat.mp3',
+    vibeNote:
+      'Hard-hitting Knackoutt Production Dancehall burner by GTA OST star Kemikal.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio?station=dark-explicit',
+  },
+  {
+    id: 'og-radio-christmas-2026-program',
+    artist: 'OG Radio Special Broadcast',
+    title: 'OG’s Christmas 2026 Full Station Program',
+    parishOrCity: 'Kingston, Jamaica · OG Radio',
+    genre: 'OG Radio 50-Min Broadcast Program',
+    musicCategory: 'reggae',
+    bpm: 96,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://orizenglobal.com/assets/images/christmas-2026/ogs-christmas-2026.png',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/christmas-2026/ogs-christmas-2026.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/christmas-2026/ogs-christmas-2026.mp3',
+    vibeNote:
+      'Complete 49-minute Orize’n Global OG’s Christmas 2026 mix featuring Golden Rama, Teko & Trapaneur.',
+    listenUrl: 'https://orizenglobal.com/orizen-radio',
+  },
 ];
 
 
