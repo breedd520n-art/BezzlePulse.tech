@@ -44,6 +44,21 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     createdAtMs: Date.now() + 2000,
   },
   {
+    id: 'news-big-four-bishmeezy-trapaneur-short-ghad-money-pallet',
+    title: 'Bishmeezy, Trapaneur, Short Ghad & Money Pallet Headline Worldwide Viral Surge on BezzlePulse',
+    source: 'BezzlePulse Flagship Wire',
+    category: 'Jamaica & Diaspora',
+    summary: 'Kingston & St. Thomas leaders Bishmeezy ("Lights On"), Trapaneur ("God Save Mi Soul" & "Your Grace"), Short Ghad ("Reason"), and Money Pallet ("Street Safety") explode across playlists and shares.',
+    content: 'Kingston & St. Thomas, Jamaica — Flagship BezzlePulse and Orize’n Global voices Bishmeezy, Trapaneur, Short Ghad, and Money Pallet are trending worldwide with unified VEVO visuals, Sound System rotations, and global algorithm blasts.',
+    imageUrl: 'https://i.ytimg.com/vi/phea8V55l4c/hqdefault.jpg',
+    youtubeId: 'phea8V55l4c',
+    publishedAtLabel: 'Just Now · Viral Spotlight',
+    likesCount: 4120,
+    sharesCount: 1380,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 1800,
+  },
+  {
     id: 'news-fire-mixtape-icons-blowup',
     title: 'Fire Mixtape Icons Billboard Launches: CD Banging, DJ Kenny, DJ Don Kingston, DJ Fire Chief & Mixtape Emperors',
     source: 'BezzlePulse Mixtape Desk',
@@ -259,6 +274,12 @@ export function NewsAndSportsHub({
           category: 'Jamaica & Diaspora',
           imageUrl: 'https://i.ytimg.com/vi/_ffhw65z7hs/hqdefault.jpg',
           youtubeId: '_ffhw65z7hs',
+        },
+        {
+          title: 'Bishmeezy, Trapaneur, Short Ghad & Money Pallet Break Streaming Records Across Kingston & Diaspora',
+          category: 'Jamaica & Diaspora',
+          imageUrl: 'https://i.ytimg.com/vi/3VCh_R_9vqc/hqdefault.jpg',
+          youtubeId: '3VCh_R_9vqc',
         },
       ];
       const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];

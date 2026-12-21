@@ -18,7 +18,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n1',
     category: 'Jamaica',
-    text: "ORIZE'N COLLEGE CLASSROOM 002 IN THE NEWS: Led by Dr. Elvis Paisley (King Swagah), hosted by Rockcliffe Pinnock (Trapaneur) with Bishmeezy & Kemikal — plus Sting MoBay (Dec 26)!",
+    text: "VIRAL SURGE & CLASSROOM 002: Bishmeezy, Trapaneur (Orize'n Global), Short Ghad & Money Pallet surge alongside King Swagah, Squash & Chronic Law!",
     time: 'Live',
   },
   {

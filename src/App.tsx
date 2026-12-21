@@ -87,6 +87,7 @@ import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModa
 import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
 import { KingSwagahBillboard } from './components/KingSwagahBillboard';
 import { MixtapeIconsBillboard } from './components/MixtapeIconsBillboard';
+import { BigFourViralBillboard } from './components/BigFourViralBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3443,6 +3444,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('big-four-viral-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 text-[#031410] shadow-[0_0_20px_rgba(52,211,153,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-black fill-black" />
+                  Bishmeezy · Trapaneur · Short Ghad · Money Pallet
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('tiktok-fraternity-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 text-[#03131A] shadow-[0_0_16px_rgba(34,211,238,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3650,6 +3661,20 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* BIG 4 VIRAL BILLBOARD: BISHMEEZY, TRAPANEUR, SHORT GHAD & MONEY PALLET */}
+            <BigFourViralBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onOpenArtistPlatform={(id) => openArtistPlatform(id)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* GOD SAVE MI SOUL · ORIZE'N GLOBAL PULSE BILLBOARD SPOTLIGHT */}
