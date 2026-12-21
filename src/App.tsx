@@ -69,6 +69,7 @@ import {
   type CreateFreshAirRiddimPayload,
 } from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FashionHub } from './components/FashionHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { HighResYtImage } from './components/HighResYtImage';
@@ -153,6 +154,7 @@ import type {
   UserProfile,
   WalletConnection,
   Web3Network,
+  FashionPiece,
 } from './types';
 import {
   alignAndRefreshScenes,
@@ -384,6 +386,40 @@ function TerraPulseApp() {
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
   const [liveUsersCount, setLiveUsersCount] = useState<number>(1842);
   const [isGlobalBlastModalOpen, setIsGlobalBlastModalOpen] = useState<boolean>(false);
+  const LOCAL_FASHION_KEY = 'bezzlepulse_fashion_pieces_v1';
+  const [fashionPieces, setFashionPieces] = useState<FashionPiece[]>(() => {
+    try {
+      const raw = localStorage.getItem(LOCAL_FASHION_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as FashionPiece[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_FASHION_KEY, JSON.stringify(fashionPieces));
+    } catch {
+      // ignore
+    }
+  }, [fashionPieces]);
+
+  const handleAddFashionPiece = (pieceData: Omit<FashionPiece, 'id' | 'createdAtMs'>) => {
+    const newPiece: FashionPiece = {
+      ...pieceData,
+      id: `fash_usr_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+      createdAtMs: Date.now(),
+    };
+    setFashionPieces((prev) => [newPiece, ...prev]);
+    if (firebaseUser) {
+      void setDoc(doc(db, 'fashionPieces', newPiece.id), {
+        ...newPiece,
+        createdAt: serverTimestamp(),
+      }).catch(() => {});
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -515,6 +551,7 @@ function TerraPulseApp() {
       payouts: 'Payouts',
       adsense: 'AdSense 50/50',
       creator: 'Creator Portal',
+      fashion: 'Fashion Hub',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -3306,6 +3343,7 @@ function TerraPulseApp() {
             { id: 'scenes', label: 'Feeds' },
             { id: 'freshair', label: 'Fresh Air 🔥' },
             { id: 'artists', label: 'Artists' },
+            { id: 'fashion', label: 'Fashion Hub' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
@@ -4654,6 +4692,21 @@ function TerraPulseApp() {
                 eventType === 'start' ? `Played ${baseLabel}` : `Completed ${baseLabel}`,
                 value || 0,
               );
+            }}
+          />
+        )}
+
+        {activeTab === 'fashion' && (
+          <FashionHub
+            pieces={fashionPieces}
+            onAddPiece={handleAddFashionPiece}
+            onToast={showToast}
+            onTrackAnalytics={(targetId, label, val) =>
+              trackUserAnalytics('ad_action', targetId, label, val)
+            }
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
         )}

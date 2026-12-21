@@ -21,6 +21,7 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'scenes', label: 'Live Feeds' },
   { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
   { id: 'artists', label: 'Artists' },
+  { id: 'fashion', label: 'Fashion Hub', highlight: true },
   { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
   { id: 'social', label: 'Social & Calls', highlight: true },

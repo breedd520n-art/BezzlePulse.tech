@@ -12,7 +12,8 @@ export type NavTab =
   | 'analytics'
   | 'payouts'
   | 'adsense'
-  | 'creator';
+  | 'creator'
+  | 'fashion';
 
 export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
 
@@ -539,6 +540,31 @@ export interface UserAnalyticsEvent {
   targetLabel: string;
   deviceType: AnalyticsDeviceType;
   metricValue: number;
+  visibility: 'public';
+  createdAtMs: number;
+  createdAt?: any;
+}
+
+export type FashionBrandCategory =
+  | 'Amaze Commerce'
+  | 'Bezzle Bezzle Ent'
+  | 'Ben Sherman'
+  | 'Original Penguin'
+  | 'Global Top Brand'
+  | 'Local Jamaican Streetwear'
+  | 'Community Creator';
+
+export interface FashionPiece {
+  id: string;
+  brandName: string;
+  pieceTitle: string;
+  category: FashionBrandCategory;
+  priceUsd: number;
+  imageUrl: string;
+  creatorName: string;
+  creatorHandle: string;
+  description: string;
+  isUserSubmission?: boolean;
   visibility: 'public';
   createdAtMs: number;
   createdAt?: any;
