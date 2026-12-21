@@ -654,6 +654,59 @@ const SELECTOR_CREWS: SelectorCrew[] = [
     ],
   },
   {
+    id: 'dj-shawn-13-boasy',
+    name: 'DJ Shawn 13',
+    crew: 'Boasy Tuesdays · Rags 2 Riches Selector',
+    eventTitle: 'Boasy Tuesdays & Feel Good Early Thursdays',
+    schedule: 'Weekly Kingston Tuesdays & Global Sound Sets',
+    location: 'Kingston, Jamaica · Diaspora Circuit',
+    badge: 'Crown Selector',
+    imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    imageAlt: 'DJ Shawn 13 official gold crown promo artwork behind decks and speakers',
+    description:
+      'Jamaican selector icon DJ Shawn 13 lighting up Boasy Tuesdays alongside Boom Boom, Reggae Segment selections, and Feel Good Early Thursdays with Bounty Killer & DJ Skeng.',
+    roster: ['DJ Shawn 13', 'Boasy Tuesdays Crew'],
+    query: 'DJ Shawn 13 Boasey Tuesdays Jamaica dancehall',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=DJ+Shawn+13+Jamaica+Boasey+Tuesdays',
+    socialLinks: [
+      { label: 'YouTube Sets', url: 'https://www.youtube.com/results?search_query=DJ+Shawn+13+Jamaica+Boasey+Tuesdays', kind: 'youtube' },
+      { label: 'IG #djshawn13', url: 'https://www.instagram.com/explore/tags/djshawn13/', kind: 'instagram' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'osX__MIgP14',
+        title: 'DJ SHAWN 13 — Rags 2 Riches (Live Selection)',
+        channelName: 'The Original Dancehall Channel',
+        posterUrl: ytHdThumb('osX__MIgP14'),
+      },
+      {
+        videoId: 'zCuzz6OJgLA',
+        title: 'Boasy Tuesdays — DJ Shawn 13 & Boom Boom',
+        channelName: 'The Original Dancehall Channel',
+        posterUrl: ytHdThumb('zCuzz6OJgLA'),
+      },
+      {
+        videoId: '2dZKO_kNUz8',
+        title: 'Boasy Tuesday & DJ Shawn 13 Boom Boom',
+        channelName: 'Scrap1 Original Dancehall Channel',
+        posterUrl: ytHdThumb('2dZKO_kNUz8'),
+      },
+      {
+        videoId: 'agvjyLz2ipI',
+        title: 'DJ Shawn 13 — Reggae Segment @ Boasey Tuesdays',
+        channelName: 'Nighthawk Social Media Tv.',
+        posterUrl: ytHdThumb('agvjyLz2ipI'),
+      },
+      {
+        videoId: 'JpEFt8cKojk',
+        title: 'Bounty Killer, DJ Skeng & DJ Shawn 13 @ Feel Good Early Thursdays',
+        channelName: 'Nighthawk Social Media Tv.',
+        posterUrl: ytHdThumb('JpEFt8cKojk'),
+      },
+    ],
+  },
+  {
     id: 'dj-treasure-karim-frass',
     name: 'DJ Treasure, DJ Karim & ZJ Liquid',
     crew: 'The Mixtape Emperors & Stainless Records',

@@ -174,6 +174,40 @@ export const FIRE_MIXTAPE_ICONS: MixtapeIconProfile[] = [
     ],
   },
   {
+    id: 'dj-shawn-13',
+    name: 'DJ Shawn 13',
+    aka: 'Boasy Tuesdays · Rags 2 Riches Crown Selector',
+    origin: 'Kingston, Jamaica · Global Circuit',
+    signature: 'Boasy Tuesdays · Rags 2 Riches · Feel Good Early Thursdays',
+    bio: 'Kingston selector icon DJ Shawn 13 turning up Boasy Tuesdays alongside Boom Boom and Feel Good Early Thursdays with Bounty Killer & DJ Skeng, dropping Reggae Segments and nonstop party juggling.',
+    heroVideoId: 'osX__MIgP14',
+    youtubeUrl: 'https://www.youtube.com/results?search_query=DJ+Shawn+13+Jamaica+Boasey+Tuesdays',
+    instagramUrl: 'https://www.instagram.com/explore/tags/djshawn13/',
+    trackId: 'mixtape-dj-shawn-13-boasy',
+    mixes: [
+      {
+        videoId: 'osX__MIgP14',
+        title: 'DJ SHAWN 13 — Rags 2 Riches (Live Selection)',
+        channelName: 'The Original Dancehall Channel',
+      },
+      {
+        videoId: 'zCuzz6OJgLA',
+        title: 'Boasy Tuesdays — DJ Shawn 13 & Boom Boom',
+        channelName: 'The Original Dancehall Channel',
+      },
+      {
+        videoId: 'agvjyLz2ipI',
+        title: 'DJ Shawn 13 — Reggae Segment @ Boasey Tuesdays',
+        channelName: 'Nighthawk Social Media Tv.',
+      },
+      {
+        videoId: 'JpEFt8cKojk',
+        title: 'Bounty Killer, DJ Skeng & DJ Shawn 13 @ Feel Good Early Thursdays',
+        channelName: 'Nighthawk Social Media Tv.',
+      },
+    ],
+  },
+  {
     id: 'dj-treasure',
     name: 'DJ Treasure',
     aka: 'The Mixtape Emperor · Money Pallet & Triple D',
@@ -346,7 +380,7 @@ export function MixtapeIconsBillboard({
               <span>Nonstop Dancehall &amp; Reggae Mixes</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight text-balance">
-              CD Banging, DJ Kenny, DJ Don, DJ Fire Chief &amp; Mixtape Kings
+              CD Banging, DJ Kenny, DJ Don, DJ Fire Chief, DJ Shawn 13 &amp; Mixtape Kings
             </h2>
             <p className="text-sm text-orange-100/85 leading-relaxed">
               Verified Jamaican mixtape icons blowing up worldwide — spin mixes from{' '}
@@ -354,6 +388,7 @@ export function MixtapeIconsBillboard({
               <strong className="text-white">DJ Kenny</strong>,{' '}
               <strong className="text-white">DJ Don Kingston</strong>,{' '}
               <strong className="text-white">DJ Fire Chief</strong>,{' '}
+              <strong className="text-white">DJ Shawn 13</strong>,{' '}
               <strong className="text-white">DJ Treasure</strong>,{' '}
               <strong className="text-white">DJ Karim</strong>,{' '}
               <strong className="text-white">DJ Frass</strong>,{' '}

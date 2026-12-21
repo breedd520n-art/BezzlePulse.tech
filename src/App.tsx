@@ -89,6 +89,8 @@ import { KingSwagahBillboard } from './components/KingSwagahBillboard';
 import { MixtapeIconsBillboard } from './components/MixtapeIconsBillboard';
 import { BigFourViralBillboard } from './components/BigFourViralBillboard';
 import { DanceCrewsViralBillboard } from './components/DanceCrewsViralBillboard';
+import { DjShawn13Billboard } from './components/DjShawn13Billboard';
+import { ViralAutoRadarBillboard } from './components/ViralAutoRadarBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3440,7 +3442,27 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-orange-500 via-amber-400 to-rose-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Flame className="w-3.5 h-3.5 text-white fill-white" />
-                  Fire Mixtape Icons (CD Banging · DJ Kenny · DJ Don · DJ Fire Chief)
+                  Fire Mixtape Icons (CD Banging · DJ Kenny · DJ Don · DJ Fire Chief · DJ Shawn 13)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('dj-shawn-13-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 text-[#1A0D02] shadow-[0_0_20px_rgba(245,158,11,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-black fill-black" />
+                  DJ Shawn 13
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('viral-auto-radar-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-rose-500 via-red-500 to-amber-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Radio className="w-3.5 h-3.5 text-white" />
+                  Auto Viral Radar
                 </button>
                 <button
                   type="button"
@@ -3700,6 +3722,32 @@ function TerraPulseApp() {
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
               isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* DJ SHAWN 13 · CROWN SELECTOR SPOTLIGHT (BOASY TUESDAYS & RAGS 2 RICHES) */}
+            <DjShawn13Billboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* AUTOMATED VIRAL DISCOVERY RADAR · PERIODIC LIVE EXCITING VIRALS */}
+            <ViralAutoRadarBillboard
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenViralHubTab={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }

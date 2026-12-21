@@ -34,6 +34,12 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
     time: 'LIVE',
   },
   {
+    id: 'n2c',
+    category: 'Culture',
+    text: 'DJ SHAWN 13 & AUTO-VIRAL RADAR: Boasy Tuesdays & Rags 2 Riches Sets Live + Periodic Auto-Discovery Engine Finding Fresh Exciting Virals Every 45 Seconds!',
+    time: 'AUTO LIVE',
+  },
+  {
     id: 'n3',
     category: 'Markets',
     text: 'BTC $94,820 (+3.4%) · ETH $3,450 (+2.1%) · JMD/USD Exchange Rate: $156.50 · Base USDC Yield: 5.4% APY.',

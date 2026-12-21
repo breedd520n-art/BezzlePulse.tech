@@ -153,7 +153,7 @@ export function GlobalAlgorithmBlastModal({
                   🔥 Whole Page &amp; Flagship Roster Blasted Worldwide!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  Bishmeezy, Trapaneur, Short Ghad, Money Pallet, King Swagah, CD Banging, DJ Kenny, DJ Don, DJ Fire Chief, Squash, Chronic Law, Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy &amp; Rifical Team are surging worldwide.
+                  DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet, King Swagah, CD Banging, DJ Kenny, DJ Don, DJ Fire Chief, Squash, Chronic Law, Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy &amp; live Auto-Radar Virals are surging worldwide.
                 </p>
               </div>
 

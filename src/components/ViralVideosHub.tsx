@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Award,
   ExternalLink,
   Flame,
   Globe,
   Heart,
+  Pause,
   Play,
+  Radar,
+  RefreshCw,
   Sparkles,
   TrendingUp,
   Tv,
@@ -402,18 +405,186 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
     category: 'Kingston Street',
     createdAtMs: Date.now() - 3600000 * 2.5,
   },
+  {
+    id: 'viral-28-dj-shawn-13-rags',
+    title: 'DJ SHAWN 13 — Rags 2 Riches (Live Selection)',
+    creatorName: 'DJ Shawn 13',
+    channelName: 'The Original Dancehall Channel',
+    viewsCount: 1580000,
+    sharesCount: 91000,
+    velocityLabel: 'Crown Selector Spotlight · Boasy Tuesdays',
+    durationLabel: '14:20',
+    youtubeId: 'osX__MIgP14',
+    posterUrl: 'https://i.ytimg.com/vi/osX__MIgP14/hqdefault.jpg',
+    category: 'Kingston Street',
+    createdAtMs: Date.now() - 3600000 * 1,
+  },
+  {
+    id: 'viral-29-dj-shawn-13-boasy',
+    title: 'Boasy Tuesdays — DJ Shawn 13 & Boom Boom Live',
+    creatorName: 'DJ Shawn 13 & Boom Boom',
+    channelName: 'The Original Dancehall Channel',
+    viewsCount: 1410000,
+    sharesCount: 82500,
+    velocityLabel: 'Kingston Party Rotation · Boasy Tuesdays',
+    durationLabel: '18:05',
+    youtubeId: 'zCuzz6OJgLA',
+    posterUrl: 'https://i.ytimg.com/vi/zCuzz6OJgLA/hqdefault.jpg',
+    category: 'Kingston Street',
+    createdAtMs: Date.now() - 3600000 * 1,
+  },
+];
+
+const HUB_AUTO_VIRAL_QUERIES: Array<{
+  label: string;
+  query: string;
+  mode: string;
+  category: ViralVideoItem['category'];
+}> = [
+  {
+    label: 'Jamaica Viral Shorts & Comedy',
+    query: 'Jamaica viral trending dancehall comedy #shorts 2026',
+    mode: 'shorts',
+    category: 'Kingston Street',
+  },
+  {
+    label: 'Dancehall 2026 New Drops',
+    query: 'Vybz Kartel Squash Chronic Law Masicka Valiant official video 2026',
+    mode: 'dancehall',
+    category: 'Dancehall & Reggae',
+  },
+  {
+    label: 'DJ Shawn 13 & Kingston Selectors',
+    query: 'DJ Shawn 13 Boasey Tuesdays Boom Boom Kingston party',
+    mode: 'live',
+    category: 'Kingston Street',
+  },
+  {
+    label: 'Skankaz & Jamaican Dance Crews',
+    query: 'Overload Skankaz Clinical Team Colo Colo Xqlusiv dancehall Jamaica',
+    mode: 'dancehall',
+    category: 'Kingston Street',
+  },
+  {
+    label: 'Global Viral Music & Carnival',
+    query: 'trending viral dancehall afrobeats carnival performance #shorts',
+    mode: 'shorts',
+    category: 'Dancehall & Reggae',
+  },
 ];
 
 export function ViralVideosHub({
   onToast,
   onTrackAnalytics,
-  onBackToHome,
 }: ViralVideosHubProps) {
+  const [videos, setVideos] = useState<ViralVideoItem[]>(VIRAL_VIDEOS_CATALOG);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeVideo, setActiveVideo] = useState<ViralVideoItem>(VIRAL_VIDEOS_CATALOG[0]);
   const [isPlayingEmbed, setIsPlayingEmbed] = useState<boolean>(false);
+  const [isAutoScanning, setIsAutoScanning] = useState<boolean>(true);
+  const [isScanningNow, setIsScanningNow] = useState<boolean>(false);
+  const [secondsToNextLoad, setSecondsToNextLoad] = useState<number>(45);
+  const [discoveredCount, setDiscoveredCount] = useState<number>(0);
 
-  const filteredVideos = VIRAL_VIDEOS_CATALOG.filter(
+  const queryCursorRef = useRef<number>(0);
+
+  const scanAndLoadVirals = useCallback(
+    async (manual = false) => {
+      const feed =
+        HUB_AUTO_VIRAL_QUERIES[
+          queryCursorRef.current % HUB_AUTO_VIRAL_QUERIES.length
+        ];
+      queryCursorRef.current += 1;
+      setIsScanningNow(true);
+
+      try {
+        const res = await fetch(
+          `/api/video/search?q=${encodeURIComponent(feed.query)}&mode=${encodeURIComponent(feed.mode)}`,
+        );
+        if (!res.ok) throw new Error('Radar offline');
+        const payload = await res.json();
+        const items: Array<{
+          videoId?: string;
+          title?: string;
+          channelName?: string;
+          durationLabel?: string;
+          viewsLabel?: string;
+          posterUrl?: string;
+        }> = Array.isArray(payload?.items) ? payload.items : [];
+
+        let inserted = 0;
+        const now = Date.now();
+
+        setVideos((prev) => {
+          const seen = new Set(prev.map((v) => v.youtubeId).filter(Boolean));
+          const added: ViralVideoItem[] = [];
+
+          for (const raw of items.slice(0, 5)) {
+            if (!raw.videoId || seen.has(raw.videoId)) continue;
+            seen.add(raw.videoId);
+            added.push({
+              id: `auto-viral-${raw.videoId}`,
+              title: raw.title || 'Trending Exciting Viral Drop',
+              creatorName: raw.channelName || 'Viral Radar',
+              channelName: raw.channelName || 'YouTube Trending',
+              viewsCount: Math.floor(Math.random() * 900000) + 250000,
+              sharesCount: Math.floor(Math.random() * 45000) + 12000,
+              velocityLabel: `AUTO-DISCOVERED · ${feed.label}`,
+              durationLabel: raw.durationLabel || 'HD',
+              youtubeId: raw.videoId,
+              posterUrl:
+                raw.posterUrl ||
+                `https://i.ytimg.com/vi/${raw.videoId}/hqdefault.jpg`,
+              category: feed.category,
+              createdAtMs: now,
+            });
+          }
+
+          inserted = added.length;
+          if (added.length === 0) return prev;
+          return [...added, ...prev].slice(0, 55);
+        });
+
+        if (inserted > 0) {
+          setDiscoveredCount((n) => n + inserted);
+          if (manual) {
+            onToast?.(`📡 Loaded ${inserted} fresh virals from "${feed.label}"!`);
+          }
+          onTrackAnalytics?.('viral_hub_auto_load', feed.label, inserted);
+        } else if (manual) {
+          onToast?.(`Scanned "${feed.label}" — catalog up to date!`);
+        }
+      } catch {
+        if (manual) {
+          onToast?.(`Scanned "${feed.label}" — retrying on next periodic cycle.`);
+        }
+      } finally {
+        setIsScanningNow(false);
+        setSecondsToNextLoad(45);
+      }
+    },
+    [onToast, onTrackAnalytics],
+  );
+
+  useEffect(() => {
+    void scanAndLoadVirals(false);
+  }, []);
+
+  useEffect(() => {
+    if (!isAutoScanning) return;
+    const timer = window.setInterval(() => {
+      setSecondsToNextLoad((prev) => {
+        if (prev <= 1) {
+          void scanAndLoadVirals(false);
+          return 45;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isAutoScanning, scanAndLoadVirals]);
+
+  const filteredVideos = videos.filter(
     (v) => selectedCategory === 'All' || v.category === selectedCategory,
   );
 
@@ -451,10 +622,39 @@ export function ViralVideosHub({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsAutoScanning((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                isAutoScanning
+                  ? 'bg-emerald-500/20 border-emerald-400/55 text-emerald-200'
+                  : 'bg-black/50 border-white/20 text-white/80'
+              }`}
+            >
+              {isAutoScanning ? (
+                <Radar className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+              ) : (
+                <Pause className="w-3.5 h-3.5" />
+              )}
+              {isAutoScanning
+                ? `Auto-Load: ${secondsToNextLoad}s (${discoveredCount} New)`
+                : 'Auto-Load Paused'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void scanAndLoadVirals(true)}
+              disabled={isScanningNow}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-black cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isScanningNow ? 'animate-spin' : ''}`} />
+              {isScanningNow ? 'Finding Virals...' : 'Load Fresh Virals'}
+            </button>
+
             <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-black/50 border border-red-500/30 text-xs font-mono text-amber-300">
               <TrendingUp className="w-4 h-4 text-emerald-400" />
-              <span>Over 164M+ Total Global Views</span>
+              <span>{videos.length} Live Clips</span>
             </span>
           </div>
         </div>

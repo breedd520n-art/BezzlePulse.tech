@@ -74,6 +74,21 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     createdAtMs: Date.now() + 1900,
   },
   {
+    id: 'news-dj-shawn-13-and-auto-viral-radar',
+    title: 'DJ Shawn 13 ("Rags 2 Riches" & Boasy Tuesdays) Blows Up Worldwide Alongside New Periodic Auto-Viral Radar',
+    source: 'BezzlePulse Viral Desk',
+    category: 'Jamaica & Diaspora',
+    summary: 'Kingston selector DJ Shawn 13 headlines Boasy Tuesdays sets while BezzlePulse launches its Periodic Automated Viral Finder — loading exciting dancehall, shorts, and street clips nonstop.',
+    content: 'Kingston, Jamaica — Crown selector DJ Shawn 13 surges across BezzlePulse with his Boasy Tuesdays sessions alongside Boom Boom and Feel Good Early Thursdays with Bounty Killer, powered by BezzlePulse’s automated real-time Viral Discovery Radar.',
+    imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    youtubeId: 'osX__MIgP14',
+    publishedAtLabel: 'Just Now · Auto Radar Live',
+    likesCount: 4480,
+    sharesCount: 1520,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 2100,
+  },
+  {
     id: 'news-fire-mixtape-icons-blowup',
     title: 'Fire Mixtape Icons Billboard Launches: CD Banging, DJ Kenny, DJ Don Kingston, DJ Fire Chief & Mixtape Emperors',
     source: 'BezzlePulse Mixtape Desk',
@@ -301,6 +316,12 @@ export function NewsAndSportsHub({
           category: 'Jamaica & Diaspora',
           imageUrl: 'https://i.ytimg.com/vi/uz9dCPWjWMg/hqdefault.jpg',
           youtubeId: 'uz9dCPWjWMg',
+        },
+        {
+          title: 'DJ Shawn 13 Boasy Tuesdays & Rags 2 Riches Live Set Trends on BezzlePulse Auto-Viral Radar',
+          category: 'Jamaica & Diaspora',
+          imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+          youtubeId: 'osX__MIgP14',
         },
       ];
       const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];
