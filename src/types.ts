@@ -518,6 +518,10 @@ export interface FreshAirRiddimUpload {
   playsCount: number;
   createdByUid: string;
   visibility: 'public';
+  isChunked?: boolean;
+  chunkCount?: number;
+  mediaMimeType?: string;
+  mediaFileSize?: number;
   createdAt?: any;
   updatedAt?: any;
 }

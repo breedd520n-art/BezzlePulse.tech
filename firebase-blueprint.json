@@ -360,6 +360,10 @@
         "playsCount": { "type": "number" },
         "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "visibility": { "type": "string", "enum": ["public"] },
+        "isChunked": { "type": "boolean" },
+        "chunkCount": { "type": "number" },
+        "mediaMimeType": { "type": "string", "maxLength": 80 },
+        "mediaFileSize": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -368,6 +372,20 @@
         "mediaKind", "coverUrl", "description", "playsCount", "createdByUid",
         "visibility", "createdAt", "updatedAt"
       ]
+    },
+    "FreshAirRiddimChunk": {
+      "title": "FreshAirRiddimChunk",
+      "description": "Base64 media chunk belonging to a chunked 10 MB DJ Fresh Air riddim upload.",
+      "type": "object",
+      "properties": {
+        "chunkIndex": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 620000 },
+        "byteLength": { "type": "number" },
+        "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chunkIndex", "data", "byteLength", "createdByUid", "visibility", "createdAt"]
     },
     "UserAnalyticsEvent": {
       "title": "UserAnalyticsEvent",
@@ -470,6 +488,10 @@
     "/freshAirRiddims/{riddimId}": {
       "schema": { "$ref": "#/entities/FreshAirRiddimUpload" },
       "description": "Exclusive riddims uploaded strictly by DJ Fresh Air's verified producer email."
+    },
+    "/freshAirRiddims/{riddimId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/FreshAirRiddimChunk" },
+      "description": "Chunked media payload segments enabling up to 10 MB direct uploads for DJ Fresh Air riddims."
     },
     "/analyticsEvents/{eventId}": {
       "schema": { "$ref": "#/entities/UserAnalyticsEvent" },

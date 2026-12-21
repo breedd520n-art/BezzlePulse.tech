@@ -1,0 +1,718 @@
+import { useEffect, useState } from 'react';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Crown,
+  Download,
+  Flame,
+  Maximize2,
+  Radio,
+  RotateCcw,
+  Shirt,
+  X,
+  XCircle,
+} from 'lucide-react';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
+
+const MAGAZINE_COVER_SRC = '/assets/aistudio/IMG-20261221-WA0010_b4ef2b57.webp';
+const MAGAZINE_DOWNLOAD_NAME = 'BezzlePulse-AI-Magazine-Issue-01-King-James.webp';
+
+interface TriviaQuestion {
+  id: string;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  hypeCorrect: string;
+  hypeWrong: string;
+}
+
+const PULSE_TRIVIA_QUESTIONS: TriviaQuestion[] = [
+  {
+    id: 'q1-cover-title',
+    question: 'Who is the official cover star of BezzlePulse AI Magazine Issue 01 · DEC 2026?',
+    options: [
+      'King James · ClarksDon 1 Don',
+      'Kingston Night Runner',
+      'Port Royal Selecta',
+      'Island Runway Captain',
+    ],
+    correctIndex: 0,
+    hypeCorrect: 'Big up yuhself! General King James — ClarksDon 1 Don holds the inaugural cover.',
+    hypeWrong: 'Easy fix: Issue 01 belongs to General King James — ClarksDon 1 Don.',
+  },
+  {
+    id: 'q2-mantra',
+    question: 'Which royal motto is stamped right above ClarksDon 1 Don on the Issue 01 cover?',
+    options: [
+      'Move Fast · Stay Loud',
+      'Live Royal · Dress Rich',
+      'Island Sound · Global Crown',
+      'Pure Gold · Late Night',
+    ],
+    correctIndex: 1,
+    hypeCorrect: 'Exact words! Live Royal · Dress Rich — standards never drop.',
+    hypeWrong: 'Check the bottom-left crown on the cover: Live Royal · Dress Rich.',
+  },
+  {
+    id: 'q3-family',
+    question: 'Which crew and family banner sits directly beneath "CLARKSDON 1 DON"?',
+    options: [
+      'Trenchtown Collective · Yard Kings',
+      'Harbour Crew · Gold Label',
+      'ClarksNation · Richchest Family',
+      'Montego Circle · Crown Ent.',
+    ],
+    correctIndex: 2,
+    hypeCorrect: 'Proper respect! ClarksNation · Richchest Family standing tall.',
+    hypeWrong: 'Right underneath the title reads: ClarksNation · Richchest Family.',
+  },
+  {
+    id: 'q4-footwear',
+    question: 'Which iconic Jamaican-beloved footwear silhouette completes General King James’ cover look?',
+    options: [
+      'High-top basketball trainers',
+      'Patent leather loafers',
+      'Suede desert rain boots',
+      'Custom patterned Clarks Wallabees',
+    ],
+    correctIndex: 3,
+    hypeCorrect: 'Sharp eye! Custom patterned Clarks Wallabees — true ClarksDon signature.',
+    hypeWrong: 'Look down to the terrace reflection: custom patterned Clarks Wallabees.',
+  },
+  {
+    id: 'q5-city',
+    question: 'Which city skyline glows behind King James on the waterfront terrace?',
+    options: [
+      'Kingston, Jamaica',
+      'Nassau, Bahamas',
+      'Miami Beach, Florida',
+      'London, United Kingdom',
+    ],
+    correctIndex: 0,
+    hypeCorrect: 'Yes! Kingston, Jamaica — waterfront lights reflecting royal energy.',
+    hypeWrong: 'Top left corner locks it in: Kingston, Jamaica.',
+  },
+  {
+    id: 'q6-look',
+    question: 'What defines the jacket King James wears on the inaugural Issue 01 cover?',
+    options: [
+      'All-white linen safari suit',
+      'Teal and gold floral tuxedo jacket with black shawl lapels',
+      'Burgundy velvet double-breasted coat',
+      'Metallic silver windbreaker',
+    ],
+    correctIndex: 1,
+    hypeCorrect: 'Clean! That teal and gold floral tuxedo with black lapels is magazine history.',
+    hypeWrong: 'Tailored perfection: teal and gold floral tuxedo jacket with black shawl lapels.',
+  },
+  {
+    id: 'q7-pulse-check',
+    question: 'Finish the BezzlePulse check: "Yuh a Pulse? If yuh na Pulse..."',
+    options: [
+      '...yuh miss di bus',
+      '...yuh need more sleep',
+      '...yuh nuh hot',
+      '...yuh off di map',
+    ],
+    correctIndex: 2,
+    hypeCorrect: 'Certified! If yuh na Pulse, yuh nuh hot — full flame approved.',
+    hypeWrong: 'Now yuh know di line: If yuh na Pulse, yuh nuh hot!',
+  },
+];
+
+const EDITORIAL_DETAILS: Array<{ label: string; value: string }> = [
+  { label: 'Publication', value: 'BezzlePulse AI Magazine' },
+  { label: 'Issue', value: 'Issue 01 · December 2026' },
+  { label: 'Cover Star', value: 'General King James · ClarksDon 1 Don' },
+  { label: 'Collective', value: 'ClarksNation · Richchest Family' },
+  { label: 'Setting', value: 'Kingston, Jamaica · Waterfront Terrace' },
+  { label: 'Style Signature', value: 'Teal & Gold Floral Tuxedo · Patterned Clarks Wallabees' },
+  { label: 'Code', value: 'Live Royal · Dress Rich · Est. 2026' },
+];
+
+export interface BezzlePulseMagazineHubProps {
+  onToast?: (msg: string) => void;
+  onOpenFashion?: () => void;
+  onJumpToOgRadio?: () => void;
+}
+
+export function BezzlePulseMagazineHub({
+  onToast,
+  onOpenFashion,
+  onJumpToOgRadio,
+}: BezzlePulseMagazineHubProps) {
+  const [coverFailed, setCoverFailed] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+
+  // Trivia state
+  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
+  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [bestStreak, setBestStreak] = useState(0);
+  const [isQuizComplete, setIsQuizComplete] = useState(false);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsLightboxOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isLightboxOpen]);
+
+  const currentQuestion = PULSE_TRIVIA_QUESTIONS[currentQuestionIdx];
+  const totalQuestions = PULSE_TRIVIA_QUESTIONS.length;
+  const isAnswered = selectedOption !== null;
+  const isCurrentCorrect =
+    selectedOption !== null && selectedOption === currentQuestion.correctIndex;
+
+  const progressPercent = isQuizComplete
+    ? 100
+    : Math.round(((currentQuestionIdx + (isAnswered ? 1 : 0)) / totalQuestions) * 100);
+
+  const handleSelectOption = (optionIdx: number) => {
+    if (isAnswered || isQuizComplete) return;
+    setSelectedOption(optionIdx);
+    if (optionIdx === currentQuestion.correctIndex) {
+      setScore((prev) => prev + 1);
+      setStreak((prev) => {
+        const next = prev + 1;
+        setBestStreak((best) => Math.max(best, next));
+        return next;
+      });
+    } else {
+      setStreak(0);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    if (selectedOption === null) return;
+    if (currentQuestionIdx + 1 >= totalQuestions) {
+      setIsQuizComplete(true);
+      const verdict =
+        score >= 6
+          ? 'Certified Pulse Royalty'
+          : score >= 4
+            ? 'Pulse Rising'
+            : 'Warm Up Yuh Pulse';
+      onToast?.(`Yuh a Pulse? ${score}/${totalQuestions} — ${verdict}.`);
+      return;
+    }
+    setCurrentQuestionIdx((prev) => prev + 1);
+    setSelectedOption(null);
+  };
+
+  const handleRestartQuiz = () => {
+    setCurrentQuestionIdx(0);
+    setSelectedOption(null);
+    setScore(0);
+    setStreak(0);
+    setBestStreak(0);
+    setIsQuizComplete(false);
+  };
+
+  const getTierDetails = () => {
+    if (score >= 6) {
+      return {
+        title: 'General Hot · Certified Pulse Royalty',
+        verdict:
+          'Yuh pass every check with flying colours. Pure Kingston poise, ClarksNation respect, and official Issue 01 knowledge locked in.',
+      };
+    }
+    if (score >= 4) {
+      return {
+        title: 'Pulse Rising · Solid Yard Energy',
+        verdict:
+          'Yuh definitely feel di frequency. Take one more look at the cover details and run it back to claim a full royal sweep.',
+      };
+    }
+    return {
+      title: 'Warm Up Yuh Pulse · Run It Back',
+      verdict:
+        'If yuh na Pulse, yuh nuh hot — yet. Study General King James’ cover frame, tap replay, and step back onto the terrace sharp.',
+    };
+  };
+
+  const tier = getTierDetails();
+  const shareTitle =
+    'BezzlePulse AI Magazine — Issue 01 · DEC 2026 | King James · ClarksDon 1 Don';
+  const shareText =
+    'Best of Pulse Magazine launches with General King James (ClarksDon 1 Don · ClarksNation · Richchest Family). Yuh a Pulse? If yuh na Pulse, yuh nuh hot!';
+
+  return (
+    <section
+      id="bezzlepulse-magazine-issue-01"
+      className="relative overflow-hidden modern-shell text-[#FAF7F0] p-5 sm:p-8 lg:p-10"
+      aria-labelledby="bezzlepulse-mag-heading"
+    >
+      <TropicalLeafCorners variant="dark" size="lg" />
+
+      <div className="relative z-10 space-y-10">
+        {/* Masthead Header */}
+        <header className="border-b border-amber-300/20 pb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium tracking-[0.2em] uppercase text-amber-200/90">
+              <span>BezzlePulse AI</span>
+              <span aria-hidden="true" className="text-amber-400/50">·</span>
+              <span>Magazine</span>
+              <span aria-hidden="true" className="text-amber-400/50">·</span>
+              <span>Issue 01</span>
+              <span aria-hidden="true" className="text-amber-400/50">·</span>
+              <span className="font-mono tabular-nums">Dec 2026</span>
+            </div>
+            <h2
+              id="bezzlepulse-mag-heading"
+              className="text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white leading-[1.08] [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              Best of Pulse Magazine
+            </h2>
+            <p className="text-sm sm:text-base text-teal-100/85 leading-relaxed">
+              Inaugural Collector’s Edition starring{' '}
+              <span className="text-amber-200 font-semibold">King James · ClarksDon 1 Don</span>
+              <span aria-hidden="true" className="mx-2 text-amber-400/50">·</span>
+              ClarksNation · Richchest Family
+              <span aria-hidden="true" className="mx-2 text-amber-400/50">·</span>
+              Kingston, Jamaica
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 text-[#0B1C19] hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Maximize2 className="w-3.5 h-3.5" />
+              View Full Cover
+            </button>
+            <a
+              href={MAGAZINE_COVER_SRC}
+              download={MAGAZINE_DOWNLOAD_NAME}
+              onClick={() =>
+                onToast?.('Downloading BezzlePulse AI Magazine Issue 01 cover.')
+              }
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Save Cover
+            </a>
+          </div>
+        </header>
+
+        {/* Lead 2-Column Editorial Spread */}
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(300px,380px)_1fr] gap-8 lg:gap-12 items-start">
+          {/* Left Column: Full Uncropped Magazine Cover & Colophon */}
+          <figure className="space-y-4">
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              className="group relative block w-full max-w-[380px] mx-auto rounded-2xl overflow-hidden border border-amber-300/35 bg-[#041214] shadow-[0_26px_60px_-20px_rgba(0,0,0,0.9)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              aria-label="Open full-size BezzlePulse AI Magazine Issue 01 cover"
+            >
+              {!coverFailed ? (
+                <div className="relative w-full aspect-[9/19] bg-[#041214]">
+                  <img
+                    src={MAGAZINE_COVER_SRC}
+                    alt="BezzlePulse AI Magazine Issue 01 December 2026 cover featuring King James, ClarksDon 1 Don, ClarksNation, Richchest Family in Kingston, Jamaica"
+                    referrerPolicy="no-referrer"
+                    onError={() => setCoverFailed(true)}
+                    className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.015]"
+                  />
+                  {/* Subtle top-corner editorial issue stamp (clear of subject & logo) */}
+                  <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 w-[92%] flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-amber-200 text-[10px] font-mono tabular-nums tracking-wider uppercase px-2 py-0.5 rounded">
+                      Issue 01 · Dec 2026
+                    </span>
+                    <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-white text-[10px] font-medium px-2 py-0.5 rounded inline-flex items-center gap-1">
+                      <Maximize2 className="w-2.5 h-2.5" />
+                      Expand
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-[9/19] w-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-b from-[#072622] to-[#041214]">
+                  <Crown className="w-10 h-10 text-amber-300 mb-3" />
+                  <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80 mb-1">
+                    BezzlePulse AI · Magazine
+                  </p>
+                  <p
+                    className="text-3xl font-semibold text-white mb-2"
+                    style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                  >
+                    King James
+                  </p>
+                  <p className="text-xs tracking-[0.18em] uppercase text-amber-300">
+                    ClarksDon 1 Don · Issue 01 · Dec 2026
+                  </p>
+                </div>
+              )}
+            </button>
+
+            <figcaption className="text-xs text-teal-100/70 leading-relaxed text-center max-w-[380px] mx-auto" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
+              <em>Fig. 01 — Official Inaugural Cover.</em> Issue 01 · December 2026. Kingston,
+              Jamaica waterfront terrace. Tap the cover to view full resolution.
+            </figcaption>
+          </figure>
+
+          {/* Right Column: Editorial Story, Personal Tribute & Accession Details */}
+          <div className="space-y-9 min-w-0">
+            {/* 01. Best of Pulse Magazine Editorial */}
+            <article className="space-y-4 max-w-[68ch]">
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+                01. Editor’s Note · Best of Pulse Magazine
+              </div>
+              <h3
+                className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              >
+                Where Kingston nights meet craftsmanship, sound, and modern royalty.
+              </h3>
+              <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8] first-letter:text-5xl first-letter:font-semibold first-letter:text-amber-300 first-letter:float-left first-letter:mr-3 first-letter:leading-[0.9] first-letter:mt-1">
+                Every movement eventually earns a print-worthy monument. For BezzlePulse, that
+                moment begins with <strong className="text-white font-semibold">Best of Pulse Magazine</strong> —
+                our inaugural digital collector’s issue built to archive the style, music,
+                craftsmanship, and quiet authority shaping Jamaica and the global Diaspora.
+              </p>
+              <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+                Across live feeds, cinema, OG Radio, and street-level culture, BezzlePulse has
+                always stood for authentic presence over noise. Launching{' '}
+                <span className="text-amber-200 font-medium">Issue 01 · Dec 2026</span> meant
+                putting someone on the front page who embodies every line of that standard —
+                sharp tailoring, unmistakable roots, and real respect everywhere his footsteps
+                land.
+              </p>
+            </article>
+
+            {/* Hairline Divider */}
+            <div className="border-t border-white/10" />
+
+            {/* 02. Personal Profile & Tribute: General King James */}
+            <article className="space-y-4 max-w-[68ch]">
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+                02. Cover Feature · General King James
+              </div>
+              <h3
+                className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              >
+                ClarksDon 1 Don: Poise, Lineage, and Unmatched Yard Precision.
+              </h3>
+              <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+                Those who genuinely know <strong className="text-white font-semibold">General King James</strong>{' '}
+                recognize him before a word is spoken. Standing over the reflected lights of the
+                Kingston harbour in a teal-and-gold floral tuxedo jacket, black shawl lapels, and
+                custom patterned Clarks Wallabees, he carries the calm assurance of a man who
+                moves with purpose — never chasing attention, always commanding the frame.
+              </p>
+              <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+                As <span className="text-amber-200 font-medium">ClarksDon 1 Don</span> repping{' '}
+                <span className="text-amber-200 font-medium">ClarksNation</span> and the{' '}
+                <span className="text-amber-200 font-medium">Richchest Family</span>, his mark
+                is bigger than footwear. It is consistency, brotherhood, and pride in every
+                detail: the crisp cuff, the tailored line, the respect shown to family and
+                community, and the reminder that Jamaican heritage belongs on the tallest
+                editorial stage in the world.
+              </p>
+
+              {/* Editorial Pull Quote (hairline top/bottom, no thick left bar) */}
+              <blockquote className="my-6 py-6 border-y border-amber-300/25">
+                <p
+                  className="text-xl sm:text-2xl italic text-amber-100 leading-snug"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  “Live Royal. Dress Rich. Yuh a Pulse? If yuh na Pulse, yuh nuh hot.”
+                </p>
+                <footer className="mt-3 text-xs tracking-[0.16em] uppercase text-teal-200/75">
+                  BezzlePulse AI Magazine · Issue 01 · Dedicated to General King James
+                </footer>
+              </blockquote>
+            </article>
+
+            {/* 03. Issue Dossier / Highlight Index */}
+            <div className="space-y-3">
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+                03. Issue 01 Dossier
+              </div>
+              <dl className="divide-y divide-white/10 border-y border-white/10">
+                {EDITORIAL_DETAILS.map((item) => (
+                  <div
+                    key={item.label}
+                    className="py-2.5 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 text-sm"
+                  >
+                    <dt className="text-xs uppercase tracking-[0.14em] text-teal-200/65 shrink-0">
+                      {item.label}
+                    </dt>
+                    <dd className="text-white/95 font-medium sm:text-right">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        {/* Interactive Trivia Band */}
+        <section
+          aria-labelledby="pulse-trivia-heading"
+          className="border-t border-amber-300/20 pt-9 space-y-6"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
+                04. Interactive Issue 01 Trivia
+              </div>
+              <h3
+                id="pulse-trivia-heading"
+                className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+                style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              >
+                Yuh a Pulse? If yuh na Pulse, yuh nuh hot.
+              </h3>
+              <p className="text-sm text-teal-100/80">
+                Seven quick checks celebrating General King James, ClarksDon 1 Don, Kingston
+                nights, and Issue 01.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4 text-xs text-teal-100/85 font-mono tabular-nums shrink-0">
+              <span>
+                Score <strong className="text-amber-300">{score}/{totalQuestions}</strong>
+              </span>
+              <span aria-hidden="true" className="text-white/20">·</span>
+              <span>
+                Streak <strong className="text-emerald-300">{streak}</strong>
+              </span>
+            </div>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+            <div
+              className="h-full bg-gradient-to-r from-teal-400 via-amber-300 to-amber-500 transition-all duration-300 ease-out"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          {!isQuizComplete ? (
+            <div className="bg-[#051C19]/85 border border-white/12 rounded-2xl p-5 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between gap-3 text-xs text-teal-200/75 font-mono tabular-nums">
+                <span>
+                  Question {currentQuestionIdx + 1} of {totalQuestions}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleRestartQuiz}
+                  className="inline-flex items-center gap-1.5 text-teal-200/75 hover:text-white transition-colors font-sans cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Restart
+                </button>
+              </div>
+
+              <h4 className="text-lg sm:text-xl font-semibold text-white leading-snug">
+                {currentQuestion.question}
+              </h4>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {currentQuestion.options.map((option, idx) => {
+                  const isPicked = selectedOption === idx;
+                  const isCorrectOpt = idx === currentQuestion.correctIndex;
+
+                  let stateClass =
+                    'bg-white/[0.04] hover:bg-white/[0.09] border-white/15 text-white/95';
+                  if (isAnswered) {
+                    if (isCorrectOpt) {
+                      stateClass =
+                        'bg-emerald-500/20 border-emerald-400/70 text-emerald-50';
+                    } else if (isPicked) {
+                      stateClass = 'bg-rose-500/20 border-rose-400/70 text-rose-50';
+                    } else {
+                      stateClass = 'bg-white/[0.02] border-white/8 text-white/45';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      disabled={isAnswered}
+                      onClick={() => handleSelectOption(idx)}
+                      className={`min-h-[48px] w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all duration-150 flex items-center justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${stateClass} ${
+                        isAnswered ? 'cursor-default' : 'cursor-pointer'
+                      }`}
+                    >
+                      <span>{option}</span>
+                      {isAnswered && isCorrectOpt && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                      )}
+                      {isAnswered && isPicked && !isCorrectOpt && (
+                        <XCircle className="w-4 h-4 text-rose-300 shrink-0" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {isAnswered && (
+                <div className="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-t border-white/10">
+                  <p
+                    className={`text-sm font-medium ${
+                      isCurrentCorrect ? 'text-emerald-200' : 'text-amber-200'
+                    }`}
+                  >
+                    {isCurrentCorrect
+                      ? currentQuestion.hypeCorrect
+                      : currentQuestion.hypeWrong}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleNextQuestion}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#071B18] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {currentQuestionIdx + 1 >= totalQuestions
+                      ? 'See My Result'
+                      : 'Next Question'}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="bg-[#051C19]/90 border border-amber-300/30 rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="flex items-center gap-2 text-amber-300 text-xs uppercase tracking-[0.18em] font-medium">
+                  {score >= 6 ? (
+                    <Flame className="w-4 h-4" />
+                  ) : (
+                    <Award className="w-4 h-4" />
+                  )}
+                  <span>Final Pulse Check</span>
+                </div>
+                <h4
+                  className="text-2xl sm:text-3xl font-semibold text-white"
+                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                >
+                  {tier.title}
+                </h4>
+                <p className="text-sm sm:text-base text-teal-100/85 leading-relaxed">
+                  {tier.verdict}
+                </p>
+                <p className="text-xs font-mono tabular-nums text-amber-200/90 pt-1">
+                  Score: {score} / {totalQuestions} · Best Streak: {bestStreak}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleRestartQuiz}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#071B18] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Play Again
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Footer Share Bar & Related Navigation */}
+        <footer className="border-t border-white/10 pt-6 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            {onOpenFashion && (
+              <button
+                type="button"
+                onClick={onOpenFashion}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Shirt className="w-3.5 h-3.5 text-amber-300" />
+                Open Fashion Hub
+              </button>
+            )}
+            {onJumpToOgRadio && (
+              <button
+                type="button"
+                onClick={onJumpToOgRadio}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Radio className="w-3.5 h-3.5 text-teal-300" />
+                Play OG Radio
+              </button>
+            )}
+            <a
+              href={MAGAZINE_COVER_SRC}
+              download={MAGAZINE_DOWNLOAD_NAME}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-transparent hover:bg-white/10 text-amber-200 border border-amber-300/30 transition-colors whitespace-nowrap shrink-0"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              Download Issue 01
+            </a>
+          </div>
+
+          <UniversalShareBar
+            title={shareTitle}
+            text={shareText}
+            imageUrl={`https://bezzlepulse.tech${MAGAZINE_COVER_SRC}`}
+            targetId="bezzlepulse-magazine-issue-01"
+            variant="dark"
+            label="Share Issue 01"
+            showPulseLogoBtn
+            onToast={onToast}
+          />
+        </footer>
+      </div>
+
+      {/* Full-Resolution Cover Lightbox */}
+      {isLightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="BezzlePulse AI Magazine Issue 01 Full Cover"
+          className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center"
+          onClick={() => setIsLightboxOpen(false)}
+        >
+          <div
+            className="relative max-h-[94vh] max-w-[94vw] flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-full flex items-center justify-between gap-4 text-xs text-amber-200">
+              <span className="font-mono tabular-nums tracking-wider uppercase truncate">
+                BezzlePulse AI Magazine · Issue 01 · Dec 2026
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={MAGAZINE_COVER_SRC}
+                  download={MAGAZINE_DOWNLOAD_NAME}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-[#071B18] font-semibold hover:bg-amber-300 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  Save
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setIsLightboxOpen(false)}
+                  aria-label="Close cover preview"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <img
+              src={MAGAZINE_COVER_SRC}
+              alt="BezzlePulse AI Magazine Issue 01 December 2026 full cover featuring King James, ClarksDon 1 Don"
+              referrerPolicy="no-referrer"
+              className="max-h-[84vh] w-auto object-contain rounded-xl border border-amber-300/35 shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

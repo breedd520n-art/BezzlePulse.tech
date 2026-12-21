@@ -274,7 +274,8 @@ service cloud.firestore {
       data.keys().hasOnly([
         'producerName', 'title', 'genre', 'bpm', 'musicalKey', 'mediaUrl',
         'mediaKind', 'coverUrl', 'description', 'playsCount', 'createdByUid',
-        'visibility', 'createdAt', 'updatedAt'
+        'visibility', 'isChunked', 'chunkCount', 'mediaMimeType', 'mediaFileSize',
+        'createdAt', 'updatedAt'
       ]) &&
       data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 60 &&
       data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
@@ -288,8 +289,27 @@ service cloud.firestore {
       data.playsCount is number && data.playsCount >= 0 && data.playsCount <= 10000000 &&
       isValidId(data.createdByUid) &&
       data.visibility == 'public' &&
+      (!('isChunked' in data) || data.isChunked is bool) &&
+      (!('chunkCount' in data) || (data.chunkCount is number && data.chunkCount >= 0 && data.chunkCount <= 24)) &&
+      (!('mediaMimeType' in data) || (data.mediaMimeType is string && data.mediaMimeType.size() <= 80)) &&
+      (!('mediaFileSize' in data) || (data.mediaFileSize is number && data.mediaFileSize >= 0 && data.mediaFileSize <= 10485760)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
+    }
+
+    function isValidFreshAirRiddimChunk(data) {
+      return data.keys().hasAll([
+        'chunkIndex', 'data', 'byteLength', 'createdByUid', 'visibility', 'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'chunkIndex', 'data', 'byteLength', 'createdByUid', 'visibility', 'createdAt'
+      ]) &&
+      data.chunkIndex is number && data.chunkIndex >= 0 && data.chunkIndex < 24 &&
+      data.data is string && data.data.size() >= 1 && data.data.size() <= 620000 &&
+      data.byteLength is number && data.byteLength >= 1 && data.byteLength <= 450000 &&
+      isValidId(data.createdByUid) &&
+      data.visibility == 'public' &&
+      data.createdAt is timestamp;
     }
 
     function isValidUserAnalyticsEvent(data) {
@@ -961,6 +981,26 @@ service cloud.firestore {
         )
       );
       allow delete: if isValidId(riddimId) && (isAuthorizedDjFreshAir() || isAdmin());
+
+      // 16b. Chunked Media Segments (up to 10 MB total across <= 24 chunks)
+      match /chunks/{chunkId} {
+        allow get: if isValidId(riddimId) && isValidId(chunkId) &&
+          existing().visibility == 'public' &&
+          exists(/databases/$(database)/documents/freshAirRiddims/$(riddimId)) &&
+          get(/databases/$(database)/documents/freshAirRiddims/$(riddimId)).data.visibility == 'public';
+        allow list: if resource.data.visibility == 'public';
+        allow create: if isValidId(riddimId) && isValidId(chunkId) &&
+          isAuthorizedDjFreshAir() &&
+          isValidFreshAirRiddimChunk(incoming()) &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/freshAirRiddims/$(riddimId)) &&
+          get(/databases/$(database)/documents/freshAirRiddims/$(riddimId)).data.createdByUid == request.auth.uid &&
+          get(/databases/$(database)/documents/freshAirRiddims/$(riddimId)).data.isChunked == true;
+        allow update: if false;
+        allow delete: if isValidId(riddimId) && isValidId(chunkId) &&
+          (isAuthorizedDjFreshAir() || isAdmin());
+      }
     }
 
     // 17. Live User Analytics Events (Zero PII — strict verified create & bounded public read)

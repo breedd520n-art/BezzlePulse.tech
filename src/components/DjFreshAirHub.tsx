@@ -33,6 +33,14 @@ import type {
 } from '../types';
 import ownaGunCampaignBanner from '../assets/images/owna_gun_campaign_banner_1797775292029.jpg';
 import { compressImageToDataUrl, formatTimeAgo } from '../utils/imageUpload';
+import {
+  formatMbSize,
+  INLINE_RIDDIM_MAX_BYTES,
+  isChunkedRiddimUrl,
+  loadChunkedRiddimObjectUrl,
+  MAX_RIDDIM_UPLOAD_BYTES,
+  RIDDIM_CHUNK_RAW_BYTES,
+} from '../utils/riddimChunkStorage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 export interface CreateFreshAirRiddimPayload {
@@ -42,8 +50,10 @@ export interface CreateFreshAirRiddimPayload {
   musicalKey: string;
   mediaUrl: string;
   mediaKind: 'audio' | 'video';
+  mediaFile?: File;
   coverUrl: string;
   description: string;
+  onUploadProgress?: (uploadedChunks: number, totalChunks: number) => void;
 }
 
 interface DjFreshAirHubProps {
@@ -183,12 +193,19 @@ export function DjFreshAirHub({
   const [riddimDescription, setRiddimDescription] = useState('');
   const [riddimMediaUrl, setRiddimMediaUrl] = useState('');
   const [riddimMediaKind, setRiddimMediaKind] = useState<'audio' | 'video'>('audio');
+  const [pendingMediaFile, setPendingMediaFile] = useState<File | null>(null);
   const [riddimCoverUrl, setRiddimCoverUrl] = useState('');
   const [mediaFileName, setMediaFileName] = useState('');
   const [isProcessingMedia, setIsProcessingMedia] = useState(false);
   const [isUploadingRiddim, setIsUploadingRiddim] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ current: number; total: number } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [playingUploadId, setPlayingUploadId] = useState<string | null>(null);
+  const [resolvedChunkUrls, setResolvedChunkUrls] = useState<Record<string, string>>({});
+  const [loadingChunkProgress, setLoadingChunkProgress] = useState<
+    Record<string, { loaded: number; total: number }>
+  >({});
+  const [chunkLoadErrors, setChunkLoadErrors] = useState<Record<string, string>>({});
 
   // Booking Form State
   const [bookingName, setBookingName] = useState('');
@@ -224,12 +241,26 @@ export function DjFreshAirHub({
       file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
     if (!isAudio && !isVideo) {
       setUploadError('Choose an MP3, WAV, M4A, OGG audio file or MP4/WebM beat video.');
+      e.target.value = '';
       return;
     }
-    if (file.size > 460 * 1024) {
+    if (file.size > MAX_RIDDIM_UPLOAD_BYTES) {
       setUploadError(
-        `This file is ${(file.size / (1024 * 1024)).toFixed(2)} MB. Direct cloud-synced uploads support audio/clips up to 450 KB, or paste a direct https:// audio/MP4 stream URL below for larger studio masters.`,
+        `This file is ${formatMbSize(file.size)}. Direct cloud-synced uploads support files up to 10 MB — compress your file under 10 MB or paste a direct https:// stream URL below.`,
       );
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > INLINE_RIDDIM_MAX_BYTES) {
+      // Chunked cloud upload (450 KB to 10 MB) — keeps mobile RAM low and bypasses Firestore 1 MiB doc limit
+      setPendingMediaFile(file);
+      setRiddimMediaUrl('');
+      setRiddimMediaKind(isVideo ? 'video' : 'audio');
+      setMediaFileName(file.name);
+      if (!riddimTitle.trim()) {
+        setRiddimTitle(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 90));
+      }
       e.target.value = '';
       return;
     }
@@ -238,10 +269,13 @@ export function DjFreshAirHub({
     try {
       const encoded = await readFileAsDataUrl(file);
       if (encoded.length > 670000) {
-        setUploadError('Encoded file exceeds 670 KB limit. Use a smaller MP3 clip or paste a direct https:// URL.');
-        return;
+        // Fallback smoothly to chunked upload if base64 overhead pushed it near single-doc limit
+        setPendingMediaFile(file);
+        setRiddimMediaUrl('');
+      } else {
+        setPendingMediaFile(null);
+        setRiddimMediaUrl(encoded);
       }
-      setRiddimMediaUrl(encoded);
       setRiddimMediaKind(isVideo ? 'video' : 'audio');
       setMediaFileName(file.name);
       if (!riddimTitle.trim()) {
@@ -280,27 +314,35 @@ export function DjFreshAirHub({
       setUploadError('Enter a riddim title.');
       return;
     }
-    if (!isSafeHttpsOrDataMedia(riddimMediaUrl)) {
-      setUploadError('Upload a compact MP3/MP4 file (<= 450 KB) or paste a valid https:// audio/video URL.');
+    if (!pendingMediaFile && !isSafeHttpsOrDataMedia(riddimMediaUrl)) {
+      setUploadError('Upload an MP3/WAV/MP4 file (up to 10 MB) or paste a valid https:// audio/video URL.');
       return;
     }
     const safeBpm = Math.max(50, Math.min(220, Math.round(Number(riddimBpm) || 105)));
 
     setIsUploadingRiddim(true);
+    setUploadProgress(
+      pendingMediaFile
+        ? { current: 0, total: Math.ceil(pendingMediaFile.size / RIDDIM_CHUNK_RAW_BYTES) }
+        : null,
+    );
     try {
       await onUploadRiddim({
         title: riddimTitle.trim().slice(0, 100),
         genre: riddimGenre,
         bpm: safeBpm,
         musicalKey: riddimKey.trim().slice(0, 24) || 'C Minor',
-        mediaUrl: riddimMediaUrl.trim(),
+        mediaUrl: pendingMediaFile ? '' : riddimMediaUrl.trim(),
         mediaKind: riddimMediaKind,
+        mediaFile: pendingMediaFile || undefined,
         coverUrl: riddimCoverUrl.trim().slice(0, 68000),
         description: riddimDescription.trim().slice(0, 600),
+        onUploadProgress: (current, total) => setUploadProgress({ current, total }),
       });
       setRiddimTitle('');
       setRiddimDescription('');
       setRiddimMediaUrl('');
+      setPendingMediaFile(null);
       setRiddimCoverUrl('');
       setMediaFileName('');
     } catch (err) {
@@ -309,6 +351,52 @@ export function DjFreshAirHub({
       );
     } finally {
       setIsUploadingRiddim(false);
+      setUploadProgress(null);
+    }
+  };
+
+  const resolvePlayableMediaUrl = async (
+    item: FreshAirRiddimUpload,
+  ): Promise<string | null> => {
+    if (!item.isChunked && !isChunkedRiddimUrl(item.mediaUrl)) {
+      return item.mediaUrl;
+    }
+    if (resolvedChunkUrls[item.id]) {
+      return resolvedChunkUrls[item.id];
+    }
+    setChunkLoadErrors((prev) => {
+      const next = { ...prev };
+      delete next[item.id];
+      return next;
+    });
+    const expected = item.chunkCount || 1;
+    setLoadingChunkProgress((prev) => ({
+      ...prev,
+      [item.id]: { loaded: 0, total: expected },
+    }));
+    try {
+      const url = await loadChunkedRiddimObjectUrl({
+        riddimId: item.id,
+        mimeType:
+          item.mediaMimeType || (item.mediaKind === 'video' ? 'video/mp4' : 'audio/mpeg'),
+        fallbackKind: item.mediaKind,
+        expectedChunks: expected,
+        onProgress: (loaded, total) =>
+          setLoadingChunkProgress((prev) => ({ ...prev, [item.id]: { loaded, total } })),
+      });
+      setResolvedChunkUrls((prev) => ({ ...prev, [item.id]: url }));
+      return url;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to load studio master.';
+      setChunkLoadErrors((prev) => ({ ...prev, [item.id]: msg }));
+      onToast(msg);
+      return null;
+    } finally {
+      setLoadingChunkProgress((prev) => {
+        const next = { ...prev };
+        delete next[item.id];
+        return next;
+      });
     }
   };
 
@@ -1056,11 +1144,11 @@ export function DjFreshAirHub({
                   <div className="lg:col-span-7 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-emerald-100">
-                        Upload Riddim Audio/MP4 (&lt;= 450 KB) or Direct Stream URL *
+                        Upload Riddim Audio/MP4 (up to 10 MB) or Direct Stream URL *
                       </span>
                       <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061816] text-xs font-black cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
-                        {isProcessingMedia ? 'Encoding...' : 'Choose MP3 / MP4'}
+                        {isProcessingMedia ? 'Preparing...' : 'Choose MP3 / MP4'}
                         <input
                           type="file"
                           accept="audio/*,video/mp4,video/webm"
@@ -1071,20 +1159,44 @@ export function DjFreshAirHub({
                     </div>
                     <input
                       type="url"
-                      value={riddimMediaUrl.startsWith('data:') ? '' : riddimMediaUrl}
+                      value={
+                        pendingMediaFile || riddimMediaUrl.startsWith('data:')
+                          ? ''
+                          : riddimMediaUrl
+                      }
                       onChange={(e) => {
                         const val = e.target.value;
+                        setPendingMediaFile(null);
                         setRiddimMediaUrl(val);
                         setRiddimMediaKind(/\.(mp4|webm|mov)/i.test(val) ? 'video' : 'audio');
                         setMediaFileName('');
                       }}
                       placeholder={
-                        riddimMediaUrl.startsWith('data:')
-                          ? `File ready: ${mediaFileName || 'Riddim audio/clip'} ✓`
-                          : 'Or paste direct https:// MP3, WAV, or MP4 riddim link'
+                        pendingMediaFile
+                          ? `Ready: ${pendingMediaFile.name} (${formatMbSize(pendingMediaFile.size)} · Cloud Chunked) ✓`
+                          : riddimMediaUrl.startsWith('data:')
+                            ? `File ready: ${mediaFileName || 'Riddim audio/clip'} ✓`
+                            : 'Or paste direct https:// MP3, WAV, or MP4 riddim link'
                       }
-                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                      className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-xs text-white placeholder:text-emerald-200/70 focus:outline-none focus:border-emerald-400"
                     />
+                    {pendingMediaFile && (
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-300 font-semibold">
+                        <span className="truncate">
+                          Selected: {pendingMediaFile.name} ({formatMbSize(pendingMediaFile.size)})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPendingMediaFile(null);
+                            setMediaFileName('');
+                          }}
+                          className="text-rose-300 hover:text-rose-200 underline cursor-pointer shrink-0"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className="lg:col-span-5 space-y-2">
@@ -1114,6 +1226,28 @@ export function DjFreshAirHub({
                   </div>
                 </div>
 
+                {uploadProgress && uploadProgress.total > 0 && (
+                  <div className="space-y-1.5 p-3 rounded-xl bg-emerald-950/60 border border-emerald-400/40">
+                    <div className="flex items-center justify-between text-xs font-bold text-emerald-200">
+                      <span>
+                        Uploading studio master ({uploadProgress.current} / {uploadProgress.total}{' '}
+                        segments)...
+                      </span>
+                      <span className="font-mono">
+                        {Math.round((uploadProgress.current / uploadProgress.total) * 100)}%
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-black/50 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 transition-all duration-300"
+                        style={{
+                          width: `${Math.max(4, Math.round((uploadProgress.current / uploadProgress.total) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {uploadError && (
                   <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs font-semibold text-rose-100">
                     {uploadError}
@@ -1127,7 +1261,11 @@ export function DjFreshAirHub({
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 text-[#041816] text-sm font-black shadow-lg hover:brightness-105 cursor-pointer disabled:opacity-60"
                   >
                     <Upload className="w-4 h-4" />
-                    {isUploadingRiddim ? 'Publishing Riddim...' : 'Publish Riddim Live'}
+                    {isUploadingRiddim
+                      ? uploadProgress
+                        ? `Uploading ${uploadProgress.current}/${uploadProgress.total}...`
+                        : 'Publishing Riddim...'
+                      : 'Publish Riddim Live'}
                   </button>
                 </div>
               </form>
@@ -1225,45 +1363,105 @@ export function DjFreshAirHub({
                       </p>
                     )}
 
-                    {item.mediaKind === 'video' ? (
-                      <video
-                        src={item.mediaUrl}
-                        controls
-                        preload="metadata"
-                        onPlay={() => {
-                          setPlayingUploadId(item.id);
-                          onIncrementRiddimPlay?.(item.id);
-                        }}
-                        className="w-full max-h-48 rounded-xl bg-black border border-white/15"
-                      />
-                    ) : (
-                      <audio
-                        src={item.mediaUrl}
-                        controls
-                        preload="metadata"
-                        onPlay={() => {
-                          setPlayingUploadId(item.id);
-                          onIncrementRiddimPlay?.(item.id);
-                        }}
-                        className="w-full h-10"
-                      />
-                    )}
+                    {(() => {
+                      const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
+                      const playableUrl = isChunked
+                        ? resolvedChunkUrls[item.id] || ''
+                        : item.mediaUrl;
+                      const chunkProgress = loadingChunkProgress[item.id];
+                      const chunkErr = chunkLoadErrors[item.id];
+
+                      if (isChunked && !playableUrl) {
+                        return (
+                          <div className="rounded-xl p-3 bg-black/50 border border-emerald-400/30 space-y-2">
+                            <button
+                              type="button"
+                              disabled={Boolean(chunkProgress)}
+                              onClick={() => void resolvePlayableMediaUrl(item)}
+                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-70"
+                            >
+                              <Play className="w-4 h-4 fill-current" />
+                              {chunkProgress
+                                ? `Loading Master (${chunkProgress.loaded}/${chunkProgress.total})...`
+                                : `Load & Play Studio Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
+                            </button>
+                            {chunkProgress && (
+                              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                                <div
+                                  className="h-full bg-emerald-400 transition-all duration-200"
+                                  style={{
+                                    width: `${Math.max(5, Math.round((chunkProgress.loaded / Math.max(1, chunkProgress.total)) * 100))}%`,
+                                  }}
+                                />
+                              </div>
+                            )}
+                            {chunkErr && (
+                              <p className="text-[11px] text-rose-300 font-semibold">{chunkErr}</p>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return item.mediaKind === 'video' ? (
+                        <video
+                          src={playableUrl}
+                          controls
+                          autoPlay={isChunked}
+                          preload="metadata"
+                          onPlay={() => {
+                            setPlayingUploadId(item.id);
+                            onIncrementRiddimPlay?.(item.id);
+                          }}
+                          className="w-full max-h-48 rounded-xl bg-black border border-white/15"
+                        />
+                      ) : (
+                        <audio
+                          src={playableUrl}
+                          controls
+                          autoPlay={isChunked}
+                          preload="metadata"
+                          onPlay={() => {
+                            setPlayingUploadId(item.id);
+                            onIncrementRiddimPlay?.(item.id);
+                          }}
+                          className="w-full h-10"
+                        />
+                      );
+                    })()}
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
                       <div className="flex items-center gap-2">
-                        <a
-                          href={item.mediaUrl}
-                          download={`${item.title.replace(/\s+/g, '_')}_DJ_Fresh_Air`}
-                          onClick={() => onToast(`Downloading ${item.title}...`)}
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const url = await resolvePlayableMediaUrl(item);
+                            if (!url) return;
+                            const ext = item.mediaMimeType?.includes('wav')
+                              ? '.wav'
+                              : item.mediaMimeType?.includes('mp4') || item.mediaKind === 'video'
+                                ? '.mp4'
+                                : item.mediaMimeType?.includes('m4a')
+                                  ? '.m4a'
+                                  : '.mp3';
+                            const link = document.createElement('a');
+                            link.href = url;
+                            link.download = `${item.title.replace(/\s+/g, '_')}_DJ_Fresh_Air${ext}`;
+                            document.body.appendChild(link);
+                            link.click();
+                            link.remove();
+                            onToast(`Downloading ${item.title}...`);
+                          }}
                           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
                         >
                           <Download className="w-3.5 h-3.5 text-[#00F5D4]" />
                           Download
-                        </a>
+                        </button>
                         {onAddTrackToSoundSystem && (
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={async () => {
+                              const url = await resolvePlayableMediaUrl(item);
+                              if (!url) return;
                               onAddTrackToSoundSystem({
                                 id: `freshair-drop-${item.id}`,
                                 artist: 'DJ Fresh Air',
@@ -1277,8 +1475,8 @@ export function DjFreshAirHub({
                                 featuredSpot: true,
                                 pairedEnvironment: 'both',
                                 vibeNote: item.description || 'Official DJ Fresh Air studio riddim upload.',
-                                listenUrl: item.mediaUrl,
-                                customAudioUrl: item.mediaUrl,
+                                listenUrl: url,
+                                customAudioUrl: url,
                                 artworkUrl:
                                   item.coverUrl ||
                                   '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg',

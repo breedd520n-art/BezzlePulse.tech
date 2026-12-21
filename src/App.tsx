@@ -26,6 +26,7 @@ import {
 import {
   ArrowDown,
   BarChart3,
+  BookOpen,
   Bus,
   Car,
   Disc3,
@@ -52,6 +53,7 @@ import {
 } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
 import { AdSenseSplitView } from './components/AdSenseSplitView';
+import { BezzlePulseMagazineHub } from './components/BezzlePulseMagazineHub';
 import { BezzleTvHub } from './components/BezzleTvHub';
 import {
   ArtistPlatformsHub,
@@ -142,6 +144,14 @@ import {
   handleFirestoreError,
   OperationType,
 } from './firebase';
+import {
+  CHUNKED_MEDIA_PREFIX,
+  deleteRiddimChunksFromFirestore,
+  isChunkedRiddimUrl,
+  removeCachedChunkedRiddim,
+  RIDDIM_CHUNK_RAW_BYTES,
+  uploadRiddimChunksToFirestore,
+} from './utils/riddimChunkStorage';
 import type {
   AdsenseLedgerEntry,
   AnalyticsDeviceType,
@@ -2649,6 +2659,59 @@ function TerraPulseApp() {
       showToast('Access denied. Sign in with DJ Fresh Air verified email to upload.');
       return;
     }
+
+    if (payload.mediaFile) {
+      const riddimRef = doc(collection(db, 'freshAirRiddims'));
+      const chunkCount = Math.ceil(payload.mediaFile.size / RIDDIM_CHUNK_RAW_BYTES);
+      const safeMime = (
+        payload.mediaFile.type ||
+        (payload.mediaKind === 'video' ? 'video/mp4' : 'audio/mpeg')
+      ).slice(0, 80);
+      let parentCreated = false;
+
+      try {
+        await setDoc(riddimRef, {
+          producerName: 'DJ Fresh Air',
+          title: payload.title,
+          genre: payload.genre,
+          bpm: payload.bpm,
+          musicalKey: payload.musicalKey,
+          mediaUrl: `${CHUNKED_MEDIA_PREFIX}${riddimRef.id}`,
+          mediaKind: payload.mediaKind,
+          coverUrl: payload.coverUrl,
+          description: payload.description,
+          playsCount: 0,
+          createdByUid: firebaseUser.uid,
+          visibility: 'public',
+          isChunked: true,
+          chunkCount,
+          mediaMimeType: safeMime,
+          mediaFileSize: payload.mediaFile.size,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        parentCreated = true;
+
+        await uploadRiddimChunksToFirestore({
+          riddimId: riddimRef.id,
+          file: payload.mediaFile,
+          uid: firebaseUser.uid,
+          onProgress: payload.onUploadProgress,
+        });
+        showToast(
+          `Published "${payload.title}" (${(payload.mediaFile.size / (1024 * 1024)).toFixed(2)} MB) to DJ Fresh Air Riddim Vault!`,
+        );
+      } catch (err) {
+        if (parentCreated) {
+          await deleteRiddimChunksFromFirestore(riddimRef.id).catch(() => {});
+          await deleteDoc(riddimRef).catch(() => {});
+        }
+        handleFirestoreError(err, OperationType.CREATE, 'freshAirRiddims');
+        throw err;
+      }
+      return;
+    }
+
     try {
       await addDoc(collection(db, 'freshAirRiddims'), {
         producerName: 'DJ Fresh Air',
@@ -2669,6 +2732,7 @@ function TerraPulseApp() {
       showToast(`Published "${payload.title}" to DJ Fresh Air Riddim Vault!`);
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, 'freshAirRiddims');
+      throw err;
     }
   };
 
@@ -2677,7 +2741,12 @@ function TerraPulseApp() {
       showToast('Only DJ Fresh Air or the founder can remove riddims.');
       return;
     }
+    const target = freshAirRiddims.find((r) => r.id === riddimId);
     try {
+      if (target?.isChunked || (target && isChunkedRiddimUrl(target.mediaUrl))) {
+        await deleteRiddimChunksFromFirestore(riddimId).catch(() => {});
+        await removeCachedChunkedRiddim(riddimId).catch(() => {});
+      }
       await deleteDoc(doc(db, 'freshAirRiddims', riddimId));
       showToast('Removed riddim from DJ Fresh Air vault.');
     } catch (err) {
@@ -3577,6 +3646,16 @@ function TerraPulseApp() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => {
+                    document.getElementById('bezzlepulse-magazine-issue-01')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 text-[#0B1C19] shadow-[0_0_18px_rgba(251,191,36,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-[#0B1C19]" />
+                  Magazine · Issue 01
+                </button>
+                <button
+                  type="button"
                   onClick={handleJumpToOgRadio}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow-[0_0_18px_rgba(245,158,11,0.55)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     isPlayingOgRadioNow
@@ -3942,6 +4021,16 @@ function TerraPulseApp() {
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }
+            />
+
+            {/* BEZZLEPULSE AI MAGAZINE — ISSUE 01 · DEC 2026 (KING JAMES • CLARKSDON 1 DON) */}
+            <BezzlePulseMagazineHub
+              onToast={showToast}
+              onOpenFashion={() => {
+                setActiveTab('fashion');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onJumpToOgRadio={handleJumpToOgRadio}
             />
 
             {/* BIG 4 VIRAL BILLBOARD: BISHMEEZY, TRAPANEUR, SHORT GHAD & MONEY PALLET */}
