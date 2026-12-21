@@ -44,6 +44,21 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     createdAtMs: Date.now() + 2000,
   },
   {
+    id: 'news-fire-mixtape-icons-blowup',
+    title: 'Fire Mixtape Icons Billboard Launches: CD Banging, DJ Kenny, DJ Don Kingston, DJ Fire Chief & Mixtape Emperors',
+    source: 'BezzlePulse Mixtape Desk',
+    category: 'Jamaica & Diaspora',
+    summary: 'Kingston mixtape royalty takes over BezzlePulse with full nonstop mixes from CD Banging, DJ Kenny (MixFix 2026), DJ Don, DJ Fire Chief, DJ Treasure, DJ Karim, DJ Frass, and ZJ Liquid.',
+    content: 'Kingston, Jamaica — From CD Banging and MixFix 2026 king DJ Kenny to DJ Don Kingston, DJ Fire Chief, DJ Treasure, DJ Karim Stainless, DJ Frass, and ZJ Liquid, BezzlePulse now showcases Jamaica’s premier mixtape icons with instant playback and global shares.',
+    imageUrl: 'https://i.ytimg.com/vi/6ll7JZOXHgk/hqdefault.jpg',
+    youtubeId: '6ll7JZOXHgk',
+    publishedAtLabel: 'Just Now · Mixtape Icons',
+    likesCount: 2950,
+    sharesCount: 840,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 1500,
+  },
+  {
     id: 'news-king-swagah-billboard-blowup',
     title: 'King Swagah Surges on Global Viral Billboard With "Harder", "Journey" & "Not Giving Up!"',
     source: 'BezzlePulse Viral Desk',
@@ -238,6 +253,12 @@ export function NewsAndSportsHub({
           title: 'Orize’n College Classroom 002 Archive Published: Dr. Elvis Paisley (King Swagah), Trapaneur, Bishmeezy & Kemikal',
           category: 'Orize’n Global',
           imageUrl: 'https://static.wixstatic.com/media/978aa7_12e3210201ba4d9e8dca8c2d045c0127~mv2.jpeg/v1/fill/w_804,h_802,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/PHOTO-2026-11-20-20-05-15.jpeg',
+        },
+        {
+          title: 'CD Banging, DJ Kenny (MixFix 2026), DJ Don Kingston & DJ Fire Chief Fire Mixtapes Surge Across Jamaica',
+          category: 'Jamaica & Diaspora',
+          imageUrl: 'https://i.ytimg.com/vi/_ffhw65z7hs/hqdefault.jpg',
+          youtubeId: '_ffhw65z7hs',
         },
       ];
       const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];

@@ -477,6 +477,229 @@ const SELECTOR_CREWS: SelectorCrew[] = [
       },
     ],
   },
+  {
+    id: 'cd-banging-selector',
+    name: 'CD Banging',
+    crew: 'CD BANGING · Mr. Banging Mixtapes',
+    eventTitle: 'Money Man, Murder Dem & Spin U Roll Dancehall Mixes',
+    schedule: 'Nonstop Continuous Dancehall Juggling',
+    location: 'Kingston, Jamaica · Mixcloud & YouTube',
+    badge: 'Mixtape Icon',
+    imageUrl: ytHdThumb('_ffhw65z7hs'),
+    imageAlt: 'CD Banging Money Man Dancehall Mix',
+    description:
+      'Jamaican selector and mixtape producer CD Banging (AKA Mr. Banging) dropping continuous hardcore juggling mixes and collaborations with Simply Divine & Jjaingotti.',
+    roster: ['CD Banging', 'Simply Divine', 'Jjaingotti'],
+    query: 'CD Banging dancehall mixtape',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=CD+Banging+Dancehall+Mix',
+    socialLinks: [
+      { label: 'YouTube Mixes', url: 'https://www.youtube.com/results?search_query=CD+Banging+Dancehall+Mix', kind: 'youtube' },
+      { label: 'CD Banging IG', url: 'https://www.instagram.com/explore/tags/cdbanging/', kind: 'instagram' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: '_ffhw65z7hs',
+        title: 'CD BANGING — Money Man Dancehall Mix',
+        channelName: 'CD BANGING',
+        posterUrl: ytHdThumb('_ffhw65z7hs'),
+      },
+      {
+        videoId: 'BIJxh-S7Vug',
+        title: 'CD BANGING — Murder Dem Dancehall Mix',
+        channelName: 'CD BANGING',
+        posterUrl: ytHdThumb('BIJxh-S7Vug'),
+      },
+      {
+        videoId: 'nQR15Aw5UIA',
+        title: 'CD BANGING (Mr. Banging) & Jjaingotti — Spin U Roll',
+        channelName: 'CD BANGING',
+        posterUrl: ytHdThumb('nQR15Aw5UIA'),
+      },
+      {
+        videoId: '3eGKuaBQpuM',
+        title: 'Simply Divine feat. CD Banging — Island Vibes',
+        channelName: 'Jahdoniai Records',
+        posterUrl: ytHdThumb('3eGKuaBQpuM'),
+      },
+    ],
+  },
+  {
+    id: 'dj-kenny-mixtape',
+    name: 'DJ Kenny (@realdjkenny)',
+    crew: 'Bad Bad Kenny · MixFix 2026',
+    eventTitle: 'Money Walk, Businessman & Dancehall MixFix Series',
+    schedule: 'Weekly 2026 Street Mixtape Drops',
+    location: 'Kingston · Island-Wide Street Rotation',
+    badge: 'Mixtape King',
+    imageUrl: ytHdThumb('6ll7JZOXHgk'),
+    imageAlt: 'DJ Kenny MixFix 2026 Dancehall Mixtape',
+    description:
+      'Jamaica’s premier street mixtape DJ behind the viral MixFix 2026 series — blasting Vybz Kartel, Masicka, Skillibeng, Chronic Law, and Valiant across buses, corners, and global speakers.',
+    roster: ['DJ Kenny', 'Bad Bad Kenny', 'Reggae Vibes Promo'],
+    query: 'DJ Kenny MixFix 2026 dancehall',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=DJ+Kenny+MixFix+2026',
+    socialLinks: [
+      { label: 'IG @realdjkenny', url: 'https://www.instagram.com/realdjkenny/', kind: 'instagram' },
+      { label: 'MixFix 2026 YouTube', url: 'https://www.youtube.com/results?search_query=DJ+Kenny+MixFix+2026', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: '6ll7JZOXHgk',
+        title: 'DJ Kenny — Money Walk (MixFix 2026)',
+        channelName: 'Bad Bad Kenny',
+        posterUrl: ytHdThumb('6ll7JZOXHgk'),
+      },
+      {
+        videoId: '--OJwz_hWfc',
+        title: 'DJ Kenny — Businessman (MixFix 2026)',
+        channelName: 'Bad Bad Kenny',
+        posterUrl: ytHdThumb('--OJwz_hWfc'),
+      },
+      {
+        videoId: 'tSsmTcfwD3c',
+        title: 'DJ Kenny — No Question (MixFix 2026)',
+        channelName: 'Bad Bad Kenny',
+        posterUrl: ytHdThumb('tSsmTcfwD3c'),
+      },
+      {
+        videoId: 'pI1201P-WwE',
+        title: 'DJ Kenny — Every Case (MixFix 2026)',
+        channelName: 'Bad Bad Kenny',
+        posterUrl: ytHdThumb('pI1201P-WwE'),
+      },
+    ],
+  },
+  {
+    id: 'dj-don-kingston',
+    name: 'DJ Don Kingston',
+    crew: 'DJ Don · @djdonkingston_cdmix',
+    eventTitle: 'Dons Anthem 2026, What a Hell & Claim It Mixes',
+    schedule: '2026 Continuous Juggling Sessions',
+    location: 'Kingston, Jamaica',
+    badge: 'Mixtape Icon',
+    imageUrl: ytHdThumb('vLXv7LUMHH8'),
+    imageAlt: 'DJ Don Kingston Dons Anthem Dancehall Mix 2026',
+    description:
+      'Rapid-fire Kingston street selector DJ Don (DJ Don Kingston) spinning high-octane CD mixes and 2026 dancehall anthems.',
+    roster: ['DJ Don Kingston', 'Dream Sound Media'],
+    query: 'DJ Don Kingston dancehall mix 2026',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=DJ+Don+Kingston+Dancehall+Mix+2026',
+    socialLinks: [
+      { label: 'IG @djdonkingston_cdmix', url: 'https://www.instagram.com/djdonkingston_cdmix/', kind: 'instagram' },
+      { label: 'YouTube Channel', url: 'https://www.youtube.com/results?search_query=DJ+Don+Kingston', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'vLXv7LUMHH8',
+        title: 'DJ Don Kingston — Dons Anthem Dancehall Mix 2026',
+        channelName: 'Dj Don Kingston',
+        posterUrl: ytHdThumb('vLXv7LUMHH8'),
+      },
+      {
+        videoId: 'ZZvHB08ow1Y',
+        title: 'DJ Don Kingston — What a Hell Dancehall Mix 2026',
+        channelName: 'Dj Don Kingston',
+        posterUrl: ytHdThumb('ZZvHB08ow1Y'),
+      },
+      {
+        videoId: 'xawSq1DqYC4',
+        title: 'DJ Don Kingston — Claim It Dancehall Mix',
+        channelName: 'Dj Don Kingston',
+        posterUrl: ytHdThumb('xawSq1DqYC4'),
+      },
+    ],
+  },
+  {
+    id: 'dj-fire-chief',
+    name: 'DJ Fire Chief',
+    crew: 'Fire Chief · Downtown Kingston Heat',
+    eventTitle: 'Downtown Kingston Takeover & Run Bout Yah Mixes',
+    schedule: 'Live Sound Sessions & Club Remixes',
+    location: 'Downtown Kingston, Jamaica',
+    badge: 'Fire Selector',
+    imageUrl: ytHdThumb('yv7lDENenuw'),
+    imageAlt: 'Downtown Kingston Takeover DJ CD King and DJ Fire Chief',
+    description:
+      'Explosive selector DJ Fire Chief bringing Downtown Kingston heat alongside DJ CD King, classic mixtape sets like "Run Bout Yah", and high-energy live club remixes.',
+    roster: ['DJ Fire Chief', 'DJ CD King'],
+    query: 'DJ Fire Chief dancehall mix',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=DJ+Fire+Chief+Dancehall',
+    socialLinks: [
+      { label: 'YouTube Mixes', url: 'https://www.youtube.com/results?search_query=DJ+Fire+Chief+Dancehall', kind: 'youtube' },
+      { label: 'Find IG #djfirechief', url: 'https://www.instagram.com/explore/tags/djfirechief/', kind: 'instagram' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: 'yv7lDENenuw',
+        title: 'Downtown Kingston Takeover — DJ CD King & DJ Fire Chief',
+        channelName: 'DJ CD KING',
+        posterUrl: ytHdThumb('yv7lDENenuw'),
+      },
+      {
+        videoId: 'WZp5Ma94sSE',
+        title: 'DJ Fire Chief — Run Bout Yah Dancehall Mix',
+        channelName: 'DANCEHALL STARS 876',
+        posterUrl: ytHdThumb('WZp5Ma94sSE'),
+      },
+      {
+        videoId: 'EXpEbRNKJYE',
+        title: 'DJ Fire Chief — Getting Started Live Set',
+        channelName: 'Dj fire chief',
+        posterUrl: ytHdThumb('EXpEbRNKJYE'),
+      },
+    ],
+  },
+  {
+    id: 'dj-treasure-karim-frass',
+    name: 'DJ Treasure, DJ Karim & ZJ Liquid',
+    crew: 'The Mixtape Emperors & Stainless Records',
+    eventTitle: '2026 Dancehall Vol. 3, R.O.T.M & Zip 103 Mixes',
+    schedule: 'Weekly Fridays & Radio Rotations',
+    location: 'Kingston, Jamaica · Global',
+    badge: 'Mixtape Royalty',
+    imageUrl: ytHdThumb('1Ru9lS1U0lM'),
+    imageAlt: 'DJ Treasure Dancehall Mix 2026 Vol 3',
+    description:
+      'Powerhouse mixtape trailblazers DJ Treasure ("The Mixtape Emperor"), DJ Karim (Stainless Records), DJ Frass, ZJ Liquid (Zip 103 FM), DJ Smoke (Renaissance Sound), and Fire Links.',
+    roster: ['DJ Treasure', 'DJ Karim', 'DJ Frass', 'ZJ Liquid', 'DJ Smoke'],
+    query: 'DJ Treasure DJ Karim ZJ Liquid 2026 dancehall mix',
+    youtubeSearchUrl:
+      'https://www.youtube.com/results?search_query=DJ+Treasure+Dancehall+Mix+2026',
+    socialLinks: [
+      { label: 'DJ Treasure YT', url: 'https://www.youtube.com/results?search_query=DJ+Treasure+Dancehall+Mix+2026', kind: 'youtube' },
+      { label: 'DJ Karim YT', url: 'https://www.youtube.com/results?search_query=DJ+Karim+Stainless+2026', kind: 'youtube' },
+    ],
+    verifiedSeedVideos: [
+      {
+        videoId: '1Ru9lS1U0lM',
+        title: 'DJ Treasure — Dancehall Mix 2026 Vol. 3',
+        channelName: 'DJ Treasure',
+        posterUrl: ytHdThumb('1Ru9lS1U0lM'),
+      },
+      {
+        videoId: 'OnUFkkFnrjY',
+        title: 'DJ Karim Stainless — R.O.T.M (Return Of The Mixtape 2026)',
+        channelName: 'DJ KARIM',
+        posterUrl: ytHdThumb('OnUFkkFnrjY'),
+      },
+      {
+        videoId: 'ErzqoW2dIQU',
+        title: 'ZJ Liquid — New Dancehall Mix 2026 Vol. 20.0',
+        channelName: 'ZJ Liquid Music',
+        posterUrl: ytHdThumb('ErzqoW2dIQU'),
+      },
+      {
+        videoId: '16TS-XgHp1s',
+        title: 'DJ Frass Records — Dancehall Night Riddim Mix',
+        channelName: 'Drop Di Riddim Mixes',
+        posterUrl: ytHdThumb('16TS-XgHp1s'),
+      },
+    ],
+  },
 ];
 
 interface InstagramSpotlight {

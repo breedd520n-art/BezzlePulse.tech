@@ -86,6 +86,7 @@ import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
 import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModal';
 import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
 import { KingSwagahBillboard } from './components/KingSwagahBillboard';
+import { MixtapeIconsBillboard } from './components/MixtapeIconsBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3432,6 +3433,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('mixtape-icons-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-orange-500 via-amber-400 to-rose-500 text-white shadow-[0_0_20px_rgba(249,115,22,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-white fill-white" />
+                  Fire Mixtape Icons (CD Banging · DJ Kenny · DJ Don · DJ Fire Chief)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('tiktok-fraternity-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 text-[#03131A] shadow-[0_0_16px_rgba(34,211,238,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3659,6 +3670,19 @@ function TerraPulseApp() {
               onToast={showToast}
               onPlayTrack={(t) => void handleToggleTrack(t)}
               onOpenKingSwagahPage={() => openArtistPlatform('king-swagah')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* FIRE MIXTAPE ICONS · CD BANGING, DJ KENNY, DJ DON, DJ FIRE CHIEF & LEGENDS */}
+            <MixtapeIconsBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}

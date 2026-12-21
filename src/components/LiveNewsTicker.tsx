@@ -24,7 +24,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n2',
     category: 'Culture',
-    text: 'SELECTORS & IG SPOTLIGHT: DJ Energy (@314energy) & BUGGYLAW verified IG post live · @realdjrella · Waspness Fashions · Kevin Genius · RJR 94 FM · Bazzle Champain.',
+    text: 'FIRE MIXTAPE ICONS: CD Banging · DJ Kenny (MixFix 2026) · DJ Don Kingston · DJ Fire Chief · DJ Treasure · DJ Karim · DJ Frass · ZJ Liquid · DJ Energy & BUGGYLAW!',
     time: 'Updated',
   },
   {

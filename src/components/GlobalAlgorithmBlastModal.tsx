@@ -150,10 +150,10 @@ export function GlobalAlgorithmBlastModal({
 
               <div className="space-y-2">
                 <h4 className="font-display text-2xl font-bold text-white">
-                  🔥 Whole Page &amp; King Swagah Blasted Worldwide!
+                  🔥 Whole Page, King Swagah &amp; Mixtape Icons Blasted!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  King Swagah, Orize’n Global, Squash, Chronic Law, every video campaign, and audio stream are now actively surging across algorithms globally.
+                  King Swagah, CD Banging, DJ Kenny, DJ Don, DJ Fire Chief, Orize’n Global, Squash, and Chronic Law are now surging across algorithms globally.
                 </p>
               </div>
 
