@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
 import type { FashionBrandCategory, FashionPiece } from '../types';
 
 interface FashionHubProps {
@@ -27,45 +28,201 @@ interface FashionHubProps {
   onBackToHome?: () => void;
 }
 
+const AMAZE_STORE_URL = 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent';
+const BENABLE_PROFILE_URL = 'https://benable.com/NerdRus';
+const BENABLE_INVITE_URL = 'https://benable.com/i/1PRJQ';
+
+const BENABLE_LISTS = [
+  { label: 'Trending Fashions', url: 'https://benable.com/NerdRus/trending-fashions-99' },
+  { label: 'Tech', url: 'https://benable.com/NerdRus/tech-97' },
+  { label: 'SUVs, Cars & Trucks', url: 'https://benable.com/NerdRus/suvs-cars-and-trucks-bc' },
+  { label: 'Beauty & Skin Care', url: 'https://benable.com/NerdRus/beauty-and-skin-care-f7' },
+  { label: 'Offers & Deals', url: 'https://benable.com/NerdRus/offers-and-deals-bc' },
+  { label: 'Trading Brokers & Apps', url: 'https://benable.com/NerdRus/trading-brokers-and-apps-18' },
+];
+
 const INITIAL_FASHION_CATALOG: FashionPiece[] = [
   {
-    id: 'fash-moneybee-00',
-    brandName: 'Money Bee (Amaze Commerce)',
-    pieceTitle: 'Money Bee x Amaze Signature Gold Hoodie',
-    category: 'Amaze Commerce',
-    priceUsd: 135,
-    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
-    creatorName: 'Money Bee & Amaze',
-    creatorHandle: '@moneybeeamaze',
-    description: 'Exclusive Money Bee luxury streetwear drop on Amaze Commerce featuring metallic gold embroidery and heavy fleece.',
+    id: 'amaze-street-mechanic-sweatshirt',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Street Mechanic Bishmeezy Edition — Unisex Crew Neck Sweatshirt',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 34.11,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/baf1061d-6976-4b7b-8d4c-ccab05c01ac1/3207dde9a211bc49b7255b59a5db022f8bfbdc4b6d91efa8839f04bde5adeb69.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Street Wear',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/street-mechanic-bishmeezy-edition',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 1,
+  },
+  {
+    id: 'amaze-street-mechanic-hoodie',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Street Mechanic Bishmeezy Edition — Unisex Heavy Blend Hoodie',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 38.78,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/fca17d14-9cd8-4dea-a814-3e923afdf032/2c96d547905c97ade292e12e361385312f6bae7524a63f6a3e15b9d971df5207.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Official Street Mechanic Bishmeezy Edition heavyweight blend hoodie from Bezzle Bezzle Ent.',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/street-mechanic-bishmeezy-edition-2',
     visibility: 'public',
     createdAtMs: Date.now() - 3600000 * 2,
   },
   {
-    id: 'fash-amaze-01',
-    brandName: 'Amaze Commerce',
-    pieceTitle: 'Amaze Gold Signature Tracksuit',
-    category: 'Amaze Commerce',
-    priceUsd: 120,
-    imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80',
-    creatorName: 'Joel Oakley',
-    creatorHandle: '@amazecommerce',
-    description: 'Premium luxury streetwear tracksuit engineered by Amaze Commerce and Bezzle Bezzle Ent for Kingston nightlife.',
+    id: 'amaze-urban-escape-sweatshirt',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Urban Street Escape Bishmeezy Edition — Unisex Crew Neck Sweatshirt',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 34.11,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/6cc0bc39-cef0-4c40-880a-7bb7648fc449/bad8d262aeb116ea7fb186bb3b85be2a828b6786aa14dc43e38009c2e78110db.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Classic Fashion... Comfy 😊',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/urban-street-escape-bishmeezy-edition-3',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 3,
+  },
+  {
+    id: 'amaze-urban-escape-hoodie',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Urban Street Escape Bishmeezy Edition — Unisex Premium Pullover Hoodie',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 39.33,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/2d13ce2f-2ea9-41d5-8e88-06038e694e97/99393f1ef246cc3aa7918ea0516caacadde25958013e4db65903fa13b44b4345.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Trending Fashions',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/urban-street-escape-bishmeezy-edition-2',
     visibility: 'public',
     createdAtMs: Date.now() - 3600000 * 4,
   },
   {
-    id: 'fash-bezzle-02',
-    brandName: 'Bezzle Bezzle Ent.',
-    pieceTitle: 'BezzlePulse Neon Glow Hoodie',
+    id: 'amaze-urban-escape-cap',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Urban Street Escape Bishmeezy Edition — 5 Panel Cap',
     category: 'Bezzle Bezzle Ent',
-    priceUsd: 85,
-    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
-    creatorName: 'Bezzle Creator Squad',
-    creatorHandle: '@bezzlebezzle',
-    description: 'Heavyweight organic cotton hoodie featuring the iconic BezzlePulse neon emblem on the chest and back.',
+    priceUsd: 26.37,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/52f6e958-bf4c-47f3-a6d7-62a85c5a64a3/a1d7a39f131cbb7dd1d7722db90a6868d34884191e39634dbd2740c9d00c4055.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Trending Fashions',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/urban-street-escape-bishmeezy-edition',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 5,
+  },
+  {
+    id: 'amaze-spliff-boss-long-sleeve',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: '1 Spliff Boss by Bishmeezy — Unisex Garment-Dyed Heavyweight Long Sleeve Shirt',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 44.84,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/1314bc4e-00cc-4492-a55a-745084df91b8/4013bec8cf258662d457f6ea14e62a6c73d046bf1a3e5426d6cff7c7a530f3cd.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Spliff Moment 🔥🔥🔥',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/1-spliff-boss-by-bishmeezy',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 6,
+  },
+  {
+    id: 'amaze-money-bee-zip-hoodie',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — Unisex Heavy Blend Zip Hoodie',
+    category: 'Amaze Commerce',
+    priceUsd: 51.74,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/35041ff6-b602-4394-9f86-4be0bd5e4fc6/3d72d1dbe90c6e071464a1c8dc1e93ad4f67ea8495b425148bc75eb79d08270f.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Weather Down 🔥🔥🔥 💯💯💯',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-5',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 7,
+  },
+  {
+    id: 'amaze-money-bee-hoodie',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — Unisex Heavy Blend Hoodie',
+    category: 'Amaze Commerce',
+    priceUsd: 38.78,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/760d1a81-0d79-48ec-85e5-0d9da0725c89/e95b25cc01c1f1aaea49603a9d601ee116c2fc2eb21d7a544ad2a26c3800af90.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Swarm Edition 🔥🔥🔥🔥 💯',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-2',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 8,
+  },
+  {
+    id: 'amaze-money-bee-sweatshirt',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — Unisex Crew Neck Sweatshirt',
+    category: 'Amaze Commerce',
+    priceUsd: 34.11,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/bcc70bf2-0683-46d0-8894-9d62cfaf00c5/25de9f496ddbe7860c1a8cf667334100b8c50937c149bc8496bcf56e636a2e28.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Attractions Fashions',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 9,
+  },
+  {
+    id: 'amaze-money-bee-staple-tee',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — Unisex Staple T-Shirt',
+    category: 'Amaze Commerce',
+    priceUsd: 26.76,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/eb876ad1-f3e8-4102-9b18-8ab266501cdf/9c8bd0b891dd88385cec7aadd24e6afa0d41d24e3500dc0c96897e5f68b409fa.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Cool 🐝😎',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-7',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 10,
+  },
+  {
+    id: 'amaze-money-bee-softstyle-tee',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — Unisex Basic Softstyle T-Shirt',
+    category: 'Amaze Commerce',
+    priceUsd: 24.92,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/cd695e6a-9aae-44f1-8393-a81f4d1fd192/982909c2e0bbd42f01ce5157eb74d1de492d7318f8ea8ab98d70764e507a9027.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Soft Tees 🔥🔥🔥 💯💯💯🤩',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-6',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 11,
+  },
+  {
+    id: 'amaze-money-bee-slides',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: "Money Bee by Bishmeezy — Men's Slides",
+    category: 'Amaze Commerce',
+    priceUsd: 55.26,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/e92f1046-0208-42d7-af8a-7e914cfaa805/fdfec1b5524821df18e8b22a99092100c4162b88f3dab38c30b8771867ecf9ed.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Money Bee Slides 🔥🔥🔥 💯💥',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-4',
     visibility: 'public',
     createdAtMs: Date.now() - 3600000 * 12,
+  },
+  {
+    id: 'amaze-money-bee-backpack',
+    brandName: 'Money Bee · Amaze Commerce',
+    pieceTitle: 'Money Bee by Bishmeezy — All-Over Print Backpack',
+    category: 'Amaze Commerce',
+    priceUsd: 55.62,
+    imageUrl: 'https://scknahadzvkxdxilgapm.supabase.co/storage/v1/object/public/alpha-public/optimized/1358ca1c-ebdd-4354-99cb-c9c57d46c275/listing-mockups/9b04a7b5-650e-4b3b-afbb-1353d741fd3d/e0227a39b8056e4999c1aac0f1a5e03bdde35998eed0a0c97378696d98f7c99e.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Money Bee 💰💰💰 Bags 🔥🔥🔥💯',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent/money-bee-by-bishmeezy-3',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 13,
   },
   {
     id: 'fash-bensherman-03',
@@ -228,6 +385,18 @@ export function FashionHub({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href={AMAZE_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAnalytics?.('amaze_store_open', 'Opened full Amaze Commerce store', 1)}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-teal-300/40 text-white font-bold text-xs sm:text-sm backdrop-blur-sm transition-all whitespace-nowrap cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 text-teal-300 shrink-0" />
+              <span>Shop Full Store (13 Pieces)</span>
+              <ExternalLink className="w-3.5 h-3.5 text-teal-200 shrink-0" />
+            </a>
+
             <button
               type="button"
               onClick={handleOpenUpload}
@@ -237,6 +406,98 @@ export function FashionHub({
               <span>Showcase Your Piece (1 or 2 Items)</span>
             </button>
           </div>
+        </div>
+
+        <div className="relative z-10 mt-6 pt-5 border-t border-white/10">
+          <UniversalShareBar
+            title="Bezzle Bezzle Ent & Amaze Commerce Fashion Showcase (13 Official Pieces)"
+            url={AMAZE_STORE_URL}
+            variant="dark"
+            label="Share Store:"
+            showPulseLogoBtn
+            onToast={onToast}
+            onShare={(platform) =>
+              onTrackAnalytics?.('fashion_store_share', `Shared fashion store via ${platform}`, 1)
+            }
+          />
+        </div>
+      </section>
+
+      {/* Benable Curated Lists & Brand Earnings Banner */}
+      <section
+        aria-label="Benable Curated Collections and Brand Earnings"
+        className="rounded-3xl border border-amber-400/50 bg-gradient-to-r from-amber-950/75 via-[#12221D] to-[#04100E] p-6 text-white shadow-xl space-y-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-300 uppercase tracking-wide">
+              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              Joel Oakley (@NerdRus) on Benable · 6 Curated Lists
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold text-white">
+              Trusted Recommendations &amp; Earnings from 40,000+ Brands
+            </h2>
+            <p className="text-xs sm:text-sm text-teal-100/80 leading-relaxed">
+              Browse Joel Oakley&apos;s curated Benable storefront across fashion, tech, autos, beauty, deals, and trading—or join Benable with invite code <span className="font-bold text-amber-300">1PRJQ</span> to build your own lists.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <a
+              href={BENABLE_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAnalytics?.('benable_profile_click', 'Viewed @NerdRus Benable Profile', 1)}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-amber-300/45 text-white font-bold text-xs sm:text-sm transition-all whitespace-nowrap cursor-pointer"
+            >
+              <User className="w-4 h-4 text-amber-300 shrink-0" />
+              <span>View @NerdRus Profile</span>
+              <ExternalLink className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+            </a>
+
+            <a
+              href={BENABLE_INVITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAnalytics?.('benable_join_click', 'Joined Benable via 1PRJQ', 1)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] font-black text-xs sm:text-sm shadow-[0_0_24px_rgba(245,158,11,0.5)] transition-transform hover:scale-105 whitespace-nowrap cursor-pointer"
+            >
+              <span>Join Benable (1PRJQ)</span>
+              <ExternalLink className="w-4 h-4 shrink-0" />
+            </a>
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-200/80 mr-1">
+            Curated Lists:
+          </span>
+          {BENABLE_LISTS.map((list) => (
+            <a
+              key={list.url}
+              href={list.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAnalytics?.('benable_list_click', list.label, 1)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/35 hover:bg-amber-400 hover:text-[#1A0D02] border border-white/15 hover:border-amber-300 text-xs font-semibold text-teal-50 transition-colors whitespace-nowrap"
+            >
+              <span>{list.label}</span>
+              <ExternalLink className="w-3 h-3 opacity-75 shrink-0" />
+            </a>
+          ))}
+        </div>
+
+        <div className="pt-3 border-t border-white/10">
+          <UniversalShareBar
+            title="Joel Oakley (@NerdRus) on Benable — 6 Curated Recommendation Lists"
+            url={BENABLE_PROFILE_URL}
+            variant="dark"
+            label="Share @NerdRus:"
+            onToast={onToast}
+            onShare={(platform) =>
+              onTrackAnalytics?.('benable_share', `Shared Benable via ${platform}`, 1)
+            }
+          />
         </div>
       </section>
 
@@ -282,64 +543,123 @@ export function FashionHub({
 
       {/* Fashion Pieces Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredPieces.map((piece) => (
-          <div
-            key={piece.id}
-            className="group rounded-3xl border border-[#E3DAC9] bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="relative aspect-[4/5] bg-[#0A2220] overflow-hidden">
-              <img
-                src={piece.imageUrl}
-                alt={piece.pieceTitle}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                referrerPolicy="no-referrer"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+        {filteredPieces.map((piece) => {
+          const isStudioMockup = piece.imageUrl.includes('supabase.co');
 
-              <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                <span className="px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-teal-300 border border-teal-400/30">
-                  {piece.brandName}
-                </span>
-                <span className="px-3 py-1 rounded-lg bg-teal-400 text-[#03141F] text-xs font-extrabold shadow-md">
-                  ${piece.priceUsd}
-                </span>
+          return (
+            <div
+              key={piece.id}
+              className="group rounded-3xl border border-[#E3DAC9] bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+            >
+              <div
+                className={`relative aspect-[4/5] overflow-hidden ${
+                  isStudioMockup ? 'bg-[#F4F4F5]' : 'bg-[#0A2220]'
+                }`}
+              >
+                <img
+                  src={piece.imageUrl}
+                  alt={piece.pieceTitle}
+                  className={`w-full h-full transition-transform duration-700 ${
+                    isStudioMockup
+                      ? 'object-contain p-4 pt-14 group-hover:scale-105'
+                      : 'object-cover group-hover:scale-105'
+                  }`}
+                  referrerPolicy="no-referrer"
+                />
+                {!isStudioMockup && (
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                )}
+
+                <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                  <span className="px-3 py-1 rounded-lg bg-black/80 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-teal-300 border border-teal-400/30 truncate">
+                    {piece.brandName}
+                  </span>
+                  <span className="px-3 py-1 rounded-lg bg-teal-400 text-[#03141F] text-xs font-extrabold shadow-md shrink-0">
+                    ${piece.priceUsd.toFixed(2)}
+                  </span>
+                </div>
+
+                {!isStudioMockup && (
+                  <div className="absolute bottom-4 left-4 right-4 space-y-1 pointer-events-none">
+                    <p className="text-[11px] text-amber-300 font-medium">
+                      {piece.creatorName} ({piece.creatorHandle})
+                    </p>
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                      {piece.pieceTitle}
+                    </h3>
+                  </div>
+                )}
               </div>
 
-              <div className="absolute bottom-4 left-4 right-4 space-y-1 pointer-events-none">
-                <p className="text-[11px] text-amber-300 font-medium">
-                  {piece.creatorName} ({piece.creatorHandle})
-                </p>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
-                  {piece.pieceTitle}
-                </h3>
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  {isStudioMockup && (
+                    <>
+                      <p className="text-[11px] font-semibold text-[#0F766E]">
+                        {piece.creatorName} ({piece.creatorHandle})
+                      </p>
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#0B2523] leading-snug">
+                        {piece.pieceTitle}
+                      </h3>
+                    </>
+                  )}
+                  <p className="text-xs text-[#526562] line-clamp-2 leading-relaxed">
+                    {piece.description}
+                  </p>
+                </div>
+
+                <div className="space-y-3 pt-3 border-t border-[#E3DAC9]">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono text-[#526562] truncate">
+                      {piece.category}
+                    </span>
+
+                    {piece.shopUrl ? (
+                      <a
+                        href={piece.shopUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => {
+                          onToast?.(`Opening Amaze Commerce store for "${piece.pieceTitle}"`);
+                          onTrackAnalytics?.('fashion_cart_add', piece.pieceTitle, piece.priceUsd);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                        <span>View on Amaze</span>
+                        <ExternalLink className="w-3 h-3 text-teal-200 shrink-0" />
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onToast?.(`Added "${piece.pieceTitle}" by ${piece.brandName} to your cart!`);
+                          onTrackAnalytics?.('fashion_cart_add', piece.pieceTitle, piece.priceUsd);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                        <span>Order Piece</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <UniversalShareBar
+                    title={`${piece.pieceTitle} — $${piece.priceUsd.toFixed(2)}`}
+                    url={piece.shopUrl}
+                    imageUrl={piece.imageUrl}
+                    targetId={piece.id}
+                    variant="compact-light"
+                    onToast={onToast}
+                    onShare={(platform) =>
+                      onTrackAnalytics?.('fashion_piece_share', `${piece.pieceTitle} via ${platform}`, 1)
+                    }
+                  />
+                </div>
               </div>
             </div>
-
-            <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-              <p className="text-xs text-[#526562] line-clamp-2 leading-relaxed">
-                {piece.description}
-              </p>
-
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E3DAC9]">
-                <span className="text-[11px] font-mono text-[#526562]">
-                  {piece.category}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onToast?.(`Added "${piece.pieceTitle}" by ${piece.brandName} to your cart!`);
-                    onTrackAnalytics?.('fashion_cart_add', piece.pieceTitle, piece.priceUsd);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <ShoppingBag className="w-3.5 h-3.5 text-teal-300" />
-                  Order Piece
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {filteredPieces.length === 0 && (

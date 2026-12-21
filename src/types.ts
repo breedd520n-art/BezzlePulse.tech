@@ -566,6 +566,7 @@ export interface FashionPiece {
   creatorName: string;
   creatorHandle: string;
   description: string;
+  shopUrl?: string;
   isUserSubmission?: boolean;
   visibility: 'public';
   createdAtMs: number;

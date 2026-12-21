@@ -1,16 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Activity,
   Check,
-  Flame,
-  Globe,
-  Radio,
   RefreshCw,
-  Sparkles,
   X,
   Zap,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
 
 interface GlobalAlgorithmBlastModalProps {
   isOpen: boolean;
@@ -33,38 +29,56 @@ export function GlobalAlgorithmBlastModal({
     resonance: string;
   } | null>(null);
 
+  const intervalRef = useRef<number | null>(null);
+
+  const clearBlastTimer = () => {
+    if (intervalRef.current !== null) {
+      window.clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+  };
+
+  const runBlast = (toastMsg: string, impressions: number, resonance: string) => {
+    clearBlastTimer();
+    setIsBlasting(true);
+    setProgress(15);
+    setStats(null);
+    let current = 15;
+    intervalRef.current = window.setInterval(() => {
+      current += Math.floor(Math.random() * 18) + 12;
+      if (current >= 100) {
+        current = 100;
+        clearBlastTimer();
+        setIsBlasting(false);
+        setStats({
+          countries: 194,
+          impressions,
+          resonance,
+        });
+        onToast?.(toastMsg);
+        onTrackAnalytics?.('global_algorithm_blast_page', 'Global Algorithm Blast · Whole Page Worldwide', impressions);
+      }
+      setProgress(current);
+    }, 320);
+  };
+
   useEffect(() => {
     if (!isOpen) {
+      clearBlastTimer();
       setIsBlasting(true);
       setProgress(0);
       setStats(null);
       return;
     }
 
-    setIsBlasting(true);
-    setProgress(15);
-    setStats(null);
     onToast?.('🚀 Global Algorithm Blast initiated for the entire Orize’n Global platform worldwide!');
+    runBlast(
+      '🌟 SUCCESS! The whole entire platform is now blasting live across 194 countries worldwide!',
+      6420000,
+      '99.99% Worldwide Viral Dominance',
+    );
 
-    let current = 15;
-    const interval = setInterval(() => {
-      current += Math.floor(Math.random() * 18) + 12;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(interval);
-        setIsBlasting(false);
-        setStats({
-          countries: 194,
-          impressions: 6420000,
-          resonance: '99.99% Worldwide Viral Dominance',
-        });
-        onToast?.('🌟 SUCCESS! The whole entire platform is now blasting live across 194 countries worldwide!');
-        onTrackAnalytics?.('global_algorithm_blast_page', 'Global Algorithm Blast · Whole Page Worldwide', 6420000);
-      }
-      setProgress(current);
-    }, 320);
-
-    return () => clearInterval(interval);
+    return () => clearBlastTimer();
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -160,30 +174,32 @@ export function GlobalAlgorithmBlastModal({
                 </div>
               )}
 
+              <div className="rounded-2xl bg-black/40 border border-white/10 p-3.5 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                  Share Worldwide on Every Platform
+                </p>
+                <UniversalShareBar
+                  title="BezzlePulse & Orize’n Global — Live Events, Music, Fashion & Viral Hub"
+                  variant="dark"
+                  showPulseLogoBtn
+                  onToast={onToast}
+                  onShare={(platform) =>
+                    onTrackAnalytics?.('global_blast_share', `Shared via ${platform}`, 1)
+                  }
+                  className="justify-center"
+                />
+              </div>
+
               <div className="flex items-center justify-center gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsBlasting(true);
-                    setProgress(15);
-                    setStats(null);
-                    let current = 15;
-                    const interval = setInterval(() => {
-                      current += Math.floor(Math.random() * 18) + 12;
-                      if (current >= 100) {
-                        current = 100;
-                        clearInterval(interval);
-                        setIsBlasting(false);
-                        setStats({
-                          countries: 194,
-                          impressions: 6850000,
-                          resonance: '100% Global Dominance',
-                        });
-                        onToast?.('🚀 Re-blasted entire page successfully!');
-                      }
-                      setProgress(current);
-                    }, 300);
-                  }}
+                  onClick={() =>
+                    runBlast(
+                      '🚀 Re-blasted entire page successfully!',
+                      6850000,
+                      '100% Global Dominance',
+                    )
+                  }
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5 text-amber-300" />

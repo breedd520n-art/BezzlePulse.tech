@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
+import { UniversalShareBar } from './UniversalShareBar';
 import {
   REACTIONS,
   addCommentReply,
@@ -276,8 +277,8 @@ export function SocialActionBar({
           </button>
 
           {shareOpen && (
-            <div className="absolute bottom-full right-0 mb-1.5 z-30 w-60 p-2 rounded-xl bg-white border border-[#E3DAC9] shadow-xl space-y-1 text-xs">
-              <div className="flex items-center gap-2.5 px-2 py-1.5 pb-2 border-b border-[#EFE9DC]">
+            <div className="absolute bottom-full right-0 mb-1.5 z-30 w-64 p-2.5 rounded-xl bg-white border border-[#E3DAC9] shadow-xl space-y-2 text-xs">
+              <div className="flex items-center gap-2.5 px-1.5 pb-2 border-b border-[#EFE9DC]">
                 <img
                   src="/assets/aistudio/logo_neon_pulse.gif"
                   alt="BezzlePulse Pulsing Neon Logo"
@@ -285,7 +286,7 @@ export function SocialActionBar({
                 />
                 <div className="min-w-0 flex-1 text-left">
                   <p className="text-[11px] font-bold text-[#0B2523] truncate">
-                    BezzlePulse Share Link
+                    Share Everywhere
                   </p>
                   <p className="text-[10px] text-[#526562] truncate">
                     {shareTitle}
@@ -295,59 +296,28 @@ export function SocialActionBar({
               <button
                 type="button"
                 onClick={() => void handleSharePulsingLogo()}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left font-semibold text-white bg-gradient-to-r from-[#0B2523] via-[#0F766E] to-[#0B2523] hover:opacity-95 cursor-pointer shadow-xs"
+                className="w-full flex items-center justify-center gap-2 px-2.5 py-1.5 rounded-lg font-semibold text-white bg-gradient-to-r from-[#0B2523] via-[#0F766E] to-[#0B2523] hover:opacity-95 cursor-pointer shadow-xs"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#F59E0B] shrink-0" />
                 <span>Send Pulsing Logo + Link</span>
               </button>
+              <UniversalShareBar
+                title={shareTitle}
+                url={resolvedShareUrl}
+                targetId={targetId}
+                variant="compact-light"
+                onToast={onToast}
+                onShare={handleSocialShareClick}
+                className="justify-center pt-0.5"
+              />
               <button
                 type="button"
                 onClick={handleCopyShare}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left text-[#0B2523] hover:bg-[#FAF7F0] cursor-pointer"
+                className="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg font-semibold text-[#0B2523] bg-[#FAF7F0] hover:bg-[#EFE7D6] border border-[#E3DAC9] cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5 text-[#0F766E]" />
-                Copy Link
+                <span>Copy Share Link</span>
               </button>
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(`${shareTitle} — ${resolvedShareUrl}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleSocialShareClick}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#0B2523] hover:bg-[#FAF7F0]"
-              >
-                <span>💬</span>
-                WhatsApp
-              </a>
-              <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(resolvedShareUrl)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleSocialShareClick}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#0B2523] hover:bg-[#FAF7F0]"
-              >
-                <span>📘</span>
-                Facebook
-              </a>
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTitle)}&url=${encodeURIComponent(resolvedShareUrl)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleSocialShareClick}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#0B2523] hover:bg-[#FAF7F0]"
-              >
-                <span>𝕏</span>
-                X / Twitter
-              </a>
-              <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(resolvedShareUrl)}&text=${encodeURIComponent(shareTitle)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={handleSocialShareClick}
-                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[#0B2523] hover:bg-[#FAF7F0]"
-              >
-                <span>✈️</span>
-                Telegram
-              </a>
             </div>
           )}
         </div>

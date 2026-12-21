@@ -102,7 +102,7 @@ const SEEDED_PULSE_SHARES: PulseShareItem[] = [
     title: 'Kingston & Negril Weekend Link-Up — Share Your Flyer Here',
     content:
       'DJs, promoters, dancers, and vacation crews: pin your party flyer, booth promo, or sound clash right inside the Paid Pulse Area for instant front-page visibility.',
-    mediaUrl: '/assets/images/dancehall_party_stage.jpg',
+    mediaUrl: '/src/assets/images/tropical_negril_sunset_party_1797164999043.jpg',
     mediaType: 'photo',
     location: 'Kingston & Negril, JA',
     tier: 'party',
@@ -127,7 +127,7 @@ const SEEDED_PULSE_SHARES: PulseShareItem[] = [
     title: 'VIP Airport Transfers, Villas & Pop-Up Merch — Featured Drop',
     content:
       'Reaching travelers landing in MoBay and locals checking Live Feeds? Boost your listing for just $0.99 or 100 Pulse Coins.',
-    mediaUrl: '/assets/images/jamaica_cliffside_sunset.jpg',
+    mediaUrl: '/src/assets/images/jamaica_overhead_beach_attraction_1797516418996.jpg',
     mediaType: 'photo',
     location: 'Montego Bay, JA',
     tier: 'spark',

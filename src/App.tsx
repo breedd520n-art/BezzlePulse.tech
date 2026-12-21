@@ -114,6 +114,7 @@ import {
   type TransportSubMode,
 } from './components/TransportHubView';
 import { WalletModal } from './components/WalletModal';
+import { UniversalShareBar } from './components/UniversalShareBar';
 import { UserAnalyticsHub } from './components/UserAnalyticsHub';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
 import { LIVE_SCENES } from './data/scenes';
@@ -850,21 +851,9 @@ function TerraPulseApp() {
       e.preventDefault();
       setInstallPromptEvent(e);
     };
-    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      const reason = String(event.reason || '');
-      if (
-        reason.includes('AbortError') ||
-        reason.includes('NotAllowedError') ||
-        reason.includes('interrupted by a call to pause')
-      ) {
-        event.preventDefault();
-      }
-    };
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-    window.addEventListener('unhandledrejection', handleUnhandledRejection);
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
   }, []);
 
@@ -5072,10 +5061,55 @@ function TerraPulseApp() {
             )}
           </div>
         )}
+        {/* Universal All-Platform Share Bar for every page/tab */}
+        <section
+          aria-label="Share this page everywhere"
+          className="mt-8 rounded-3xl border border-teal-500/30 bg-gradient-to-r from-[#041517] via-[#0B2523] to-[#041214] p-5 sm:p-6 text-white shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1">
+            <p className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+              Share Everywhere · One Tap
+            </p>
+            <h2 className="font-display text-lg sm:text-xl font-bold text-white">
+              Share BezzlePulse &amp; Orize&apos;n Global on Every Platform
+            </h2>
+          </div>
+          <UniversalShareBar
+            title={`BezzlePulse — ${
+              {
+                scenes: 'Live Island Feeds & Events',
+                freshair: 'DJ Fresh Air Studio',
+                artists: 'Dedicated Artist Pages',
+                shorts: 'PulseReels',
+                tv: 'BezzleTV & Videos',
+                social: 'Social & Live Video Calls',
+                shuttles: 'Island Shuttles',
+                quests: 'VIP Passes',
+                soundtrack: 'Jamaican Sound System',
+                arcade: 'GTA & Games Arcade',
+                analytics: 'Users Analytics',
+                payouts: 'Web3 Payouts',
+                adsense: 'AdSense 50/50',
+                creator: 'Creator Portal',
+                fashion: 'Bezzle & Amaze Fashion Showcase',
+                viral: 'Most Viral Videos',
+                news: 'News & Sports Live Feed',
+              }[activeTab] || 'Live Global Hub'
+            }`}
+            targetId={activeTab}
+            variant="dark"
+            showPulseLogoBtn
+            onToast={showToast}
+            onShare={(platform) =>
+              trackUserAnalytics('share_post', `${activeTab}_${platform}`, `Shared ${activeTab} via ${platform}`, 1)
+            }
+          />
+        </section>
       </main>
 
-      <footer className="relative z-10 border-t border-teal-800/15 bg-white/72 backdrop-blur-xl py-6">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#526562]">
+      <footer className="relative z-10 border-t border-teal-800/15 bg-white/72 backdrop-blur-xl py-6 pb-24 sm:pb-8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#526562]">
           <div className="flex flex-wrap items-center gap-2.5">
             <BrandLogo size="sm" />
             <span aria-hidden="true">·</span>
@@ -5139,6 +5173,22 @@ function TerraPulseApp() {
             <span>{effectiveXp} XP</span>
             <span>·</span>
             <span>${effectiveRewardBalance.toFixed(2)} USDC</span>
+          </div>
+          </div>
+
+          <div className="pt-3 border-t border-teal-900/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#526562]">
+              Follow &amp; Share Across All Networks
+            </span>
+            <UniversalShareBar
+              title="BezzlePulse — Tropical Live Events, Music, Fashion & Viral Hub"
+              variant="compact-light"
+              showPulseLogoBtn
+              onToast={showToast}
+              onShare={(platform) =>
+                trackUserAnalytics('share_post', `footer_${platform}`, `Shared footer via ${platform}`, 1)
+              }
+            />
           </div>
         </div>
       </footer>
@@ -5281,18 +5331,19 @@ function TerraPulseApp() {
       <button
         type="button"
         onClick={() => setIsGlobalBlastModalOpen(true)}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4.5 py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.6)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105 animate-bounce"
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
         title="Touch to blast the whole entire page worldwide in the algorithm"
       >
-        <Zap className="w-4 h-4 text-amber-200 fill-amber-200" />
-        <span>🔥 Blast Whole Page Worldwide</span>
+        <Zap className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
+        <span className="hidden sm:inline">Blast Whole Page Worldwide</span>
+        <span className="sm:hidden">Blast</span>
       </button>
 
       {toastText && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-[60] max-w-sm bg-[#071A18] text-[#FAF7F0] text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-white/10"
+          className="fixed bottom-20 right-5 z-[60] max-w-sm bg-[#071A18] text-[#FAF7F0] text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-white/15"
         >
           {toastText}
         </div>
