@@ -19,12 +19,14 @@ import {
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
+import type { LiveNewsRssItem } from '../hooks/useRealtimePulse';
 import type { NewsArticle } from '../types';
 
 interface NewsAndSportsHubProps {
   onToast?: (msg: string) => void;
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
   onBackToHome?: () => void;
+  liveRssNews?: LiveNewsRssItem[];
 }
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
@@ -196,15 +198,17 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   },
   {
     id: 'news-01-orizen-global-viral',
-    title: 'Orize’n Global & Trapaneur’s "God Save Mi Soul" Hits #1 Worldwide as Global Algorithm Blast Reaches 6.4M Screens',
-    source: 'BezzlePulse Global Wire',
+    title: 'Orize’n OG Music & Niarbym’s "God Save My Soul" Surges Across OG Radio & Global Streams',
+    source: 'Orize’n OG Music · BezzlePulse Wire',
     category: 'Orize’n Global',
-    summary: 'Flagship artist Trapaneur and the Orize’n Global ecosystem cement worldwide dominance following the Neura AI Caribbean Unity campaign.',
-    content: 'Kingston, Jamaica — The creative momentum of Orize’n Global has broken international records today as flagship single "God Save Mi Soul" surged to #1 across digital charts. Powered by Neura AI and the BezzlePulse global network, millions of fans are locking in live.',
-    imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
-    publishedAtLabel: 'Just Now (Autopilot Live)',
-    likesCount: 1420,
-    sharesCount: 385,
+    summary: 'Young Orize’n Global / OG Music standout Niarbym shines with "God Save My Soul" on the Won’t Let Go Riddim across OG Radio & YouTube.',
+    content: 'Kingston, Jamaica — Orize’n OG Music recording artist Niarbym is captivating listeners worldwide with "God Save My Soul" on the Won’t Let Go Riddim, spinning live on OG Radio and featured on the BezzlePulse Billboard.',
+    imageUrl: 'https://i.ytimg.com/vi/bX8A-bEwQLk/hqdefault.jpg',
+    youtubeId: 'bX8A-bEwQLk',
+    externalUrl: 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ',
+    publishedAtLabel: 'Just Now (Official Song Live)',
+    likesCount: 1680,
+    sharesCount: 440,
     isAutopilotLive: true,
     createdAtMs: Date.now() - 3600000 * 0.3,
   },
@@ -274,107 +278,85 @@ export function NewsAndSportsHub({
   onToast,
   onTrackAnalytics,
   onBackToHome,
+  liveRssNews = [],
 }: NewsAndSportsHubProps) {
   const [articles, setArticles] = useState<NewsArticle[]>(INITIAL_NEWS_ARTICLES);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAutopilotActive, setIsAutopilotActive] = useState<boolean>(true);
   const [playingNewsVideo, setPlayingNewsVideo] = useState<{ videoId: string; title: string } | null>(null);
 
-  // Autopilot loop: rotates fresh Breaking, Sports, Squash & Chronic Law dispatches every 12 seconds
-  useEffect(() => {
-    if (!isAutopilotActive) return;
-    const interval = setInterval(() => {
-      const autoDispatches: Array<{
-        title: string;
-        category: NewsArticle['category'];
-        imageUrl: string;
-        youtubeId?: string;
-      }> = [
-        {
-          title: 'Squash Studio Update: Masicka & Malie Donn Sessions Buzz Ahead of Barbados Reggae Weekend 2027',
-          category: 'Dancehall · Squash & Chronic Law',
-          imageUrl: 'https://i.ytimg.com/vi/JdS-ASGjNRc/hq720.jpg',
-          youtubeId: 'JdS-ASGjNRc',
-        },
-        {
-          title: 'Chronic Law & DJ Mac’s "Badness Upgrade 2.0" Surpasses 20M YouTube Views on WYFL Riddim',
-          category: 'Dancehall · Squash & Chronic Law',
-          imageUrl: 'https://i.ytimg.com/vi/llyL60rMDNk/hq720.jpg',
-          youtubeId: 'llyL60rMDNk',
-        },
-        {
-          title: 'Reggae Boyz Tactical Training Session Praised by International Pundits',
-          category: 'Football & Reggae Boyz',
-          imageUrl: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80',
-        },
-        {
-          title: 'Orize’n Global OG Radio Broadcast Reaches Record 2.4M Concurrent Listeners',
-          category: 'Orize’n Global',
-          imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
-        },
-        {
-          title: 'Squash & Chronic Law Classic "One Family" Approaches 10M Views Amid 6ixx Nostalgia Wave',
-          category: 'Dancehall · Squash & Chronic Law',
-          imageUrl: 'https://i.ytimg.com/vi/tCcLgoiNT8U/hq720.jpg',
-          youtubeId: 'tCcLgoiNT8U',
-        },
-        {
-          title: 'King Swagah (@KingSwagahVEVO) "Harder" & "Journey" Go Viral Across Jamaica & Florida Diaspora',
-          category: 'Jamaica & Diaspora',
-          imageUrl: 'https://i.ytimg.com/vi/e0yY51RzudU/hqdefault.jpg',
-          youtubeId: 'e0yY51RzudU',
-        },
-        {
-          title: 'Orize’n College Classroom 002 Archive Published: Dr. Elvis Paisley (King Swagah), Trapaneur, Bishmeezy & Kemikal',
-          category: 'Orize’n Global',
-          imageUrl: 'https://static.wixstatic.com/media/978aa7_12e3210201ba4d9e8dca8c2d045c0127~mv2.jpeg/v1/fill/w_804,h_802,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/PHOTO-2026-11-20-20-05-15.jpeg',
-        },
-        {
-          title: 'CD Banging, DJ Kenny (MixFix 2026), DJ Don Kingston & DJ Fire Chief Fire Mixtapes Surge Across Jamaica',
-          category: 'Jamaica & Diaspora',
-          imageUrl: 'https://i.ytimg.com/vi/_ffhw65z7hs/hqdefault.jpg',
-          youtubeId: '_ffhw65z7hs',
-        },
-        {
-          title: 'Bishmeezy, Trapaneur, Short Ghad & Money Pallet Break Streaming Records Across Kingston & Diaspora',
-          category: 'Jamaica & Diaspora',
-          imageUrl: 'https://i.ytimg.com/vi/3VCh_R_9vqc/hqdefault.jpg',
-          youtubeId: '3VCh_R_9vqc',
-        },
-        {
-          title: 'Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy & Rifical Team Go Viral Worldwide',
-          category: 'Jamaica & Diaspora',
-          imageUrl: 'https://i.ytimg.com/vi/uz9dCPWjWMg/hqdefault.jpg',
-          youtubeId: 'uz9dCPWjWMg',
-        },
-        {
-          title: 'DJ Shawn 13 Boasy Tuesdays & Rags 2 Riches Live Set Trends on BezzlePulse Auto-Viral Radar',
-          category: 'Jamaica & Diaspora',
-          imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
-          youtubeId: 'osX__MIgP14',
-        },
-      ];
-      const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];
-      const newArt: NewsArticle = {
-        id: `news_auto_${Date.now().toString(36)}`,
-        title: pick.title,
-        source: 'BezzlePulse Autopilot Wire',
-        category: pick.category,
-        summary: 'Live automated news update broadcasting in real time across the BezzlePulse global network.',
-        content: `${pick.title} — Live dispatch received from the Kingston news desk. Autopilot intelligence continues updating dancehall, sports, and cultural highlights every minute.`,
-        imageUrl: pick.imageUrl,
-        youtubeId: pick.youtubeId,
-        publishedAtLabel: 'Just Now (Autopilot Fresh)',
-        likesCount: Math.floor(Math.random() * 200) + 50,
-        sharesCount: Math.floor(Math.random() * 80) + 12,
-        isAutopilotLive: true,
-        createdAtMs: Date.now(),
-      };
-      setArticles((prev) => [newArt, ...prev.slice(0, 17)]);
-      onToast?.(`Autopilot News Drop: "${pick.title.slice(0, 42)}..."`);
-    }, 12000);
+  const mergeRssItemsIntoFeed = (rssItems: LiveNewsRssItem[], notifyLatest = false) => {
+    if (!Array.isArray(rssItems) || rssItems.length === 0) return;
+    setArticles((prev) => {
+      const existingById = new Set(prev.map((a) => a.id));
+      const newOnes: NewsArticle[] = [];
+      for (const rss of rssItems) {
+        if (!existingById.has(rss.id)) {
+          newOnes.push({
+            id: rss.id,
+            title: rss.title,
+            source: rss.source,
+            category: rss.category,
+            summary: rss.summary,
+            content: `${rss.summary} — Live verified RSS dispatch from ${rss.source}. Click "Read Full Source" to view the full live report.`,
+            imageUrl: rss.imageUrl,
+            externalUrl: rss.externalUrl,
+            publishedAtLabel: rss.publishedAtLabel,
+            likesCount: 0,
+            sharesCount: 0,
+            isAutopilotLive: true,
+            createdAtMs: rss.publishedAtMs,
+          });
+        }
+      }
+      if (newOnes.length === 0) return prev;
+      if (notifyLatest && newOnes[0]) {
+        onToast?.(`Live RSS News: "${newOnes[0].title.slice(0, 46)}..."`);
+      }
+      return [...newOnes, ...prev]
+        .sort((a, b) => b.createdAtMs - a.createdAtMs)
+        .slice(0, 32);
+    });
+  };
 
-    return () => clearInterval(interval);
+  // Sync live RSS items passed down from SSE stream
+  useEffect(() => {
+    if (liveRssNews.length > 0) {
+      mergeRssItemsIntoFeed(liveRssNews, false);
+    }
+  }, [liveRssNews]);
+
+  // Real-time RSS fetch on mount and 60s autopilot cadence
+  useEffect(() => {
+    let active = true;
+    const pullLiveRss = async (notify: boolean) => {
+      try {
+        const res = await fetch('/api/realtime/news');
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as { items?: LiveNewsRssItem[] };
+        if (Array.isArray(data.items) && active) {
+          mergeRssItemsIntoFeed(data.items, notify);
+        }
+      } catch {
+        // Ignore transient offline error
+      }
+    };
+
+    void pullLiveRss(false);
+    if (!isAutopilotActive) {
+      return () => {
+        active = false;
+      };
+    }
+
+    const interval = window.setInterval(() => {
+      void pullLiveRss(true);
+    }, 60_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
   }, [isAutopilotActive]);
 
   const filteredArticles = articles.filter(
@@ -475,6 +457,7 @@ export function NewsAndSportsHub({
           'Track & Field',
           'Cricket',
           'Orize’n Global',
+          'World & Markets',
         ].map((cat) => (
           <button
             key={cat}

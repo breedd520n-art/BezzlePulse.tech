@@ -7,10 +7,12 @@ import { searchWorldwideMusic } from './api/music/search.ts';
 import { searchLiveVideos } from './api/video/search.ts';
 import { lookupMusicPreviewCached } from './api/music/preview.ts';
 import shareMetaHandler from './api/share-meta.ts';
+import { registerRealtimeRoutes } from './api/realtime.ts';
 
 async function startServer() {
   const app = express();
   app.use(express.json());
+  registerRealtimeRoutes(app);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });

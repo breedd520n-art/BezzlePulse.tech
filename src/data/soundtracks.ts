@@ -3,18 +3,23 @@ import type { SoundtrackItem } from '../types';
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
     id: 'trapaneur-god-save-mi-soul',
-    artist: 'Trapaneur · Orize’n Global',
-    title: 'God Save Mi Soul',
-    parishOrCity: 'Kingston, Jamaica · Orize’n Global',
-    genre: 'Conscious Dancehall & Trap Anthem · Official Viral Hit',
-    musicCategory: 'dancehall',
-    bpm: 98,
-    riddimStyle: 'trap_yard',
+    artist: 'Niarbym · Orize’n OG Music',
+    title: 'God Save My Soul (Full Song)',
+    parishOrCity: 'Kingston, Jamaica · Orize’n Global / OG Music',
+    genre: 'Conscious Reggae & Inspirational · Won’t Let Go Riddim',
+    musicCategory: 'reggae',
+    bpm: 92,
+    riddimStyle: 'one_drop_roots',
     featuredSpot: true,
     pairedEnvironment: 'both',
-    vibeNote: 'Official viral smash "God Save Mi Soul" by flagship artist Trapaneur on Orize’n Global. Featured on the Pulse Billboard!',
-    listenUrl: 'https://www.youtube.com/results?search_query=Trapaneur+God+Save+Mi+Soul',
-    artworkUrl: 'https://i.ytimg.com/vi/bc1PNb5wdzE/hq720.jpg',
+    vibeNote:
+      'Official Orize’n OG Music full song "God Save My Soul" by Niarbym on the Won’t Let Go Riddim — featured on Smile Jamaica, OG Radio, and the Pulse Billboard!',
+    listenUrl: 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ',
+    artworkUrl: 'https://i.ytimg.com/vi/bX8A-bEwQLk/hqdefault.jpg',
+    customAudioUrl:
+      'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3',
+    previewUrl:
+      'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3',
   },
   {
     id: 'king-swagah-harder',

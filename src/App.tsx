@@ -125,6 +125,7 @@ import { WalletModal } from './components/WalletModal';
 import { UniversalShareBar } from './components/UniversalShareBar';
 import { UserAnalyticsHub } from './components/UserAnalyticsHub';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
+import { useRealtimePulse } from './hooks/useRealtimePulse';
 import { LIVE_SCENES } from './data/scenes';
 import { PULSE_REELS_CATALOG } from './data/pulseReels';
 import {
@@ -396,7 +397,6 @@ function TerraPulseApp() {
   });
   const [firestoreAnalyticsEvents, setFirestoreAnalyticsEvents] = useState<UserAnalyticsEvent[]>([]);
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
-  const [liveUsersCount, setLiveUsersCount] = useState<number>(1842);
   const [isGlobalBlastModalOpen, setIsGlobalBlastModalOpen] = useState<boolean>(false);
   const LOCAL_FASHION_KEY = 'bezzlepulse_fashion_pieces_v1';
   const [fashionPieces, setFashionPieces] = useState<FashionPiece[]>(() => {
@@ -432,13 +432,6 @@ function TerraPulseApp() {
       }).catch(() => {});
     }
   };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setLiveUsersCount((prev) => prev + Math.floor(Math.random() * 3) + 1);
-    }, 8000);
-    return () => clearInterval(timer);
-  }, []);
 
   const getDeviceType = (): AnalyticsDeviceType => {
     if (typeof window === 'undefined') return 'desktop';
@@ -568,12 +561,6 @@ function TerraPulseApp() {
       news: 'News & Sports Live Feed',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
-  }, [activeTab]);
-
-  useEffect(() => {
-    if (activeTab === 'analytics') {
-      void refreshAnalyticsFromFirestore();
-    }
   }, [activeTab]);
 
   const openArtistPlatform = (artistId: ArtistPlatformId) => {
@@ -744,6 +731,47 @@ function TerraPulseApp() {
   }, [frontStageAutoRotate, frontStageHoverPaused, activeTab, frontStageReels.length]);
 
   const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    if (!authReady || activeTab !== 'analytics') return;
+    setIsLoadingAnalytics(true);
+    const unsub = onSnapshot(
+      query(
+        collection(db, 'analyticsEvents'),
+        where('visibility', '==', 'public'),
+        limit(100),
+      ),
+      (snap) => {
+        const list: UserAnalyticsEvent[] = snap.docs.map((d) => {
+          const data = d.data();
+          const tsMs =
+            typeof data.createdAt?.toMillis === 'function'
+              ? data.createdAt.toMillis()
+              : Date.now();
+          return {
+            id: d.id,
+            sessionId: String(data.sessionId || 'sess'),
+            userId: String(data.userId || 'user'),
+            actorLabel: String(data.actorLabel || 'Member'),
+            eventType: (data.eventType as AnalyticsEventType) || 'page_view',
+            targetId: String(data.targetId || 'scenes'),
+            targetLabel: String(data.targetLabel || 'Live Feeds'),
+            deviceType: (data.deviceType as AnalyticsDeviceType) || 'desktop',
+            metricValue: Number(data.metricValue) || 0,
+            visibility: 'public',
+            createdAtMs: tsMs,
+          };
+        });
+        setFirestoreAnalyticsEvents(list);
+        setIsLoadingAnalytics(false);
+      },
+      () => {
+        setIsLoadingAnalytics(false);
+      },
+    );
+    return () => unsub();
+  }, [authReady, activeTab]);
+
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [relayedUser, setRelayedUser] = useState<{
     uid: string;
@@ -844,6 +872,29 @@ function TerraPulseApp() {
   const [sessionRadioRoyaltiesUsd, setSessionRadioRoyaltiesUsd] = useState<number>(0);
   const [sessionRadioTicks, setSessionRadioTicks] = useState<number>(0);
   const [radioCountdownSec, setRadioCountdownSec] = useState<number>(30);
+
+  const isPlayingOgRadioNow = Boolean(
+    isTrackPlaying &&
+      activeTrack &&
+      (activeTrack.id.startsWith('og-radio-') ||
+        activeTrack.id.startsWith('orizen-') ||
+        activeTrack.genre.toLowerCase().includes('og radio')),
+  );
+
+  const realtimePulse = useRealtimePulse({
+    sessionId: analyticsSessionIdRef.current,
+    currentTab: activeTab,
+    playingOgRadio: isPlayingOgRadioNow,
+    trackTitle: activeTrack ? `${activeTrack.artist} — ${activeTrack.title}` : '',
+    uid: firebaseUser?.uid || 'guest',
+  });
+
+  const liveUsersCount = Math.max(
+    realtimePulse.presence.activeUsers,
+    publicProfiles.filter((p) => p.isOnline).length,
+    1,
+  );
+
   const createdBlobUrlsRef = useRef<Set<string>>(new Set());
   const trackSelectSeqRef = useRef(0);
 
@@ -3373,7 +3424,12 @@ function TerraPulseApp() {
         isFounderVerified={isFounderVerified}
       />
 
-      <LiveNewsTicker />
+      <LiveNewsTicker
+        markets={realtimePulse.markets}
+        liveNews={realtimePulse.news}
+        activeUsersCount={liveUsersCount}
+        isSseConnected={realtimePulse.isSseConnected}
+      />
 
       {/* Universal Campaign Banner for Owna Gun Riddim Talent Search (shown above content on secondary tabs so it never sits above Stardom Spotlight on Live Feeds) */}
       {activeTab !== 'scenes' && activeTab !== 'freshair' && (
@@ -3482,7 +3538,7 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-teal-400 via-amber-400 to-rose-400 text-[#03141F] shadow-[0_0_20px_rgba(45,212,191,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
                 >
                   <Flame className="w-3.5 h-3.5 text-black" />
-                  🤩 God Save Mi Soul Billboard
+                  🤩 God Save My Soul · Niarbym
                 </button>
                 <button
                   type="button"
@@ -3765,6 +3821,7 @@ function TerraPulseApp() {
               sessionRadioRoyaltiesUsd={sessionRadioRoyaltiesUsd}
               sessionRadioTicks={sessionRadioTicks}
               radioCountdownSec={radioCountdownSec}
+              liveListenersCount={realtimePulse.presence.ogRadioListeners}
               onPlayTrack={(t) => void handleToggleTrack(t)}
               onOpenPayouts={() => {
                 setActiveTab('payouts');
@@ -4987,6 +5044,7 @@ function TerraPulseApp() {
         {activeTab === 'news' && (
           <NewsAndSportsHub
             onToast={showToast}
+            liveRssNews={realtimePulse.news}
             onTrackAnalytics={(targetId, label, val) =>
               trackUserAnalytics('ad_action', targetId, label, val)
             }
@@ -5146,6 +5204,7 @@ function TerraPulseApp() {
             scenes={scenes}
             bookings={activeBookings}
             initialMode={transportInitialMode}
+            liveJmdPerUsd={realtimePulse.markets?.jmdPerUsd}
             onCreateBooking={handleCreateTransportBooking}
             onUpdateBookingStatus={handleUpdateTransportBookingStatus}
           />

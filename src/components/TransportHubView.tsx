@@ -40,6 +40,7 @@ interface TransportHubViewProps {
   scenes: LiveScene[];
   bookings: TransportBooking[];
   initialMode?: TransportSubMode;
+  liveJmdPerUsd?: number;
   onCreateBooking: (
     booking: Omit<TransportBooking, 'id' | 'userId' | 'createdAt' | 'updatedAt'>,
   ) => Promise<void>;
@@ -66,9 +67,12 @@ export function TransportHubView({
   scenes,
   bookings,
   initialMode = 'shuttles',
+  liveJmdPerUsd,
   onCreateBooking,
   onUpdateBookingStatus,
 }: TransportHubViewProps) {
+  const activeJmdRate =
+    liveJmdPerUsd && liveJmdPerUsd > 0 ? liveJmdPerUsd : JMD_PER_USD;
   const [mode, setMode] = useState<TransportSubMode>(initialMode);
   const [shuttleFilter, setShuttleFilter] = useState<'all' | ShuttleCategory>('all');
   const [selectedSlots, setSelectedSlots] = useState<Record<string, string>>({});
@@ -317,7 +321,7 @@ export function TransportHubView({
               </p>
             </div>
             <span className="font-mono-num text-[#FBBF24] font-medium shrink-0">
-              1 USD ≈ J${JMD_PER_USD}
+              1 USD ≈ J${activeJmdRate.toFixed(2)}
             </span>
           </div>
         </div>
@@ -719,7 +723,7 @@ export function TransportHubView({
                   Offer Your Fare (USD)
                 </span>
                 <span className="font-mono-num text-[#526562]">
-                  Suggested: ${suggestedUsd} · J${(suggestedUsd * JMD_PER_USD).toLocaleString()}
+                  Suggested: ${suggestedUsd} · J${Math.round(suggestedUsd * activeJmdRate).toLocaleString()}
                 </span>
               </div>
 
@@ -850,7 +854,7 @@ export function TransportHubView({
                             ${offer.offeredUsd} USD
                           </p>
                           <p className="font-mono-num text-xs text-[#526562]">
-                            J${(offer.offeredUsd * JMD_PER_USD).toLocaleString()}
+                            J${Math.round(offer.offeredUsd * activeJmdRate).toLocaleString()}
                           </p>
                         </div>
 

@@ -111,7 +111,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     artworkUrl: 'https://orizenglobal.com/assets/images/niarbym/god-save-my-soul-promo.jpg',
     rating: 'Clean · Gospel & Conscious',
     vibeNote: 'Uplifting debut on the Won’t Let Go Riddim spotlighted across Smile Jamaica & OG Radio.',
-    listenUrl: 'https://orizenglobal.com/listen',
+    listenUrl: 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ',
     musicCategory: 'reggae',
     riddimStyle: 'one_drop_roots',
   },
@@ -285,6 +285,7 @@ interface OgRadioStationHubProps {
   sessionRadioRoyaltiesUsd: number;
   sessionRadioTicks: number;
   radioCountdownSec: number;
+  liveListenersCount?: number;
   onPlayTrack: (track: SoundtrackItem) => void;
   onOpenPayouts: () => void;
   onTriggerGlobalBlast?: () => void;
@@ -300,6 +301,7 @@ export function OgRadioStationHub({
   sessionRadioRoyaltiesUsd,
   sessionRadioTicks,
   radioCountdownSec,
+  liveListenersCount,
   onPlayTrack,
   onOpenPayouts,
   onTriggerGlobalBlast,
@@ -308,17 +310,6 @@ export function OgRadioStationHub({
 }: OgRadioStationHubProps) {
   const [selectedStation, setSelectedStation] = useState<OgRadioStationId>('all');
   const [failedArtIds, setFailedArtIds] = useState<Record<string, boolean>>({});
-  const [liveListenersCount, setLiveListenersCount] = useState<number>(482);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setLiveListenersCount((prev) => {
-        const delta = Math.floor(Math.random() * 5) - 2;
-        return Math.max(410, Math.min(890, prev + delta));
-      });
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const filteredRadioTracks = OG_RADIO_VERIFIED_TRACKS.filter((item) =>
     selectedStation === 'all' ? true : item.stationIds.includes(selectedStation),
@@ -349,6 +340,10 @@ export function OgRadioStationHub({
   const activeOgMeta =
     OG_RADIO_VERIFIED_TRACKS.find((t) => t.id === activeTrackId) || null;
   const isOgRadioOnAir = Boolean(activeOgMeta && isTrackPlaying);
+  const effectiveListeners = Math.max(
+    liveListenersCount ?? 0,
+    isOgRadioOnAir ? 1 : 0,
+  );
   const featuredBroadcastTrack =
     activeOgMeta || filteredRadioTracks[0] || OG_RADIO_VERIFIED_TRACKS[0];
 
@@ -392,7 +387,9 @@ export function OgRadioStationHub({
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">
               <Headphones className="w-3.5 h-3.5 text-emerald-300" />
-              {liveListenersCount.toLocaleString()} Tuned In
+              {effectiveListeners > 0
+                ? `${effectiveListeners.toLocaleString()} Active ${effectiveListeners === 1 ? 'Listener' : 'Listeners'} Live`
+                : 'Live Stream Ready (0 Active)'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-white/10 border border-white/20 text-amber-200">
               <Coins className="w-3.5 h-3.5 text-amber-300" />

@@ -596,7 +596,8 @@ export type NewsCategory =
   | 'Football & Reggae Boyz'
   | 'Track & Field'
   | 'Cricket'
-  | 'Orize’n Global';
+  | 'Orize’n Global'
+  | 'World & Markets';
 
 export interface NewsArticle {
   id: string;
