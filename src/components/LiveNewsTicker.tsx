@@ -18,7 +18,7 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n1',
     category: 'Jamaica',
-    text: "VIRAL BILLBOARD & ARTISTS: King Swagah (@KingSwagahVEVO) 'Harder' & 'Journey' · Trapaneur 'God Save Mi Soul' · Squash · Chronic Law · Uptown Mondays · Sting MoBay (Dec 26).",
+    text: "ORIZE'N COLLEGE CLASSROOM 002 IN THE NEWS: Led by Dr. Elvis Paisley (King Swagah), hosted by Rockcliffe Pinnock (Trapaneur) with Bishmeezy & Kemikal — plus Sting MoBay (Dec 26)!",
     time: 'Live',
   },
   {

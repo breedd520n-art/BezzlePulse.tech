@@ -318,6 +318,15 @@ export function KingSwagahBillboard({
                   kingswagahmusic.com
                 </a>
                 <a
+                  href="https://orizen-global-app.skcorock.chatgpt.site/college/classroom-002?utm_source=chatgpt.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-400/20 hover:bg-teal-400/35 border border-teal-400/50 text-xs font-semibold text-teal-200 whitespace-nowrap"
+                >
+                  <ExternalLink className="w-3.5 h-3.5 text-teal-300" />
+                  Orize’n College · Classroom 002
+                </a>
+                <a
                   href="https://www.kingswagah.com/category/all-products"
                   target="_blank"
                   rel="noopener noreferrer"

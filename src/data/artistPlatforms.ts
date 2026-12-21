@@ -1149,6 +1149,11 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         kind: 'web',
       },
       {
+        label: 'Orize’n College · Classroom 002',
+        url: 'https://orizen-global-app.skcorock.chatgpt.site/college/classroom-002?utm_source=chatgpt.com',
+        kind: 'web',
+      },
+      {
         label: 'YouTube @TrapaneurSkcor',
         url: 'https://www.youtube.com/@TrapaneurSkcor',
         kind: 'youtube',
@@ -1358,6 +1363,11 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       {
         label: 'kingswagahmusic.com',
         url: 'https://www.kingswagahmusic.com/',
+        kind: 'web',
+      },
+      {
+        label: 'Orize’n College · Classroom 002',
+        url: 'https://orizen-global-app.skcorock.chatgpt.site/college/classroom-002?utm_source=chatgpt.com',
         kind: 'web',
       },
       {

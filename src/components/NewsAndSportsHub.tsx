@@ -3,6 +3,7 @@ import {
   Activity,
   Award,
   BellRing,
+  ExternalLink,
   Flame,
   Globe,
   Heart,
@@ -27,6 +28,21 @@ interface NewsAndSportsHubProps {
 }
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
+  {
+    id: 'news-orizen-college-classroom-002',
+    title: 'Orize’n College Classroom 002: Dr. Elvis Paisley (King Swagah), Rockcliffe Pinnock, Bishmeezy & Kemikal Lead Business & AI Session',
+    source: 'Orize’n College · Classroom 002',
+    category: 'Orize’n Global',
+    summary: 'Completed Dec 20, 2026 founding session on self-development, financial literacy, discipline, and responsible AI — "Your attitude is your altitude."',
+    content: 'Orize’n College Founding Classroom 002 — Lead presenter Dr. Elvis Paisley (King Swagah) led an uplifting session on spiritual, mental, and financial self-development, joined by Orize’n Global founder Rockcliffe Pinnock (Trapaneur), Bishmeezy (BeZzle Pulse Entertainment), and recording artist Kemikal, with documentation compiled by Neura.',
+    imageUrl: 'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg',
+    externalUrl: 'https://orizen-global-app.skcorock.chatgpt.site/college/classroom-002?utm_source=chatgpt.com',
+    publishedAtLabel: 'Dec 20, 2026 · Completed Archive',
+    likesCount: 3860,
+    sharesCount: 1120,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 2000,
+  },
   {
     id: 'news-king-swagah-billboard-blowup',
     title: 'King Swagah Surges on Global Viral Billboard With "Harder", "Journey" & "Not Giving Up!"',
@@ -217,6 +233,11 @@ export function NewsAndSportsHub({
           category: 'Jamaica & Diaspora',
           imageUrl: 'https://i.ytimg.com/vi/e0yY51RzudU/hqdefault.jpg',
           youtubeId: 'e0yY51RzudU',
+        },
+        {
+          title: 'Orize’n College Classroom 002 Archive Published: Dr. Elvis Paisley (King Swagah), Trapaneur, Bishmeezy & Kemikal',
+          category: 'Orize’n Global',
+          imageUrl: 'https://static.wixstatic.com/media/978aa7_12e3210201ba4d9e8dca8c2d045c0127~mv2.jpeg/v1/fill/w_804,h_802,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/PHOTO-2026-11-20-20-05-15.jpeg',
         },
       ];
       const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];
@@ -422,27 +443,35 @@ export function NewsAndSportsHub({
                     <span>💬 {article.sharesCount}</span>
                   </div>
 
-                  {article.youtubeId ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                    >
-                      <Play className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                      Watch Video
-                    </button>
-                  ) : article.externalUrl ? (
-                    <a
-                      href={article.externalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors whitespace-nowrap"
-                    >
-                      View IG Post
-                    </a>
-                  ) : null}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {article.youtubeId && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        <Play className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                        Watch Video
+                      </button>
+                    )}
+                    {article.externalUrl && (
+                      <a
+                        href={article.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0F766E] hover:bg-[#0B2523] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        {article.externalUrl.includes('classroom-002')
+                          ? 'Open Classroom 002'
+                          : article.externalUrl.includes('instagram.com')
+                            ? 'View IG Post'
+                            : 'Open Link'}
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 <UniversalShareBar
