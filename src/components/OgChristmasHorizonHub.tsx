@@ -28,6 +28,7 @@ interface OgChristmasHorizonHubProps {
   isTrackPlaying: boolean;
   onToggleTrack: (track: SoundtrackItem) => void;
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
+  onTriggerGlobalBlast?: () => void;
 }
 
 const ORIZEN_CHRISTMAS_TRACKS = [
@@ -82,6 +83,7 @@ export function OgChristmasHorizonHub({
   isTrackPlaying,
   onToggleTrack,
   onTrackAnalytics,
+  onTriggerGlobalBlast,
 }: OgChristmasHorizonHubProps) {
   const [isBlastingAlgorithm, setIsBlastingAlgorithm] = useState<boolean>(false);
   const [blastProgress, setBlastProgress] = useState<number>(0);
@@ -102,6 +104,10 @@ export function OgChristmasHorizonHub({
   const displayTracks = holidayTracks.length > 0 ? holidayTracks : ORIZEN_CHRISTMAS_TRACKS;
 
   const handleGlobalAlgorithmBlast = () => {
+    if (onTriggerGlobalBlast) {
+      onTriggerGlobalBlast();
+      return;
+    }
     if (isBlastingAlgorithm) return;
     setIsBlastingAlgorithm(true);
     setBlastProgress(12);

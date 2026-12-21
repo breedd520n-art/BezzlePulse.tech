@@ -80,6 +80,7 @@ import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
+import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModal';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -382,6 +383,7 @@ function TerraPulseApp() {
   const [firestoreAnalyticsEvents, setFirestoreAnalyticsEvents] = useState<UserAnalyticsEvent[]>([]);
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
   const [liveUsersCount, setLiveUsersCount] = useState<number>(1842);
+  const [isGlobalBlastModalOpen, setIsGlobalBlastModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -3623,6 +3625,7 @@ function TerraPulseApp() {
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
             />
 
             {/* PINNED SEGMENT: Unified Jamaica & Diaspora TikTok Live Fraternity & Matches (Deeman Visit, Swissly, Rosealee, Short Ghad / Shorty Short, The Rollerz, Hauto, Quite Perry) */}
@@ -5031,6 +5034,15 @@ function TerraPulseApp() {
         </div>
       </footer>
 
+      <GlobalAlgorithmBlastModal
+        isOpen={isGlobalBlastModalOpen}
+        onClose={() => setIsGlobalBlastModalOpen(false)}
+        onToast={showToast}
+        onTrackAnalytics={(targetId, label, val) =>
+          trackUserAnalytics('ad_action', targetId, label, val)
+        }
+      />
+
       <WalletModal
         isOpen={isWalletModalOpen}
         onClose={() => setIsWalletModalOpen(false)}
@@ -5155,6 +5167,17 @@ function TerraPulseApp() {
           <span className="sm:hidden">Chat &amp; Call</span>
         </button>
       )}
+
+      {/* Floating Worldwide Algorithm Blast Button */}
+      <button
+        type="button"
+        onClick={() => setIsGlobalBlastModalOpen(true)}
+        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4.5 py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.6)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105 animate-bounce"
+        title="Touch to blast the whole entire page worldwide in the algorithm"
+      >
+        <Zap className="w-4 h-4 text-amber-200 fill-amber-200" />
+        <span>🔥 Blast Whole Page Worldwide</span>
+      </button>
 
       {toastText && (
         <div
