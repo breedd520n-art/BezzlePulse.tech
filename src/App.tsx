@@ -2312,6 +2312,24 @@ function TerraPulseApp() {
   };
 
   const handleJumpToOgRadio = () => {
+    // 1-Click play radio instantly
+    const ogTrack =
+      tracks.find((t) => t.id === 'og-radio-more-money-trapaneur-kartel') ||
+      tracks.find((t) => t.id === 'og-radio-niarbym-god-save-my-soul') ||
+      tracks.find((t) => t.id.startsWith('og-radio-')) ||
+      tracks.find((t) => t.genre.toLowerCase().includes('og radio')) ||
+      tracks[0];
+
+    if (!isPlayingOgRadioNow && ogTrack) {
+      void handleToggleTrack(ogTrack);
+      showToast(
+        `▶ 1-Click Radio Live: Streaming ${ogTrack.artist} — "${ogTrack.title}" (+USDC Royalties active!)`,
+      );
+    } else if (isPlayingOgRadioNow && activeTrack) {
+      void handleToggleTrack(activeTrack);
+      showToast('⏸ OG Radio Paused');
+    }
+
     if (activeTab !== 'scenes') {
       setActiveTab('scenes');
     }
@@ -3505,11 +3523,20 @@ function TerraPulseApp() {
                   onClick={handleJumpToOgRadio}
                   className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer border ${
                     isPlayingOgRadioNow
-                      ? 'bg-red-600 text-white border-red-500 animate-pulse font-extrabold'
+                      ? 'bg-red-600 text-white border-red-500 animate-pulse font-extrabold shadow-sm'
                       : 'bg-amber-100/90 hover:bg-amber-200/90 text-amber-950 border-amber-300'
                   }`}
-                  title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                  title={
+                    isPlayingOgRadioNow
+                      ? 'Pause OG Radio'
+                      : '1-Click Play OG Radio 24/7'
+                  }
                 >
+                  {isPlayingOgRadioNow ? (
+                    <Pause className="w-3.5 h-3.5 text-white shrink-0" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 text-amber-800 fill-amber-800 shrink-0" />
+                  )}
                   <Radio
                     className={`w-3.5 h-3.5 ${
                       isPlayingOgRadioNow ? 'text-white animate-pulse' : 'text-amber-600'
@@ -3517,7 +3544,7 @@ function TerraPulseApp() {
                   />
                   <span>OG Radio</span>
                   <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-amber-300/60 text-amber-950 font-black">
-                    24/7
+                    {isPlayingOgRadioNow ? 'LIVE' : '1-CLICK'}
                   </span>
                 </button>
               )}
@@ -3550,13 +3577,28 @@ function TerraPulseApp() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    document.getElementById('og-radio-live-station')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-[#041815] shadow-[0_0_18px_rgba(245,158,11,0.55)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                  onClick={handleJumpToOgRadio}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black shadow-[0_0_18px_rgba(245,158,11,0.55)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    isPlayingOgRadioNow
+                      ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white animate-pulse'
+                      : 'bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 text-[#041815]'
+                  }`}
+                  title={
+                    isPlayingOgRadioNow
+                      ? 'Pause OG Radio'
+                      : '1-Click Play OG Radio · Earn Instant Royalties'
+                  }
                 >
-                  <Radio className="w-3.5 h-3.5 text-black" />
-                  OG Radio · Earn Royalties
+                  {isPlayingOgRadioNow ? (
+                    <Pause className="w-3.5 h-3.5 text-white shrink-0" />
+                  ) : (
+                    <Play className="w-3.5 h-3.5 text-black fill-black shrink-0" />
+                  )}
+                  <Radio className="w-3.5 h-3.5" />
+                  <span>{isPlayingOgRadioNow ? 'OG Radio Live' : '1-Click Play OG Radio'}</span>
+                  <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-black/20 text-neutral-900 font-extrabold">
+                    {isPlayingOgRadioNow ? 'ON AIR' : '+$0.05'}
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -4770,17 +4812,28 @@ function TerraPulseApp() {
                 className="modern-shell relative overflow-hidden bg-gradient-to-br from-[#071D1A] via-[#0B2523] to-[#113A35] text-white rounded-3xl p-5 sm:p-6 shadow-[0_18px_42px_-18px_rgba(7,29,26,0.45)] space-y-5"
               >
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-[#FDE68A] flex items-center gap-1.5">
-                    <Tv className="w-3.5 h-3.5 shrink-0" />
-                    BezzlePulse TV · Dedicated Video Hub
-                  </p>
-                  <h2 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight">
-                    Music Videos, Full Movies &amp; Cartoons
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#D1E7E3]">
-                    Watch, subscribe, tip creators, and earn USDC in our dedicated video screen.
-                  </p>
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-black/70 p-1.5 border border-amber-400/60 shadow-lg flex items-center justify-center shrink-0">
+                    <img
+                      src="/assets/aistudio/logo_dd1cb3d5.png"
+                      alt="BezzlePulse TV logo"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs font-semibold text-[#FDE68A] flex items-center gap-2">
+                      <span>BezzlePulse TV · Dedicated Video Hub</span>
+                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-red-600 text-white animate-pulse">
+                        LIVE
+                      </span>
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-[1.7rem] font-bold tracking-tight">
+                      Music Videos, Full Movies &amp; Cartoons
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#D1E7E3]">
+                      Watch, subscribe, tip creators, and earn USDC in our dedicated video screen.
+                    </p>
+                  </div>
                 </div>
 
                 <button

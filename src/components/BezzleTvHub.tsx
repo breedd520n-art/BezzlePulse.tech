@@ -612,7 +612,13 @@ export function BezzleTvHub({
 
     return (
       <div className="relative w-full h-full bg-[#071A18] flex flex-col items-center justify-center text-white p-6 text-center space-y-2.5">
-        <Film className="w-9 h-9 text-[#FDE68A]" />
+        <div className="w-12 h-12 rounded-2xl bg-black/50 p-2 border border-amber-400/30 flex items-center justify-center">
+          <img
+            src="/assets/aistudio/logo_dd1cb3d5.png"
+            alt="BezzlePulse Logo"
+            className="w-full h-full object-contain"
+          />
+        </div>
         <p className="text-sm font-semibold">Video unavailable right now</p>
         {video.externalUrl && (
           <a
@@ -641,14 +647,26 @@ export function BezzleTvHub({
           <button
             type="button"
             onClick={() => handleSelectCategory('all')}
-            className="flex items-center gap-2 shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 shrink-0 cursor-pointer text-left"
           >
-            <span className="w-8 h-8 rounded-lg bg-[#0B2523] text-[#FDE68A] flex items-center justify-center">
-              <Tv className="w-4 h-4" />
-            </span>
-            <span className="font-display text-base sm:text-lg font-bold text-[#0B2523] whitespace-nowrap">
-              BezzlePulse TV
-            </span>
+            <div className="relative w-9 h-9 rounded-xl bg-[#0B2523] p-1 border border-amber-400/50 shadow-xs flex items-center justify-center shrink-0">
+              <img
+                src="/assets/aistudio/logo_dd1cb3d5.png"
+                alt="BezzlePulse Logo"
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-display text-base sm:text-lg font-black text-[#0B2523] tracking-tight leading-none">
+                  BezzlePulse TV
+                </span>
+                <span className="text-[9px] font-mono font-black px-1.5 py-0.5 rounded-full bg-red-600 text-white animate-pulse">
+                  LIVE
+                </span>
+              </div>
+              <p className="text-[10px] text-[#526562]">Official Video &amp; Movies Hub</p>
+            </div>
           </button>
 
           {/* Live Search Form (Searches ALL of YouTube, Movies, Cartoons, Docs & Shorts!) */}
@@ -840,10 +858,31 @@ export function BezzleTvHub({
             <div className={theaterMode ? 'space-y-4' : 'lg:col-span-8 space-y-4'}>
               <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-sm">
                 <div
-                  className={`relative bg-black mx-auto ${
+                  className={`relative bg-black mx-auto overflow-hidden ${
                     activeVideo.isShort ? 'aspect-[9/16] max-h-[640px]' : 'aspect-[16/9]'
                   }`}
                 >
+                  {/* Official BezzlePulse Broadcast Channel Bug & Logo */}
+                  <div className="pointer-events-none absolute top-3 left-3 z-20 flex items-center gap-2 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md border border-white/20 shadow-xl select-none">
+                    <img
+                      src="/assets/aistudio/logo_dd1cb3d5.png"
+                      alt="BezzlePulse TV logo"
+                      className="w-5 h-5 object-contain"
+                    />
+                    <span className="font-display font-black text-xs tracking-wider text-white flex items-center gap-1">
+                      BEZZLE<span className="text-amber-400">PULSE</span>
+                      <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-red-600 text-white font-black tracking-normal">
+                        TV
+                      </span>
+                    </span>
+                  </div>
+
+                  {/* Broadcast Quality Indicator */}
+                  <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 text-[10px] font-mono text-emerald-300 font-bold select-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    HD 1080p
+                  </div>
+
                   {renderPlayer(activeVideo)}
                 </div>
 

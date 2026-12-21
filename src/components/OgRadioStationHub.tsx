@@ -544,7 +544,7 @@ export function OgRadioStationHub({
             ) : (
               <>
                 <Play className="w-4 h-4 fill-current" />
-                Tune In Live · Earn Royalties
+                1-Click Play OG Radio · Earn Royalties
               </>
             )}
           </button>

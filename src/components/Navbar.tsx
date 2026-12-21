@@ -1,4 +1,4 @@
-import { Download, Flame, Headphones, LogOut, Megaphone, MessageCircle, Radio, Smartphone, Tv, Video } from 'lucide-react';
+import { Download, Flame, Headphones, LogOut, Megaphone, MessageCircle, Pause, Play, Radio, Smartphone, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -127,7 +127,7 @@ export function Navbar({
                   )}
                 </button>
 
-                {/* Dedicated OG Radio Icon & Button placed right on top beside TV */}
+                {/* Dedicated OG Radio Icon & Button placed right on top beside TV with 1-Click Instant Play */}
                 {item.id === 'tv' && (
                   <button
                     type="button"
@@ -143,13 +143,22 @@ export function Navbar({
                         }, 120);
                       }
                     }}
-                    title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                    title={
+                      isOgRadioPlaying
+                        ? 'Pause OG Radio 24/7'
+                        : '1-Click Play OG Radio 24/7 (Instant Audio & Royalties)'
+                    }
                     className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer shadow-xs border ${
                       isOgRadioPlaying
-                        ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white border-red-400 animate-pulse font-extrabold'
+                        ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white border-red-400 animate-pulse font-extrabold shadow-[0_0_15px_rgba(239,68,68,0.5)]'
                         : 'bg-gradient-to-r from-amber-400/25 via-yellow-300/20 to-emerald-400/20 text-[#0B2523] border-amber-400/60 hover:bg-amber-400/35'
                     }`}
                   >
+                    {isOgRadioPlaying ? (
+                      <Pause className="w-3.5 h-3.5 text-white shrink-0" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 text-amber-600 fill-amber-600 shrink-0" />
+                    )}
                     <Radio
                       className={`w-3.5 h-3.5 ${
                         isOgRadioPlaying ? 'text-white animate-pulse' : 'text-amber-600'
@@ -157,7 +166,7 @@ export function Navbar({
                     />
                     <span>OG Radio</span>
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-900 font-black border border-amber-400/40">
-                      24/7
+                      {isOgRadioPlaying ? 'ON AIR' : '1-CLICK PLAY'}
                     </span>
                   </button>
                 )}
