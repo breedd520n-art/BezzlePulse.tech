@@ -29,6 +29,19 @@ interface FashionHubProps {
 
 const INITIAL_FASHION_CATALOG: FashionPiece[] = [
   {
+    id: 'fash-moneybee-00',
+    brandName: 'Money Bee (Amaze Commerce)',
+    pieceTitle: 'Money Bee x Amaze Signature Gold Hoodie',
+    category: 'Amaze Commerce',
+    priceUsd: 135,
+    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80',
+    creatorName: 'Money Bee & Amaze',
+    creatorHandle: '@moneybeeamaze',
+    description: 'Exclusive Money Bee luxury streetwear drop on Amaze Commerce featuring metallic gold embroidery and heavy fleece.',
+    visibility: 'public',
+    createdAtMs: Date.now() - 3600000 * 2,
+  },
+  {
     id: 'fash-amaze-01',
     brandName: 'Amaze Commerce',
     pieceTitle: 'Amaze Gold Signature Tracksuit',
