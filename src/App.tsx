@@ -79,6 +79,7 @@ import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
+import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3414,6 +3415,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('og-christmas-horizon-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Radio className="w-3.5 h-3.5 text-amber-200" />
+                  🎄 Horizon &amp; OG Christmas 2026
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('neura-ai-sponsored-feature')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-400/25 hover:bg-teal-400/40 border border-teal-400/65 text-teal-100 shadow-[0_0_14px_rgba(45,212,191,0.28)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3599,6 +3610,18 @@ function TerraPulseApp() {
               onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
               onTrackInteraction={(targetId, targetLabel, metricValue) =>
                 trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
+              }
+            />
+
+            {/* HORIZON GLOBAL & OG CHRISTMAS 2026 VIBRATION HUB */}
+            <OgChristmasHorizonHub
+              onToast={showToast}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onToggleTrack={(t) => void handleToggleTrack(t)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
               }
             />
 
