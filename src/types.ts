@@ -589,7 +589,14 @@ export interface ViralVideoItem {
   createdAtMs: number;
 }
 
-export type NewsCategory = 'Breaking' | 'Jamaica & Diaspora' | 'Football & Reggae Boyz' | 'Track & Field' | 'Cricket' | 'Orize’n Global';
+export type NewsCategory =
+  | 'Breaking'
+  | 'Dancehall · Squash & Chronic Law'
+  | 'Jamaica & Diaspora'
+  | 'Football & Reggae Boyz'
+  | 'Track & Field'
+  | 'Cricket'
+  | 'Orize’n Global';
 
 export interface NewsArticle {
   id: string;
@@ -602,6 +609,8 @@ export interface NewsArticle {
   publishedAtLabel: string;
   likesCount: number;
   sharesCount: number;
+  youtubeId?: string;
+  externalUrl?: string;
   isAutopilotLive?: boolean;
   createdAtMs: number;
 }

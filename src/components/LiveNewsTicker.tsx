@@ -12,19 +12,19 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
   {
     id: 'n0',
     category: 'Culture',
-    text: "SPOTLIGHTS LIVE: Dedicated platforms now open for Trapaneur · Orize'n Global (More Money ft. Vybz Kartel, Dark EP, Right Time Riddim) & Triple D Lava Don.",
+    text: "SQUASH & CHRONIC LAW UPDATES: Squash passes 800M+ YouTube views & drops 'Shame On You (FDO)' after returning to Jamaica · Chronic Law 'Fi the Streets' & 'Badness Upgrade 2.0' (20M+ views) lead 1Law updates!",
     time: 'LIVE',
   },
   {
     id: 'n1',
     category: 'Jamaica',
-    text: 'UPCOMING: Uptown Mondays (Dec 21) · Sting (Dec 26, MoBay) · Beres Hammond Live (Dec 27, Kingston) · Frenchmen Climax (Jan 1) · Xodus WET (Jan 2).',
+    text: "VIRAL BILLBOARD & ARTISTS: King Swagah (@KingSwagahVEVO) 'Harder' & 'Journey' · Trapaneur 'God Save Mi Soul' · Squash · Chronic Law · Uptown Mondays · Sting MoBay (Dec 26).",
     time: 'Live',
   },
   {
     id: 'n2',
     category: 'Culture',
-    text: 'SPOTLIGHTS & LIVE FEEDS: Waspness Fashions · @realdjrella · @314energy & BUGGYLAW (Law Vybz) · Kevin Genius · Kemar Genius (RJR 94 FM) · Bazzle Champain Records.',
+    text: 'SELECTORS & IG SPOTLIGHT: DJ Energy (@314energy) & BUGGYLAW verified IG post live · @realdjrella · Waspness Fashions · Kevin Genius · RJR 94 FM · Bazzle Champain.',
     time: 'Updated',
   },
   {

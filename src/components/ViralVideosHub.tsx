@@ -1,22 +1,20 @@
 import { useState } from 'react';
 import {
   Award,
-  Check,
   ExternalLink,
   Flame,
   Globe,
   Heart,
   Play,
-  Share2,
   Sparkles,
-   TrendingUp,
+  TrendingUp,
   Tv,
   Video,
   Zap,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
-import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import { HighResYtImage } from './HighResYtImage';
+import { UniversalShareBar } from './UniversalShareBar';
 import type { ViralVideoItem } from '../types';
 
 interface ViralVideosHubProps {
@@ -110,6 +108,104 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
     category: 'Dancehall & Reggae',
     createdAtMs: Date.now() - 3600000 * 200,
   },
+  {
+    id: 'viral-07-squash-shame-on-you',
+    title: 'Squash — Shame On You (FDO) | Official Music Video',
+    creatorName: 'Squash (6ixx Boss)',
+    channelName: 'Squash',
+    viewsCount: 2500000,
+    sharesCount: 112000,
+    velocityLabel: 'Hot Comeback Release · #1 MoBay',
+    durationLabel: '3:44',
+    youtubeId: 'ZpCegSZwM7s',
+    posterUrl: 'https://i.ytimg.com/vi/ZpCegSZwM7s/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 6,
+  },
+  {
+    id: 'viral-08-chronic-law-badness-upgrade-2',
+    title: 'Chronic Law, DJ Mac — Badness Upgrade 2.0 (Official Music Video)',
+    creatorName: 'Chronic Law (1Law)',
+    channelName: 'Chronic Law 1LawOfficial',
+    viewsCount: 20000000,
+    sharesCount: 418000,
+    velocityLabel: '20M+ Views · WYFL Riddim Smash',
+    durationLabel: '2:19',
+    youtubeId: 'llyL60rMDNk',
+    posterUrl: 'https://i.ytimg.com/vi/llyL60rMDNk/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 14,
+  },
+  {
+    id: 'viral-09-chronic-law-fi-the-streets',
+    title: 'Chronic Law — Fi the Streets (Official Music Video)',
+    creatorName: 'Chronic Law (1Law)',
+    channelName: 'Chronic Law 1LawOfficial',
+    viewsCount: 6500000,
+    sharesCount: 185000,
+    velocityLabel: 'Trending · NotNice Production',
+    durationLabel: '2:40',
+    youtubeId: 'tqYf-sWa82U',
+    posterUrl: 'https://i.ytimg.com/vi/tqYf-sWa82U/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 20,
+  },
+  {
+    id: 'viral-10-chronic-law-squash-one-family',
+    title: 'Chronic Law, Squash — One Family (Official Video)',
+    creatorName: 'Chronic Law & Squash',
+    channelName: 'Chronic Law 1LawOfficial',
+    viewsCount: 9500000,
+    sharesCount: 264000,
+    velocityLabel: '6ixx Forever Classic',
+    durationLabel: '3:25',
+    youtubeId: 'tCcLgoiNT8U',
+    posterUrl: 'https://i.ytimg.com/vi/tCcLgoiNT8U/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 96,
+  },
+  {
+    id: 'viral-11-king-swagah-harder',
+    title: 'King Swagah — Harder (Official Music Video)',
+    creatorName: 'King Swagah',
+    channelName: 'KingSwagahVEVO',
+    viewsCount: 1650000,
+    sharesCount: 94000,
+    velocityLabel: 'Viral Billboard Spotlight · St. Mary & FL',
+    durationLabel: '3:32',
+    youtubeId: 'e0yY51RzudU',
+    posterUrl: 'https://i.ytimg.com/vi/e0yY51RzudU/hqdefault.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 4,
+  },
+  {
+    id: 'viral-12-king-swagah-journey',
+    title: 'King Swagah — Journey (Official Music Video)',
+    creatorName: 'King Swagah',
+    channelName: 'KingSwagahVEVO',
+    viewsCount: 1280000,
+    sharesCount: 71000,
+    velocityLabel: 'Conscious Reggae Rising · Jack Ruby Roots',
+    durationLabel: '3:48',
+    youtubeId: 'DvDTDyMs7No',
+    posterUrl: 'https://i.ytimg.com/vi/DvDTDyMs7No/hqdefault.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 8,
+  },
+  {
+    id: 'viral-13-king-swagah-not-giving-up',
+    title: 'King Swagah — Not Giving Up [Official Music Video HD]',
+    creatorName: 'King Swagah',
+    channelName: 'Akam Entertainment',
+    viewsCount: 1120000,
+    sharesCount: 63500,
+    velocityLabel: 'Inspirational Diaspora Anthem',
+    durationLabel: '3:41',
+    youtubeId: 'ROu_bK7b4x8',
+    posterUrl: 'https://i.ytimg.com/vi/ROu_bK7b4x8/hqdefault.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 10,
+  },
 ];
 
 export function ViralVideosHub({
@@ -120,26 +216,10 @@ export function ViralVideosHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeVideo, setActiveVideo] = useState<ViralVideoItem>(VIRAL_VIDEOS_CATALOG[0]);
   const [isPlayingEmbed, setIsPlayingEmbed] = useState<boolean>(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filteredVideos = VIRAL_VIDEOS_CATALOG.filter(
     (v) => selectedCategory === 'All' || v.category === selectedCategory,
   );
-
-  const handleShareVideo = async (video: ViralVideoItem) => {
-    const shareUrl = video.youtubeId
-      ? `https://www.youtube.com/watch?v=${video.youtubeId}`
-      : `${window.location.origin}${video.videoUrl || ''}`;
-    const result = await sharePulsingLogoLink(shareUrl, `${video.title} — ${video.channelName}`);
-    setCopiedId(video.id);
-    setTimeout(() => setCopiedId(null), 2400);
-    onToast?.(
-      result === 'shared'
-        ? `Shared viral video "${video.title}" successfully.`
-        : 'Copied viral video link to clipboard.',
-    );
-    onTrackAnalytics?.('viral_video_share', video.title, 1);
-  };
 
   return (
     <div id="viral-videos-hub" className="space-y-8 pb-16">
@@ -308,30 +388,28 @@ export function ViralVideosHub({
                   </h3>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
-                  <span className={`text-[11px] font-mono ${isSelected ? 'text-red-300' : 'text-[#526562]'}`}>
+                <div className="space-y-2.5 pt-3 border-t border-white/10">
+                  <span className={`block text-[11px] font-mono ${isSelected ? 'text-red-300' : 'text-[#526562]'}`}>
                     {video.velocityLabel}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleShareVideo(video);
-                    }}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
-                      isSelected
-                        ? 'bg-red-600 hover:bg-red-500 text-white'
-                        : 'bg-[#0B2523] hover:bg-[#0F766E] text-white'
-                    }`}
-                  >
-                    {copiedId === video.id ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    ) : (
-                      <Share2 className="w-3.5 h-3.5 text-amber-300" />
-                    )}
-                    {copiedId === video.id ? 'Copied' : 'Share'}
-                  </button>
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <UniversalShareBar
+                      title={`${video.title} — ${video.channelName}`}
+                      url={
+                        video.youtubeId
+                          ? `https://www.youtube.com/watch?v=${video.youtubeId}`
+                          : undefined
+                      }
+                      imageUrl={video.posterUrl}
+                      targetId={video.id}
+                      variant={isSelected ? 'compact-dark' : 'compact-light'}
+                      onToast={onToast}
+                      onShare={(platform) =>
+                        onTrackAnalytics?.('viral_video_share', `${video.title} via ${platform}`, 1)
+                      }
+                    />
+                  </div>
                 </div>
               </div>
             </div>

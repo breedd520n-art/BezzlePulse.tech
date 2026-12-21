@@ -150,10 +150,10 @@ export function GlobalAlgorithmBlastModal({
 
               <div className="space-y-2">
                 <h4 className="font-display text-2xl font-bold text-white">
-                  🔥 Whole Page Successfully Blasted Worldwide!
+                  🔥 Whole Page &amp; King Swagah Blasted Worldwide!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  Every section, video commercial, and audio stream is now actively trending across algorithms globally.
+                  King Swagah, Orize’n Global, Squash, Chronic Law, every video campaign, and audio stream are now actively surging across algorithms globally.
                 </p>
               </div>
 
@@ -179,7 +179,7 @@ export function GlobalAlgorithmBlastModal({
                   Share Worldwide on Every Platform
                 </p>
                 <UniversalShareBar
-                  title="BezzlePulse & Orize’n Global — Live Events, Music, Fashion & Viral Hub"
+                  title="BezzlePulse x King Swagah & Orize’n Global — Live Events, Music & Viral Hub"
                   variant="dark"
                   showPulseLogoBtn
                   onToast={onToast}

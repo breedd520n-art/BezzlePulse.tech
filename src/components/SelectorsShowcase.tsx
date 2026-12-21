@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { HighResYtImage } from './HighResYtImage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
 
 interface SelectorsShowcaseProps {
   onToast?: (msg: string) => void;
@@ -86,10 +87,14 @@ const SELECTOR_CREWS: SelectorCrew[] = [
     youtubeSearchUrl:
       'https://www.youtube.com/results?search_query=Law+Vybz+Team+Jamaica+BUGGYLAW',
     socialLinks: [
+      {
+        label: 'Verified IG Photo (DJ Energy & BUGGYLAW)',
+        url: 'https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA==',
+        kind: 'instagram',
+      },
       { label: 'IG @314energy', url: 'https://www.instagram.com/314energy/', kind: 'instagram' },
       { label: 'BUGGYLAW on IG', url: 'https://www.instagram.com/explore/tags/buggylaw/', kind: 'instagram' },
       { label: 'BUGGYLAW on FB', url: 'https://www.facebook.com/search/top?q=BUGGYLAW%20Law%20Vybz', kind: 'web' },
-      { label: 'IG #lawvybz', url: 'https://www.instagram.com/explore/tags/lawvybz/', kind: 'instagram' },
     ],
     verifiedSeedVideos: [
       {
@@ -517,25 +522,25 @@ const INSTAGRAM_SPOTLIGHTS: InstagramSpotlight[] = [
   {
     id: 'ig-314energy',
     handle: '@314energy',
-    title: 'DJ Energy',
+    title: 'DJ Energy & BUGGYLAW',
     role: 'Instagram Spotlight · Law Vybz Team',
-    note: 'Official @314energy DJ spotlight — live console sessions & Law Vybz Thursdays with BUGGYLAW.',
-    url: 'https://www.instagram.com/314energy/',
-    fallbackSearchUrl: 'https://www.facebook.com/search/top?q=DJ%20Energy%20314energy%20Law%20Vybz',
+    note: 'Verified Instagram post & live console sessions featuring DJ Energy (@314energy) and BUGGYLAW — Law Vybz Team.',
+    url: 'https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA==',
+    fallbackSearchUrl: 'https://www.instagram.com/314energy/',
     posterUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=3',
-    posterAlt: 'Original club photo of DJ Energy and DJ Rella live at Live Stush',
+    posterAlt: 'Club photo of DJ Energy and BUGGYLAW with crew live at Live Stush',
     accent: 'from-emerald-500/30 via-[#08241C] to-[#071A18]',
   },
   {
     id: 'ig-buggylaw',
     handle: 'BUGGYLAW',
-    title: 'BUGGYLAW · Law Vybz',
+    title: 'BUGGYLAW · Law Vybz & DJ Energy',
     role: 'Instagram & Facebook · Selector & Promoter',
-    note: 'Live Law Vybz Thursdays & Kingston party selector playing alongside @314energy & DJ Rella.',
-    url: 'https://www.instagram.com/explore/tags/buggylaw/',
+    note: 'Live Law Vybz Thursdays & Kingston console sessions featuring BUGGYLAW alongside DJ Energy (@314energy).',
+    url: 'https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA==',
     fallbackSearchUrl: 'https://www.facebook.com/search/top?q=BUGGYLAW%20Law%20Vybz',
-    posterUrl: ytHdThumb('AHnyEBs1pjg'),
-    posterAlt: 'Law Vybz Thursday live night party in Kingston Jamaica featuring BUGGYLAW and DJ Energy crew',
+    posterUrl: '/assets/aistudio/energy_buggylaw_console_live.jpg',
+    posterAlt: 'BUGGYLAW and DJ Energy live on the console at Law Vybz Thursday in Kingston',
     accent: 'from-sky-500/30 via-[#091F2C] to-[#071A18]',
   },
 ];
@@ -807,6 +812,60 @@ export function SelectorsShowcase({ onToast }: SelectorsShowcaseProps) {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Verified DJ Energy & BUGGYLAW Instagram Post Embed */}
+        <div className="rounded-2xl overflow-hidden border border-emerald-900/15 bg-gradient-to-br from-[#061513] via-[#0B2523] to-[#071A18] text-white p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center shadow-lg">
+          <div className="lg:col-span-5 rounded-xl overflow-hidden bg-white border border-white/15 shadow-md">
+            <iframe
+              src="https://www.instagram.com/p/BlDv-5MDiqf/embed/captioned/"
+              title="DJ Energy and BUGGYLAW Verified Instagram Post"
+              className="w-full h-[430px] border-0 bg-white"
+              loading="lazy"
+            />
+          </div>
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-bold uppercase tracking-wider">
+              <Instagram className="w-3.5 h-3.5" />
+              Verified Post Correction · DJ Energy &amp; BUGGYLAW
+            </div>
+            <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
+              DJ Energy (@314energy) &amp; BUGGYLAW — Official Instagram Spotlight
+            </h3>
+            <p className="text-xs sm:text-sm text-[#CBE3DE] leading-relaxed">
+              Corrected credit &amp; verified photo spotlight: this feature showcases <strong className="text-white">DJ Energy</strong> and <strong className="text-white">BUGGYLAW</strong> of the Law Vybz Team directly from Instagram post <span className="text-amber-300 font-mono text-xs">/p/BlDv-5MDiqf/</span>, alongside their Kingston console and live party footage.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href="https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA=="
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061513] text-xs font-bold transition-colors whitespace-nowrap"
+              >
+                <Instagram className="w-3.5 h-3.5" />
+                Open Exact IG Post
+              </a>
+              <a
+                href="https://www.instagram.com/314energy/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-colors whitespace-nowrap"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                @314energy
+              </a>
+            </div>
+            <div className="pt-2 border-t border-white/10">
+              <UniversalShareBar
+                title="DJ Energy & BUGGYLAW — Verified Instagram Spotlight"
+                url="https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA=="
+                text="Check out DJ Energy (@314energy) & BUGGYLAW of the Law Vybz Team!"
+                variant="compact-dark"
+                label="Share DJ Energy & BUGGYLAW"
+                onToast={onToast}
+              />
+            </div>
+          </div>
         </div>
       </div>
 

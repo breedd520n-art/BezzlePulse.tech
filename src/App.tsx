@@ -85,6 +85,7 @@ import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
 import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModal';
 import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
+import { KingSwagahBillboard } from './components/KingSwagahBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3421,6 +3422,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('king-swagah-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-[#1A0D02] shadow-[0_0_20px_rgba(245,158,11,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-black fill-black" />
+                  King Swagah Viral Billboard
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('tiktok-fraternity-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-cyan-400 via-sky-400 to-fuchsia-500 text-[#03131A] shadow-[0_0_16px_rgba(34,211,238,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -3635,6 +3646,20 @@ function TerraPulseApp() {
               onToast={showToast}
               onPlayTrack={(t) => void handleToggleTrack(t)}
               onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* KING SWAGAH · VIRAL PULSE BILLBOARD SPOTLIGHT */}
+            <KingSwagahBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onOpenKingSwagahPage={() => openArtistPlatform('king-swagah')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
               isTrackPlaying={isTrackPlaying}

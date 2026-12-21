@@ -11,6 +11,7 @@ import {
 import type { SoundtrackItem } from '../types';
 import { HighResYtImage } from './HighResYtImage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
 
 interface JamaicaLegendsShowcaseProps {
   tracks: SoundtrackItem[];
@@ -98,13 +99,13 @@ const FRESH_PHOTO_SPOTLIGHTS: SelectorPhotoCard[] = [
     handle: '@314energy · Law Vybz Team',
     role: 'Selectors, Promoters & Street Sound Curators',
     photoUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=2',
-    photoAlt: 'DJ Energy and crew live at the club party — real LiveStush photo alongside BUGGYLAW and the Law Vybz Team',
+    photoAlt: 'DJ Energy and BUGGYLAW with crew live at the club party — real photo alongside the Law Vybz Team',
     summary:
-      'Real live footage from the DJ console, club nights, and street sessions — co-headlining Law Vybz Thursdays, Run Road, Clean N Fresh Fridayz, and live juggling alongside Boom Boom and DJ Rella.',
-    primaryUrl: 'https://www.instagram.com/314energy/',
-    primaryLabel: 'IG @314energy',
-    secondaryUrl: 'https://www.instagram.com/explore/tags/buggylaw/',
-    secondaryLabel: 'BUGGYLAW on IG',
+      'Verified DJ Energy & BUGGYLAW Instagram post & real console sessions — co-headlining Law Vybz Thursdays, Run Road, Clean N Fresh Fridayz, and live juggling alongside Boom Boom and DJ Rella.',
+    primaryUrl: 'https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA==',
+    primaryLabel: 'DJ Energy & BUGGYLAW IG Post',
+    secondaryUrl: 'https://www.instagram.com/314energy/',
+    secondaryLabel: 'IG @314energy',
     videos: [
       {
         videoId: 'IscRfEvQVTI',
@@ -338,6 +339,91 @@ const JAMAICA_LEGENDS: LegendSpotlight[] = [
       },
     ],
   },
+  {
+    id: 'squash-6ixx',
+    name: 'Squash (6ixx)',
+    moniker: '6ixx Boss · 800M+ Views · Montego Bay',
+    era: 'Returned Home · F.A.M.E. · Barbados 2027 Headliner',
+    photoUrl: 'https://i.ytimg.com/vi/ZpCegSZwM7s/hq720.jpg',
+    photoAlt: 'Squash Shame On You FDO official music video still',
+    bio: 'Back in Jamaica after his U.S. immigration release, Squash surpassed 800M+ YouTube views, linked up in the studio with Masicka, Malie Donn & Jada Kingdom, earned a Barbados Reggae Weekend 2027 headline slot, and dropped "Shame On You (FDO)".',
+    antiquityNote: 'Shame On You (FDO) · Official · Real 6ix · One Family',
+    trackId: 'squash-shame-on-you-fdo',
+    videos: [
+      {
+        videoId: 'ZpCegSZwM7s',
+        title: 'Squash — Shame On You (FDO) | Official Music Video',
+        subtitle: '2.5M+ Views · Latest Comeback Release',
+      },
+      {
+        videoId: 'JdS-ASGjNRc',
+        title: 'Squash — Official (Official Music Video)',
+        subtitle: '3.4M+ Views · F.A.M.E. Era',
+      },
+      {
+        videoId: 'dXT7g66rhsk',
+        title: 'Squash — Real 6ix (Official Music Video)',
+        subtitle: 'Squash6ixBossVEVO · 1.5M+ Views',
+      },
+    ],
+  },
+  {
+    id: 'chronic-law-1law',
+    name: 'Chronic Law',
+    moniker: 'Lawboss · 1Law · IRAWMA Nominee',
+    era: 'St. Thomas · I.C.E EP · 61M+ "Empty"',
+    photoUrl: 'https://i.ytimg.com/vi/tqYf-sWa82U/hq720.jpg',
+    photoAlt: 'Chronic Law Fi the Streets official music video still',
+    bio: 'Representing St. Thomas worldwide, Chronic Law earns IRAWMA & Caribbean Music Awards nominations while surging on YouTube with "Fi the Streets" (6.5M+ views), "Badness Upgrade 2.0" (20M+ views), "Like Samson", and the I.C.E EP.',
+    antiquityNote: 'Fi the Streets · Badness Upgrade 2.0 · Like Samson · Empty',
+    trackId: 'chronic-law-fi-the-streets',
+    videos: [
+      {
+        videoId: 'tqYf-sWa82U',
+        title: 'Chronic Law — Fi the Streets (Official Music Video)',
+        subtitle: 'NotNice Records · 6.5M+ Views',
+      },
+      {
+        videoId: 'llyL60rMDNk',
+        title: 'Chronic Law, DJ Mac — Badness Upgrade 2.0 (Official Music Video)',
+        subtitle: 'WYFL Riddim · 20M+ Views',
+      },
+      {
+        videoId: 'j5qHyqLMbnM',
+        title: 'Chronic Law — Like Samson (Official Video)',
+        subtitle: '1LawOfficial · 5.2M+ Views',
+      },
+    ],
+  },
+  {
+    id: 'king-swagah',
+    name: 'King Swagah',
+    moniker: 'Elvis Paisley · @KingSwagahVEVO · St. Mary',
+    era: 'Conscious Reggae & Dancehall · kingswagahmusic.com',
+    photoUrl:
+      'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg',
+    photoAlt: 'King Swagah (Elvis Paisley) official wide press portrait',
+    bio: 'Born in St. Mary and raised in Ocho Rios around his father’s sound system and Jack Ruby’s musical legacy, King Swagah delivers conscious, uplifting Reggae and Dancehall anthems including "Harder", "Journey", "Not Giving Up!", and "Ghetto Stars".',
+    antiquityNote: 'Harder · Journey · Not Giving Up! · Ghetto Stars',
+    trackId: 'king-swagah-harder',
+    videos: [
+      {
+        videoId: 'e0yY51RzudU',
+        title: 'King Swagah — Harder (Official Music Video)',
+        subtitle: 'KingSwagahVEVO · Viral Billboard Hit',
+      },
+      {
+        videoId: 'DvDTDyMs7No',
+        title: 'King Swagah — Journey (Official Music Video)',
+        subtitle: 'KingSwagahVEVO · St. Mary Roots',
+      },
+      {
+        videoId: 'ROu_bK7b4x8',
+        title: 'King Swagah — Not Giving Up [Official HD]',
+        subtitle: 'Akam Entertainment · Inspirational Anthem',
+      },
+    ],
+  },
 ];
 
 export function JamaicaLegendsShowcase({
@@ -476,27 +562,37 @@ export function JamaicaLegendsShowcase({
                 </div>
               </div>
 
-              <div className="px-4 pb-4 sm:px-5 sm:pb-5 flex flex-wrap items-center gap-2">
-                <a
-                  href={card.primaryUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-semibold transition-colors whitespace-nowrap"
-                >
-                  <Instagram className="w-3.5 h-3.5 shrink-0" />
-                  {card.primaryLabel}
-                </a>
-                {card.secondaryUrl && card.secondaryLabel && (
+              <div className="px-4 pb-4 sm:px-5 sm:pb-5 space-y-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <a
-                    href={card.secondaryUrl}
+                    href={card.primaryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white ring-1 ring-slate-900/[0.09] hover:ring-slate-900/25 text-[#0B2523] text-xs font-semibold transition-all whitespace-nowrap"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-semibold transition-colors whitespace-nowrap"
                   >
-                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    {card.secondaryLabel}
+                    <Instagram className="w-3.5 h-3.5 shrink-0" />
+                    {card.primaryLabel}
                   </a>
-                )}
+                  {card.secondaryUrl && card.secondaryLabel && (
+                    <a
+                      href={card.secondaryUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white ring-1 ring-slate-900/[0.09] hover:ring-slate-900/25 text-[#0B2523] text-xs font-semibold transition-all whitespace-nowrap"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                      {card.secondaryLabel}
+                    </a>
+                  )}
+                </div>
+                <UniversalShareBar
+                  title={`${card.name} (${card.handle})`}
+                  url={card.primaryUrl}
+                  text={card.role}
+                  imageUrl={card.photoUrl}
+                  targetId={card.id}
+                  variant="compact-light"
+                />
               </div>
             </article>
           ))}
@@ -516,7 +612,7 @@ export function JamaicaLegendsShowcase({
               <span>Broad Previews &amp; Official Visuals</span>
             </div>
             <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight text-balance">
-              Bob Marley, Jr. Gong, Bounty Killer, Beenie Man, Sizzla &amp; Capleton
+              Bob Marley, Jr. Gong, King Swagah, Squash, Chronic Law, Bounty Killer &amp; Beenie Man
             </h2>
             <p className="text-sm text-[#CBE3DE] max-w-3xl leading-relaxed">
               Celebrate the superstars and soundclash generals who built Reggae and Dancehall — watch broad high-definition previews from Damian &ldquo;Jr. Gong&rdquo; Marley (&ldquo;One Loaf of Bread&rdquo;, &ldquo;1 Psalm&rdquo;, &ldquo;Welcome to Jamrock&rdquo;), Sizzla Kalonji (&ldquo;Just One of Those Days&rdquo;), Capleton (&ldquo;Some Day&rdquo;, &ldquo;Jah Jah City&rdquo;), Bounty Killer, Beenie Man, and Bob Marley.
@@ -606,6 +702,16 @@ export function JamaicaLegendsShowcase({
                       : `Play Audio: ${activeLegendTrack.title}`}
                   </button>
                 )}
+              </div>
+              <div className="pt-2">
+                <UniversalShareBar
+                  title={`${activeLegend.name} (${activeLegend.moniker})`}
+                  url={`https://www.youtube.com/watch?v=${activeLegend.videos[0].videoId}`}
+                  text={activeLegend.antiquityNote}
+                  imageUrl={activeLegend.photoUrl}
+                  targetId={`legend-${activeLegend.id}`}
+                  variant="compact-dark"
+                />
               </div>
             </div>
           </div>
@@ -703,17 +809,27 @@ export function JamaicaLegendsShowcase({
                   </div>
                 </button>
 
-                <div className="p-3.5 flex items-center justify-between gap-3">
-                  <p className="text-xs text-[#CBE3DE] truncate">
-                    {legend.antiquityNote}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedLegendId(legend.id)}
-                    className="text-xs font-semibold text-[#FDE68A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Preview All →
-                  </button>
+                <div className="p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs text-[#CBE3DE] truncate">
+                      {legend.antiquityNote}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedLegendId(legend.id)}
+                      className="text-xs font-semibold text-[#FDE68A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      Preview All →
+                    </button>
+                  </div>
+                  <UniversalShareBar
+                    title={`${legend.name} — ${legend.moniker}`}
+                    url={`https://www.youtube.com/watch?v=${leadVid.videoId}`}
+                    text={legend.antiquityNote}
+                    imageUrl={ytPoster(leadVid.videoId)}
+                    targetId={`legend-card-${legend.id}`}
+                    variant="compact-dark"
+                  />
                 </div>
               </div>
             );

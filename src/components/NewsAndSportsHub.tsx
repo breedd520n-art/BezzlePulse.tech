@@ -3,7 +3,6 @@ import {
   Activity,
   Award,
   BellRing,
-  Check,
   Flame,
   Globe,
   Heart,
@@ -11,15 +10,15 @@ import {
   Play,
   Radio,
   RefreshCw,
-  Share2,
   Sparkles,
   Trophy,
   Tv,
+  X,
   Zap,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
-import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
-import type { NewsArticle, NewsCategory } from '../types';
+import { UniversalShareBar } from './UniversalShareBar';
+import type { NewsArticle } from '../types';
 
 interface NewsAndSportsHubProps {
   onToast?: (msg: string) => void;
@@ -28,6 +27,67 @@ interface NewsAndSportsHubProps {
 }
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
+  {
+    id: 'news-king-swagah-billboard-blowup',
+    title: 'King Swagah Surges on Global Viral Billboard With "Harder", "Journey" & "Not Giving Up!"',
+    source: 'BezzlePulse Viral Desk',
+    category: 'Jamaica & Diaspora',
+    summary: 'St. Mary & Ocho Rios native Elvis Paisley (King Swagah) headlines BezzlePulse with conscious Reggae & Dancehall anthems, official VEVO visuals, and global streaming links.',
+    content: 'St. Mary / South Florida — Raised on his father’s Ocho Rios sound system and connected to legendary producer Jack Ruby’s musical heritage, King Swagah is taking over global feeds with uplifting anthems "Harder", "Journey", "Ghetto Stars", and "Not Giving Up!". Stream his tracks, shop official merch, and explore his full artist hub live.',
+    imageUrl: 'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg',
+    youtubeId: 'e0yY51RzudU',
+    externalUrl: 'https://www.kingswagahmusic.com/',
+    publishedAtLabel: 'Just Now · Viral Billboard',
+    likesCount: 3190,
+    sharesCount: 940,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 1000,
+  },
+  {
+    id: 'news-squash-comeback-800m',
+    title: 'Squash Returns to Jamaica, Hits 800M YouTube Views & Drops "Shame On You (FDO)" Music Video',
+    source: '6ixx & Dancehall Wire',
+    category: 'Dancehall · Squash & Chronic Law',
+    summary: 'Back on home soil following his U.S. ICE release, 6ixx Boss Squash celebrates 800M+ channel views, a Barbados Reggae Weekend 2027 headliner slot, and a massive new video.',
+    content: 'Montego Bay, Jamaica — Dancehall heavy hitter Squash (The 6ixx Boss) is back in the studio in Jamaica linking up with Masicka, Malie Donn, and Jada Kingdom after his release from U.S. immigration custody. His official music video "Shame On You (FDO)" crossed 2.5M views in days as his catalog topped 800M YouTube views.',
+    imageUrl: 'https://i.ytimg.com/vi/ZpCegSZwM7s/hq720.jpg',
+    youtubeId: 'ZpCegSZwM7s',
+    publishedAtLabel: 'Just Now · 6ixx Live',
+    likesCount: 2840,
+    sharesCount: 790,
+    isAutopilotLive: true,
+    createdAtMs: Date.now(),
+  },
+  {
+    id: 'news-chronic-law-fi-the-streets',
+    title: 'Chronic Law Nabs IRAWMA & Caribbean Music Awards Nods as "Badness Upgrade 2.0" Hits 20M & "Fi the Streets" Surges',
+    source: '1Law Official Wire',
+    category: 'Dancehall · Squash & Chronic Law',
+    summary: 'St. Thomas heavyweight Chronic Law follows his I.C.E (Inside Cold & Empty) EP with viral visuals "Fi the Streets" (6.5M+) and "Like Samson" (5.2M+).',
+    content: 'St. Thomas, Jamaica — Known globally as the Lawboss, Chronic Law continues stacking international nominations for Male Artist of the Year while monitoring overseas legal updates. His NotNice-produced video "Fi the Streets" and DJ Mac collab "Badness Upgrade 2.0" (20M+ views) dominate Caribbean rotation.',
+    imageUrl: 'https://i.ytimg.com/vi/tqYf-sWa82U/hq720.jpg',
+    youtubeId: 'tqYf-sWa82U',
+    publishedAtLabel: '8m ago · 1Law Update',
+    likesCount: 2410,
+    sharesCount: 645,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() - 3600000 * 0.15,
+  },
+  {
+    id: 'news-dj-energy-buggylaw-ig',
+    title: 'DJ Energy (@314energy) & BUGGYLAW Featured With Verified Throwback Instagram Photo & Law Vybz Sessions',
+    source: 'BezzlePulse Culture Desk',
+    category: 'Jamaica & Diaspora',
+    summary: 'Fans celebrate the verified Instagram snapshot of Law Vybz selectors DJ Energy and BUGGYLAW alongside live console sessions and Run Road classics.',
+    content: 'Kingston & St. Thomas — Law Vybz selectors DJ Energy (@314energy) and BUGGYLAW remain staples of Jamaican sound system culture. Check out their verified Instagram photo post directly on BezzlePulse and replay live Law Vybz Thursday clips.',
+    imageUrl: '/assets/aistudio/dj_energy_live_club.jpg?v=2',
+    externalUrl: 'https://www.instagram.com/p/BlDv-5MDiqf/?evlk=MTZ0MWEwMnd1OXdvcA==',
+    publishedAtLabel: '10m ago · Verified IG',
+    likesCount: 1580,
+    sharesCount: 412,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() - 3600000 * 0.25,
+  },
   {
     id: 'news-01-orizen-global-viral',
     title: 'Orize’n Global & Trapaneur’s "God Save Mi Soul" Hits #1 Worldwide as Global Algorithm Blast Reaches 6.4M Screens',
@@ -40,7 +100,7 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     likesCount: 1420,
     sharesCount: 385,
     isAutopilotLive: true,
-    createdAtMs: Date.now(),
+    createdAtMs: Date.now() - 3600000 * 0.3,
   },
   {
     id: 'news-02-reggae-boyz-wc-qualifier',
@@ -112,36 +172,71 @@ export function NewsAndSportsHub({
   const [articles, setArticles] = useState<NewsArticle[]>(INITIAL_NEWS_ARTICLES);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAutopilotActive, setIsAutopilotActive] = useState<boolean>(true);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [playingNewsVideo, setPlayingNewsVideo] = useState<{ videoId: string; title: string } | null>(null);
 
-  // Autopilot loop: generates a fresh news headline every 12 seconds automatically
+  // Autopilot loop: rotates fresh Breaking, Sports, Squash & Chronic Law dispatches every 12 seconds
   useEffect(() => {
     if (!isAutopilotActive) return;
     const interval = setInterval(() => {
-      const autoTitles = [
-        'Reggae Boyz Tactical Training Session Praised by International Pundits',
-        'Orize’n Global OG Radio Broadcast Reaches Record 2.4M Concurrent Listeners',
-        'Kingston Waterfront Carnival & Sound System Clash Confirmed for Next Weekend',
-        'Diamond League Sprint Phenom Breaks National Record in Warm-Up Trials',
-        'Bezzle Bezzle Ent & Amaze Commerce Launch Global Creator Grant Program',
+      const autoDispatches: Array<{
+        title: string;
+        category: NewsArticle['category'];
+        imageUrl: string;
+        youtubeId?: string;
+      }> = [
+        {
+          title: 'Squash Studio Update: Masicka & Malie Donn Sessions Buzz Ahead of Barbados Reggae Weekend 2027',
+          category: 'Dancehall · Squash & Chronic Law',
+          imageUrl: 'https://i.ytimg.com/vi/JdS-ASGjNRc/hq720.jpg',
+          youtubeId: 'JdS-ASGjNRc',
+        },
+        {
+          title: 'Chronic Law & DJ Mac’s "Badness Upgrade 2.0" Surpasses 20M YouTube Views on WYFL Riddim',
+          category: 'Dancehall · Squash & Chronic Law',
+          imageUrl: 'https://i.ytimg.com/vi/llyL60rMDNk/hq720.jpg',
+          youtubeId: 'llyL60rMDNk',
+        },
+        {
+          title: 'Reggae Boyz Tactical Training Session Praised by International Pundits',
+          category: 'Football & Reggae Boyz',
+          imageUrl: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          title: 'Orize’n Global OG Radio Broadcast Reaches Record 2.4M Concurrent Listeners',
+          category: 'Orize’n Global',
+          imageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
+        },
+        {
+          title: 'Squash & Chronic Law Classic "One Family" Approaches 10M Views Amid 6ixx Nostalgia Wave',
+          category: 'Dancehall · Squash & Chronic Law',
+          imageUrl: 'https://i.ytimg.com/vi/tCcLgoiNT8U/hq720.jpg',
+          youtubeId: 'tCcLgoiNT8U',
+        },
+        {
+          title: 'King Swagah (@KingSwagahVEVO) "Harder" & "Journey" Go Viral Across Jamaica & Florida Diaspora',
+          category: 'Jamaica & Diaspora',
+          imageUrl: 'https://i.ytimg.com/vi/e0yY51RzudU/hqdefault.jpg',
+          youtubeId: 'e0yY51RzudU',
+        },
       ];
-      const randomTitle = autoTitles[Math.floor(Math.random() * autoTitles.length)];
+      const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];
       const newArt: NewsArticle = {
         id: `news_auto_${Date.now().toString(36)}`,
-        title: randomTitle,
-        source: 'BezzlePulse Autopilot Wire 🤖',
-        category: 'Breaking',
+        title: pick.title,
+        source: 'BezzlePulse Autopilot Wire',
+        category: pick.category,
         summary: 'Live automated news update broadcasting in real time across the BezzlePulse global network.',
-        content: `${randomTitle} — Live dispatch received from the Kingston news desk. Autopilot intelligence continues updating sports and cultural highlights every minute.`,
-        imageUrl: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80',
+        content: `${pick.title} — Live dispatch received from the Kingston news desk. Autopilot intelligence continues updating dancehall, sports, and cultural highlights every minute.`,
+        imageUrl: pick.imageUrl,
+        youtubeId: pick.youtubeId,
         publishedAtLabel: 'Just Now (Autopilot Fresh)',
         likesCount: Math.floor(Math.random() * 200) + 50,
         sharesCount: Math.floor(Math.random() * 80) + 12,
         isAutopilotLive: true,
         createdAtMs: Date.now(),
       };
-      setArticles((prev) => [newArt, ...prev.slice(0, 15)]);
-      onToast?.(`📰 Autopilot News Drop: "${randomTitle.slice(0, 42)}..."`);
+      setArticles((prev) => [newArt, ...prev.slice(0, 17)]);
+      onToast?.(`Autopilot News Drop: "${pick.title.slice(0, 42)}..."`);
     }, 12000);
 
     return () => clearInterval(interval);
@@ -150,19 +245,6 @@ export function NewsAndSportsHub({
   const filteredArticles = articles.filter(
     (a) => selectedCategory === 'All' || a.category === selectedCategory,
   );
-
-  const handleShareArticle = async (article: NewsArticle) => {
-    const shareUrl = `${window.location.origin}/?news=${encodeURIComponent(article.id)}`;
-    const result = await sharePulsingLogoLink(shareUrl, `${article.title} — ${article.source}`);
-    setCopiedId(article.id);
-    setTimeout(() => setCopiedId(null), 2400);
-    onToast?.(
-      result === 'shared'
-        ? 'Shared news story successfully.'
-        : 'Copied news link to clipboard.',
-    );
-    onTrackAnalytics?.('news_share', article.title, 1);
-  };
 
   return (
     <div id="news-and-sports-hub" className="space-y-8 pb-16">
@@ -249,7 +331,16 @@ export function NewsAndSportsHub({
 
       {/* Category Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {['All', 'Breaking', 'Jamaica & Diaspora', 'Football & Reggae Boyz', 'Track & Field', 'Cricket', 'Orize’n Global'].map((cat) => (
+        {[
+          'All',
+          'Dancehall · Squash & Chronic Law',
+          'Breaking',
+          'Jamaica & Diaspora',
+          'Football & Reggae Boyz',
+          'Track & Field',
+          'Cricket',
+          'Orize’n Global',
+        ].map((cat) => (
           <button
             key={cat}
             type="button"
@@ -282,18 +373,33 @@ export function NewsAndSportsHub({
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                <span className="px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-teal-300 border border-teal-400/30">
+                <span className="px-3 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[10px] font-black uppercase tracking-wider text-teal-300 border border-teal-400/30 truncate">
                   {article.category}
                 </span>
                 {article.isAutopilotLive && (
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#03140F] text-[10px] font-black uppercase tracking-wider shadow-md">
-                    🤖 Autopilot
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500 text-[#03140F] text-[10px] font-black uppercase tracking-wider shadow-md shrink-0">
+                    Autopilot Live
                   </span>
                 )}
               </div>
 
+              {article.youtubeId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
+                  }
+                  aria-label={`Play music video for ${article.title}`}
+                  className="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/35 transition-colors cursor-pointer"
+                >
+                  <span className="w-12 h-12 rounded-full bg-amber-400 text-[#1A0D02] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                    <Play className="w-5 h-5 ml-0.5 fill-current" />
+                  </span>
+                </button>
+              )}
+
               <div className="absolute bottom-3 left-4 right-4 pointer-events-none">
-                <p className="text-[11px] text-amber-300 font-mono">
+                <p className="text-[11px] text-amber-300 font-mono truncate">
                   {article.source} · {article.publishedAtLabel}
                 </p>
               </div>
@@ -309,29 +415,89 @@ export function NewsAndSportsHub({
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E3DAC9]">
-                <div className="flex items-center gap-3 text-xs text-[#526562] font-mono">
-                  <span>❤️ {article.likesCount}</span>
-                  <span>💬 {article.sharesCount}</span>
+              <div className="space-y-3 pt-3 border-t border-[#E3DAC9]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 text-xs text-[#526562] font-mono">
+                    <span>❤️ {article.likesCount}</span>
+                    <span>💬 {article.sharesCount}</span>
+                  </div>
+
+                  {article.youtubeId ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Play className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                      Watch Video
+                    </button>
+                  ) : article.externalUrl ? (
+                    <a
+                      href={article.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors whitespace-nowrap"
+                    >
+                      View IG Post
+                    </a>
+                  ) : null}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void handleShareArticle(article)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  {copiedId === article.id ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Share2 className="w-3.5 h-3.5 text-amber-300" />
-                  )}
-                  {copiedId === article.id ? 'Copied' : 'Share'}
-                </button>
+                <UniversalShareBar
+                  title={`${article.title} — ${article.source}`}
+                  url={article.externalUrl}
+                  imageUrl={article.imageUrl}
+                  targetId={article.id}
+                  variant="compact-light"
+                  onToast={onToast}
+                  onShare={(platform) =>
+                    onTrackAnalytics?.('news_share', `${article.title} via ${platform}`, 1)
+                  }
+                />
               </div>
             </div>
           </article>
         ))}
       </div>
+
+      {/* Inline Video Modal for News Articles */}
+      {playingNewsVideo && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={playingNewsVideo.title}
+          onClick={() => setPlayingNewsVideo(null)}
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl bg-[#071A18] border border-white/20 rounded-2xl overflow-hidden shadow-2xl"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
+              <p className="text-sm font-bold text-white truncate">{playingNewsVideo.title}</p>
+              <button
+                type="button"
+                onClick={() => setPlayingNewsVideo(null)}
+                aria-label="Close video player"
+                className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="aspect-video bg-black">
+              <iframe
+                src={`https://www.youtube.com/embed/${playingNewsVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                title={playingNewsVideo.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -27,6 +27,7 @@ import {
 import type { SoundtrackItem } from '../types';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import { HighResYtImage } from './HighResYtImage';
+import { UniversalShareBar } from './UniversalShareBar';
 
 export { ARTIST_PLATFORMS, isArtistPlatformId };
 export type { ArtistPlatformId, ArtistPlatformProfile, ArtistVideo };
@@ -38,11 +39,15 @@ interface ArtistSpotlightsStripProps {
 /**
  * Gallery showcase mounted on the front page featuring dedicated pages for
  * Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D,
- * Dizzle JA, Kemikal, Trapaneur · Orize'n Global, and Triple D Lava Don.
+ * Dizzle JA, Kemikal, Squash, Chronic Law, King Swagah, Trapaneur · Orize'n Global, and Triple D Lava Don.
  */
 export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripProps) {
-  const rosterLead = ARTIST_PLATFORMS.slice(0, 9);
-  const labelPlatforms = ARTIST_PLATFORMS.slice(9);
+  const rosterLead = ARTIST_PLATFORMS.filter(
+    (a) => a.id !== 'orizon-global' && a.id !== 'triple-d-lava-don',
+  );
+  const labelPlatforms = ARTIST_PLATFORMS.filter(
+    (a) => a.id === 'orizon-global' || a.id === 'triple-d-lava-don',
+  );
 
   return (
     <section
@@ -61,7 +66,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
             Official Artist Directory
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-            Explore individual artist platforms for Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, Dizzle JA, and Kemikal — each with bios, playable tracks, and HD music videos.
+            Explore individual artist platforms for King Swagah, Squash, Chronic Law, Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, Dizzle JA, and Kemikal — each with bios, playable tracks, and HD music videos.
           </p>
         </div>
 
@@ -325,7 +330,7 @@ export function ArtistPlatformsHub({
             Back to Live Feeds
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void handleCopyArtistLink()}
@@ -352,6 +357,18 @@ export function ArtistPlatformsHub({
               Share Page
             </button>
           </div>
+        </div>
+
+        <div className="pt-2 border-t border-[#E3DAC9]/70">
+          <UniversalShareBar
+            title={`${artist.name} — Updates, Pictures & Music Videos on BezzlePulse`}
+            url={directArtistUrl}
+            imageUrl={artist.heroImage}
+            targetId={artist.id}
+            variant="compact-light"
+            label="Share Artist:"
+            onToast={onToast}
+          />
         </div>
 
         <nav
@@ -628,6 +645,45 @@ export function ArtistPlatformsHub({
                   {vid.viewsLabel ? ` · ${vid.viewsLabel}` : ''}
                 </p>
               </div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Pictures & Visual Stills Gallery */}
+      <section className="panel-watermark bg-[#FAF7F0] border border-[#E3DAC9] rounded-3xl p-5 sm:p-7 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E3DAC9] pb-3.5">
+          <div className="space-y-0.5">
+            <p className="text-xs font-semibold text-[#0F766E]">
+              Verified Pictures &amp; Video Stills
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B2523]">
+              {artist.name} Picture Gallery
+            </h2>
+          </div>
+          <span className="text-xs font-mono tabular-nums text-[#526562]">
+            {Math.min(6, activeVideos.length)} HD stills
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {activeVideos.slice(0, 6).map((vid) => (
+            <button
+              key={`pic-${vid.videoId}`}
+              type="button"
+              onClick={() => setPlayingVideo(vid)}
+              className="group relative aspect-[4/3] rounded-2xl overflow-hidden bg-black border border-[#E3DAC9] hover:border-[#0F766E] shadow-xs cursor-pointer"
+              title={`View & play ${vid.title}`}
+            >
+              <HighResYtImage
+                src={vid.posterUrl}
+                alt={vid.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+              <p className="pointer-events-none absolute bottom-1.5 left-2 right-2 text-[10px] font-semibold text-white line-clamp-1">
+                {vid.title}
+              </p>
             </button>
           ))}
         </div>
