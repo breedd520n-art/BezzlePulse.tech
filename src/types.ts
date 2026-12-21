@@ -13,7 +13,9 @@ export type NavTab =
   | 'payouts'
   | 'adsense'
   | 'creator'
-  | 'fashion';
+  | 'fashion'
+  | 'viral'
+  | 'news';
 
 export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
 
@@ -568,4 +570,37 @@ export interface FashionPiece {
   visibility: 'public';
   createdAtMs: number;
   createdAt?: any;
+}
+
+export interface ViralVideoItem {
+  id: string;
+  title: string;
+  creatorName: string;
+  channelName: string;
+  viewsCount: number;
+  sharesCount: number;
+  velocityLabel: string;
+  durationLabel: string;
+  videoUrl?: string;
+  youtubeId?: string;
+  posterUrl: string;
+  category: 'TikTok Fraternity' | 'Master Commercial' | 'Dancehall & Reggae' | 'Kingston Street' | 'Neura AI';
+  createdAtMs: number;
+}
+
+export type NewsCategory = 'Breaking' | 'Jamaica & Diaspora' | 'Football & Reggae Boyz' | 'Track & Field' | 'Cricket' | 'Orize’n Global';
+
+export interface NewsArticle {
+  id: string;
+  title: string;
+  source: string;
+  category: NewsCategory;
+  summary: string;
+  content: string;
+  imageUrl: string;
+  publishedAtLabel: string;
+  likesCount: number;
+  sharesCount: number;
+  isAutopilotLive?: boolean;
+  createdAtMs: number;
 }

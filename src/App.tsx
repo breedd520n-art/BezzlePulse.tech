@@ -70,6 +70,8 @@ import {
 } from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FashionHub } from './components/FashionHub';
+import { ViralVideosHub } from './components/ViralVideosHub';
+import { NewsAndSportsHub } from './components/NewsAndSportsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { HighResYtImage } from './components/HighResYtImage';
@@ -82,6 +84,7 @@ import { Navbar } from './components/Navbar';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
 import { GlobalAlgorithmBlastModal } from './components/GlobalAlgorithmBlastModal';
+import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -552,6 +555,8 @@ function TerraPulseApp() {
       adsense: 'AdSense 50/50',
       creator: 'Creator Portal',
       fashion: 'Fashion Hub',
+      viral: 'Most Viral Videos',
+      news: 'News & Sports Live Feed',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -3344,6 +3349,8 @@ function TerraPulseApp() {
             { id: 'freshair', label: 'Fresh Air 🔥' },
             { id: 'artists', label: 'Artists' },
             { id: 'fashion', label: 'Fashion Hub' },
+            { id: 'viral', label: '🔥 Viral' },
+            { id: 'news', label: '📰 News' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
             { id: 'social', label: 'Social' },
@@ -3411,6 +3418,16 @@ function TerraPulseApp() {
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Stardom Spotlight
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('god-save-mi-soul-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-teal-400 via-amber-400 to-rose-400 text-[#03141F] shadow-[0_0_20px_rgba(45,212,191,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Flame className="w-3.5 h-3.5 text-black" />
+                  🤩 God Save Mi Soul Billboard
                 </button>
                 <button
                   type="button"
@@ -3622,6 +3639,19 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* GOD SAVE MI SOUL · ORIZE'N GLOBAL PULSE BILLBOARD SPOTLIGHT */}
+            <GodSaveMiSoulBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* Spotlight of the Month (Underneath Stardom Spotlight): Clinical Team x Xqlusiv x Donn & Jah Vinci "Basic" with Pulsing BeZzle Pulse AI Celebration */}
@@ -4700,6 +4730,32 @@ function TerraPulseApp() {
           <FashionHub
             pieces={fashionPieces}
             onAddPiece={handleAddFashionPiece}
+            onToast={showToast}
+            onTrackAnalytics={(targetId, label, val) =>
+              trackUserAnalytics('ad_action', targetId, label, val)
+            }
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {activeTab === 'viral' && (
+          <ViralVideosHub
+            onToast={showToast}
+            onTrackAnalytics={(targetId, label, val) =>
+              trackUserAnalytics('ad_action', targetId, label, val)
+            }
+            onBackToHome={() => {
+              setActiveTab('scenes');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {activeTab === 'news' && (
+          <NewsAndSportsHub
             onToast={showToast}
             onTrackAnalytics={(targetId, label, val) =>
               trackUserAnalytics('ad_action', targetId, label, val)

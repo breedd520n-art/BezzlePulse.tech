@@ -2,6 +2,21 @@ import type { SoundtrackItem } from '../types';
 
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
+    id: 'trapaneur-god-save-mi-soul',
+    artist: 'Trapaneur · Orize’n Global',
+    title: 'God Save Mi Soul',
+    parishOrCity: 'Kingston, Jamaica · Orize’n Global',
+    genre: 'Conscious Dancehall & Trap Anthem · Official Viral Hit',
+    musicCategory: 'dancehall',
+    bpm: 98,
+    riddimStyle: 'trap_yard',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    vibeNote: 'Official viral smash "God Save Mi Soul" by flagship artist Trapaneur on Orize’n Global. Featured on the Pulse Billboard!',
+    listenUrl: 'https://www.youtube.com/results?search_query=Trapaneur+God+Save+Mi+Soul',
+    artworkUrl: 'https://i.ytimg.com/vi/bc1PNb5wdzE/hq720.jpg',
+  },
+  {
     id: 'dj-fresh-air-owna-gun-riddim',
     artist: 'DJ Fresh Air x Bezzle Bezzle Ent',
     title: 'Owna Gun Riddim (Instrumental Demo)',

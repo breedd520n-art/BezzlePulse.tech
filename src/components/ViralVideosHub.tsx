@@ -1,0 +1,343 @@
+import { useState } from 'react';
+import {
+  Award,
+  Check,
+  ExternalLink,
+  Flame,
+  Globe,
+  Heart,
+  Play,
+  Share2,
+  Sparkles,
+   TrendingUp,
+  Tv,
+  Video,
+  Zap,
+} from 'lucide-react';
+import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
+import { HighResYtImage } from './HighResYtImage';
+import type { ViralVideoItem } from '../types';
+
+interface ViralVideosHubProps {
+  onToast?: (msg: string) => void;
+  onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
+  onBackToHome?: () => void;
+}
+
+const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
+  {
+    id: 'viral-01-neura-caribbean',
+    title: 'Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World',
+    creatorName: 'Orize’n Global',
+    channelName: 'TRAPANEUR',
+    viewsCount: 4850000,
+    sharesCount: 142000,
+    velocityLabel: '#1 Trending Worldwide · +340% Hourly',
+    durationLabel: '0:19',
+    youtubeId: '6ejSatN-X1I',
+    posterUrl: 'https://i.ytimg.com/vi/6ejSatN-X1I/hq720.jpg',
+    category: 'Neura AI',
+    createdAtMs: Date.now() - 3600000 * 12,
+  },
+  {
+    id: 'viral-02-feel-the-pulse',
+    title: 'Feel the Pulse · Official Anthem Commercial (Yuh a Pulse?)',
+    creatorName: 'Bezzle Bezzle Ent x Bishmeezy',
+    channelName: 'BezzlePulse TV',
+    viewsCount: 3210000,
+    sharesCount: 98000,
+    velocityLabel: 'Viral Smash · Kingston Rooftops',
+    durationLabel: '0:18',
+    videoUrl: '/assets/aistudio/01-Feel-the-Pulse_f33aab63.mp4',
+    posterUrl: 'https://i.ytimg.com/vi/bc1PNb5wdzE/hq720.jpg',
+    category: 'Master Commercial',
+    createdAtMs: Date.now() - 3600000 * 24,
+  },
+  {
+    id: 'viral-03-two-creators',
+    title: 'Two Creators. One Pulse · Bishmeezy x Trapaneur & Neura AI',
+    creatorName: 'Joel Oakley & Creator Alliance',
+    channelName: 'Orize’n Global',
+    viewsCount: 2950000,
+    sharesCount: 84000,
+    velocityLabel: 'Trending #2 in Caribbean',
+    durationLabel: '0:18',
+    videoUrl: '/assets/aistudio/02-Two-Creators-One-Pulse_6fd99643.mp4',
+    posterUrl: 'https://i.ytimg.com/vi/9C1zTyhceyQ/hq720.jpg',
+    category: 'Master Commercial',
+    createdAtMs: Date.now() - 3600000 * 36,
+  },
+  {
+    id: 'viral-04-orizen-product',
+    title: 'Orize’n Global Product Pulse · Lumis Book Series & SKCOR Wine',
+    creatorName: 'Rockcliffe Garth Pinnock',
+    channelName: 'Orize’n Global',
+    viewsCount: 1840000,
+    sharesCount: 52000,
+    velocityLabel: 'Fastest Rising E-Commerce Ad',
+    durationLabel: '0:18',
+    videoUrl: '/assets/aistudio/03-Orizen-Product-Pulse_bf3dc655.mp4',
+    posterUrl: 'https://i.ytimg.com/vi/XlVpuqh2IBU/hq720.jpg',
+    category: 'Neura AI',
+    createdAtMs: Date.now() - 3600000 * 48,
+  },
+  {
+    id: 'viral-05-kemikal-a-wah',
+    title: 'Kemikal — "A Wah!" (GTA Online: Still Slipping Los Santos Radio)',
+    creatorName: 'Kemikal',
+    channelName: 'Kingston Signals Official',
+    viewsCount: 2150000,
+    sharesCount: 73000,
+    velocityLabel: 'Gaming & GTA Viral Hit',
+    durationLabel: '3:45',
+    youtubeId: 'aeymLC5EaGk',
+    posterUrl: 'https://i.ytimg.com/vi/aeymLC5EaGk/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 72,
+  },
+  {
+    id: 'viral-06-sean-paul-temperature',
+    title: 'Sean Paul — Temperature (Official Music Video)',
+    creatorName: 'Sean Paul',
+    channelName: 'VP Records / Dutty Rock',
+    viewsCount: 154000000,
+    sharesCount: 2450000,
+    velocityLabel: 'All-Time Global Classic',
+    durationLabel: '3:38',
+    youtubeId: 'dW2MmuA1nI4',
+    posterUrl: 'https://i.ytimg.com/vi/dW2MmuA1nI4/hq720.jpg',
+    category: 'Dancehall & Reggae',
+    createdAtMs: Date.now() - 3600000 * 200,
+  },
+];
+
+export function ViralVideosHub({
+  onToast,
+  onTrackAnalytics,
+  onBackToHome,
+}: ViralVideosHubProps) {
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [activeVideo, setActiveVideo] = useState<ViralVideoItem>(VIRAL_VIDEOS_CATALOG[0]);
+  const [isPlayingEmbed, setIsPlayingEmbed] = useState<boolean>(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const filteredVideos = VIRAL_VIDEOS_CATALOG.filter(
+    (v) => selectedCategory === 'All' || v.category === selectedCategory,
+  );
+
+  const handleShareVideo = async (video: ViralVideoItem) => {
+    const shareUrl = video.youtubeId
+      ? `https://www.youtube.com/watch?v=${video.youtubeId}`
+      : `${window.location.origin}${video.videoUrl || ''}`;
+    const result = await sharePulsingLogoLink(shareUrl, `${video.title} — ${video.channelName}`);
+    setCopiedId(video.id);
+    setTimeout(() => setCopiedId(null), 2400);
+    onToast?.(
+      result === 'shared'
+        ? `Shared viral video "${video.title}" successfully.`
+        : 'Copied viral video link to clipboard.',
+    );
+    onTrackAnalytics?.('viral_video_share', video.title, 1);
+  };
+
+  return (
+    <div id="viral-videos-hub" className="space-y-8 pb-16">
+      <TropicalLeafCorners variant="dark" size="lg" />
+
+      {/* Hero Header */}
+      <section
+        aria-label="Most Viral Videos Hero"
+        className="panel-watermark relative overflow-hidden rounded-3xl border border-red-500/40 bg-gradient-to-br from-[#140407] via-[#2A0A12] to-[#0A0305] text-white p-6 sm:p-10 shadow-[0_32px_80px_-24px_rgba(239,68,68,0.4)]"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-32 -right-32 w-80 h-80 rounded-full bg-red-500/20 blur-3xl animate-pulse"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-amber-500/20 blur-3xl"
+        />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-red-500/20 border border-red-500/40 text-xs font-black uppercase tracking-wider text-red-300">
+              <Flame className="w-4 h-4 text-amber-300 fill-amber-300 shrink-0" />
+              Global Algorithm Trending · Top Worldwide
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white text-balance">
+              Most Viral Videos Hub
+            </h1>
+
+            <p className="text-sm sm:text-base text-red-100/85 leading-relaxed">
+              Discover the highest-velocity viral videos on BezzlePulse and Orize’n Global — from Neura AI Caribbean Unity campaigns and master commercial anthems to global Dancehall smash hits.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-black/50 border border-red-500/30 text-xs font-mono text-amber-300">
+              <TrendingUp className="w-4 h-4 text-emerald-400" />
+              <span>Over 164M+ Total Global Views</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Active Player Viewport */}
+      <div className="rounded-3xl border border-red-500/50 bg-gradient-to-br from-[#061513] via-[#0B2520] to-[#040D0B] p-6 sm:p-8 text-white shadow-2xl space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+              <Zap className="w-3.5 h-3.5 text-red-400" />
+              <span>{activeVideo.velocityLabel}</span>
+            </div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white">
+              {activeVideo.title}
+            </h2>
+          </div>
+          <div className="flex items-center gap-3 text-xs font-mono text-emerald-300">
+            <span>{(activeVideo.viewsCount / 1000000).toFixed(1)}M Views</span>
+            <span>·</span>
+            <span>{activeVideo.sharesCount.toLocaleString()} Shares</span>
+          </div>
+        </div>
+
+        <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-red-400/40 bg-black shadow-2xl">
+          {isPlayingEmbed ? (
+            <div className="relative w-full h-full">
+              {activeVideo.youtubeId ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${activeVideo.youtubeId}?autoplay=1&rel=0`}
+                  title={activeVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              ) : (
+                <video
+                  src={activeVideo.videoUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsPlayingEmbed(true)}
+              className="group relative w-full h-full block text-left cursor-pointer"
+            >
+              <HighResYtImage
+                src={activeVideo.posterUrl}
+                alt={activeVideo.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <span className="absolute inset-0 flex items-center justify-center">
+                <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-red-600 group-hover:bg-red-500 text-white flex items-center justify-center shadow-[0_0_32px_rgba(239,68,68,0.7)] group-hover:scale-110 transition-transform">
+                  <Play className="w-7 h-7 sm:w-8 sm:h-8 ml-1 fill-current" />
+                </span>
+              </span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Category Filter Chips */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        {['All', 'Neura AI', 'Master Commercial', 'Dancehall & Reggae', 'Kingston Street'].map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setSelectedCategory(cat)}
+            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              selectedCategory === cat
+                ? 'bg-red-600 text-white shadow-sm'
+                : 'bg-white hover:bg-[#FAF7F0] text-[#526562] border border-[#E3DAC9]'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Viral Videos Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredVideos.map((video) => {
+          const isSelected = video.id === activeVideo.id;
+          return (
+            <div
+              key={video.id}
+              onClick={() => {
+                setActiveVideo(video);
+                setIsPlayingEmbed(false);
+                window.scrollTo({ top: 220, behavior: 'smooth' });
+                onTrackAnalytics?.('select_viral_video', video.title, 1);
+              }}
+              className={`group rounded-3xl border transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer ${
+                isSelected
+                  ? 'border-red-500 bg-gradient-to-br from-[#140407] to-[#0A0305] text-white shadow-xl ring-2 ring-red-500/50'
+                  : 'border-[#E3DAC9] bg-white text-[#0B2523] hover:shadow-lg'
+              }`}
+            >
+              <div className="relative aspect-video bg-black overflow-hidden">
+                <HighResYtImage
+                  src={video.posterUrl}
+                  alt={video.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-black/80 text-[10px] font-black uppercase tracking-wider text-red-300 border border-red-500/40">
+                  {video.category}
+                </span>
+                <span className="absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-black/80 text-white text-xs font-mono">
+                  {video.durationLabel}
+                </span>
+              </div>
+
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="space-y-1.5">
+                  <p className={`text-[11px] font-bold ${isSelected ? 'text-amber-300' : 'text-[#0F766E]'}`}>
+                    {video.channelName} · {(video.viewsCount / 1000000).toFixed(1)}M Views
+                  </p>
+                  <h3 className={`font-display text-base font-bold line-clamp-2 ${isSelected ? 'text-white' : 'text-[#0B2523]'}`}>
+                    {video.title}
+                  </h3>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+                  <span className={`text-[11px] font-mono ${isSelected ? 'text-red-300' : 'text-[#526562]'}`}>
+                    {video.velocityLabel}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void handleShareVideo(video);
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
+                      isSelected
+                        ? 'bg-red-600 hover:bg-red-500 text-white'
+                        : 'bg-[#0B2523] hover:bg-[#0F766E] text-white'
+                    }`}
+                  >
+                    {copiedId === video.id ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                    ) : (
+                      <Share2 className="w-3.5 h-3.5 text-amber-300" />
+                    )}
+                    {copiedId === video.id ? 'Copied' : 'Share'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

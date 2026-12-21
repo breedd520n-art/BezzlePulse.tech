@@ -22,6 +22,8 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
   { id: 'artists', label: 'Artists' },
   { id: 'fashion', label: 'Fashion Hub', highlight: true },
+  { id: 'viral', label: '🔥 Viral Videos', highlight: true },
+  { id: 'news', label: '📰 News & Sports', highlight: true },
   { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
   { id: 'social', label: 'Social & Calls', highlight: true },
