@@ -3459,7 +3459,7 @@ function TerraPulseApp() {
       <div className="relative z-10 md:hidden bg-white/90 backdrop-blur-md border-b border-[#E3DAC9] px-3 py-2.5 flex items-center justify-between gap-1.5 overflow-x-auto shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
         {(
           [
-            { id: 'scenes', label: 'Feeds' },
+            { id: 'scenes', label: '⭐ Official Feed' },
             { id: 'freshair', label: 'Fresh Air 🔥' },
             { id: 'artists', label: 'Artists' },
             { id: 'fashion', label: 'Fashion Hub' },
@@ -3538,6 +3538,16 @@ function TerraPulseApp() {
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-wider hidden sm:inline">Vibe Switcher</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('live-pulse-feed')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 text-[#021C16] shadow-[0_0_16px_rgba(16,185,129,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#021C16]" />
+                  ⭐ Official Feed
+                </button>
                 <button
                   type="button"
                   onClick={() => {

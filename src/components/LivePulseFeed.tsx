@@ -32,7 +32,7 @@ interface LivePulseFeedProps {
 }
 
 type FeedSortMode = 'for_you' | 'newest' | 'trending';
-type FeedCategory = 'all' | 'selectors' | 'music' | 'videos' | 'checkins';
+type FeedCategory = 'all' | 'official' | 'selectors' | 'music' | 'videos' | 'checkins';
 type RefreshCadenceSec = 15 | 30 | 60 | 0;
 
 interface FeedItemWithMeta extends LiveFeedPost {
@@ -42,6 +42,20 @@ interface FeedItemWithMeta extends LiveFeedPost {
 }
 
 const LIVE_QUERIES: { q: string; mode: string; author: string; location: string; categoryTag: FeedCategory }[] = [
+  {
+    q: 'Bezzle Bezzle Ent dancehall official',
+    mode: 'dancehall',
+    author: 'BEZZLE BEZZLE ENT. Official',
+    location: 'Kingston · Global Headquarters',
+    categoryTag: 'official',
+  },
+  {
+    q: 'KingSwagahVEVO Harder dancehall official',
+    mode: 'music',
+    author: 'KingSwagah Official',
+    location: 'Kingston · Miami',
+    categoryTag: 'official',
+  },
   {
     q: 'Uptown Mondays Kingston dancehall',
     mode: 'dancehall',
@@ -266,6 +280,24 @@ export function LivePulseFeed({
   const visiblePosts = useMemo(() => {
     const filtered = posts.filter((post) => {
       if (categoryFilter === 'all') return true;
+      if (categoryFilter === 'official') {
+        const text = `${post.author} ${post.handle} ${post.message} ${post.location}`.toLowerCase();
+        return (
+          Boolean(post.isOfficial) ||
+          post.categoryTag === 'official' ||
+          post.kind === 'announcement' ||
+          text.includes('bezzle') ||
+          text.includes('official') ||
+          text.includes('orizen') ||
+          text.includes('orize’n') ||
+          text.includes('fresh air') ||
+          text.includes('kingswagah') ||
+          text.includes('niarbym') ||
+          text.includes('shawn 13') ||
+          text.includes('bishmeezy') ||
+          text.includes('money pallet')
+        );
+      }
       if (categoryFilter === 'selectors') return post.categoryTag === 'selectors';
       if (categoryFilter === 'music') {
         return post.categoryTag === 'music' || post.kind === 'song';
@@ -399,6 +431,7 @@ export function LivePulseFeed({
               {(
                 [
                   { id: 'all', label: 'All Feeds' },
+                  { id: 'official', label: '⭐ Official Feed' },
                   { id: 'selectors', label: 'Selectors & Parties' },
                   { id: 'music', label: 'Producers & Music' },
                   { id: 'videos', label: 'Videos' },
@@ -452,6 +485,7 @@ export function LivePulseFeed({
         {(
           [
             { id: 'all', label: 'All Live' },
+            { id: 'official', label: '⭐ Official Feed' },
             { id: 'selectors', label: 'Selectors & Parties' },
             { id: 'music', label: 'Bragga · Marshanz · Music' },
             { id: 'videos', label: 'Live Videos' },
@@ -462,10 +496,14 @@ export function LivePulseFeed({
             key={tab.id}
             type="button"
             onClick={() => setCategoryFilter(tab.id)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               categoryFilter === tab.id
-                ? 'bg-[#0B2523] text-white border-[#0B2523]'
-                : 'bg-white text-[#526562] border-[#E3DAC9] hover:border-[#0F766E] hover:text-[#0B2523]'
+                ? tab.id === 'official'
+                  ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-neutral-950 border-amber-400 shadow-sm font-black'
+                  : 'bg-[#0B2523] text-white border-[#0B2523]'
+                : tab.id === 'official'
+                  ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+                  : 'bg-white text-[#526562] border-[#E3DAC9] hover:border-[#0F766E] hover:text-[#0B2523]'
             }`}
           >
             {tab.label}
@@ -555,16 +593,24 @@ export function LivePulseFeed({
                   </div>
                 </div>
 
-                <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-[#FAF7F0] text-[#0F766E] border border-[#E3DAC9] shrink-0">
-                  {post.youtubeId
-                    ? 'Live Video'
-                    : post.kind === 'video'
-                      ? 'Video Reel'
-                      : post.kind === 'song'
-                        ? 'Trending Song'
-                        : post.kind === 'announcement'
-                          ? 'Update'
-                          : 'Live Check-in'}
+                <span
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold shrink-0 ${
+                    post.isOfficial || post.categoryTag === 'official'
+                      ? 'bg-amber-100 text-amber-950 border border-amber-300 shadow-xs'
+                      : 'bg-[#FAF7F0] text-[#0F766E] border border-[#E3DAC9]'
+                  }`}
+                >
+                  {post.isOfficial || post.categoryTag === 'official'
+                    ? '⭐ Official'
+                    : post.youtubeId
+                      ? 'Live Video'
+                      : post.kind === 'video'
+                        ? 'Video Reel'
+                        : post.kind === 'song'
+                          ? 'Trending Song'
+                          : post.kind === 'announcement'
+                            ? 'Official Update'
+                            : 'Live Check-in'}
                 </span>
               </div>
 

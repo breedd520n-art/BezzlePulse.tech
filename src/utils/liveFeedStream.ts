@@ -27,9 +27,62 @@ export interface LiveFeedPost {
   track?: SoundtrackItem;
   imageUrl?: string;
   comments: LiveFeedComment[];
+  isOfficial?: boolean;
 }
 
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
+  {
+    kind: 'announcement',
+    author: 'BEZZLE BEZZLE ENT. · Official',
+    handle: '@bezzlepulse.official',
+    verified: true,
+    location: 'Kingston · Global Headquarters',
+    avatarInitials: 'BP',
+    avatarAccent: 'from-[#F59E0B] to-[#D97706]',
+    message:
+      '⭐ OFFICIAL FEED: DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search is live! Stream the official audition riddim on OG Radio & earn real-time streaming royalties.',
+    imageUrl: '/public/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'Orize’n Global & Won’t Let Go Records',
+    handle: '@orizen.official',
+    verified: true,
+    location: 'Montego Bay · Diaspora',
+    avatarInitials: 'OG',
+    avatarAccent: 'from-[#00F5D4] to-[#0F766E]',
+    message:
+      '⭐ OFFICIAL DROP: "God Save My Soul" by Niarbym spinning worldwide on OG Radio. Watch the official music video & earn listening XP!',
+    imageUrl: '/public/assets/aistudio/logo_share_card.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'KingSwagahVEVO · Official',
+    handle: '@kingswagah.vevo',
+    verified: true,
+    location: 'Kingston, Jamaica',
+    avatarInitials: 'KS',
+    avatarAccent: 'from-[#EF4444] to-[#B91C1C]',
+    message:
+      '⭐ OFFICIAL HIT: KingSwagah "Harder" blowing up on the viral dancehall billboard. Official streaming links and music video now broadcasting live on BezzlePulse TV.',
+    imageUrl: '/public/assets/aistudio/logo_share_card.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'DJ Shawn 13 · Official Mixtapes',
+    handle: '@djshawn13.official',
+    verified: true,
+    location: 'Kingston · Worldwide Tour',
+    avatarInitials: 'S13',
+    avatarAccent: 'from-[#EAB308] to-[#CA8A04]',
+    message:
+      '⭐ OFFICIAL MIXTAPE: DJ Shawn 13 exclusive club and street session sets streaming in high-fidelity on BezzlePulse Sound System.',
+    imageUrl: '/public/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    isOfficial: true,
+  },
   {
     kind: 'checkin',
     author: 'Negril Cliffside Live',
@@ -53,6 +106,7 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     message:
       'New trending Dancehall, Reggae, and Afro-Caribbean drops just synced to the Sound System—stream any track to earn +$0.05 USDC.',
     imageUrl: '/src/assets/images/jamaica_overhead_beach_attraction_1797516418996.jpg',
+    isOfficial: true,
   },
   {
     kind: 'checkin',
@@ -163,10 +217,28 @@ export function buildInitialLiveFeed(
 
   initial.push({
     ...CHECKIN_TEMPLATES[0],
-    id: `init-checkin-0`,
-    createdAtMs: nowMs - 280_000,
-    likes: 348,
-    shares: 42,
+    id: `init-official-0`,
+    createdAtMs: nowMs - 15_000,
+    likes: 842,
+    shares: 194,
+    comments: [],
+  });
+
+  initial.push({
+    ...CHECKIN_TEMPLATES[1],
+    id: `init-official-1`,
+    createdAtMs: nowMs - 80_000,
+    likes: 673,
+    shares: 112,
+    comments: [],
+  });
+
+  initial.push({
+    ...CHECKIN_TEMPLATES[2],
+    id: `init-official-2`,
+    createdAtMs: nowMs - 190_000,
+    likes: 589,
+    shares: 88,
     comments: [],
   });
 

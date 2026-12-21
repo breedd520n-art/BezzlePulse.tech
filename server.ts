@@ -33,6 +33,79 @@ async function startServer() {
     res.type('text/plain').send('google.com, pub-8228982942202142, DIRECT, f08c47fec0942fa0\n');
   });
 
+  app.get(['/feed.xml', '/rss.xml', '/api/feed/official.xml'], (_req, res) => {
+    const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>BezzlePulse · Official Feed</title>
+    <link>https://bezzlepulse.tech</link>
+    <description>Official releases, live talent search broadcasts, and dancehall drops from BEZZLE BEZZLE ENT. and Orize’n Global.</description>
+    <language>en-US</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <atom:link href="https://bezzlepulse.tech/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Official: DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search Live</title>
+      <link>https://bezzlepulse.tech/?tab=freshair</link>
+      <guid isPermaLink="false">owna-gun-official-${Date.now().toString().slice(0, 6)}</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+      <description>BEZZLE BEZZLE ENT. and DJ Fresh Air open 10 artist spots worldwide on the Owna Gun Riddim. Listen on 24/7 OG Radio and stream royalties.</description>
+    </item>
+    <item>
+      <title>Official: Niarbym — God Save My Soul (Won’t Let Go Riddim)</title>
+      <link>https://bezzlepulse.tech/?tab=soundtrack</link>
+      <guid isPermaLink="false">orizen-god-save-my-soul</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+      <description>Official Orize’n OG Music single featured on Smile Jamaica and spinning globally on OG Radio.</description>
+    </item>
+    <item>
+      <title>Official: KingSwagah — Harder (KingSwagahVEVO)</title>
+      <link>https://bezzlepulse.tech/?tab=viral</link>
+      <guid isPermaLink="false">kingswagah-harder-vevo</guid>
+      <pubDate>${new Date().toUTCString()}</pubDate>
+      <description>Uplifting resilience and tailored Jamaican swagger blowing up on the BezzlePulse Viral Billboard.</description>
+    </item>
+  </channel>
+</rss>`;
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(rssXml);
+  });
+
+  app.get('/api/feed/official', (_req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.json({
+      ok: true,
+      feedTitle: 'BezzlePulse Official Feed',
+      brand: 'BEZZLE BEZZLE ENT. & Orize’n Global',
+      items: [
+        {
+          id: 'official-owna-gun-talent-hunt',
+          title: 'DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search',
+          author: 'BEZZLE BEZZLE ENT. Official',
+          category: 'Talent Search & Auditions',
+          url: 'https://bezzlepulse.tech/?tab=freshair',
+          timestamp: new Date().toISOString(),
+        },
+        {
+          id: 'official-god-save-my-soul',
+          title: 'Niarbym — God Save My Soul (Won’t Let Go Riddim)',
+          author: 'Orize’n Global Official',
+          category: 'Official Single & Video',
+          url: 'https://bezzlepulse.tech/?tab=soundtrack',
+          timestamp: new Date().toISOString(),
+        },
+        {
+          id: 'official-kingswagah-harder',
+          title: 'KingSwagah — Harder (KingSwagahVEVO)',
+          author: 'KingSwagah Official',
+          category: 'Viral Billboard Anthem',
+          url: 'https://bezzlepulse.tech/?tab=viral',
+          timestamp: new Date().toISOString(),
+        },
+      ],
+    });
+  });
+
   app.get('/api/music/preview', async (req, res) => {
     const artist = String(req.query.artist || '').trim();
     const title = String(req.query.title || '').trim();

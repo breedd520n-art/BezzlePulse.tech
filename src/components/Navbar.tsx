@@ -20,7 +20,7 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
-  { id: 'scenes', label: 'Live Feeds' },
+  { id: 'scenes', label: 'Official Feed', highlight: true },
   { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
   { id: 'artists', label: 'Artists' },
   { id: 'fashion', label: 'Fashion Hub', highlight: true },
