@@ -1,4 +1,4 @@
-import { Download, Flame, Headphones, LogOut, Megaphone, MessageCircle, Smartphone, Video } from 'lucide-react';
+import { Download, Flame, Headphones, LogOut, Megaphone, MessageCircle, Radio, Smartphone, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -14,6 +14,8 @@ interface NavbarProps {
   onSignOut?: () => void | Promise<void>;
   onInstallApp?: () => void;
   onOpenSharePost?: () => void;
+  onJumpToOgRadio?: () => void;
+  isOgRadioPlaying?: boolean;
   isFounderVerified?: boolean;
 }
 
@@ -47,6 +49,8 @@ export function Navbar({
   onSignOut,
   onInstallApp,
   onOpenSharePost,
+  onJumpToOgRadio,
+  isOgRadioPlaying = false,
   isFounderVerified = false,
 }: NavbarProps) {
   const ctaLabel = wallet
@@ -85,40 +89,79 @@ export function Navbar({
               activeTab === item.id ||
               Boolean(item.alsoActiveFor?.includes(activeTab));
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  onSelectTab(item.id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
-                  isActive
-                    ? 'bg-[#0B2523] text-white font-semibold shadow-xs'
-                    : item.highlight
-                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-300/80 hover:bg-emerald-100 font-semibold'
-                      : 'text-[#425754] hover:text-[#0B2523] hover:bg-[#EFE8DA]/80'
-                }`}
-              >
-                {item.highlight && (
-                  <span className="inline-flex items-center gap-1">
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full ${
-                        item.id === 'freshair' ? 'bg-amber-400' : 'bg-emerald-500'
-                      } animate-pulse`}
+              <div key={item.id} className="inline-flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectTab(item.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                    isActive
+                      ? 'bg-[#0B2523] text-white font-semibold shadow-xs'
+                      : item.highlight
+                        ? 'bg-emerald-50 text-emerald-900 border border-emerald-300/80 hover:bg-emerald-100 font-semibold'
+                        : 'text-[#425754] hover:text-[#0B2523] hover:bg-[#EFE8DA]/80'
+                  }`}
+                >
+                  {item.id === 'tv' && (
+                    <Tv className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  )}
+                  {item.highlight && (
+                    <span className="inline-flex items-center gap-1">
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          item.id === 'freshair' ? 'bg-amber-400' : 'bg-emerald-500'
+                        } animate-pulse`}
+                      />
+                      {item.id === 'freshair' ? (
+                        <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                      ) : (
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                    </span>
+                  )}
+                  {item.label}
+                  {item.highlight && !isActive && item.id !== 'freshair' && (
+                    <Video className="w-3.5 h-3.5 text-[#D97706] shrink-0 hidden xl:inline" />
+                  )}
+                </button>
+
+                {/* Dedicated OG Radio Icon & Button placed right on top beside TV */}
+                {item.id === 'tv' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onJumpToOgRadio) {
+                        onJumpToOgRadio();
+                      } else {
+                        onSelectTab('scenes');
+                        window.setTimeout(() => {
+                          document
+                            .getElementById('og-radio-live-station')
+                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }, 120);
+                      }
+                    }}
+                    title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                    className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer shadow-xs border ${
+                      isOgRadioPlaying
+                        ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white border-red-400 animate-pulse font-extrabold'
+                        : 'bg-gradient-to-r from-amber-400/25 via-yellow-300/20 to-emerald-400/20 text-[#0B2523] border-amber-400/60 hover:bg-amber-400/35'
+                    }`}
+                  >
+                    <Radio
+                      className={`w-3.5 h-3.5 ${
+                        isOgRadioPlaying ? 'text-white animate-pulse' : 'text-amber-600'
+                      }`}
                     />
-                    {item.id === 'freshair' ? (
-                      <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                    ) : (
-                      <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                    )}
-                  </span>
+                    <span>OG Radio</span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-900 font-black border border-amber-400/40">
+                      24/7
+                    </span>
+                  </button>
                 )}
-                {item.label}
-                {item.highlight && !isActive && item.id !== 'freshair' && (
-                  <Video className="w-3.5 h-3.5 text-[#D97706] shrink-0 hidden xl:inline" />
-                )}
-              </button>
+              </div>
             );
           })}
         </nav>

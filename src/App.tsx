@@ -2311,6 +2311,17 @@ function TerraPulseApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleJumpToOgRadio = () => {
+    if (activeTab !== 'scenes') {
+      setActiveTab('scenes');
+    }
+    window.setTimeout(() => {
+      document
+        .getElementById('og-radio-live-station')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, activeTab !== 'scenes' ? 120 : 10);
+  };
+
   const handleTvWatchReward = (video: TvVideoItem) => {
     void applyRewardDelta({
       deltaXp: video.rewardXp,
@@ -3422,6 +3433,8 @@ function TerraPulseApp() {
           setIsSharePostModalOpen(true);
         }}
         isFounderVerified={isFounderVerified}
+        onJumpToOgRadio={handleJumpToOgRadio}
+        isOgRadioPlaying={isPlayingOgRadioNow}
       />
 
       <LiveNewsTicker
@@ -3472,18 +3485,43 @@ function TerraPulseApp() {
             activeTab === tab.id ||
             (tab.id === 'payouts' && activeTab === 'adsense');
           return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'bg-[#0B2523] text-white shadow-sm'
-                  : 'bg-[#FAF7F0] text-[#526562] hover:bg-[#EAE3D4] hover:text-[#0B2523]'
-              }`}
-            >
-              {tab.label}
-            </button>
+            <div key={tab.id} className="inline-flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0B2523] text-white shadow-sm'
+                    : 'bg-[#FAF7F0] text-[#526562] hover:bg-[#EAE3D4] hover:text-[#0B2523]'
+                }`}
+              >
+                {tab.id === 'tv' && <Tv className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
+                {tab.label}
+              </button>
+
+              {tab.id === 'tv' && (
+                <button
+                  type="button"
+                  onClick={handleJumpToOgRadio}
+                  className={`inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer border ${
+                    isPlayingOgRadioNow
+                      ? 'bg-red-600 text-white border-red-500 animate-pulse font-extrabold'
+                      : 'bg-amber-100/90 hover:bg-amber-200/90 text-amber-950 border-amber-300'
+                  }`}
+                  title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                >
+                  <Radio
+                    className={`w-3.5 h-3.5 ${
+                      isPlayingOgRadioNow ? 'text-white animate-pulse' : 'text-amber-600'
+                    }`}
+                  />
+                  <span>OG Radio</span>
+                  <span className="text-[9px] font-mono px-1 py-0.5 rounded bg-amber-300/60 text-amber-950 font-black">
+                    24/7
+                  </span>
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -3789,6 +3827,26 @@ function TerraPulseApp() {
                 >
                   <Tv className="w-3.5 h-3.5 text-amber-300" />
                   Cinema &amp; TV
+                </button>
+                <button
+                  type="button"
+                  onClick={handleJumpToOgRadio}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                    isPlayingOgRadioNow
+                      ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white shadow-md animate-pulse border border-red-400'
+                      : 'bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-neutral-950 font-black shadow-sm'
+                  }`}
+                  title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                >
+                  <Radio
+                    className={`w-3.5 h-3.5 ${
+                      isPlayingOgRadioNow ? 'text-white animate-pulse' : 'text-neutral-950'
+                    }`}
+                  />
+                  <span>OG Radio · Royalties</span>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/15 text-neutral-950 font-black">
+                    24/7
+                  </span>
                 </button>
                 <button
                   type="button"
