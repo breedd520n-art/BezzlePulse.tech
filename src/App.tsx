@@ -106,6 +106,7 @@ import {
   type UpgradePulsePayload,
 } from './components/ShareAndPulseHub';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
+import { TradingBrokersSponsorsHub } from './components/TradingBrokersSponsorsHub';
 import { StardomSpotlight } from './components/StardomSpotlight';
 import { TalentSearchBanner } from './components/TalentSearchBanner';
 import { TikTokFraternityHub } from './components/TikTokFraternityHub';
@@ -3467,6 +3468,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('trading-brokers-sponsors')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-300 text-[#021C16] shadow-[0_0_16px_rgba(16,185,129,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#021C16]" />
+                  Official Sponsors (Trading Brokers &amp; Apps)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('big-four-viral-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 via-teal-400 to-amber-400 text-[#031410] shadow-[0_0_20px_rgba(52,211,153,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -4761,6 +4772,14 @@ function TerraPulseApp() {
               </div>
               </section>
             </div>
+
+            <TradingBrokersSponsorsHub
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
 
             <SmartTrackerV8Hub onToast={showToast} />
 

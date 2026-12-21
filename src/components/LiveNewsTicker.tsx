@@ -40,6 +40,12 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
     time: 'AUTO LIVE',
   },
   {
+    id: 'n2d',
+    category: 'Markets',
+    text: 'OFFICIAL SPONSORS (@NerdRus Benable Trading Brokers & Apps): BlackBull Markets · Exness · PU Prime · LivvFX · Bybit · Binance · BloFin · CEX.IO · Lune.fi · Smart Tracker V8!',
+    time: 'SPONSORS',
+  },
+  {
     id: 'n3',
     category: 'Markets',
     text: 'BTC $94,820 (+3.4%) · ETH $3,450 (+2.1%) · JMD/USD Exchange Rate: $156.50 · Base USDC Yield: 5.4% APY.',

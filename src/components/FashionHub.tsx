@@ -38,7 +38,7 @@ const BENABLE_LISTS = [
   { label: 'SUVs, Cars & Trucks', url: 'https://benable.com/NerdRus/suvs-cars-and-trucks-bc' },
   { label: 'Beauty & Skin Care', url: 'https://benable.com/NerdRus/beauty-and-skin-care-f7' },
   { label: 'Offers & Deals', url: 'https://benable.com/NerdRus/offers-and-deals-bc' },
-  { label: 'Trading Brokers & Apps', url: 'https://benable.com/NerdRus/trading-brokers-and-apps-18' },
+  { label: 'Trading Brokers & Apps (28 Official Sponsors)', url: 'https://benable.com/NerdRus/trading-brokers-and-apps-18' },
 ];
 
 const INITIAL_FASHION_CATALOG: FashionPiece[] = [

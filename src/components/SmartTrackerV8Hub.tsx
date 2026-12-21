@@ -27,18 +27,18 @@ export function SmartTrackerV8Hub({ onToast }: SmartTrackerV8HubProps) {
             Smart Tracker V8 · Real-Time GPS &amp; Asset Security
           </h2>
           <p className="text-xs sm:text-sm text-[#D1E7E3] max-w-2xl leading-relaxed">
-            Proudly sponsored by <strong className="text-white underline">smarttrackerv8.com</strong>. Enterprise-grade GPS vehicle tracking, fleet telemetry, real-time geofencing, and anti-theft protection built for Jamaica and the diaspora.
+            Proudly sponsored by <strong className="text-white underline">smarttrackerv8.com</strong> (Ref: <strong className="text-[#FDE68A] font-mono">ST-PLGRPB-JOX2</strong> via <strong className="text-white">@NerdRus Benable Trading Brokers &amp; Apps</strong>). Enterprise-grade GPS vehicle tracking, live market signals, funding, and anti-theft protection.
           </p>
         </div>
 
         <a
-          href="https://smarttrackerv8.com"
+          href="https://smarttrackerv8.com/?tab=partners&ref=ST-PLGRPB-JOX2"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={() => onToast('Opening smarttrackerv8.com sponsor portal...')}
+          onClick={() => onToast('Opening Smart Tracker V8 Official Sponsor Partner Portal...')}
           className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#D97706] to-[#0F766E] hover:from-[#B45309] hover:to-[#0D625B] text-white text-xs sm:text-sm font-semibold shadow-lg transition-all cursor-pointer whitespace-nowrap shrink-0"
         >
-          <span>Visit smarttrackerv8.com</span>
+          <span>Join Smart Tracker V8 (Ref ST-PLGRPB-JOX2)</span>
           <ExternalLink className="w-4 h-4" />
         </a>
       </div>
