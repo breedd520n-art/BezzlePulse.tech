@@ -88,6 +88,7 @@ import { GodSaveMiSoulBillboard } from './components/GodSaveMiSoulBillboard';
 import { KingSwagahBillboard } from './components/KingSwagahBillboard';
 import { MixtapeIconsBillboard } from './components/MixtapeIconsBillboard';
 import { BigFourViralBillboard } from './components/BigFourViralBillboard';
+import { DanceCrewsViralBillboard } from './components/DanceCrewsViralBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -3524,12 +3525,12 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
-                    document.getElementById('dance-crews-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    document.getElementById('dance-crews-viral-billboard')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-100 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-[#1A0D02] shadow-[0_0_16px_rgba(245,158,11,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Flame className="w-3.5 h-3.5 text-amber-300" />
-                  Dance Crews &amp; Colo Colo
+                  <Flame className="w-3.5 h-3.5 text-black fill-black" />
+                  Skully · Skankaz · Colo Colo · Clinical · Xclusiv · Ghetto Legacy
                 </button>
                 <button
                   type="button"
@@ -3709,6 +3710,25 @@ function TerraPulseApp() {
               onToast={showToast}
               onPlayTrack={(t) => void handleToggleTrack(t)}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* DANCE CREWS VIRAL BILLBOARD: SKULLY, SKANKAZ, COLO COLO, CLINICAL TEAM, XCLUSIV, GHETTO LEGACY & OTHERS */}
+            <DanceCrewsViralBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onJumpToFullHub={() =>
+                document.getElementById('dance-crews-hub')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                })
+              }
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
               isTrackPlaying={isTrackPlaying}

@@ -28,6 +28,12 @@ const LIVE_NEWS_ITEMS: NewsItem[] = [
     time: 'Updated',
   },
   {
+    id: 'n2b',
+    category: 'Culture',
+    text: 'DANCEHALL CREWS SURGE: Skully · Skankaz (Overload, Cleanstep, Smashing, Venom) · Colo Colo · Clinical Team (Conical Team) · Xclusiv / Xqlusiv · Ghetto Legacy · Rifical Team & DFT Skankers!',
+    time: 'LIVE',
+  },
+  {
     id: 'n3',
     category: 'Markets',
     text: 'BTC $94,820 (+3.4%) · ETH $3,450 (+2.1%) · JMD/USD Exchange Rate: $156.50 · Base USDC Yield: 5.4% APY.',

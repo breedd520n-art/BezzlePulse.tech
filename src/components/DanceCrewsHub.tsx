@@ -13,6 +13,7 @@ import {
 import { CelebrationFireworks } from './CelebrationFireworks';
 import { HighResYtImage } from './HighResYtImage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { UniversalShareBar } from './UniversalShareBar';
 
 interface DanceCrewsHubProps {
   onToast?: (msg: string) => void;
@@ -56,13 +57,13 @@ const SKANKAZ_DIRECTORY: Array<{
   facebookUrl: string;
 }> = [
   {
-    name: 'Skull Donn Skankaz',
+    name: 'Skully & Skull Donn Skankaz',
     origin: 'Jamaica · Street Movement',
-    highlight: 'Authentic Dancehall Skankaz pioneer crew & street sessions',
+    highlight: 'Skully (@skully_donn_skankaz) · Kumina, Roots & Skankaz pioneer',
     videoId: 'CNJpsgRn4Tc',
     videoTitle: 'Chin Overload Skankaz (Jamaica) ft. White Lions',
     channelName: 'WLIONS TV',
-    instagramUrl: 'https://www.instagram.com/explore/tags/skulldonnskankaz/',
+    instagramUrl: 'https://www.instagram.com/skully_donn_skankaz/',
     facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Skankaz',
   },
   {
@@ -176,6 +177,26 @@ const SKANKAZ_DIRECTORY: Array<{
     facebookUrl: 'https://www.facebook.com/search/top?q=Global%20Skankaz',
   },
   {
+    name: 'Colo Colo (Mr. RumRam)',
+    origin: 'Kingston Street Sessions · Legend',
+    highlight: 'Bogle-era street legend · RumRam · Fiesta & Party Sessions',
+    videoId: 'S_dN48MbRc0',
+    videoTitle: 'Colo Colo still have it enuh | Bogle & Dancehall Party Jamaica',
+    channelName: 'Dancehall Ketch Up',
+    instagramUrl: 'https://www.instagram.com/explore/tags/colocolodancer/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Colo%20Colo%20dancehall%20Jamaica',
+  },
+  {
+    name: 'Rifical Team (Riffical Team)',
+    origin: 'Kingston HQ · Global Workshops',
+    highlight: '"So Rifical" & "Killing Machine Step" street choreography',
+    videoId: 'hdVHQRhKWvo',
+    videoTitle: 'RIFICAL TEAM — "So Rifical" Official Video',
+    channelName: 'DanceJaSkool',
+    instagramUrl: 'https://www.instagram.com/explore/tags/rificalteam/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Rifical%20Team%20Dancehall%20Jamaica',
+  },
+  {
     name: 'DFT Skankers & Lethal Skanka',
     origin: 'Kingston · Uptown Mondays',
     highlight: 'Uptown Mondays regular crew & Clinical Team choreo collabs',
@@ -190,16 +211,16 @@ const SKANKAZ_DIRECTORY: Array<{
 const DANCE_CREWS: DanceCrewProfile[] = [
   {
     id: 'skankaz-movement',
-    name: 'Skull Donn Skankaz & Skankaz Movement',
-    movementLabel: 'Skull Donn · Overload · Cleanstep · Smashing · Venom',
+    name: 'Skully · Skull Donn & Skankaz Movement',
+    movementLabel: 'Skully · Overload · Cleanstep · Smashing · Venom',
     badge: 'Skankaz Legends',
     imageUrl: ytThumb('DomeRQetANw'),
     imageAlt: 'Overload Skankaz performing authentic Jamaican dancehall moves',
-    bio: 'The full Jamaican Skankaz family led by Skull Donn Skankaz, Overload Skankaz (Spanish Town), Cleanstep Skankaz (Portmore), Smashing Skankaz, Venom Skankaz, Nuh Laugh Skankaz, Fresh King Skankaz, and Global Skankaz.',
-    signatureMembers: ['Skull Donn Skankaz', 'Overload Skankaz', 'Cleanstep Skankaz', 'Smashing Skankaz', 'Venom Skankaz', 'Fresh King Skankaz'],
+    bio: 'The full Jamaican Skankaz family led by Skully Donn Skankaz (@skully_donn_skankaz), Overload Skankaz (Spanish Town), Cleanstep Skankaz (Portmore), Smashing Skankaz, Venom Skankaz, Nuh Laugh Skankaz, Fresh King Skankaz, and Global Skankaz.',
+    signatureMembers: ['Skully Donn Skankaz', 'Overload Skankaz', 'Cleanstep Skankaz', 'Smashing Skankaz', 'Venom Skankaz', 'Fresh King Skankaz'],
     query: 'Skull Donn Overload Cleanstep Skankaz Jamaica dancehall',
     youtubeUrl: 'https://www.youtube.com/results?search_query=Skull+Donn+Overload+Cleanstep+Skankaz+Jamaica',
-    instagramUrl: 'https://www.instagram.com/explore/tags/overloadskankaz/',
+    instagramUrl: 'https://www.instagram.com/skully_donn_skankaz/',
     facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Overload%20Cleanstep%20Skankaz',
     seedVideos: [
       {
@@ -209,34 +230,34 @@ const DANCE_CREWS: DanceCrewProfile[] = [
         posterUrl: ytThumb('DomeRQetANw'),
       },
       {
+        videoId: 'CNJpsgRn4Tc',
+        title: 'Chin Overload Skankaz (Jamaica) ft. White Lions',
+        channelName: 'WLIONS TV',
+        posterUrl: ytThumb('CNJpsgRn4Tc'),
+      },
+      {
+        videoId: 'Z2i2EeWpcsI',
+        title: 'Dancehall Moves by Overload Skankaz (Smooth Vibes)',
+        channelName: 'BronxDS',
+        posterUrl: ytThumb('Z2i2EeWpcsI'),
+      },
+      {
+        videoId: 'wpPzPGexLJY',
+        title: 'Oshane Overload Skankaz | Jamaican Dancehall Moves',
+        channelName: 'Dancehall Ketch Up',
+        posterUrl: ytThumb('wpPzPGexLJY'),
+      },
+      {
+        videoId: 'o0aKecvU1zA',
+        title: 'Prince Overload Skankaz Choreography',
+        channelName: 'Ja Legends dance',
+        posterUrl: ytThumb('o0aKecvU1zA'),
+      },
+      {
         videoId: 'OEjLvDCT6d4',
         title: 'Cleanstep Skankaz — New Dancehall Hot Move "Wull 1"',
         channelName: 'Cleanstep Skankaz',
         posterUrl: ytThumb('OEjLvDCT6d4'),
-      },
-      {
-        videoId: 'c0inF6li4GU',
-        title: 'Londy Smashing Skankaz ft. Vybz Kartel — Mad Dawg Settings',
-        channelName: 'Oshane Gilzene',
-        posterUrl: ytThumb('c0inF6li4GU'),
-      },
-      {
-        videoId: 'rtbZxAzUTBo',
-        title: 'Overload Skankaz — Puss Jook',
-        channelName: '4xChrisVisuals',
-        posterUrl: ytThumb('rtbZxAzUTBo'),
-      },
-      {
-        videoId: 'WA0_9mJquEw',
-        title: 'Mavado — Movie Star ft. Venom Skankaz & Drastik Starz',
-        channelName: 'Choviz Kloset',
-        posterUrl: ytThumb('WA0_9mJquEw'),
-      },
-      {
-        videoId: '9PH3FE3_Ih0',
-        title: 'Clean Step Skankaz (TVJ Intense)',
-        channelName: 'Television Jamaica',
-        posterUrl: ytThumb('9PH3FE3_Ih0'),
       },
     ],
   },
@@ -265,6 +286,18 @@ const DANCE_CREWS: DanceCrewProfile[] = [
         title: 'Jah Vinci — Basic (Original Official Music Video)',
         channelName: 'JahVinciOfficialVEVO',
         posterUrl: ytThumb('sLkObB7DxlE'),
+      },
+      {
+        videoId: 'PYQrJY2UJFA',
+        title: 'Vybz Kartel (Scorched Earth) — Top Jamaican Dancers',
+        channelName: 'Xqlusiv Dance Crew',
+        posterUrl: ytThumb('PYQrJY2UJFA'),
+      },
+      {
+        videoId: 'oLmN67yUhxM',
+        title: 'Ceejay Xqlusiv — We A Run E Grung (Remix) Dance Class',
+        channelName: 'Sir5 Productions',
+        posterUrl: ytThumb('oLmN67yUhxM'),
       },
       {
         videoId: 'lOhl6KrxldM',
@@ -300,13 +333,13 @@ const DANCE_CREWS: DanceCrewProfile[] = [
   },
   {
     id: 'clinical-team',
-    name: 'Clinical Team',
+    name: 'Clinical Team (Conical Team)',
     movementLabel: 'Clinical Team · Tevin Clinical & Lethal Skanka',
     badge: 'Clinical Team',
     imageUrl: ytThumb('uz9dCPWjWMg'),
     imageAlt: 'Clinical Team alongside Xqlusiv and Donn dancing to Jah Vinci Basic',
-    bio: 'Jamaican dance crew Clinical Team (featuring Tevin Clinical and Toolsie Lethal Skanka) linking directly with Xclusiv Skankaz, Donn, Vybz Kartel, Jah Vinci, Masicka, and Stefflon Don across official dancehall routines.',
-    signatureMembers: ['Clinical Team', 'Tevin Clinical', 'Toolsie Lethal Skanka', 'Xclusiv & Donn Collabs'],
+    bio: 'Jamaican dance crew Clinical Team (often searched as Conical Team, featuring Tevin Clinical and Toolsie Lethal Skanka) linking directly with Xclusiv Skankaz, Donn, Vybz Kartel, Jah Vinci, Masicka, and Stefflon Don across official dancehall routines.',
+    signatureMembers: ['Clinical Team (Conical Team)', 'Tevin Clinical', 'Toolsie Lethal Skanka', 'Xclusiv & Donn Collabs'],
     query: 'Clinical Team dancers dancehall Jamaica',
     youtubeUrl: 'https://www.youtube.com/results?search_query=Clinical+Team+dancers+Jamaica',
     instagramUrl: 'https://www.instagram.com/explore/tags/clinicalteam/',
@@ -421,6 +454,12 @@ const DANCE_CREWS: DanceCrewProfile[] = [
         title: 'Colo Colo still have it enuh | Bogle & Dancehall Party Jamaica',
         channelName: 'Dancehall Ketch Up',
         posterUrl: ytThumb('S_dN48MbRc0'),
+      },
+      {
+        videoId: 'RAOSWUyMoxw',
+        title: 'Legendary ColoColo — RumRam ("Move Around" by KoolKyd)',
+        channelName: 'Dancehall Ketch Up',
+        posterUrl: ytThumb('RAOSWUyMoxw'),
       },
       {
         videoId: 'QoBu-sC6VEQ',
@@ -538,6 +577,46 @@ const DANCE_CREWS: DanceCrewProfile[] = [
       },
     ],
   },
+  {
+    id: 'rifical-team',
+    name: 'Rifical Team (Riffical Team)',
+    movementLabel: 'Rifical HQ Kingston · Global Workshops',
+    badge: 'Iconic Crew',
+    imageUrl: ytThumb('hdVHQRhKWvo'),
+    imageAlt: 'Rifical Team official dancehall choreography in Kingston, Jamaica',
+    bio: 'Trailblazing Jamaican dance crew Rifical Team (Riffical Team), creators of "So Rifical" and "Killing Machine Step", leading sold-out classes at Rifical HQ in Kingston and DanceJA stages worldwide.',
+    signatureMembers: ['Rifical Team', 'Rifical HQ Kingston', 'Bermuda Squad Collab'],
+    query: 'Rifical Team dancehall Jamaica',
+    youtubeUrl: 'https://www.youtube.com/results?search_query=Rifical+Team+dancehall+Jamaica',
+    instagramUrl: 'https://www.instagram.com/explore/tags/rificalteam/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Rifical%20Team%20Dancehall%20Jamaica',
+    seedVideos: [
+      {
+        videoId: 'hdVHQRhKWvo',
+        title: 'RIFICAL TEAM — "So Rifical" Official Video',
+        channelName: 'DanceJaSkool',
+        posterUrl: ytThumb('hdVHQRhKWvo'),
+      },
+      {
+        videoId: 'tap4BIuLsl8',
+        title: 'Rifical Team Class at Rifical HQ in Kingston, Jamaica',
+        channelName: 'U Rachel',
+        posterUrl: ytThumb('tap4BIuLsl8'),
+      },
+      {
+        videoId: 'TZcXuoKVHcw',
+        title: 'Rifical Team — Killing Machine Step (DanceJA Workshop)',
+        channelName: 'danceja',
+        posterUrl: ytThumb('TZcXuoKVHcw'),
+      },
+      {
+        videoId: 'wvt0y2qyjU4',
+        title: 'Bermuda Squad & Rifical Team',
+        channelName: 'Energy Bermuda Squad TV',
+        posterUrl: ytThumb('wvt0y2qyjU4'),
+      },
+    ],
+  },
 ];
 
 export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
@@ -612,10 +691,10 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
             Real Dancers · Skankaz · Official IG, FB &amp; HD Footage
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">
-            Xclusiv Skankaz · Skull Donn Skankaz · Clinical Team · Ghetto Legacy
+            Skully · Skankaz · Colo Colo · Clinical Team · Xclusiv · Ghetto Legacy
           </h2>
           <p className="text-xs sm:text-sm text-amber-100/80 max-w-3xl leading-relaxed">
-            Real HD videos, direct Instagram &amp; Facebook links, and the complete directory of <strong className="text-white">Skankaz Crews</strong> — including <strong className="text-white">Skull Donn Skankaz</strong>, <strong className="text-white">Xclusiv Skankaz</strong>, <strong className="text-white">Clinical Team</strong>, <strong className="text-white">Ghetto Legacy</strong>, <strong className="text-white">Overload</strong>, <strong className="text-white">Cleanstep</strong>, <strong className="text-white">Smashing</strong>, <strong className="text-white">Venom</strong>, <strong className="text-white">Nuh Laugh</strong>, <strong className="text-white">Fresh King</strong> &amp; <strong className="text-white">Global Skankaz</strong>.
+            Real HD videos, direct Instagram &amp; Facebook links, and the complete directory of <strong className="text-white">Skankaz &amp; Jamaican Dance Crews</strong> — including <strong className="text-white">Skully Donn Skankaz</strong>, <strong className="text-white">Colo Colo</strong>, <strong className="text-white">Clinical Team (Conical Team)</strong>, <strong className="text-white">Xclusiv Skankaz</strong>, <strong className="text-white">Ghetto Legacy</strong>, <strong className="text-white">Rifical Team</strong>, <strong className="text-white">Overload</strong>, <strong className="text-white">Cleanstep</strong>, <strong className="text-white">Smashing</strong>, <strong className="text-white">Venom</strong>, <strong className="text-white">Nuh Laugh</strong> &amp; <strong className="text-white">Fresh King</strong>.
           </p>
         </div>
 
@@ -743,6 +822,16 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
                 YouTube
               </a>
             </div>
+            <UniversalShareBar
+              title={`${activeCrew.name} — Jamaican Dancehall Movement`}
+              url={activeCrew.youtubeUrl}
+              text={activeCrew.bio}
+              imageUrl={activeCrew.imageUrl}
+              targetId={`dance-crew-${activeCrew.id}`}
+              variant="compact-dark"
+              showPulseLogoBtn
+              onToast={onToast}
+            />
           </div>
         </div>
 
@@ -906,6 +995,16 @@ export function DanceCrewsHub({ onToast }: DanceCrewsHubProps) {
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="w-full h-full border-0"
+              />
+            </div>
+            <div className="px-4 py-3 bg-black/60 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <UniversalShareBar
+                title={playingVideo.title}
+                url={`https://www.youtube.com/watch?v=${playingVideo.videoId}`}
+                imageUrl={ytThumb(playingVideo.videoId)}
+                targetId={`dance-modal-${playingVideo.videoId}`}
+                variant="compact-dark"
+                onToast={onToast}
               />
             </div>
           </div>

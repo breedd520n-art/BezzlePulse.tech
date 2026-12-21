@@ -59,6 +59,21 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     createdAtMs: Date.now() + 1800,
   },
   {
+    id: 'news-dance-crews-skully-skankaz-colo-clinical-xclusiv-ghetto-legacy',
+    title: 'Jamaican Dance Crews Blow Up Globally: Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy & Rifical Team',
+    source: 'BezzlePulse Street Dance Wire',
+    category: 'Jamaica & Diaspora',
+    summary: 'BezzlePulse spotlights Jamaica’s foundational street crews — Skully Donn Skankaz, Overload & Cleanstep Skankaz, Colo Colo, Clinical Team (Conical Team), Xclusiv/Xqlusiv, Ghetto Legacy & Rifical Team.',
+    content: 'Kingston & St. Catherine, Jamaica — Street dance originators and choreography royalty take center stage worldwide on BezzlePulse, uniting Skully Donn Skankaz, Overload/Cleanstep/Smashing/Venom Skankaz, Mr. RumRam Colo Colo, Clinical Team, Xclusiv/Xqlusiv Dancers, Ghetto Legacy ("Cool & Deadly"), Rifical Team, DFT Skankers & Ravers Clavers.',
+    imageUrl: 'https://i.ytimg.com/vi/S_dN48MbRc0/hqdefault.jpg',
+    youtubeId: 'S_dN48MbRc0',
+    publishedAtLabel: 'Just Now · Dancehall Crews',
+    likesCount: 3940,
+    sharesCount: 1290,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 1900,
+  },
+  {
     id: 'news-fire-mixtape-icons-blowup',
     title: 'Fire Mixtape Icons Billboard Launches: CD Banging, DJ Kenny, DJ Don Kingston, DJ Fire Chief & Mixtape Emperors',
     source: 'BezzlePulse Mixtape Desk',
@@ -280,6 +295,12 @@ export function NewsAndSportsHub({
           category: 'Jamaica & Diaspora',
           imageUrl: 'https://i.ytimg.com/vi/3VCh_R_9vqc/hqdefault.jpg',
           youtubeId: '3VCh_R_9vqc',
+        },
+        {
+          title: 'Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy & Rifical Team Go Viral Worldwide',
+          category: 'Jamaica & Diaspora',
+          imageUrl: 'https://i.ytimg.com/vi/uz9dCPWjWMg/hqdefault.jpg',
+          youtubeId: 'uz9dCPWjWMg',
         },
       ];
       const pick = autoDispatches[Math.floor(Math.random() * autoDispatches.length)];
