@@ -3420,7 +3420,7 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
                 >
                   <Radio className="w-3.5 h-3.5 text-amber-200" />
-                  🎄 Horizon &amp; OG Christmas 2026
+                  🎄 Orize’n Global &amp; Christmas 2026
                 </button>
                 <button
                   type="button"

@@ -30,41 +30,41 @@ interface OgChristmasHorizonHubProps {
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
 }
 
-const HORIZON_CHRISTMAS_TRACKS = [
+const ORIZEN_CHRISTMAS_TRACKS = [
   {
-    id: 'horizon-og-christmas-2026-mix',
-    artist: 'Horizon Global & OG Radio Sound System',
+    id: 'orizen-og-christmas-2026-mix',
+    artist: 'Orize’n Global & OG Radio Sound System',
     title: 'OG Christmas 2026 (Global Caribbean Holiday Anthem)',
-    parishOrCity: 'Kingston, Jamaica · Horizon Global',
+    parishOrCity: 'Kingston, Jamaica · Orize’n Global',
     genre: 'Festive Reggae & Dancehall Christmas · OG Radio',
     musicCategory: 'reggae' as const,
     bpm: 96,
     riddimStyle: 'one_drop_roots' as const,
     featuredSpot: true,
     pairedEnvironment: 'both' as const,
-    vibeNote: 'Official OG Christmas 2026 holiday special broadcasted live from Horizon Global & OG Radio worldwide.',
+    vibeNote: 'Official OG Christmas 2026 holiday special broadcasted live from Orize’n Global & OG Radio worldwide.',
     listenUrl: 'https://www.youtube.com/results?search_query=Reggae+Christmas+Dancehall+Mix+2026',
   },
   {
-    id: 'horizon-neura-caribbean-snow',
+    id: 'orizen-neura-caribbean-snow',
     artist: 'Neura AI x Trapaneur (Orize’n Global)',
-    title: 'Christmas in Kingston (Neura AI & Horizon Dub)',
+    title: 'Christmas in Kingston (Neura AI & Orize’n Global Dub)',
     parishOrCity: 'Kingston, Jamaica',
-    genre: 'Horizon AI Holiday Remix · Orize’n Global',
+    genre: 'Orize’n Global AI Holiday Remix',
     musicCategory: 'dancehall' as const,
     bpm: 102,
     riddimStyle: 'bashment_pulse' as const,
     featuredSpot: true,
     pairedEnvironment: 'both' as const,
-    vibeNote: 'Produced by Horizon Global and narrated by Neura AI for the global holiday season.',
+    vibeNote: 'Produced by Orize’n Global and narrated by Neura AI for the global holiday season.',
     listenUrl: 'https://www.youtube.com/watch?v=6ejSatN-X1I',
   },
   {
-    id: 'horizon-silent-night-bashment',
-    artist: 'DJ Fresh Air x Horizon Sounds',
-    title: 'Silent Night (Horizon Bashment Sound System Dub)',
+    id: 'orizen-silent-night-bashment',
+    artist: 'DJ Fresh Air x Orize’n Global Sounds',
+    title: 'Silent Night (Orize’n Global Bashment Sound System Dub)',
     parishOrCity: 'Kingston Sound Clash Arena',
-    genre: 'Festive Sound Clash Dubplate · Horizon Global',
+    genre: 'Festive Sound Clash Dubplate · Orize’n Global',
     musicCategory: 'dancehall' as const,
     bpm: 105,
     riddimStyle: 'bashment_pulse' as const,
@@ -93,20 +93,20 @@ export function OgChristmasHorizonHub({
 
   const holidayTracks = tracks.filter(
     (t) =>
-      t.id.includes('horizon') ||
+      t.id.includes('orizen') ||
       t.title.toLowerCase().includes('christmas') ||
       t.genre.toLowerCase().includes('festive') ||
       t.genre.toLowerCase().includes('holiday'),
   );
 
-  const displayTracks = holidayTracks.length > 0 ? holidayTracks : HORIZON_CHRISTMAS_TRACKS;
+  const displayTracks = holidayTracks.length > 0 ? holidayTracks : ORIZEN_CHRISTMAS_TRACKS;
 
   const handleGlobalAlgorithmBlast = () => {
     if (isBlastingAlgorithm) return;
     setIsBlastingAlgorithm(true);
     setBlastProgress(12);
     setBlastStats(null);
-    onToast?.('🚀 Initializing Global Algorithm Blast across Horizon Global & BezzlePulse...');
+    onToast?.('🚀 Initializing Global Algorithm Blast across Orize’n Global & BezzlePulse...');
 
     let current = 12;
     const interval = setInterval(() => {
@@ -121,7 +121,7 @@ export function OgChristmasHorizonHub({
           velocity: '99.98% Viral Resonance',
         });
         onToast?.('🌟 SUCCESS! Global Algorithm Blast successfully reached 4.85M screens worldwide!');
-        onTrackAnalytics?.('global_algorithm_blast', 'Global Algorithm Blast · Horizon Global', 4850000);
+        onTrackAnalytics?.('global_algorithm_blast', 'Global Algorithm Blast · Orize’n Global', 4850000);
       }
       setBlastProgress(current);
     }, 380);
@@ -131,7 +131,7 @@ export function OgChristmasHorizonHub({
     <div id="og-christmas-horizon-hub" className="relative scroll-mt-24">
       <TropicalLeafCorners variant="dark" size="lg" />
       <section
-        aria-label="Horizon Global & OG Christmas 2026 Vibration Hub"
+        aria-label="Orize'n Global & OG Christmas 2026 Vibration Hub"
         className="panel-watermark relative overflow-hidden rounded-3xl border border-red-500/40 bg-gradient-to-br from-[#061816] via-[#102422] to-[#040D12] text-white shadow-[0_32px_80px_-24px_rgba(239,68,68,0.35)]"
       >
         {/* Festive Holiday & Tropical Glows */}
@@ -151,7 +151,7 @@ export function OgChristmasHorizonHub({
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300">
                 <Radio className="w-4 h-4 text-red-400 shrink-0 animate-bounce" />
                 <span className="text-red-400 uppercase tracking-widest font-extrabold">
-                  Horizon Global · OG Christmas 2026
+                  Orize’n Global · OG Christmas 2026
                 </span>
                 <span aria-hidden="true" className="text-white/40">·</span>
                 <span>The Christmas Vibration</span>
@@ -162,7 +162,7 @@ export function OgChristmasHorizonHub({
               </h2>
 
               <p className="text-sm sm:text-base text-emerald-100/85 max-w-2xl leading-relaxed">
-                Experience the full Christmas vibration from the Horizon Global interface. OG Christmas 2026 Anthems, festive dubplates, and round-the-clock Caribbean holiday sound system streams.
+                Experience the full Christmas vibration from the Orize’n Global interface. OG Christmas 2026 Anthems, festive dubplates, and round-the-clock Caribbean holiday sound system streams.
               </p>
             </div>
 
@@ -185,7 +185,7 @@ export function OgChristmasHorizonHub({
               <div className="flex items-center justify-between text-xs text-red-200 font-bold">
                 <span className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-red-400 animate-pulse" />
-                  Broadcasting Horizon Global across worldwide algorithms...
+                  Broadcasting Orize’n Global across worldwide algorithms...
                 </span>
                 <span className="font-mono">{blastProgress}%</span>
               </div>
@@ -206,7 +206,7 @@ export function OgChristmasHorizonHub({
                   Global Algorithm Blast Successful!
                 </div>
                 <p className="text-sm sm:text-base font-bold text-white">
-                  Horizon Global is now trending live on screens across {blastStats.regions} countries worldwide.
+                  Orize’n Global is now trending live on screens across {blastStats.regions} countries worldwide.
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs font-mono tabular-nums bg-black/40 px-4 py-3 rounded-xl border border-emerald-500/30">
@@ -227,12 +227,12 @@ export function OgChristmasHorizonHub({
             </div>
           )}
 
-          {/* Horizon Global Christmas Track Grid */}
+          {/* Orize'n Global Christmas Track Grid */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
                 <Headphones className="w-5 h-5 text-red-400" />
-                OG Christmas 2026 &amp; Horizon Radio Playlist
+                OG Christmas 2026 &amp; Orize’n Global Radio Playlist
               </h3>
               <span className="text-xs font-mono text-emerald-300/80">
                 {displayTracks.length} Holiday Tracks Streaming
