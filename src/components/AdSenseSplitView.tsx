@@ -97,6 +97,15 @@ export function AdSenseSplitView({
   const [auditChecks, setAuditChecks] = useState<AuditCheck[]>([]);
   const [runningAudit, setRunningAudit] = useState(false);
   const [copiedReport, setCopiedReport] = useState(false);
+  const [emailTemplate, setEmailTemplate] = useState<'adsense' | 'ambassador'>(
+    'adsense',
+  );
+  const [emailTo, setEmailTo] = useState('uglyhead777@gmail.com');
+  const [emailSubject, setEmailSubject] = useState(
+    'Google AdSense Site Review Readiness — bezzlepulse.tech (ca-pub-8228982942202142)',
+  );
+  const [emailBody, setEmailBody] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
     setPubInput(publisherId);
@@ -269,15 +278,100 @@ export function AdSenseSplitView({
     return lines.join('\n');
   };
 
-  const mailtoHref = `mailto:uglyhead777@gmail.com?subject=${encodeURIComponent(
-    'BezzlePulse — Google AdSense Pre-Flight Checklist & Certification Links',
-  )}&body=${encodeURIComponent(buildReportText())}`;
+  const mailtoHref = `mailto:${encodeURIComponent(emailTo.trim() || 'uglyhead777@gmail.com')}?subject=${encodeURIComponent(
+    emailSubject,
+  )}&body=${encodeURIComponent(emailBody || buildReportText())}`;
+
+  const getTemplateContent = useCallback(
+    (kind: 'adsense' | 'ambassador') => {
+      const cleanPubId = publisherId.trim() || 'ca-pub-8228982942202142';
+      const cleanSlotId = slotId.trim() || '9989744382';
+      if (kind === 'adsense') {
+        return {
+          subject: `Google AdSense Site Review Request — bezzlepulse.tech (${cleanPubId})`,
+          body: [
+            'Hello Google AdSense Review Team,',
+            '',
+            'Please find the site details and compliance confirmation for our AdSense site review of https://bezzlepulse.tech:',
+            '',
+            '• Publisher Name: BEZZLE BEZZLE ENT. (Founder: Joel Samuel Oakley)',
+            '• Contact Email: uglyhead777@gmail.com',
+            '• Website URL: https://bezzlepulse.tech',
+            `• Publisher ID: ${cleanPubId}`,
+            `• Display Ad Slot ID: ${cleanSlotId}`,
+            '',
+            'Technical & Policy Compliance Verified:',
+            '1. Ownership & Ad Code: <meta name="google-adsense-account"> and the official adsbygoogle.js script are installed in <head>.',
+            '2. Authorized Sellers (/ads.txt): Live at https://bezzlepulse.tech/ads.txt (google.com, pub-8228982942202142, DIRECT, f08c47fec0942fa0).',
+            '3. Crawler Access (/robots.txt): Allows Mediapartners-Google and Googlebot across the site, with sitemap at https://bezzlepulse.tech/sitemap.xml.',
+            '4. Required Pages: About (/about.html), Privacy Policy with Google AdSense cookie & opt-out disclosures (/privacy.html), Terms of Service (/terms.html), and Contact (/contact.html) are linked on every page.',
+            '5. Non-Incentivized Ads Policy: BezzlePulse strictly prohibits offering rewards, points, or payments to visitors for viewing or clicking advertisements.',
+            '',
+            'Thank you for reviewing https://bezzlepulse.tech.',
+            '',
+            'Best regards,',
+            'Joel Samuel Oakley',
+            'Founder, BEZZLE BEZZLE ENT. / BezzlePulse',
+            'Saint Thomas, Jamaica | uglyhead777@gmail.com',
+          ].join('\n'),
+        };
+      }
+
+      return {
+        subject:
+          'Application / Inquiry: Google Community Ambassador & Official Certification Track — Joel Samuel Oakley (BezzlePulse)',
+        body: [
+          'Hello Google Community & Certification Team,',
+          '',
+          'My name is Joel Samuel Oakley, founder of BEZZLE BEZZLE ENT. and creator of BezzlePulse (https://bezzlepulse.tech), a Caribbean digital culture, media, and web platform based in Saint Thomas, Jamaica.',
+          '',
+          'I am reaching out to apply for and connect with official Google Ambassador / Google Developer Groups (GDG) community organizer and Google Certification programs (including Google Skillshop & Google Cloud/AI pathways) to represent and grow digital creators, developers, and small media businesses across Jamaica and the Diaspora.',
+          '',
+          'Applicant Details:',
+          '• Full Name: Joel Samuel Oakley',
+          '• Organization / Platform: BEZZLE BEZZLE ENT. / BezzlePulse (https://bezzlepulse.tech)',
+          '• Location: Saint Thomas, Jamaica',
+          '• Google Account Email: uglyhead777@gmail.com',
+          '',
+          'Please let me know the next steps, upcoming cohort dates, or assessment requirements for official community organizer / ambassador accreditation and Google Skillshop certifications.',
+          '',
+          'Thank you for your time and support.',
+          '',
+          'Sincerely,',
+          'Joel Samuel Oakley',
+          'uglyhead777@gmail.com | https://bezzlepulse.tech',
+        ].join('\n'),
+      };
+    },
+    [publisherId, slotId],
+  );
+
+  useEffect(() => {
+    const template = getTemplateContent(emailTemplate);
+    setEmailSubject(template.subject);
+    setEmailBody(template.body);
+  }, [emailTemplate, getTemplateContent]);
 
   const handleCopyReport = async () => {
     try {
       await navigator.clipboard.writeText(buildReportText());
       setCopiedReport(true);
       setTimeout(() => setCopiedReport(false), 2500);
+    } catch {
+      setNotice({
+        type: 'err',
+        text: 'Clipboard copy was blocked by browser permissions.',
+      });
+    }
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `To: ${emailTo}\nSubject: ${emailSubject}\n\n${emailBody}`,
+      );
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
     } catch {
       setNotice({
         type: 'err',
@@ -552,6 +646,99 @@ export function AdSenseSplitView({
               </div>
             </div>
           ))}
+        </div>
+
+        {/* Prepared Email Composer */}
+        <div className="pt-5 border-t border-[#EFE9DC] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-semibold text-[#0B2523]">
+                Prepared Email Composer
+              </h3>
+              <p className="text-xs text-[#526562]">
+                Switch between the AdSense Review draft and Google Ambassador / Certification draft, customize if needed, then copy or open in your email app.
+              </p>
+            </div>
+            <div className="inline-flex rounded-lg border border-[#E3DAC9] bg-[#FAF7F0] p-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => setEmailTemplate('adsense')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                  emailTemplate === 'adsense'
+                    ? 'bg-[#0B2523] text-white'
+                    : 'text-[#526562] hover:text-[#0B2523]'
+                }`}
+              >
+                AdSense Review Email
+              </button>
+              <button
+                type="button"
+                onClick={() => setEmailTemplate('ambassador')}
+                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                  emailTemplate === 'ambassador'
+                    ? 'bg-[#0F766E] text-white'
+                    : 'text-[#526562] hover:text-[#0B2523]'
+                }`}
+              >
+                Google Ambassador Email
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#314744]">
+                Recipient (To)
+              </label>
+              <input
+                type="email"
+                value={emailTo}
+                onChange={(e) => setEmailTo(e.target.value)}
+                className="w-full px-3 py-2 text-xs font-mono-num bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-medium text-[#314744]">
+                Subject
+              </label>
+              <input
+                type="text"
+                value={emailSubject}
+                onChange={(e) => setEmailSubject(e.target.value)}
+                className="w-full px-3 py-2 text-xs bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="block text-xs font-medium text-[#314744]">
+              Email Body
+            </label>
+            <textarea
+              rows={9}
+              value={emailBody}
+              onChange={(e) => setEmailBody(e.target.value)}
+              className="w-full px-3 py-2.5 text-xs leading-relaxed bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyEmail()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] transition-colors cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              {copiedEmail ? 'Email Copied!' : 'Copy Full Email'}
+            </button>
+            <a
+              href={mailtoHref}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Open in Email App
+            </a>
+          </div>
         </div>
       </div>
 
