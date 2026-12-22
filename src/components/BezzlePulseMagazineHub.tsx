@@ -11,8 +11,10 @@ import {
   Radio,
   RotateCcw,
   Shirt,
+  Tv,
   X,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
@@ -23,6 +25,11 @@ const FOREVER_1NE_FESTIVAL_SRC = '/assets/aistudio/FB_IMG_1797940328601_3d4401f5
 const FOREVER_1NE_DOWNLOAD_NAME = 'BezzlePulse-Magazine-Forever-1ne-Music-Festival.jpg';
 const SPVZO_MAGAZINE_SRC = '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
 const SPVZO_MAGAZINE_DOWNLOAD_NAME = 'BezzlePulse-AI-Magazine-14-Shots-And-Back-Spvzo.jpg';
+const KEMIKAL_ARTWORK_SRC = 'https://orizenglobal.com/assets/images/kemikal/rattatat.png';
+const KEMIKAL_ARTWORK_FALLBACK = 'https://i.ytimg.com/vi/j5m7yCM958o/hqdefault.jpg';
+const KING_SWAGAH_PORTRAIT_SRC =
+  'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg';
+const KING_SWAGAH_PORTRAIT_FALLBACK = 'https://i.ytimg.com/vi/e0yY51RzudU/hqdefault.jpg';
 
 interface TriviaQuestion {
   id: string;
@@ -141,15 +148,29 @@ export interface BezzlePulseMagazineHubProps {
   onToast?: (msg: string) => void;
   onOpenFashion?: () => void;
   onJumpToOgRadio?: () => void;
+  onOpenKemikalTv?: () => void;
+  onOpenViralHub?: () => void;
+  onOpenKemikalArtist?: () => void;
+  onOpenKingSwagahTv?: () => void;
+  onOpenKingSwagahArtist?: () => void;
+  onTriggerGlobalBlast?: () => void;
 }
 
 export function BezzlePulseMagazineHub({
   onToast,
   onOpenFashion,
   onJumpToOgRadio,
+  onOpenKemikalTv,
+  onOpenViralHub,
+  onOpenKemikalArtist,
+  onOpenKingSwagahTv,
+  onOpenKingSwagahArtist,
+  onTriggerGlobalBlast,
 }: BezzlePulseMagazineHubProps) {
   const [coverFailed, setCoverFailed] = useState(false);
   const [festivalPhotoFailed, setFestivalPhotoFailed] = useState(false);
+  const [kemikalArtFailed, setKemikalArtFailed] = useState(false);
+  const [kingSwagahArtFailed, setKingSwagahArtFailed] = useState(false);
   const [lightboxMedia, setLightboxMedia] = useState<{
     src: string;
     alt: string;
@@ -198,6 +219,22 @@ export function BezzlePulseMagazineHub({
       alt: '14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes — BezzlePulse AI Magazine Special Cover',
       title: 'BezzlePulse AI Magazine · 14 Shots and Back!!! (Spvzo / Spazzo)',
       downloadName: SPVZO_MAGAZINE_DOWNLOAD_NAME,
+    });
+
+  const openKemikalLightbox = () =>
+    setLightboxMedia({
+      src: kemikalArtFailed ? KEMIKAL_ARTWORK_FALLBACK : KEMIKAL_ARTWORK_SRC,
+      alt: 'Kemikal — Rattatat & GTA Online Still Slipping Los Santos Radio Spotlight in BezzlePulse AI Magazine',
+      title: 'BezzlePulse AI Magazine · Kemikal ("A Wah!" & "Rattatat" Global Spotlight)',
+      downloadName: 'BezzlePulse-AI-Magazine-Kemikal-Rattatat.png',
+    });
+
+  const openKingSwagahLightbox = () =>
+    setLightboxMedia({
+      src: kingSwagahArtFailed ? KING_SWAGAH_PORTRAIT_FALLBACK : KING_SWAGAH_PORTRAIT_SRC,
+      alt: 'Dr. Elvis Paisley (King Swagah) official wide portrait in BezzlePulse AI Magazine',
+      title: 'BezzlePulse AI Magazine · King Swagah ("Harder", "Journey" & "Not Giving Up!")',
+      downloadName: 'BezzlePulse-AI-Magazine-King-Swagah.jpg',
     });
 
   const currentQuestion = PULSE_TRIVIA_QUESTIONS[currentQuestionIdx];
@@ -688,6 +725,217 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
+        {/* Page 04 Feature: Kemikal — Worldwide Artist Spotlight (GTA Online & Kingston) */}
+        <section
+          id="kemikal-magazine-spotlight"
+          aria-labelledby="kemikal-mag-heading"
+          className="border-t border-lime-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="relative mx-auto w-full max-w-[320px]">
+            <button
+              type="button"
+              onClick={openKemikalLightbox}
+              aria-label="Inspect full Kemikal Rattatat artwork"
+              className="group relative block w-full rounded-2xl overflow-hidden border border-lime-400/35 bg-[#041411] shadow-[0_24px_64px_-22px_rgba(132,204,22,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime-300 cursor-pointer"
+            >
+              <img
+                src={kemikalArtFailed ? KEMIKAL_ARTWORK_FALLBACK : KEMIKAL_ARTWORK_SRC}
+                onError={() => setKemikalArtFailed(true)}
+                alt="Kemikal — Rattatat & GTA Online Still Slipping Los Santos Radio artwork"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto max-h-[380px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#051B18]/90 border border-lime-400/35 text-[11px] font-medium text-lime-200 backdrop-blur-sm">
+                <Maximize2 className="w-3 h-3" />
+                Enlarge Feature
+              </span>
+            </button>
+            <figcaption className="mt-2.5 flex items-center justify-between text-[11px] text-lime-200/80 font-mono tabular-nums px-1">
+              <span>PAGE 04 · ARTIST SPOTLIGHT</span>
+              <span>GTA OST · KEMIKALVEVO</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="text-xs tracking-[0.18em] uppercase text-lime-300/95 font-medium">
+              06. Artist Feature · Kingston to GTA Online Worldwide
+            </div>
+            <h3
+              id="kemikal-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              Kemikal: From Kingston Sound Systems to Grand Theft Auto Online Worldwide
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              Jamaican dancehall heavyweight <strong className="text-white font-semibold">Kemikal</strong>{' '}
+              (<span className="text-lime-200 font-medium">Kemikalsplash / KemikalVEVO</span>) carries raw yard
+              authenticity straight onto global speakers. Handpicked for Rockstar Games&apos;{' '}
+              <strong className="text-lime-200 font-semibold">
+                Grand Theft Auto Online — Still Slipping Los Santos Radio
+              </strong>{' '}
+              with his breakout anthem <em className="text-white not-italic font-semibold">&ldquo;A Wah!&rdquo;</em>,
+              he bridges underground Kingston culture with millions of listeners around the world.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Riding high on explosive records including{' '}
+              <strong className="text-white">&ldquo;Rattatat&rdquo;</strong> (Knackoutt Production / OG Radio),{' '}
+              <strong className="text-white">&ldquo;Dallaz&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Not A Program&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Vaccine&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Gwan&rdquo;</strong>, and his Equiknoxx Music collaboration{' '}
+              <strong className="text-white">&ldquo;The Link&rdquo;</strong> alongside Alozade &amp; Chico — plus
+              representing in Orize&apos;n College Classroom 002 — Kemikal is locking down TV, Viral, and Radio rotations simultaneously.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {onOpenKemikalTv && (
+                <button
+                  type="button"
+                  onClick={onOpenKemikalTv}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-lime-400 hover:bg-lime-300 text-[#071A06] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  Watch on BezzlePulse TV
+                </button>
+              )}
+              {onOpenViralHub && (
+                <button
+                  type="button"
+                  onClick={onOpenViralHub}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-300" />
+                  Open Viral Hub
+                </button>
+              )}
+              {onOpenKemikalArtist && (
+                <button
+                  type="button"
+                  onClick={onOpenKemikalArtist}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5 text-lime-300" />
+                  Kemikal Artist Hub
+                </button>
+              )}
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-400/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-lime-300" />
+                  Blow Up Kemikal
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
+        {/* Page 05 Feature: King Swagah — Royal Conscious Reggae & Sound System Legacy */}
+        <section
+          id="king-swagah-magazine-spotlight"
+          aria-labelledby="king-swagah-mag-heading"
+          className="border-t border-amber-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="relative mx-auto w-full max-w-[320px]">
+            <button
+              type="button"
+              onClick={openKingSwagahLightbox}
+              aria-label="Inspect full King Swagah portrait"
+              className="group relative block w-full rounded-2xl overflow-hidden border border-amber-400/35 bg-[#120A02] shadow-[0_24px_64px_-22px_rgba(245,158,11,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 cursor-pointer"
+            >
+              <img
+                src={kingSwagahArtFailed ? KING_SWAGAH_PORTRAIT_FALLBACK : KING_SWAGAH_PORTRAIT_SRC}
+                onError={() => setKingSwagahArtFailed(true)}
+                alt="King Swagah (Dr. Elvis Paisley) official wide stage and press portrait"
+                referrerPolicy="no-referrer"
+                className="w-full h-auto max-h-[380px] object-contain mx-auto transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#051B18]/90 border border-amber-300/35 text-[11px] font-medium text-amber-200 backdrop-blur-sm">
+                <Maximize2 className="w-3 h-3" />
+                Enlarge Portrait
+              </span>
+            </button>
+            <figcaption className="mt-2.5 flex items-center justify-between text-[11px] text-amber-200/80 font-mono tabular-nums px-1">
+              <span>PAGE 05 · ROYAL FEATURE</span>
+              <span>ST. MARY · KINGSWAGAHVEVO</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="text-xs tracking-[0.18em] uppercase text-amber-300/95 font-medium">
+              07. Artist Feature · St. Mary &amp; Ocho Rios Sound System Royalty
+            </div>
+            <h3
+              id="king-swagah-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              King Swagah: Conscious Reggae Authority from Ocho Rios to the World
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              Born <strong className="text-white font-semibold">Elvis Paisley</strong> in St. Mary and raised in{' '}
+              <strong className="text-amber-200 font-semibold">Ocho Rios</strong> around his father&apos;s sound
+              system and the musical legacy of iconic producer <strong className="text-white">Jack Ruby</strong>,{' '}
+              <strong className="text-white font-semibold">King Swagah (@KingSwagahVEVO)</strong> pairs tailored
+              royalty with fearless upliftment.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Lead presenter at <strong className="text-white">Orize&apos;n College Classroom 002</strong>{' '}
+              (&ldquo;Your attitude is your altitude&rdquo;), King Swagah is surging worldwide across BezzlePulse
+              TV, Viral Hub, and Sound System with anthems{' '}
+              <strong className="text-white">&ldquo;Harder&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Journey&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Not Giving Up!&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Ghetto Stars&rdquo;</strong>, and{' '}
+              <strong className="text-white">&ldquo;Heaven&rdquo;</strong>.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {onOpenKingSwagahTv && (
+                <button
+                  type="button"
+                  onClick={onOpenKingSwagahTv}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#1A0D02] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  Watch on BezzlePulse TV
+                </button>
+              )}
+              {onOpenViralHub && (
+                <button
+                  type="button"
+                  onClick={onOpenViralHub}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-300" />
+                  Open Viral Hub
+                </button>
+              )}
+              {onOpenKingSwagahArtist && (
+                <button
+                  type="button"
+                  onClick={onOpenKingSwagahArtist}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5 text-amber-300" />
+                  King Swagah Artist Hub
+                </button>
+              )}
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-400/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-300" />
+                  Blow Up King Swagah
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -696,7 +944,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                06. Interactive Issue 01 Trivia
+                08. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"

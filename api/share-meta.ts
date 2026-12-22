@@ -59,6 +59,11 @@ const ARTIST_META: Record<string, { title: string; description: string }> = {
     description:
       'Explore Triple D Lava Don official riddims, Dancehall releases & featured videos on BezzlePulse.',
   },
+  'king-swagah': {
+    title: 'King Swagah (Dr. Elvis Paisley) — Official BezzlePulse Artist Page',
+    description:
+      'Stream @KingSwagahVEVO ("Harder", "Journey", "Not Giving Up!", "Ghetto Stars") across BezzlePulse TV, Viral Hub & AI Magazine.',
+  },
 };
 
 const AD_META: Record<string, { title: string; description: string }> = {

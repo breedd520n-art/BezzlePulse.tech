@@ -59,6 +59,33 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
   },
   {
     kind: 'announcement',
+    author: 'KemikalVEVO × BezzlePulse TV & Viral · Official',
+    handle: '@kemikalsplash',
+    verified: true,
+    location: 'Kingston, Jamaica · GTA Online Radio',
+    avatarInitials: 'KM',
+    avatarAccent: 'from-[#84CC16] to-[#15803D]',
+    message:
+      '🔥🇯🇲 KEMIKAL BLOW-UP ACROSS VIRAL, TV & MAGAZINE: From GTA Online Still Slipping Los Santos Radio ("A Wah!") to "Rattatat", "Dallaz" & "Not A Program" — watch Kemikal on BezzlePulse TV, Viral Hub & AI Magazine Issue 01!',
+    imageUrl: 'https://orizenglobal.com/assets/images/kemikal/rattatat.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'KingSwagahVEVO × BezzlePulse TV & Magazine · Official',
+    handle: '@kingswagah1',
+    verified: true,
+    location: 'St. Mary & Ocho Rios, Jamaica · Worldwide',
+    avatarInitials: 'KS',
+    avatarAccent: 'from-[#F59E0B] to-[#B45309]',
+    message:
+      '👑🔥 KING SWAGAH WORLDWIDE BLOW-UP: Dr. Elvis Paisley (@KingSwagahVEVO) taking over BezzlePulse TV, Viral Hub, Pulse Reels & AI Magazine Issue 01 with "Harder", "Journey", "Not Giving Up!" & "Ghetto Stars"!',
+    imageUrl:
+      'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'BEZZLE BEZZLE ENT. · Official',
     handle: '@bezzlepulse.official',
     verified: true,
@@ -80,19 +107,6 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     avatarAccent: 'from-[#00F5D4] to-[#0F766E]',
     message:
       '⭐ OFFICIAL DROP: "God Save My Soul" by Niarbym spinning worldwide on OG Radio. Watch the official music video & earn listening XP!',
-    imageUrl: '/assets/aistudio/logo_share_card.png',
-    isOfficial: true,
-  },
-  {
-    kind: 'announcement',
-    author: 'KingSwagahVEVO · Official',
-    handle: '@kingswagah.vevo',
-    verified: true,
-    location: 'Kingston, Jamaica',
-    avatarInitials: 'KS',
-    avatarAccent: 'from-[#EF4444] to-[#B91C1C]',
-    message:
-      '⭐ OFFICIAL HIT: KingSwagah "Harder" blowing up on the viral dancehall billboard. Official streaming links and music video now broadcasting live on BezzlePulse TV.',
     imageUrl: '/assets/aistudio/logo_share_card.png',
     isOfficial: true,
   },

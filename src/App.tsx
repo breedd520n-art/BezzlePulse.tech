@@ -4087,6 +4087,15 @@ function TerraPulseApp() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onJumpToOgRadio={handleJumpToOgRadio}
+              onOpenKemikalTv={() => handleOpenTv('dancehall_reggae', 'tv-yt-kemikal-rattatat')}
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenKemikalArtist={() => openArtistPlatform('kemikal')}
+              onOpenKingSwagahTv={() => handleOpenTv('dancehall_reggae', 'tv-yt-king-swagah-harder')}
+              onOpenKingSwagahArtist={() => openArtistPlatform('king-swagah')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
             />
 
             {/* DANCEHALL IS NOW: @skully_donnskankaz — GRANADA, SPAIN (DEC 19) · DONN SKANKAZ WORKSHOP TOUR */}

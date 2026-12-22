@@ -24,6 +24,18 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
     time: 'HEADLINE',
   },
   {
+    id: 'n-kemikal-blowup',
+    category: 'Culture',
+    text: "KEMIKAL WORLDWIDE BLOW-UP: Stream 'Rattatat', 'A Wah!' (GTA Online Still Slipping Los Santos), 'Dallaz' & 'Not A Program' now across Viral Hub, BezzlePulse TV & AI Magazine!",
+    time: 'VIRAL',
+  },
+  {
+    id: 'n-king-swagah-blowup',
+    category: 'Culture',
+    text: "KING SWAGAH WORLDWIDE BLOW-UP: Stream @KingSwagahVEVO 'Harder', 'Journey', 'Not Giving Up!' & 'Ghetto Stars' across BezzlePulse TV, Viral Hub & AI Magazine!",
+    time: 'VIRAL',
+  },
+  {
     id: 'n-og-radio',
     category: 'Culture',
     text: "OG RADIO LIVE 24/7: Stream Niarbym, Trapaneur, Yungg Muta, Triple D Lava Dan, Rod Pinnock & Kemikal on Orize'n Global & earn +$0.05 USDC royalties per play + every 30s airtime!",
