@@ -19,6 +19,8 @@ import { UniversalShareBar } from './UniversalShareBar';
 
 const MAGAZINE_COVER_SRC = '/assets/aistudio/IMG-20261221-WA0010_b4ef2b57.webp';
 const MAGAZINE_DOWNLOAD_NAME = 'BezzlePulse-AI-Magazine-Issue-01-King-James.webp';
+const FOREVER_1NE_FESTIVAL_SRC = '/assets/aistudio/FB_IMG_1797940328601_3d4401f5.jpg';
+const FOREVER_1NE_DOWNLOAD_NAME = 'BezzlePulse-Magazine-Forever-1ne-Music-Festival.jpg';
 
 interface TriviaQuestion {
   id: string;
@@ -145,7 +147,13 @@ export function BezzlePulseMagazineHub({
   onJumpToOgRadio,
 }: BezzlePulseMagazineHubProps) {
   const [coverFailed, setCoverFailed] = useState(false);
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [festivalPhotoFailed, setFestivalPhotoFailed] = useState(false);
+  const [lightboxMedia, setLightboxMedia] = useState<{
+    src: string;
+    alt: string;
+    title: string;
+    downloadName: string;
+  } | null>(null);
 
   // Trivia state
   const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0);
@@ -156,15 +164,31 @@ export function BezzlePulseMagazineHub({
   const [isQuizComplete, setIsQuizComplete] = useState(false);
 
   useEffect(() => {
-    if (!isLightboxOpen) return;
+    if (!lightboxMedia) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setIsLightboxOpen(false);
+        setLightboxMedia(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isLightboxOpen]);
+  }, [lightboxMedia]);
+
+  const openCoverLightbox = () =>
+    setLightboxMedia({
+      src: MAGAZINE_COVER_SRC,
+      alt: 'BezzlePulse AI Magazine Issue 01 December 2026 full cover featuring King James, ClarksDon 1 Don',
+      title: 'BezzlePulse AI Magazine · Issue 01 · Dec 2026',
+      downloadName: MAGAZINE_DOWNLOAD_NAME,
+    });
+
+  const openFestivalLightbox = () =>
+    setLightboxMedia({
+      src: FOREVER_1NE_FESTIVAL_SRC,
+      alt: 'Forever 1ne Music Festival VIP stage spotlight in BezzlePulse AI Magazine',
+      title: 'BezzlePulse AI Magazine · Forever 1ne Music Festival Spread',
+      downloadName: FOREVER_1NE_DOWNLOAD_NAME,
+    });
 
   const currentQuestion = PULSE_TRIVIA_QUESTIONS[currentQuestionIdx];
   const totalQuestions = PULSE_TRIVIA_QUESTIONS.length;
@@ -286,7 +310,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setIsLightboxOpen(true)}
+              onClick={openCoverLightbox}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 text-[#0B1C19] hover:bg-amber-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Maximize2 className="w-3.5 h-3.5" />
@@ -312,7 +336,7 @@ export function BezzlePulseMagazineHub({
           <figure className="space-y-4">
             <button
               type="button"
-              onClick={() => setIsLightboxOpen(true)}
+              onClick={openCoverLightbox}
               className="group relative block w-full max-w-[380px] mx-auto rounded-2xl overflow-hidden border border-amber-300/35 bg-[#041214] shadow-[0_26px_60px_-20px_rgba(0,0,0,0.9)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
               aria-label="Open full-size BezzlePulse AI Magazine Issue 01 cover"
             >
@@ -457,6 +481,107 @@ export function BezzlePulseMagazineHub({
           </div>
         </div>
 
+        {/* Page 02 Inside Spread: Forever 1ne Music Festival */}
+        <section
+          aria-labelledby="forever-1ne-mag-heading"
+          className="border-t border-amber-300/20 pt-9 grid grid-cols-1 lg:grid-cols-[minmax(280px,340px)_1fr] gap-8 lg:gap-12 items-center"
+        >
+          <figure className="space-y-3">
+            <button
+              type="button"
+              onClick={openFestivalLightbox}
+              className="group relative block w-full max-w-[340px] mx-auto rounded-2xl overflow-hidden border border-amber-300/35 bg-[#041214] shadow-[0_26px_60px_-20px_rgba(0,0,0,0.9)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              aria-label="Open full-size Forever 1ne Music Festival magazine spread photo"
+            >
+              {!festivalPhotoFailed ? (
+                <div className="relative w-full aspect-[9/19] max-h-[540px] bg-[#041214]">
+                  <img
+                    src={FOREVER_1NE_FESTIVAL_SRC}
+                    alt="Couple posing on stage at Forever 1ne Music Festival featured in BezzlePulse AI Magazine"
+                    referrerPolicy="no-referrer"
+                    onError={() => setFestivalPhotoFailed(true)}
+                    className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.015]"
+                  />
+                  <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 w-[92%] flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-amber-200 text-[10px] font-mono tabular-nums tracking-wider uppercase px-2 py-0.5 rounded">
+                      Inside Spread · Pg 02
+                    </span>
+                    <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-white text-[10px] font-medium px-2 py-0.5 rounded inline-flex items-center gap-1">
+                      <Maximize2 className="w-2.5 h-2.5" />
+                      Expand
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="aspect-[9/19] w-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-b from-[#072622] to-[#041214]">
+                  <Crown className="w-10 h-10 text-amber-300 mb-3" />
+                  <p className="text-xs uppercase tracking-[0.2em] text-amber-200/80 mb-1">
+                    BezzlePulse AI · Page 02
+                  </p>
+                  <p
+                    className="text-2xl font-semibold text-white"
+                    style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                  >
+                    Forever 1ne Music Festival
+                  </p>
+                </div>
+              )}
+            </button>
+            <figcaption
+              className="text-xs text-teal-100/70 leading-relaxed text-center max-w-[340px] mx-auto"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              <em>Fig. 02 — Forever 1ne Music Festival VIP Stage.</em> Captured under the festival lights for Best of Pulse Magazine &amp; Official Feed.
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+              04. Inside Feature · Forever 1ne Music Festival
+            </div>
+            <h3
+              id="forever-1ne-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              Festival nights, real chemistry, and Jamaican live-stage energy.
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              From VIP festival carpets to open-air sound systems,{' '}
+              <strong className="text-white font-semibold">Forever 1ne Music Festival</strong>{' '}
+              brings out the style, unity, and pure joy that define modern Jamaican nightlife.
+              Lit beneath the glowing festival marquee, this Featured Moment locks in the warmth,
+              bold fashion, and proud island presence celebrated across Issue 01 and our Official Feed.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Whether stepping out in sleek monochrome leather or fresh resort tailoring, the energy
+              speaks for itself — high-grade company, iconic Magnum festival heritage, and unforgettable
+              memories preserved in print.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={openFestivalLightbox}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#0B1C19] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                View Full Spread
+              </button>
+              <a
+                href={FOREVER_1NE_FESTIVAL_SRC}
+                download={FOREVER_1NE_DOWNLOAD_NAME}
+                onClick={() =>
+                  onToast?.('Downloading Forever 1ne Music Festival Magazine spread.')
+                }
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Save Photo
+              </a>
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -465,7 +590,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                04. Interactive Issue 01 Trivia
+                05. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"
@@ -668,14 +793,14 @@ export function BezzlePulseMagazineHub({
         </footer>
       </div>
 
-      {/* Full-Resolution Cover Lightbox */}
-      {isLightboxOpen && (
+      {/* Full-Resolution Cover & Spread Lightbox */}
+      {lightboxMedia && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="BezzlePulse AI Magazine Issue 01 Full Cover"
+          aria-label={lightboxMedia.title}
           className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center"
-          onClick={() => setIsLightboxOpen(false)}
+          onClick={() => setLightboxMedia(null)}
         >
           <div
             className="relative max-h-[94vh] max-w-[94vw] flex flex-col items-center gap-3"
@@ -683,12 +808,12 @@ export function BezzlePulseMagazineHub({
           >
             <div className="w-full flex items-center justify-between gap-4 text-xs text-amber-200">
               <span className="font-mono tabular-nums tracking-wider uppercase truncate">
-                BezzlePulse AI Magazine · Issue 01 · Dec 2026
+                {lightboxMedia.title}
               </span>
               <div className="flex items-center gap-2 shrink-0">
                 <a
-                  href={MAGAZINE_COVER_SRC}
-                  download={MAGAZINE_DOWNLOAD_NAME}
+                  href={lightboxMedia.src}
+                  download={lightboxMedia.downloadName}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-[#071B18] font-semibold hover:bg-amber-300 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -696,8 +821,8 @@ export function BezzlePulseMagazineHub({
                 </a>
                 <button
                   type="button"
-                  onClick={() => setIsLightboxOpen(false)}
-                  aria-label="Close cover preview"
+                  onClick={() => setLightboxMedia(null)}
+                  aria-label="Close magazine preview"
                   className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -705,8 +830,8 @@ export function BezzlePulseMagazineHub({
               </div>
             </div>
             <img
-              src={MAGAZINE_COVER_SRC}
-              alt="BezzlePulse AI Magazine Issue 01 December 2026 full cover featuring King James, ClarksDon 1 Don"
+              src={lightboxMedia.src}
+              alt={lightboxMedia.alt}
               referrerPolicy="no-referrer"
               className="max-h-[84vh] w-auto object-contain rounded-xl border border-amber-300/35 shadow-2xl"
             />

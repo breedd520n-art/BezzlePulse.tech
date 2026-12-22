@@ -33,6 +33,19 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'BezzlePulse AI Magazine · Official Feed',
+    handle: '@bezzlepulse.magazine',
+    verified: true,
+    location: 'Forever 1ne Music Festival · Jamaica',
+    avatarInitials: 'BP',
+    avatarAccent: 'from-[#F59E0B] to-[#D97706]',
+    message:
+      '⭐ OFFICIAL MAGAZINE & FEED SPOTLIGHT: Live from Forever 1ne Music Festival — bold style, festival stage chemistry, and authentic Jamaican nightlife now featured in Best of Pulse Magazine Issue 01!',
+    imageUrl: '/assets/aistudio/FB_IMG_1797940328601_3d4401f5.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'BEZZLE BEZZLE ENT. · Official',
     handle: '@bezzlepulse.official',
     verified: true,
@@ -41,7 +54,7 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     avatarAccent: 'from-[#F59E0B] to-[#D97706]',
     message:
       '⭐ OFFICIAL FEED: DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search is live! Stream the official audition riddim on OG Radio & earn real-time streaming royalties.',
-    imageUrl: '/public/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
     isOfficial: true,
   },
   {
@@ -54,7 +67,7 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     avatarAccent: 'from-[#00F5D4] to-[#0F766E]',
     message:
       '⭐ OFFICIAL DROP: "God Save My Soul" by Niarbym spinning worldwide on OG Radio. Watch the official music video & earn listening XP!',
-    imageUrl: '/public/assets/aistudio/logo_share_card.png',
+    imageUrl: '/assets/aistudio/logo_share_card.png',
     isOfficial: true,
   },
   {
@@ -67,7 +80,7 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     avatarAccent: 'from-[#EF4444] to-[#B91C1C]',
     message:
       '⭐ OFFICIAL HIT: KingSwagah "Harder" blowing up on the viral dancehall billboard. Official streaming links and music video now broadcasting live on BezzlePulse TV.',
-    imageUrl: '/public/assets/aistudio/logo_share_card.png',
+    imageUrl: '/assets/aistudio/logo_share_card.png',
     isOfficial: true,
   },
   {
@@ -80,7 +93,7 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
     avatarAccent: 'from-[#EAB308] to-[#CA8A04]',
     message:
       '⭐ OFFICIAL MIXTAPE: DJ Shawn 13 exclusive club and street session sets streaming in high-fidelity on BezzlePulse Sound System.',
-    imageUrl: '/public/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
+    imageUrl: '/assets/aistudio/IMG-20261221-WA0000_28ad3dff.jpg',
     isOfficial: true,
   },
   {
@@ -217,6 +230,22 @@ export function buildInitialLiveFeed(
 
   initial.push({
     ...CHECKIN_TEMPLATES[0],
+    id: `init-official-forever-1ne`,
+    createdAtMs: nowMs - 5_000,
+    likes: 965,
+    shares: 248,
+    comments: [
+      {
+        id: 'c-forever-1ne-1',
+        author: 'YardVibes · Kingston',
+        text: 'Forever 1ne Music Festival energy looking royal!! 🔥👑',
+        createdAtMs: nowMs - 3_000,
+      },
+    ],
+  });
+
+  initial.push({
+    ...CHECKIN_TEMPLATES[1],
     id: `init-official-0`,
     createdAtMs: nowMs - 15_000,
     likes: 842,
@@ -225,7 +254,7 @@ export function buildInitialLiveFeed(
   });
 
   initial.push({
-    ...CHECKIN_TEMPLATES[1],
+    ...CHECKIN_TEMPLATES[2],
     id: `init-official-1`,
     createdAtMs: nowMs - 80_000,
     likes: 673,
@@ -234,7 +263,7 @@ export function buildInitialLiveFeed(
   });
 
   initial.push({
-    ...CHECKIN_TEMPLATES[2],
+    ...CHECKIN_TEMPLATES[3],
     id: `init-official-2`,
     createdAtMs: nowMs - 190_000,
     likes: 589,

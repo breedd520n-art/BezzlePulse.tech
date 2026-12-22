@@ -692,12 +692,12 @@ export function LivePulseFeed({
 
               {/* Fallback Photo or Check-in Photo */}
               {!post.youtubeId && (post.imageUrl || (post.video && failedMedia[post.id])) && (
-                <div className="aspect-[16/9] max-h-[380px] bg-[#071A18] overflow-hidden">
+                <div className="bg-[#071A18] overflow-hidden flex items-center justify-center">
                   <HighResYtImage
                     src={post.video?.posterUrl || post.imageUrl || ''}
                     alt={post.author}
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full max-h-[540px] object-contain"
                   />
                 </div>
               )}
