@@ -62,6 +62,7 @@ import {
   isArtistPlatformId,
   type ArtistPlatformId,
 } from './components/ArtistPlatformsHub';
+import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -3732,6 +3733,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('aruengo-neura-legacy')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-300 via-sky-300 to-teal-300 text-[#041427] shadow-[0_0_18px_rgba(251,191,36,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#041427]" />
+                  ARU · ARUENGO (Neura Evolution)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('stardom-spotlight')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-[#6BFF3E] text-[#031405] shadow-[0_0_16px_rgba(107,255,62,0.4)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -4063,6 +4074,23 @@ function TerraPulseApp() {
               }
             />
 
+            {/* ORIZE'N GLOBAL × BEZZLEPULSE JOINT EVOLUTION: ARU — THE FACE OF ARUENGO (THE NEURA LEGACY) */}
+            <AruengoIdentitySpotlight
+              onToast={showToast}
+              onOpenAruengoTv={() =>
+                handleOpenTv('documentaries', 'tv-aru-aruengo-neura-evolution')
+              }
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
             {/* PULSE DOCUMENTARY HEADLINE & VIRAL NEWS TV: 14 SHOTS AND BACK!!! (SPVZO / SPAZZO) */}
             <PulseDocumentaryHeadline
               onToast={showToast}
@@ -4095,6 +4123,8 @@ function TerraPulseApp() {
               onOpenKemikalArtist={() => openArtistPlatform('kemikal')}
               onOpenKingSwagahTv={() => handleOpenTv('dancehall_reggae', 'tv-yt-king-swagah-harder')}
               onOpenKingSwagahArtist={() => openArtistPlatform('king-swagah')}
+              onOpenAruengoTv={() => handleOpenTv('documentaries', 'tv-aru-aruengo-neura-evolution')}
+              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
             />
 

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 
 export const SPVZO_DOCUMENTARY_VIDEO =
   '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4';
@@ -161,13 +162,12 @@ https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
                 )}
               </div>
 
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium tracking-[0.18em] uppercase text-amber-300">
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium tracking-[0.18em] uppercase text-amber-300">
+                  <OrizenGlobalLogo size="xs" jointLabel="× BezzlePulse TV" />
                   <span>Pulse Documentary Headline</span>
                   <span aria-hidden="true" className="text-amber-400/45">·</span>
                   <span>Viral News TV</span>
-                  <span aria-hidden="true" className="text-amber-400/45">·</span>
-                  <span>Orize’n Global × BezzlePulse TV</span>
                 </div>
                 <h2
                   id="pulse-doc-14-shots-heading"

@@ -31,6 +31,22 @@ interface NewsAndSportsHubProps {
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-aruengo-neura-evolution',
+    title: 'Meet ARU — The Face of ARUENGO: Neura’s Official Evolution With Orize’n Global (“We Create Opportunity”)',
+    source: "Orize'n Global × BezzlePulse · Official Joint Launch",
+    category: 'Orize’n Global',
+    summary: '"Neura was the beginning. ARUENGO is the evolution." Orize’n Global unveils its official joint-project emblem and introduces ARU — empowering creators, entrepreneurs, and businesses worldwide.',
+    content: 'Kingston, Jamaica · Worldwide — Orize’n Global officially launches ARU, the face of ARUENGO ("The Neura Legacy"). Tracing the journey from July 2026 and Caribbean Unity to passing the torch forward, ARUENGO helps creators, entrepreneurs, and businesses turn ideas into reality across branding, marketing, technology, and global opportunity — united under Orize’n Global’s official sun-arrow logo across all joint ventures.',
+    imageUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    mp4Url: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
+    externalUrl: 'https://orizenglobal.com',
+    publishedAtLabel: 'WORLD PREMIERE · NEW IDENTITY',
+    likesCount: 7240,
+    sharesCount: 2590,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 3600,
+  },
+  {
     id: 'news-pulse-doc-spvzo-14-shots-and-back',
     title: '14 Shots and Back!!! Story That Touches Our Hearts — Spvzo / Spazzo: Beyond the Bullet Holes (Franklyn Town, Kingston)',
     source: "Orize'n Global × BezzlePulse TV · Viral News Documentary",

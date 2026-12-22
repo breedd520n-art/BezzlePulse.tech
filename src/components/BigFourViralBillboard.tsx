@@ -12,6 +12,7 @@ import {
 import type { ArtistPlatformId } from '../data/artistPlatforms';
 import type { SoundtrackItem } from '../types';
 import { HighResYtImage } from './HighResYtImage';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
 
@@ -157,11 +158,10 @@ export function BigFourViralBillboard({
       >
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-5">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-300">
-              <span>BezzlePulse Alliance · Viral Surge</span>
-              <span aria-hidden="true">·</span>
-              <span>Kingston, St. Thomas &amp; Diaspora</span>
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-emerald-300">
+              <OrizenGlobalLogo size="xs" jointLabel="BezzlePulse Alliance" />
+              <span>Viral Surge · Kingston, St. Thomas &amp; Diaspora</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight text-balance">
               Bishmeezy, Trapaneur, Short Ghad &amp; Money Pallet

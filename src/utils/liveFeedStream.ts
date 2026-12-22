@@ -33,6 +33,19 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'Orize’n Global × ARUENGO · Official Joint Launch',
+    handle: '@orizenglobal',
+    verified: true,
+    location: 'Kingston, Jamaica · Worldwide',
+    avatarInitials: 'OG',
+    avatarAccent: 'from-[#F59E0B] to-[#071D49]',
+    message:
+      '✨🌍 MEET ARU — THE FACE OF ARUENGO (The Neura Legacy × Orize’n Global). "Neura was the beginning. ARUENGO is the evolution. We Create Opportunity — helping creators, entrepreneurs & businesses bring their ideas to life." Watch now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy',
+    imageUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'Orize’n Global × BezzlePulse TV · Official',
     handle: '@bezzlepulse.tv',
     verified: true,

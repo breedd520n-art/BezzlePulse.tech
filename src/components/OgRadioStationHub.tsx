@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import type { SoundtrackItem } from '../types';
 
 export type OgRadioStationId =
@@ -374,7 +375,8 @@ export function OgRadioStationHub({
       {/* Top Live Status & Royalties Banner */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
         <div className="space-y-3 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <OrizenGlobalLogo size="sm" jointLabel="24/7 Joint Radio" />
             <span
               className={`inline-flex items-center gap-2 px-3 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider border ${
                 isOgRadioOnAir

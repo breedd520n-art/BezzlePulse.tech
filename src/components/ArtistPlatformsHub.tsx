@@ -27,6 +27,7 @@ import {
 import type { SoundtrackItem } from '../types';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import { HighResYtImage } from './HighResYtImage';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { UniversalShareBar } from './UniversalShareBar';
 
 export { ARTIST_PLATFORMS, isArtistPlatformId };
@@ -154,11 +155,16 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
                 {artist.id === 'orizon-global' && (
-                  <div className="absolute top-2.5 left-2.5 pointer-events-none">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-400 text-[#03141F] text-[10px] font-black uppercase tracking-wider shadow-[0_0_16px_rgba(45,212,191,0.5)]">
-                      ★ Sponsored · Neura AI YouTube Ad
-                    </span>
-                  </div>
+                  <>
+                    <div className="absolute top-2.5 left-2.5 pointer-events-none">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-400 text-[#03141F] text-[10px] font-black uppercase tracking-wider shadow-[0_0_16px_rgba(45,212,191,0.5)]">
+                        ★ Neura → ARU · ARUENGO
+                      </span>
+                    </div>
+                    <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
+                      <OrizenGlobalLogo size="xs" href="" />
+                    </div>
+                  </>
                 )}
               </div>
 
@@ -408,6 +414,11 @@ export function ArtistPlatformsHub({
           <div className="lg:col-span-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               {/* Unboxed Editorial Metadata Row */}
+              {artist.id === 'orizon-global' && (
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <OrizenGlobalLogo size="sm" jointLabel="Official Partner · ARUENGO" />
+                </div>
+              )}
               <div className="flex flex-wrap items-center gap-2 text-xs text-white/75">
                 <span className={`font-semibold ${artist.accentText}`}>{artist.badgeText}</span>
                 <span aria-hidden="true">·</span>

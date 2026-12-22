@@ -5,6 +5,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
 
@@ -94,10 +95,11 @@ export function GlobalAlgorithmBlastModal({
         <TropicalLeafCorners variant="dark" size="md" />
 
         <div className="relative z-10 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/12 pb-4">
-            <div className="flex items-center gap-2.5">
-              <span className="w-3 h-3 rounded-full bg-red-500 animate-ping" />
-              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-white">
+          <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="w-3 h-3 rounded-full bg-red-500 animate-ping shrink-0" />
+              <OrizenGlobalLogo size="xs" />
+              <h3 className="font-display text-lg sm:text-xl font-extrabold text-white">
                 Global Algorithm Blast · Worldwide
               </h3>
             </div>
@@ -153,7 +155,7 @@ export function GlobalAlgorithmBlastModal({
                   🔥 Whole Page &amp; Flagship Roster Blasted Worldwide!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet, King Swagah, CD Banging, DJ Kenny, DJ Don, DJ Fire Chief, Squash, Chronic Law, Skully, Skankaz, Colo Colo, Clinical Team, Xclusiv, Ghetto Legacy &amp; live Auto-Radar Virals are surging worldwide.
+                  ARU · The Face of ARUENGO (The Neura Legacy × Orize’n Global), King Swagah, Kemikal, Spvzo, Masicka, Yaksta, DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet, Squash, Chronic Law, Skully &amp; live Auto-Radar Virals are surging worldwide.
                 </p>
               </div>
 

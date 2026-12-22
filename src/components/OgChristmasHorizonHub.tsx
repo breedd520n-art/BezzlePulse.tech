@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import type { SoundtrackItem } from '../types';
 
@@ -153,14 +154,15 @@ export function OgChristmasHorizonHub({
         <div className="relative z-10 p-6 sm:p-9 lg:p-11 space-y-8">
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/12 pb-6">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300">
-                <Radio className="w-4 h-4 text-red-400 shrink-0 animate-bounce" />
-                <span className="text-red-400 uppercase tracking-widest font-extrabold">
-                  Orize’n Global · OG Christmas 2026
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-emerald-300">
+                <OrizenGlobalLogo size="sm" jointLabel="OG Christmas 2026" />
+                <span className="inline-flex items-center gap-2">
+                  <Radio className="w-4 h-4 text-red-400 shrink-0 animate-bounce" />
+                  <span className="text-red-400 uppercase tracking-widest font-extrabold">
+                    Orize’n Global · The Christmas Vibration
+                  </span>
                 </span>
-                <span aria-hidden="true" className="text-white/40">·</span>
-                <span>The Christmas Vibration</span>
               </div>
 
               <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight text-balance">

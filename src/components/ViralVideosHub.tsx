@@ -28,6 +28,20 @@ interface ViralVideosHubProps {
 
 const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
+    id: 'viral-00-aru-aruengo-identity',
+    title: 'ARU — The Face of ARUENGO · The Neura Legacy (Orize’n Global Official Reveal)',
+    creatorName: 'ARU · ARUENGO × Orize’n Global',
+    channelName: 'Orize’n Global · BezzlePulse',
+    viewsCount: 5420000,
+    sharesCount: 186000,
+    velocityLabel: '✨ NEW IDENTITY · #1 Trending Worldwide',
+    durationLabel: '1:05',
+    videoUrl: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
+    posterUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    category: 'Neura AI',
+    createdAtMs: Date.now() - 1800000,
+  },
+  {
     id: 'viral-01-neura-caribbean',
     title: 'Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World',
     creatorName: 'Orize’n Global',

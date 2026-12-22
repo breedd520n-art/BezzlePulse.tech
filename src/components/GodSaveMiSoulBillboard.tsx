@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import type { SoundtrackItem } from '../types';
 
@@ -178,11 +179,14 @@ export function GodSaveMiSoulBillboard({
           {/* Right Column: Official Billboard Copy & Actions */}
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="space-y-3">
-              <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/20 px-3.5 py-1.5 rounded-xl border border-amber-400/40">
-                <Flame className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-                <span>ORIZE’N OG MUSIC · WON’T LET GO RIDDIM</span>
-                <span aria-hidden="true">·</span>
-                <span>Smile Jamaica &amp; OG Radio Feature</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <OrizenGlobalLogo size="sm" jointLabel="Orize’n OG Music" />
+                <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/20 px-3.5 py-1.5 rounded-xl border border-amber-400/40">
+                  <Flame className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
+                  <span>WON’T LET GO RIDDIM</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Smile Jamaica &amp; OG Radio</span>
+                </div>
               </div>
 
               <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight text-balance leading-none">

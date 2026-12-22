@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
@@ -36,6 +37,20 @@ interface PulseVideoCampaignsShowcaseProps {
 }
 
 const MASTER_COMMERCIALS: MasterCommercialItem[] = [
+  {
+    id: 'campaign-00-aruengo-neura-legacy',
+    title: 'ARU — The Face of ARUENGO · The Neura Legacy',
+    subtitle: '“Neura was the beginning. ARUENGO is the evolution.” · Orize’n Global',
+    badge: '★ World Premiere · New Identity',
+    videoUrl: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
+    duration: '1:05',
+    aspect: '16:9',
+    description:
+      'From July 2026 and Caribbean Unity to ARUENGO: ARU steps forward as the new face of Orize’n Global — helping creators, entrepreneurs, and businesses turn ideas into opportunity.',
+    socialCaption:
+      'Neura was the beginning. ARUENGO is the evolution. Meet ARU — The Face of ARUENGO by Orize’n Global (We Create Opportunity). Watch now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy #ARUENGO #OrizenGlobal #NeuraLegacy #BezzlePulse',
+    highlights: ['ARU · Face of ARUENGO', 'Orize’n Global', 'We Create Opportunity'],
+  },
   {
     id: 'campaign-01-feel-the-pulse',
     title: 'Feel the Pulse · Official Anthem Commercial',
@@ -138,14 +153,13 @@ export function PulseVideoCampaignsShowcase({
         <div className="relative z-10 p-5 sm:p-8 lg:p-10 space-y-7">
           {/* Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-5">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-teal-200">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold text-teal-200">
+                <OrizenGlobalLogo size="sm" jointLabel="× BezzlePulse AI" />
                 <Film className="w-4 h-4 text-amber-300 shrink-0" />
                 <span className="text-amber-300 uppercase tracking-wider font-extrabold">
                   Master Commercial Campaign
                 </span>
-                <span aria-hidden="true" className="text-white/40">·</span>
-                <span>BezzlePulse AI x Orize’n Global</span>
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight text-balance">

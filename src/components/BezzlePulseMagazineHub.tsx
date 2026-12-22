@@ -16,6 +16,9 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react';
+import { Globe } from 'lucide-react';
+import { ARUENGO_REVEAL_VIDEO_SRC } from './AruengoIdentitySpotlight';
+import { ORIZEN_OFFICIAL_LOGO_SRC, OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
 
@@ -153,6 +156,8 @@ export interface BezzlePulseMagazineHubProps {
   onOpenKemikalArtist?: () => void;
   onOpenKingSwagahTv?: () => void;
   onOpenKingSwagahArtist?: () => void;
+  onOpenAruengoTv?: () => void;
+  onOpenOrizonPage?: () => void;
   onTriggerGlobalBlast?: () => void;
 }
 
@@ -165,6 +170,8 @@ export function BezzlePulseMagazineHub({
   onOpenKemikalArtist,
   onOpenKingSwagahTv,
   onOpenKingSwagahArtist,
+  onOpenAruengoTv,
+  onOpenOrizonPage,
   onTriggerGlobalBlast,
 }: BezzlePulseMagazineHubProps) {
   const [coverFailed, setCoverFailed] = useState(false);
@@ -668,8 +675,11 @@ export function BezzlePulseMagazineHub({
           </figure>
 
           <article className="space-y-4 max-w-[68ch]">
-            <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
-              05. Special Cover Story · Pulse Documentary &amp; Viral News TV
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OrizenGlobalLogo size="xs" jointLabel="× BezzlePulse TV" />
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+                05. Special Cover Story · Pulse Documentary &amp; Viral News TV
+              </div>
             </div>
             <h3
               id="spvzo-14-shots-mag-heading"
@@ -936,6 +946,119 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
+        {/* Page 06 Feature: ARU — The Face of ARUENGO (The Neura Legacy × Orize'n Global) */}
+        <section
+          id="aruengo-magazine-spotlight"
+          aria-labelledby="aruengo-mag-heading"
+          className="border-t border-sky-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="space-y-3 mx-auto w-full max-w-[360px]">
+            <div className="relative rounded-2xl overflow-hidden border border-amber-300/45 bg-black shadow-[0_24px_64px_-22px_rgba(56,189,248,0.45)]">
+              <div className="px-3 py-2 bg-[#041427] border-b border-white/10 flex items-center justify-between gap-2">
+                <OrizenGlobalLogo size="xs" />
+                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-300">
+                  Page 06 · Reveal Film
+                </span>
+              </div>
+              <div className="aspect-video bg-black">
+                <video
+                  src={`${ARUENGO_REVEAL_VIDEO_SRC}#t=0.001`}
+                  poster={ORIZEN_OFFICIAL_LOGO_SRC}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label="ARU — The Face of ARUENGO Official Reveal Film"
+                  className="w-full h-full object-contain bg-black"
+                />
+              </div>
+            </div>
+            <figcaption className="flex items-center justify-between text-[11px] text-sky-200/80 font-mono tabular-nums px-1">
+              <span>ARUENGO · THE NEURA LEGACY</span>
+              <span>orizenglobal.com</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OrizenGlobalLogo size="xs" jointLabel="Official Joint Launch" />
+              <div className="text-xs tracking-[0.18em] uppercase text-sky-300/95 font-medium">
+                08. Joint Brand Feature · The Neura Legacy → ARUENGO
+              </div>
+            </div>
+            <h3
+              id="aruengo-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              ARU — The Face of ARUENGO: &ldquo;Neura Was the Beginning. ARUENGO Is the Evolution.&rdquo;
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              From <strong className="text-white font-semibold">July 2026</strong> and{' '}
+              <strong className="text-amber-200 font-semibold">Caribbean Unity</strong> into the next era of
+              entrepreneurship, Neura passes the torch forward to{' '}
+              <strong className="text-white font-semibold">ARU — the face of ARUENGO</strong>.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Backed by the official <strong className="text-amber-200">Orize’n Global</strong> emblem
+              (&ldquo;We Create Opportunity&rdquo;), ARUENGO helps creators, entrepreneurs, and businesses
+              bring bold ideas to life across branding, marketing, technology, and global opportunity.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {onOpenAruengoTv && (
+                <button
+                  type="button"
+                  onClick={onOpenAruengoTv}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#071D49] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  Watch on BezzlePulse TV
+                </button>
+              )}
+              {onOpenViralHub && (
+                <button
+                  type="button"
+                  onClick={onOpenViralHub}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-sky-400/20 hover:bg-sky-400/35 text-sky-100 border border-sky-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-amber-300" />
+                  Open Viral Hub
+                </button>
+              )}
+              {onOpenOrizonPage && (
+                <button
+                  type="button"
+                  onClick={onOpenOrizonPage}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Globe className="w-3.5 h-3.5 text-amber-300" />
+                  Orize’n Global Hub
+                </button>
+              )}
+              <a
+                href={ARUENGO_REVEAL_VIDEO_SRC}
+                download="ARUENGO-The-Neura-Legacy-Orizen-Global.mp4"
+                onClick={() =>
+                  onToast?.('Downloading ARU / ARUENGO Reveal Video (MP4)...')
+                }
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Save Film MP4
+              </a>
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-400/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-300" />
+                  Blow Up ARU Worldwide
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -944,7 +1067,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                08. Interactive Issue 01 Trivia
+                09. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"

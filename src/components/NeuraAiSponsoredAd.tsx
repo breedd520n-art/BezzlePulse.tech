@@ -12,12 +12,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { HighResYtImage } from './HighResYtImage';
+import { ORIZEN_OFFICIAL_LOGO_SRC, OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 interface NeuraAdSpot {
   id: string;
   videoId: string;
+  mp4Url?: string;
   title: string;
   channelName: string;
   durationLabel: string;
@@ -33,6 +35,18 @@ interface NeuraAiSponsoredAdProps {
 }
 
 const SPONSORED_YOUTUBE_SPOTS: NeuraAdSpot[] = [
+  {
+    id: 'aru-aruengo-evolution',
+    videoId: '6ejSatN-X1I',
+    mp4Url: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
+    title: 'ARU — The Face of ARUENGO · The Neura Legacy Reveal Film',
+    channelName: 'Orize’n Global · ARUENGO',
+    durationLabel: 'Official MP4',
+    campaignTag: 'NEW IDENTITY · ARUENGO',
+    caption:
+      '“Neura was the beginning. ARUENGO is the evolution.” Meet ARU, the new identity carrying forward everything Neura built — helping creators, entrepreneurs, and businesses bring ideas to life.',
+    posterUrl: ORIZEN_OFFICIAL_LOGO_SRC,
+  },
   {
     id: 'neura-caribbean-unity',
     videoId: '6ejSatN-X1I',
@@ -172,18 +186,20 @@ export function NeuraAiSponsoredAd({
   };
 
   const handleShareAd = async () => {
-    const shareUrl = `https://www.youtube.com/watch?v=${activeSpot.videoId}`;
+    const shareUrl = activeSpot.mp4Url
+      ? 'https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy'
+      : `https://www.youtube.com/watch?v=${activeSpot.videoId}`;
     const result = await sharePulsingLogoLink(
       shareUrl,
-      `Neura AI for Orize’n Global — ${activeSpot.title}`,
+      `ARU · ARUENGO × Orize’n Global — ${activeSpot.title}`,
     );
     setSharedCopied(true);
     setTimeout(() => setSharedCopied(false), 2400);
-    onTrackAdInteraction?.(`ad_share_${activeSpot.videoId}`, `Shared Neura AI Ad`, 1);
+    onTrackAdInteraction?.(`ad_share_${activeSpot.id}`, `Shared Neura / ARUENGO Ad`, 1);
     onToast?.(
       result === 'shared'
-        ? 'Shared Neura AI × Orize’n Global YouTube ad.'
-        : 'Copied Neura AI YouTube campaign link.',
+        ? 'Shared ARUENGO × Orize’n Global campaign.'
+        : 'Copied ARUENGO × Orize’n Global campaign link.',
     );
   };
 
@@ -206,24 +222,23 @@ export function NeuraAiSponsoredAd({
         <div className="relative z-10 p-5 sm:p-8 lg:p-9 space-y-6">
           {/* Editorial Sponsored Header */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-5">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-teal-200/90">
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-teal-200/90">
+                <OrizenGlobalLogo size="sm" jointLabel="Official Ambassador" />
                 <Megaphone className="w-3.5 h-3.5 text-amber-300 shrink-0" />
                 <span className="font-bold text-amber-300 uppercase tracking-wider">
                   Sponsored Feature
                 </span>
                 <span aria-hidden="true" className="text-white/35">·</span>
-                <span>Official YouTube Advertisement</span>
-                <span aria-hidden="true" className="text-white/35">·</span>
-                <span>Orize’n Global</span>
+                <span>Neura AI → ARU · ARUENGO</span>
               </div>
 
               <h2 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-white tracking-tight text-balance">
-                Neura AI for Orize’n Global
+                Neura AI → ARU (The Face of ARUENGO)
               </h2>
 
               <p className="text-xs sm:text-sm text-teal-100/85 max-w-2xl leading-relaxed">
-                Born from Caribbean creativity, built for the world — watch Classic Neura AI’s official YouTube campaign representing Orize’n Global, OG Radio, and Trapaneur worldwide.
+                Born from Caribbean creativity, built for the world — watch Neura’s official evolution into <strong className="text-amber-300">ARU, the face of ARUENGO</strong> for Orize’n Global, OG Radio, and entrepreneurs worldwide.
               </p>
             </div>
 
@@ -260,14 +275,27 @@ export function NeuraAiSponsoredAd({
               <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-teal-400/35 bg-black shadow-2xl">
                 {isPlayingEmbed ? (
                   <div className="relative w-full h-full">
-                    <iframe
-                      key={activeSpot.videoId}
-                      src={`https://www.youtube.com/embed/${activeSpot.videoId}?autoplay=1&rel=0`}
-                      title={activeSpot.title}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                      className="w-full h-full border-0"
-                    />
+                    {activeSpot.mp4Url ? (
+                      <video
+                        key={activeSpot.mp4Url}
+                        src={`${activeSpot.mp4Url}#t=0.001`}
+                        poster={activeSpot.posterUrl}
+                        controls
+                        autoPlay
+                        playsInline
+                        preload="metadata"
+                        className="w-full h-full object-contain bg-black"
+                      />
+                    ) : (
+                      <iframe
+                        key={activeSpot.videoId}
+                        src={`https://www.youtube.com/embed/${activeSpot.videoId}?autoplay=1&rel=0`}
+                        title={activeSpot.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    )}
                     <button
                       type="button"
                       onClick={() => setIsPlayingEmbed(false)}
@@ -281,15 +309,23 @@ export function NeuraAiSponsoredAd({
                   <button
                     type="button"
                     onClick={() => handlePlayAd(activeSpot)}
-                    aria-label={`Play sponsored YouTube ad: ${activeSpot.title}`}
+                    aria-label={`Play sponsored ad: ${activeSpot.title}`}
                     className="group relative w-full h-full block text-left cursor-pointer"
                   >
-                    <HighResYtImage
-                      src={activeSpot.posterUrl}
-                      alt={activeSpot.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                    />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-black/15" />
+                    {activeSpot.mp4Url ? (
+                      <img
+                        src={activeSpot.posterUrl}
+                        alt={activeSpot.title}
+                        className="w-full h-full object-contain bg-white p-8 sm:p-12 group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    ) : (
+                      <HighResYtImage
+                        src={activeSpot.posterUrl}
+                        alt={activeSpot.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                      />
+                    )}
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/92 via-black/35 to-black/15" />
 
                     <span className="absolute inset-0 flex items-center justify-center">
                       <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-teal-400 group-hover:bg-teal-300 text-[#03141F] flex items-center justify-center shadow-[0_0_32px_rgba(45,212,191,0.55)] group-hover:scale-110 transition-transform">
@@ -320,7 +356,7 @@ export function NeuraAiSponsoredAd({
                   <span className="font-mono tabular-nums">{spots.length} YouTube Spots</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {spots.slice(0, 4).map((spot) => {
+                  {spots.slice(0, 6).map((spot) => {
                     const isSelected = spot.id === activeSpot.id;
                     return (
                       <button
@@ -334,11 +370,19 @@ export function NeuraAiSponsoredAd({
                         }`}
                       >
                         <div className="relative w-20 h-12 rounded-lg overflow-hidden bg-black shrink-0 border border-white/10">
-                          <HighResYtImage
-                            src={spot.posterUrl}
-                            alt={spot.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          />
+                          {spot.mp4Url ? (
+                            <img
+                              src={spot.posterUrl}
+                              alt={spot.title}
+                              className="w-full h-full object-contain bg-white p-1 group-hover:scale-105 transition-transform duration-300"
+                            />
+                          ) : (
+                            <HighResYtImage
+                              src={spot.posterUrl}
+                              alt={spot.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            />
+                          )}
                           <span className="absolute inset-0 flex items-center justify-center bg-black/30">
                             <Play className="w-3.5 h-3.5 text-white fill-white" />
                           </span>
@@ -364,10 +408,10 @@ export function NeuraAiSponsoredAd({
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-teal-300">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                    <span>Digital Brand Ambassador · Kairo &amp; Neura AI</span>
+                    <span>Digital Brand Identity · ARU (The Face of ARUENGO)</span>
                   </div>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight text-balance">
-                    “Born from Caribbean Creativity, Built for the World.”
+                    “Neura Was the Beginning. ARUENGO Is the Evolution.”
                   </h3>
                 </div>
 
@@ -377,21 +421,21 @@ export function NeuraAiSponsoredAd({
 
                 <div className="divide-y divide-white/10 border-y border-white/10 text-xs">
                   <div className="py-2.5 flex items-center justify-between gap-3">
-                    <span className="text-white/60">Ambassador</span>
+                    <span className="text-white/60">New Identity</span>
                     <span className="font-semibold text-white text-right">
-                      Classic Neura AI &amp; Kairo
+                      ARU · The Face of ARUENGO (ex-Neura AI)
                     </span>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-3">
                     <span className="text-white/60">Brand Sponsor</span>
                     <span className="font-semibold text-teal-300 text-right">
-                      Orize’n Global · OG Radio
+                      Orize’n Global · We Create Opportunity
                     </span>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-3">
                     <span className="text-white/60">Flagship Artist</span>
                     <span className="font-semibold text-white text-right">
-                      Trapaneur (Kingston, JA)
+                      Trapaneur · OG Radio
                     </span>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-3">

@@ -107,6 +107,13 @@ const ITEM_META: Record<
     imagePath: '/assets/aistudio/IMG-20261221-WA0010_b4ef2b57.webp',
     imageType: 'image/webp',
   },
+  'aruengo-neura-legacy': {
+    title: "ARU — THE FACE OF ARUENGO | The Neura Legacy × Orize'n Global",
+    description:
+      "Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity. Watch the official reveal now on BezzlePulse.",
+    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imageType: 'image/png',
+  },
 };
 
 function escapeHtml(value: string): string {
