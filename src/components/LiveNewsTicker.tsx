@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-pulse-doc-14-shots',
+    category: 'Culture',
+    text: "PULSE DOCUMENTARY & VIRAL NEWS TV: '14 Shots and Back!!!' — Jamaican artist Spvzo / Spazzo shares his heart-touching survival & music story from Franklyn Town, Kingston (Orize'n Global × BezzlePulse TV)!",
+    time: 'HEADLINE',
+  },
+  {
     id: 'n-og-radio',
     category: 'Culture',
     text: "OG RADIO LIVE 24/7: Stream Niarbym, Trapaneur, Yungg Muta, Triple D Lava Dan, Rod Pinnock & Kemikal on Orize'n Global & earn +$0.05 USDC royalties per play + every 30s airtime!",

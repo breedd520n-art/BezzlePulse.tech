@@ -1243,7 +1243,16 @@ export function BezzleTvHub({
                         useVertical ? 'aspect-[9/16]' : 'aspect-[16/9]'
                       }`}
                     >
-                      {!failedPosters[video.id] ? (
+                      {video.videoUrl && video.posterUrl === video.videoUrl ? (
+                        <video
+                          src={`${video.videoUrl}#t=0.5`}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          aria-label={video.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                        />
+                      ) : !failedPosters[video.id] ? (
                         <HighResYtImage
                           src={video.posterUrl}
                           alt={video.title}

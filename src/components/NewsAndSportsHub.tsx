@@ -31,6 +31,21 @@ interface NewsAndSportsHubProps {
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-pulse-doc-spvzo-14-shots-and-back',
+    title: '14 Shots and Back!!! Story That Touches Our Hearts — Spvzo / Spazzo: Beyond the Bullet Holes (Franklyn Town, Kingston)',
+    source: "Orize'n Global × BezzlePulse TV · Viral News Documentary",
+    category: 'Breaking',
+    summary: 'Like 50 Cent, but the Jamaican artist from Franklyn Town, Kingston — Spvzo / Spazzo survives 14 gunshots, chooses faith & music over revenge, and uplifts his community.',
+    content: 'Franklyn Town, Kingston — Filmed on location with zero reconstruction, Orize’n Global × BezzlePulse TV present "14 Shots and Back!!!" featuring Jamaican artist Spvzo / Spazzo. After surviving fourteen gunshots, Spvzo puts revenge aside ("Music is life. Just don’t give up"), teaming with Trapaneur and DJ Fresh Air on "Wicked and Bad" alongside ARU CORE support toward medical care for his foot.',
+    imageUrl: '/assets/aistudio/logo_whatsapp_card.jpg',
+    mp4Url: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
+    publishedAtLabel: 'PULSE DOCUMENTARY HEADLINE · VIRAL NEWS TV',
+    likesCount: 6420,
+    sharesCount: 2180,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 3200,
+  },
+  {
     id: 'news-og-radio-live-royalties',
     title: 'OG Radio Live 24/7 on BezzlePulse — Stream Orize’n Global & Earn Instant USDC Royalties',
     source: 'OG Radio · Orize’n Global',
@@ -283,7 +298,11 @@ export function NewsAndSportsHub({
   const [articles, setArticles] = useState<NewsArticle[]>(INITIAL_NEWS_ARTICLES);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [isAutopilotActive, setIsAutopilotActive] = useState<boolean>(true);
-  const [playingNewsVideo, setPlayingNewsVideo] = useState<{ videoId: string; title: string } | null>(null);
+  const [playingNewsVideo, setPlayingNewsVideo] = useState<{
+    videoId?: string;
+    mp4Url?: string;
+    title: string;
+  } | null>(null);
 
   const mergeRssItemsIntoFeed = (rssItems: LiveNewsRssItem[], notifyLatest = false) => {
     if (!Array.isArray(rssItems) || rssItems.length === 0) return;
@@ -482,12 +501,23 @@ export function NewsAndSportsHub({
             className="group rounded-3xl border border-[#E3DAC9] bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
           >
             <div className="relative aspect-video bg-[#0A2220] overflow-hidden">
-              <img
-                src={article.imageUrl}
-                alt={article.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                referrerPolicy="no-referrer"
-              />
+              {article.mp4Url ? (
+                <video
+                  src={`${article.mp4Url}#t=1`}
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label={article.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+              ) : (
+                <img
+                  src={article.imageUrl}
+                  alt={article.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  referrerPolicy="no-referrer"
+                />
+              )}
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
@@ -501,13 +531,17 @@ export function NewsAndSportsHub({
                 )}
               </div>
 
-              {article.youtubeId && (
+              {(article.youtubeId || article.mp4Url) && (
                 <button
                   type="button"
                   onClick={() =>
-                    setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
+                    setPlayingNewsVideo({
+                      videoId: article.youtubeId,
+                      mp4Url: article.mp4Url,
+                      title: article.title,
+                    })
                   }
-                  aria-label={`Play music video for ${article.title}`}
+                  aria-label={`Play video for ${article.title}`}
                   className="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/35 transition-colors cursor-pointer"
                 >
                   <span className="w-12 h-12 rounded-full bg-amber-400 text-[#1A0D02] flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
@@ -541,16 +575,20 @@ export function NewsAndSportsHub({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    {article.youtubeId && (
+                    {(article.youtubeId || article.mp4Url) && (
                       <button
                         type="button"
                         onClick={() =>
-                          setPlayingNewsVideo({ videoId: article.youtubeId!, title: article.title })
+                          setPlayingNewsVideo({
+                            videoId: article.youtubeId,
+                            mp4Url: article.mp4Url,
+                            title: article.title,
+                          })
                         }
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
                       >
                         <Play className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                        Watch Video
+                        {article.mp4Url ? 'Watch Documentary' : 'Watch Video'}
                       </button>
                     )}
                     {article.externalUrl && (
@@ -613,13 +651,23 @@ export function NewsAndSportsHub({
               </button>
             </div>
             <div className="aspect-video bg-black">
-              <iframe
-                src={`https://www.youtube.com/embed/${playingNewsVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
-                title={playingNewsVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                className="w-full h-full border-0"
-              />
+              {playingNewsVideo.mp4Url ? (
+                <video
+                  src={playingNewsVideo.mp4Url}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-contain bg-black"
+                />
+              ) : playingNewsVideo.videoId ? (
+                <iframe
+                  src={`https://www.youtube.com/embed/${playingNewsVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+                  title={playingNewsVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="w-full h-full border-0"
+                />
+              ) : null}
             </div>
           </div>
         </div>

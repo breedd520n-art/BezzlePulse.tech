@@ -73,6 +73,43 @@ const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
  */
 export const TV_CATALOG: TvVideoItem[] = [
   // ========================
+  // PULSE DOCUMENTARY HEADLINE & VIRAL NEWS TV
+  // ========================
+  {
+    id: 'tv-doc-spvzo-14-shots-and-back',
+    title: '14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes (Franklyn Town Documentary)',
+    channelId: 'ch-orizen-bezzle-tv',
+    channelName: "Orize'n Global × BezzlePulse TV",
+    channelInitials: 'BP',
+    channelAccent: 'from-[#F59E0B] to-[#0B2523]',
+    verified: true,
+    baseSubscribers: 485000,
+    category: 'documentaries',
+    description:
+      'Story that touches our hearts — like 50 Cent, but the Jamaican artist from Franklyn Town, Kingston. Spvzo / Spazzo shares how he survived 14 gunshots, put revenge aside, chose faith and music ("Wicked and Bad" with Trapaneur, produced by DJ Fresh Air), and uplifts the next generation with ARU CORE.',
+    tags: [
+      '14 Shots and Back',
+      'Spvzo',
+      'Spazzo',
+      'Franklyn Town',
+      'Documentary',
+      'Viral News TV',
+      'Jamaica',
+    ],
+    videoUrl: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
+    posterUrl: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
+    durationLabel: '2:11',
+    viewsCount: 124500,
+    viewsLabel: '124.5K',
+    publishedLabel: 'Pulse Documentary Headline',
+    baseLikes: 18400,
+    baseShares: 4290,
+    rewardXp: 25,
+    rewardUsd: 0.15,
+    isFullFeature: true,
+  },
+
+  // ========================
   // LATEST & HOTTEST DANCEHALL VIDEOS
   // ========================
   {

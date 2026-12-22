@@ -57,13 +57,13 @@ const SKANKAZ_DIRECTORY: Array<{
   facebookUrl: string;
 }> = [
   {
-    name: 'Skully & Skull Donn Skankaz',
-    origin: 'Jamaica · Street Movement',
-    highlight: 'Skully (@skully_donn_skankaz) · Kumina, Roots & Skankaz pioneer',
+    name: 'Skully · Donn Skankaz Workshop Tour',
+    origin: 'Jamaica → Granada, Spain (Dec 19) & Europe 🌍',
+    highlight: 'DANCEHALL IS NOW · @skully_donnskankaz · Touring Europe & Worldwide',
     videoId: 'CNJpsgRn4Tc',
     videoTitle: 'Chin Overload Skankaz (Jamaica) ft. White Lions',
     channelName: 'WLIONS TV',
-    instagramUrl: 'https://www.instagram.com/skully_donn_skankaz/',
+    instagramUrl: 'https://www.instagram.com/skully_donnskankaz/',
     facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Skankaz',
   },
   {
@@ -211,17 +211,17 @@ const SKANKAZ_DIRECTORY: Array<{
 const DANCE_CREWS: DanceCrewProfile[] = [
   {
     id: 'skankaz-movement',
-    name: 'Skully · Skull Donn & Skankaz Movement',
-    movementLabel: 'Skully · Overload · Cleanstep · Smashing · Venom',
-    badge: 'Skankaz Legends',
+    name: 'Skully · Donn Skankaz Workshop Tour & Movement',
+    movementLabel: 'Granada, Spain (Dec 19) · Europe & World Tour 🌍',
+    badge: 'Dancehall Is Now',
     imageUrl: ytThumb('DomeRQetANw'),
-    imageAlt: 'Overload Skankaz performing authentic Jamaican dancehall moves',
-    bio: 'The full Jamaican Skankaz family led by Skully Donn Skankaz (@skully_donn_skankaz), Overload Skankaz (Spanish Town), Cleanstep Skankaz (Portmore), Smashing Skankaz, Venom Skankaz, Nuh Laugh Skankaz, Fresh King Skankaz, and Global Skankaz.',
-    signatureMembers: ['Skully Donn Skankaz', 'Overload Skankaz', 'Cleanstep Skankaz', 'Smashing Skankaz', 'Venom Skankaz', 'Fresh King Skankaz'],
+    imageAlt: 'Skully Donn Skankaz performing authentic Jamaican dancehall moves',
+    bio: 'Led by @skully_donnskankaz on the Donn Skankaz Workshop Tour (Granada, Spain Dec 19 · Touring Europe & Worldwide) alongside Overload Skankaz (Spanish Town), Cleanstep Skankaz (Portmore), Smashing Skankaz, Venom Skankaz, Nuh Laugh Skankaz, Fresh King Skankaz, and Global Skankaz.',
+    signatureMembers: ['@skully_donnskankaz', 'Donn Skankaz Tour', 'Overload Skankaz', 'Cleanstep Skankaz', 'Smashing Skankaz', 'Venom Skankaz'],
     query: 'Skull Donn Overload Cleanstep Skankaz Jamaica dancehall',
     youtubeUrl: 'https://www.youtube.com/results?search_query=Skull+Donn+Overload+Cleanstep+Skankaz+Jamaica',
-    instagramUrl: 'https://www.instagram.com/skully_donn_skankaz/',
-    facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Overload%20Cleanstep%20Skankaz',
+    instagramUrl: 'https://www.instagram.com/skully_donnskankaz/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Skankaz',
     seedVideos: [
       {
         videoId: 'DomeRQetANw',

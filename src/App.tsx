@@ -33,6 +33,7 @@ import {
   Film,
   Flame,
   Gamepad2,
+  Globe,
   Heart,
   Megaphone,
   MessageCircle,
@@ -96,6 +97,7 @@ import { DjShawn13Billboard } from './components/DjShawn13Billboard';
 import { ViralAutoRadarBillboard } from './components/ViralAutoRadarBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
+import { PulseDocumentaryHeadline } from './components/PulseDocumentaryHeadline';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { PwaInstallModal } from './components/PwaInstallModal';
@@ -108,6 +110,7 @@ import {
   type CreatePulseSharePayload,
   type UpgradePulsePayload,
 } from './components/ShareAndPulseHub';
+import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { TradingBrokersSponsorsHub } from './components/TradingBrokersSponsorsHub';
 import { StardomSpotlight } from './components/StardomSpotlight';
@@ -3647,12 +3650,32 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('pulse-documentary-14-shots')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-300 text-[#120B03] shadow-[0_0_18px_rgba(244,63,94,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5 text-[#120B03]" />
+                  14 Shots &amp; Back · Viral TV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('bezzlepulse-magazine-issue-01')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 text-[#0B1C19] shadow-[0_0_18px_rgba(251,191,36,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <BookOpen className="w-3.5 h-3.5 text-[#0B1C19]" />
                   Magazine · Issue 01
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('skully-donnskankaz-europe-tour')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-orange-400 via-amber-400 to-rose-500 text-[#1A0D02] shadow-[0_0_18px_rgba(245,158,11,0.55)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Globe className="w-3.5 h-3.5 text-[#1A0D02]" />
+                  @skully_donnskankaz · Spain Tour
                 </button>
                 <button
                   type="button"
@@ -4023,6 +4046,22 @@ function TerraPulseApp() {
               }
             />
 
+            {/* PULSE DOCUMENTARY HEADLINE & VIRAL NEWS TV: 14 SHOTS AND BACK!!! (SPVZO / SPAZZO) */}
+            <PulseDocumentaryHeadline
+              onToast={showToast}
+              onOpenDocumentaryTv={() =>
+                handleOpenTv('documentaries', 'tv-doc-spvzo-14-shots-and-back')
+              }
+              onOpenNewsHub={() => {
+                setActiveTab('news');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
             {/* BEZZLEPULSE AI MAGAZINE — ISSUE 01 · DEC 2026 (KING JAMES • CLARKSDON 1 DON) */}
             <BezzlePulseMagazineHub
               onToast={showToast}
@@ -4031,6 +4070,25 @@ function TerraPulseApp() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
               onJumpToOgRadio={handleJumpToOgRadio}
+            />
+
+            {/* DANCEHALL IS NOW: @skully_donnskankaz — GRANADA, SPAIN (DEC 19) · DONN SKANKAZ WORKSHOP TOUR */}
+            <SkullyEuropeTourBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onJumpToDanceCrews={() =>
+                document.getElementById('dance-crews-hub')?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'start',
+                })
+              }
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* BIG 4 VIRAL BILLBOARD: BISHMEEZY, TRAPANEUR, SHORT GHAD & MONEY PALLET */}

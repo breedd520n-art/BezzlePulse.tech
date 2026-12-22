@@ -21,6 +21,7 @@ interface CrewVideoClip {
   videoId: string;
   title: string;
   channelName: string;
+  mp4Url?: string;
 }
 
 interface DanceCrewBillboardCard {
@@ -43,17 +44,23 @@ interface DanceCrewBillboardCard {
 const DANCE_CREW_BILLBOARD_CARDS: DanceCrewBillboardCard[] = [
   {
     id: 'skully-skankaz',
-    name: 'Skully & Skull Donn Skankaz',
-    akaLabel: '@skully_donn_skankaz · Kumina & Street Originators',
-    origin: 'Kingston & Island-Wide, Jamaica',
+    name: 'Skully · Donn Skankaz Workshop Tour',
+    akaLabel: '@skully_donnskankaz · Granada, Spain (Dec 19) · Europe Tour',
+    origin: 'Kingston, Jamaica → Granada, Spain & Europe 🌍',
     leadVideoId: 'CNJpsgRn4Tc',
     leadVideoTitle: 'Chin Overload Skankaz (Jamaica) ft. White Lions',
     channelName: 'WLIONS TV',
     summary:
-      'Foundational Skankaz choreographer and culture bearer Skully Donn Skankaz carrying Kumina, Old School, Middle School, and raw street choreography worldwide.',
-    instagramUrl: 'https://www.instagram.com/skully_donn_skankaz/',
+      'DANCEHALL IS NOW: Foundational Skankaz pioneer @skully_donnskankaz leading the Donn Skankaz Workshop Tour in Granada, Spain (Dec 19), across Europe & worldwide.',
+    instagramUrl: 'https://www.instagram.com/skully_donnskankaz/',
     facebookUrl: 'https://www.facebook.com/search/top?q=Skull%20Donn%20Skankaz',
     extraVideos: [
+      {
+        videoId: 'skully-granada-dec19',
+        title: 'LIVE: @skully_donnskankaz — Granada, Spain Workshop (Dec 19)',
+        channelName: 'Donn Skankaz Workshop Tour · Europe',
+        mp4Url: '/assets/aistudio/VID-20261221-WA0020_724d61c4.mp4',
+      },
       {
         videoId: 'Z2i2EeWpcsI',
         title: 'Dancehall Moves by Overload Skankaz (Smooth Vibes)',
@@ -305,6 +312,7 @@ export function DanceCrewsViralBillboard({
     videoId: string;
     title: string;
     channelName: string;
+    mp4Url?: string;
   } | null>(null);
 
   const dancehallTrack =
@@ -592,32 +600,61 @@ export function DanceCrewsViralBillboard({
                 </button>
               </div>
               <div className="aspect-[16/9] bg-black">
-                <iframe
-                  src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
-                  title={playingVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
+                {playingVideo.mp4Url ? (
+                  <video
+                    src={playingVideo.mp4Url}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${playingVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1&vq=hd1080&hd=1`}
+                    title={playingVideo.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                    className="w-full h-full border-0"
+                  />
+                )}
               </div>
               <div className="px-4 py-3 bg-black/50 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <UniversalShareBar
                   title={playingVideo.title}
-                  url={`https://www.youtube.com/watch?v=${playingVideo.videoId}`}
-                  imageUrl={`https://i.ytimg.com/vi/${playingVideo.videoId}/hqdefault.jpg`}
+                  url={
+                    playingVideo.mp4Url
+                      ? undefined
+                      : `https://www.youtube.com/watch?v=${playingVideo.videoId}`
+                  }
+                  imageUrl={
+                    playingVideo.mp4Url
+                      ? undefined
+                      : `https://i.ytimg.com/vi/${playingVideo.videoId}/hqdefault.jpg`
+                  }
                   targetId={`crew-modal-${playingVideo.videoId}`}
                   variant="compact-dark"
                   onToast={onToast}
                 />
-                <a
-                  href={`https://www.youtube.com/watch?v=${playingVideo.videoId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold transition-colors whitespace-nowrap"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  Watch on YouTube
-                </a>
+                {playingVideo.mp4Url ? (
+                  <a
+                    href={playingVideo.mp4Url}
+                    download="Skully-DonnSkankaz-Granada-Spain-Workshop.mp4"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Save Workshop Clip
+                  </a>
+                ) : (
+                  <a
+                    href={`https://www.youtube.com/watch?v=${playingVideo.videoId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold transition-colors whitespace-nowrap"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Watch on YouTube
+                  </a>
+                )}
               </div>
             </div>
           </div>

@@ -615,6 +615,7 @@ export interface NewsArticle {
   likesCount: number;
   sharesCount: number;
   youtubeId?: string;
+  mp4Url?: string;
   externalUrl?: string;
   isAutopilotLive?: boolean;
   createdAtMs: number;
