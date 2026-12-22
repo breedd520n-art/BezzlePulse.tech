@@ -155,7 +155,7 @@ export function GlobalAlgorithmBlastModal({
                   🔥 Whole Page &amp; Flagship Roster Blasted Worldwide!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  ARU · The Face of ARUENGO (The Neura Legacy × Orize’n Global), King Swagah, Kemikal, Spvzo, Masicka, Yaksta, DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet, Squash, Chronic Law, Skully &amp; live Auto-Radar Virals are surging worldwide.
+                  Mutabaruka &amp; Young Muta, PM Andrew Holness, Hon. Olivia &ldquo;Babsy&rdquo; Grange, Capt. Ibrahim Traoré, ARU · ARUENGO (Orize’n Global), King Swagah, Kemikal, Spvzo, Masicka, Yaksta, DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet &amp; Auto-Radar Virals are surging worldwide!
                 </p>
               </div>
 

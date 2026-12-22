@@ -67,7 +67,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
             Official Artist Directory
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-            Explore individual artist platforms for King Swagah, Squash, Chronic Law, Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, Dizzle JA, and Kemikal — each with bios, playable tracks, and HD music videos.
+            Explore individual artist platforms for Mutabaruka, Young Muta (Yungg Muta), King Swagah, Squash, Chronic Law, Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D, Dizzle JA, and Kemikal — each with bios, playable tracks, and HD music videos.
           </p>
         </div>
 

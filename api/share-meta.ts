@@ -64,6 +64,16 @@ const ARTIST_META: Record<string, { title: string; description: string }> = {
     description:
       'Stream @KingSwagahVEVO ("Harder", "Journey", "Not Giving Up!", "Ghetto Stars") across BezzlePulse TV, Viral Hub & AI Magazine.',
   },
+  mutabaruka: {
+    title: 'Mutabaruka — Dub Poetry Legend & IRIE FM Cutting Edge | BezzlePulse',
+    description:
+      'Explore Mutabaruka ("Dis Poem", "Every Time A Ear De Sound") & his grandson Young Muta’s generational musical journey on BezzlePulse.',
+  },
+  'yungg-muta': {
+    title: 'Young Muta (Yungg Muta) — Official BezzlePulse Artist Page',
+    description:
+      'Grandson of Mutabaruka — stream "Omnipresent" on OG Radio, "Thank You Jah" & "Feelings" (Reggaeville) on BezzlePulse.',
+  },
 };
 
 const AD_META: Record<string, { title: string; description: string }> = {
@@ -112,6 +122,34 @@ const ITEM_META: Record<
     description:
       "Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity. Watch the official reveal now on BezzlePulse.",
     imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imageType: 'image/png',
+  },
+  'mutabaruka-young-muta': {
+    title: 'Mutabaruka & Grandson Young Muta — Generational Musical Journey',
+    description:
+      'From Rae Town dub poetry ("Dis Poem" & IRIE FM Cutting Edge) to grandson Young Muta ("Omnipresent" & "Thank You Jah") on BezzlePulse.',
+    imagePath: '/assets/aistudio/logo_share_card.png',
+    imageType: 'image/png',
+  },
+  'mutabaruka-young-muta-billboard': {
+    title: 'Mutabaruka & Grandson Young Muta — Generational Musical Journey',
+    description:
+      'From Rae Town dub poetry ("Dis Poem" & IRIE FM Cutting Edge) to grandson Young Muta ("Omnipresent" & "Thank You Jah") on BezzlePulse.',
+    imagePath: '/assets/aistudio/logo_share_card.png',
+    imageType: 'image/png',
+  },
+  'jamaica-africa-leadership': {
+    title: "PM Andrew Holness · Hon. Olivia 'Babsy' Grange · Capt. Ibrahim Traoré",
+    description:
+      'Jamaica governance, Reggae & sporting heritage alongside Burkina Faso’s Pan-African agricultural & youth vision on BezzlePulse.',
+    imagePath: '/assets/aistudio/logo_share_card.png',
+    imageType: 'image/png',
+  },
+  'jamaica-pan-african-leadership-billboard': {
+    title: "PM Andrew Holness · Hon. Olivia 'Babsy' Grange · Capt. Ibrahim Traoré",
+    description:
+      'Jamaica governance, Reggae & sporting heritage alongside Burkina Faso’s Pan-African agricultural & youth vision on BezzlePulse.',
+    imagePath: '/assets/aistudio/logo_share_card.png',
     imageType: 'image/png',
   },
 };

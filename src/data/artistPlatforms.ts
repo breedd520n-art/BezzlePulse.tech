@@ -12,7 +12,9 @@ export type ArtistPlatformId =
   | 'chronic-law'
   | 'orizon-global'
   | 'triple-d-lava-don'
-  | 'king-swagah';
+  | 'king-swagah'
+  | 'mutabaruka'
+  | 'yungg-muta';
 
 export interface ArtistVideo {
   videoId: string;
@@ -1455,6 +1457,152 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         title: 'King Swagah — Ghetto Stars (Official Visual)',
         channelName: 'KING SWAGAH',
         posterUrl: ytHd('5PQDY5pa57s'),
+      },
+    ],
+  },
+  {
+    id: 'mutabaruka',
+    name: 'Mutabaruka',
+    akaLabel: 'Allan Hope · Pioneer of Dub Poetry & Host of IRIE FM Cutting Edge',
+    roleLabel: 'Dub Poet · Conscious Philosopher · Broadcaster',
+    labelName: 'Mutabaruka / Check It! Legacy',
+    origin: 'Rae Town, Kingston, Jamaica',
+    badgeText: 'Dub Poetry Sovereign',
+    heroImage: ytHd('Pn-f8PgLVjU'),
+    heroAlt: 'Mutabaruka performing Dis Poem on stage',
+    tagline:
+      'Barefoot dub poetry icon behind "Dis Poem", "Everytime I Hear de Sound", "The People’s Court", and IRIE FM’s legendary Cutting Edge.',
+    bio: 'Born Allan Hope in Rae Town, Kingston, Mutabaruka forged the global dub poetry movement from Check It! (1983) onward — marrying scorching anti-colonial truth and Pan-African consciousness with roots reggae riddims while guiding decades of national conversation on IRIE FM’s The Cutting Edge. His grandson Young Muta (Yungg Muta) now carries that prophetic musical torch forward.',
+    highlights: [
+      'Dis Poem (Def Poetry & Classic)',
+      'Every Time A Ear De Sound (1983)',
+      'The People’s Court',
+      'IRIE FM · The Cutting Edge',
+      'Check It! & Melanin Man',
+      'Lineage w/ Grandson Young Muta',
+    ],
+    trackMatchTokens: ['mutabaruka', 'yungg muta'],
+    accentText: 'text-amber-300',
+    accentBorder: 'border-amber-500/55',
+    accentBg: 'from-[#221104] via-[#1B1206] to-[#080907]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(245,158,11,0.48)]',
+    ctaClass: 'bg-amber-400 hover:bg-amber-300 text-[#1A0D02]',
+    searchQuery: 'Mutabaruka Dis Poem Everytime I Hear De Sound Cutting Edge',
+    socialLinks: [
+      {
+        label: 'YouTube Archive',
+        url: 'https://www.youtube.com/results?search_query=Mutabaruka+Dis+Poem',
+        kind: 'youtube',
+      },
+      {
+        label: 'Grandson Young Muta',
+        url: 'https://www.youtube.com/@YunggMutaVEVO',
+        kind: 'youtube',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: 'Pn-f8PgLVjU',
+        title: 'Mutabaruka — Dis Poem (Def Poetry Jam)',
+        channelName: 'Mutabaruka Archive',
+        posterUrl: ytHd('Pn-f8PgLVjU'),
+      },
+      {
+        videoId: 'Ga_cvOYgg3E',
+        title: 'Mutabaruka — Every Time A Ear De Sound',
+        channelName: 'Roots Dub Archive',
+        posterUrl: ytHd('Ga_cvOYgg3E'),
+      },
+      {
+        videoId: 'UcLVXjFFb4c',
+        title: 'Mutabaruka — The People’s Court',
+        channelName: 'Reggae Conscious Archive',
+        posterUrl: ytHd('UcLVXjFFb4c'),
+      },
+      {
+        videoId: '4jUcG0KiM2I',
+        title: 'Dis Poem (Official Audio)',
+        channelName: 'Mutabaruka - Topic',
+        posterUrl: ytHd('4jUcG0KiM2I'),
+      },
+      {
+        videoId: 'OGBQ71FkYSA',
+        title: 'Mutabaruka — The Cutting Edge Broadcast',
+        channelName: 'IRIE FM / Cutting Edge',
+        posterUrl: ytHd('OGBQ71FkYSA'),
+      },
+    ],
+  },
+  {
+    id: 'yungg-muta',
+    name: 'Young Muta (Yungg Muta)',
+    akaLabel: 'Tafari Campbell · Grandson of Mutabaruka & Charles Campbell',
+    roleLabel: 'Conscious Reggae Singjay · OG Radio Rotation',
+    labelName: 'Alike-ebulan Records · YunggMutaVEVO',
+    origin: 'Stony Hill & Red Hills, St. Andrew, Jamaica',
+    badgeText: 'Next-Gen Roots Torchbearer',
+    heroImage: 'https://orizenglobal.com/assets/images/releases/yungg-muta-omnipresent-cover.png',
+    heroAlt: 'Young Muta (Yungg Muta) Omnipresent official cover art',
+    tagline:
+      'Grandson of Mutabaruka carrying the conscious torch from St. Andrew football fields to Reggaeville & OG Radio with "Omnipresent", "Thank You Jah" & "Feelings".',
+    bio: 'Raised in Stony Hill and Red Hills, St. Andrew as the grandson of dub poet Mutabaruka and producer Charles Campbell, Young Muta (Tafari Campbell) played competitive football for Cavalier FC, Real Mona FC, and Constant Spring FC before dedicating himself fully to conscious reggae music. With OG Radio rotation anthem "Omnipresent", Reggaeville highlight "Feelings" (ft. Imeru Tafari), "Thank You Jah", and "H.I.M", he brings ancestral wisdom to modern youth.',
+    highlights: [
+      'Omnipresent (OG Radio Rotation)',
+      'Feelings ft. Imeru Tafari (Reggaeville)',
+      'Thank You Jah (YunggMutaVEVO)',
+      'H.I.M (Official Lyric Video)',
+      'Tivoli Mural Project Live',
+      'Grandson of Mutabaruka',
+    ],
+    trackMatchTokens: ['yungg muta', 'young muta'],
+    accentText: 'text-emerald-300',
+    accentBorder: 'border-emerald-400/55',
+    accentBg: 'from-[#042119] via-[#0A291F] to-[#050C0A]',
+    glowColor: 'shadow-[0_24px_64px_-20px_rgba(16,185,129,0.48)]',
+    ctaClass: 'bg-emerald-400 hover:bg-emerald-300 text-[#021C16]',
+    searchQuery: 'Yungg Muta Thank You Jah Feelings H.I.M Reggaeville',
+    socialLinks: [
+      {
+        label: 'YouTube @YunggMutaVEVO',
+        url: 'https://www.youtube.com/@YunggMutaVEVO',
+        kind: 'youtube',
+      },
+      {
+        label: 'OG Radio · Omnipresent',
+        url: 'https://orizenglobal.com/orizen-radio?station=clean',
+        kind: 'web',
+      },
+    ],
+    verifiedVideos: [
+      {
+        videoId: '0S959lOZKDE',
+        title: 'Yungg Muta & Imeru Tafari — Feelings [Official Video]',
+        channelName: 'Reggaeville',
+        posterUrl: ytHd('0S959lOZKDE'),
+      },
+      {
+        videoId: 'V5CAA99rX_E',
+        title: 'Yungg Muta — Thank You Jah (Official Video)',
+        channelName: 'YunggMutaVEVO',
+        posterUrl: ytHd('V5CAA99rX_E'),
+      },
+      {
+        videoId: 'BgJtN-a_OkY',
+        title: 'Yungg Muta — H.I.M (Official Lyric Video)',
+        channelName: 'YunggMutaVEVO',
+        posterUrl: ytHd('BgJtN-a_OkY'),
+      },
+      {
+        videoId: 'ZmdAdg1F2lE',
+        title: 'Yungg Muta LIVE! | Tivoli Mural Project Culture & Music Festival',
+        channelName: 'Yungg Muta',
+        posterUrl: ytHd('ZmdAdg1F2lE'),
+      },
+      {
+        videoId: '44LfuJNQCz4',
+        title: 'Yungg Muta & Mashah Yasharahla Live in Mandeville, Jamaica',
+        channelName: 'BigDaddyLeo Video Library',
+        posterUrl: ytHd('44LfuJNQCz4'),
       },
     ],
   },

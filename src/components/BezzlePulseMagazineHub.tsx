@@ -158,6 +158,11 @@ export interface BezzlePulseMagazineHubProps {
   onOpenKingSwagahArtist?: () => void;
   onOpenAruengoTv?: () => void;
   onOpenOrizonPage?: () => void;
+  onOpenMutabarukaTv?: () => void;
+  onOpenMutabarukaArtist?: () => void;
+  onOpenYoungMutaArtist?: () => void;
+  onOpenLeaderTv?: (videoId: string) => void;
+  onOpenNewsHub?: () => void;
   onTriggerGlobalBlast?: () => void;
 }
 
@@ -172,6 +177,11 @@ export function BezzlePulseMagazineHub({
   onOpenKingSwagahArtist,
   onOpenAruengoTv,
   onOpenOrizonPage,
+  onOpenMutabarukaTv,
+  onOpenMutabarukaArtist,
+  onOpenYoungMutaArtist,
+  onOpenLeaderTv,
+  onOpenNewsHub,
   onTriggerGlobalBlast,
 }: BezzlePulseMagazineHubProps) {
   const [coverFailed, setCoverFailed] = useState(false);
@@ -1059,6 +1069,197 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
+        {/* Page 07 Feature: Mutabaruka & Grandson Young Muta — Generational Musical Journey */}
+        <section
+          id="mutabaruka-young-muta-magazine"
+          aria-labelledby="mutabaruka-mag-heading"
+          className="border-t border-amber-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="space-y-3 mx-auto w-full max-w-[340px]">
+            <div className="rounded-2xl overflow-hidden border border-amber-400/40 bg-[#0D0904] shadow-[0_24px_64px_-22px_rgba(245,158,11,0.45)]">
+              <div className="aspect-video bg-black overflow-hidden">
+                <img
+                  src="https://i.ytimg.com/vi/Pn-f8PgLVjU/hqdefault.jpg"
+                  alt="Mutabaruka — Dis Poem iconic dub poetry performance"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="grid grid-cols-2 border-t border-amber-400/20 bg-black/60">
+                <div className="p-2.5 border-r border-white/10">
+                  <p className="text-[10px] font-mono uppercase text-amber-300">Elder Sovereign</p>
+                  <p className="text-xs font-bold text-white truncate">Mutabaruka (1952–)</p>
+                </div>
+                <div className="p-2.5">
+                  <p className="text-[10px] font-mono uppercase text-emerald-300">Grandson Rising</p>
+                  <p className="text-xs font-bold text-white truncate">Young Muta · Omnipresent</p>
+                </div>
+              </div>
+            </div>
+            <figcaption className="flex items-center justify-between text-[11px] text-amber-200/80 font-mono tabular-nums px-1">
+              <span>PAGE 07 · ROOTS LINEAGE</span>
+              <span>RAE TOWN → ST. ANDREW</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="text-xs tracking-[0.18em] uppercase text-amber-300/95 font-medium">
+              09. Generational Musical Journey · Mutabaruka &amp; Grandson Young Muta
+            </div>
+            <h3
+              id="mutabaruka-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              From “Dis Poem” &amp; IRIE FM’s Cutting Edge to Young Muta’s “Omnipresent”
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              Born <strong className="text-white font-semibold">Allan Hope</strong> in Rae Town,
+              Kingston, dub poetry icon <strong className="text-amber-200 font-semibold">Mutabaruka</strong>{' '}
+              transformed spoken-word truth atop heavy roots riddims on <em>Check It!</em> (1983),{' '}
+              <em>&ldquo;Every Time A Ear De Sound&rdquo;</em>, <em>&ldquo;Dis Poem&rdquo;</em>,
+              and IRIE FM’s long-running broadcast <strong className="text-white">The Cutting Edge</strong>.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Today, his grandson <strong className="text-white font-semibold">Young Muta (Yungg Muta / Tafari Campbell)</strong>{' '}
+              — who traded St. Andrew football pitches with Cavalier FC and Real Mona for the conscious mic —
+              carries that prophetic lineage worldwide with{' '}
+              <strong className="text-emerald-200">&ldquo;Omnipresent&rdquo;</strong> on OG Radio,{' '}
+              <strong className="text-white">&ldquo;Thank You Jah&rdquo;</strong>,{' '}
+              <strong className="text-white">&ldquo;Feelings&rdquo;</strong> (Reggaeville), and{' '}
+              <strong className="text-white">&ldquo;H.I.M&rdquo;</strong>.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {onOpenMutabarukaTv && (
+                <button
+                  type="button"
+                  onClick={onOpenMutabarukaTv}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#1A0D02] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  Watch on BezzlePulse TV
+                </button>
+              )}
+              {onOpenMutabarukaArtist && (
+                <button
+                  type="button"
+                  onClick={onOpenMutabarukaArtist}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5 text-amber-300" />
+                  Mutabaruka Hub
+                </button>
+              )}
+              {onOpenYoungMutaArtist && (
+                <button
+                  type="button"
+                  onClick={onOpenYoungMutaArtist}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-400/20 hover:bg-emerald-400/35 text-emerald-100 border border-emerald-400/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Radio className="w-3.5 h-3.5 text-emerald-300" />
+                  Young Muta Hub
+                </button>
+              )}
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-300" />
+                  Blow Up Lineage
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
+        {/* Page 08 Feature: PM Andrew Holness · Hon. Olivia "Babsy" Grange · Capt. Ibrahim Traore */}
+        <section
+          id="leadership-africa-jamaica-magazine"
+          aria-labelledby="leadership-mag-heading"
+          className="border-t border-emerald-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="space-y-3 mx-auto w-full max-w-[340px]">
+            <div className="rounded-2xl overflow-hidden border border-emerald-400/40 bg-[#051610] shadow-[0_24px_64px_-22px_rgba(16,185,129,0.45)]">
+              <div className="aspect-video bg-black overflow-hidden">
+                <img
+                  src="https://i.ytimg.com/vi/ihEd_AaK4VA/hqdefault.jpg"
+                  alt="Captain Ibrahim Traoré, Prime Minister Andrew Holness & Minister Olivia Babsy Grange — Jamaica and Pan-African Leadership"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="px-3 py-2.5 border-t border-white/10 bg-black/60 flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-emerald-300 font-semibold">Kingston, Jamaica</span>
+                <span aria-hidden="true" className="text-white/30">×</span>
+                <span className="text-amber-300 font-semibold">Ouagadougou, Burkina Faso</span>
+              </div>
+            </div>
+            <figcaption className="flex items-center justify-between text-[11px] text-emerald-200/80 font-mono tabular-nums px-1">
+              <span>PAGE 08 · WORLD SUMMIT</span>
+              <span>CARIBBEAN × AFRICA</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OrizenGlobalLogo size="xs" jointLabel="World Wire" />
+              <div className="text-xs tracking-[0.18em] uppercase text-emerald-300/95 font-medium">
+                10. Governance, Culture &amp; Sovereignty · Jamaica × Burkina Faso
+              </div>
+            </div>
+            <h3
+              id="leadership-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              PM Andrew Holness, Hon. Olivia &ldquo;Babsy&rdquo; Grange &amp; Capt. Ibrahim Traoré
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              Across the Caribbean and Africa, three influential voices define headlines across BezzlePulse:
+              Jamaica’s Prime Minister <strong className="text-white font-semibold">Dr. Andrew Holness</strong>{' '}
+              driving national infrastructure, modernization, and UN diplomacy; Culture &amp; Sport Minister{' '}
+              <strong className="text-amber-200 font-semibold">Hon. Olivia &ldquo;Babsy&rdquo; Grange</strong>{' '}
+              guarding Reggae heritage, Sumfest, and world-beating athletes; and Burkina Faso’s{' '}
+              <strong className="text-emerald-200 font-semibold">Captain Ibrahim Traoré</strong> championing
+              agricultural food sovereignty, youth science, and Pan-African self-reliance.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              {onOpenLeaderTv && (
+                <button
+                  type="button"
+                  onClick={() => onOpenLeaderTv('tv-yt-ibrahim-traore-africa')}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-400 hover:bg-emerald-300 text-[#051C14] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5" />
+                  Watch on BezzlePulse TV
+                </button>
+              )}
+              {onOpenNewsHub && (
+                <button
+                  type="button"
+                  onClick={onOpenNewsHub}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Globe className="w-3.5 h-3.5 text-amber-300" />
+                  Open News Dossier
+                </button>
+              )}
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400/20 hover:bg-amber-400/35 text-amber-100 border border-amber-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-amber-300" />
+                  Blow Up Leaders
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -1067,7 +1268,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                09. Interactive Issue 01 Trivia
+                11. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"

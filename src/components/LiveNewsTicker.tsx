@@ -18,6 +18,18 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-mutabaruka-young-muta',
+    category: 'Culture',
+    text: "MUSICAL LINEAGE BLOW-UP: Legendary dub poet MUTABARUKA ('Dis Poem' · Cutting Edge) & grandson YOUNG MUTA ('Omnipresent' · 'Thank You Jah' · 'Feelings') featured with full story, videos & OG Radio rotation!",
+    time: 'LINEAGE',
+  },
+  {
+    id: 'n-holness-grange-traore',
+    category: 'World',
+    text: "JAMAICA × PAN-AFRICA WIRE: PM Andrew Holness, Culture & Sport Minister Hon. Olivia 'Babsy' Grange & Capt. Ibrahim Traoré (Burkina Faso agricultural sovereignty & youth speeches) live on BezzlePulse!",
+    time: 'SUMMIT',
+  },
+  {
     id: 'n-aruengo-neura-legacy',
     category: 'Culture',
     text: "ORIZE'N GLOBAL × BEZZLEPULSE: Meet ARU — The Face of ARUENGO! 'Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity' (orizenglobal.com)!",

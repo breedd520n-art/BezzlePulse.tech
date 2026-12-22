@@ -33,6 +33,32 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'Mutabaruka × Young Muta · Official Lineage Feed',
+    handle: '@yunggmuta',
+    verified: true,
+    location: 'Rae Town & Stony Hill, Jamaica',
+    avatarInitials: 'MY',
+    avatarAccent: 'from-[#F59E0B] to-[#10B981]',
+    message:
+      '🎙️🔥 MUTABARUKA & GRANDSON YOUNG MUTA: From "Dis Poem" & IRIE FM The Cutting Edge to Young Muta trading St. Andrew football pitches for conscious reggae ("Omnipresent" on OG Radio, "Thank You Jah" & "Feelings"). Explore their full musical journey on BezzlePulse!',
+    imageUrl: 'https://orizenglobal.com/assets/images/releases/yungg-muta-omnipresent-cover.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'Jamaica × Pan-Africa Summit · Official Wire',
+    handle: '@bezzlepulse.world',
+    verified: true,
+    location: 'Kingston, JA · Ouagadougou, BF',
+    avatarInitials: 'JA',
+    avatarAccent: 'from-[#10B981] to-[#F59E0B]',
+    message:
+      '🇯🇲🌍 WORLD & CULTURE SPOTLIGHT: Prime Minister Dr. Andrew Holness, Culture & Sport Minister Hon. Olivia "Babsy" Grange & Burkina Faso President Capt. Ibrahim Traoré featured live across BezzlePulse TV, Viral Hub & Newsroom!',
+    imageUrl: 'https://i.ytimg.com/vi/ihEd_AaK4VA/hqdefault.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'Orize’n Global × ARUENGO · Official Joint Launch',
     handle: '@orizenglobal',
     verified: true,
