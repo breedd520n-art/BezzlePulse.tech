@@ -346,6 +346,41 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     listenUrl: 'https://www.youtube.com/watch?v=R73WxrPM1YU',
   },
   {
+    id: 'masicka-jr-gong-1-psalm',
+    artist: 'Masicka & Damian "Jr. Gong" Marley',
+    title: '1 Psalm',
+    parishOrCity: 'Portmore & Kingston, Jamaica',
+    genre: 'Latest 2026 Dancehall & Roots · Forever Reign',
+    musicCategory: 'dancehall',
+    bpm: 94,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/5a/d6/32/5ad632b6-852b-3c91-5a50-cdd48c3f6202/26UM1IM06024.rgb.jpg/300x300bb.jpg',
+    previewUrl:
+      'https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/05/60/b9/0560b9d4-a210-3e04-f9eb-369ffe4dd43c/mzaf_6509545195566053940.plus.aac.p.m4a',
+    vibeNote:
+      'Massive 2026 collaboration uniting Genahsyde lyricist Masicka and 4× Grammy icon Damian "Jr. Gong" Marley ("Forever Reign", prod. Dunw3ll).',
+    listenUrl: 'https://www.youtube.com/watch?v=_zZaC5hcHRo',
+  },
+  {
+    id: 'yaksta-roar',
+    artist: 'Yaksta',
+    title: 'Roar',
+    parishOrCity: 'St. Ann / Kingston, Jamaica',
+    genre: 'Latest 2026 Conscious Reggae · Bush Music',
+    musicCategory: 'reggae',
+    bpm: 90,
+    riddimStyle: 'one_drop_roots',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    artworkUrl: 'https://i.ytimg.com/vi/GLIQiGnyFz0/hqdefault.jpg',
+    vibeNote:
+      'Fearless Roots & Dancehall anthem "Roar" by Yaksta (Bush Music / Queensway Music Group) — commanding presence from St. Ann to the world.',
+    listenUrl: 'https://www.youtube.com/watch?v=GLIQiGnyFz0',
+  },
+  {
     id: 'masicka-tyrant',
     artist: 'Masicka',
     title: 'Tyrant',
