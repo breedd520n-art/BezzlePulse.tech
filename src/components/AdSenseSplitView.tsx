@@ -1,5 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Download, Save, Split } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  Award,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  Mail,
+  RefreshCw,
+  Save,
+  ShieldCheck,
+  Split,
+  XCircle,
+} from 'lucide-react';
 import type { AdsenseLedgerEntry, LiveScene } from '../types';
 import { AdSenseSlot } from './AdSenseSlot';
 
@@ -19,6 +31,44 @@ interface AdSenseSplitViewProps {
   }) => Promise<void>;
   onOpenConnect: () => void;
 }
+
+interface AuditCheck {
+  id: string;
+  label: string;
+  status: 'pass' | 'warn' | 'fail';
+  detail: string;
+}
+
+const GOOGLE_CERTIFICATION_PROGRAMS = [
+  {
+    name: 'Google Skillshop (Ads, Analytics & Ad Manager)',
+    badge: 'Free Official Exams',
+    url: 'https://skillshop.withgoogle.com/',
+    description:
+      'Official Google certification portal for Google Ads, Google Analytics (GA4), and Google Ad Manager publisher credentials.',
+  },
+  {
+    name: 'Google Developer Groups (GDG) & Community Organizers',
+    badge: 'Community Ambassador Track',
+    url: 'https://developers.google.com/community/gdg',
+    description:
+      'Apply directly to Google to lead or organize an official local Google Developer Group or community tech chapter.',
+  },
+  {
+    name: 'Grow with Google Career Certificates',
+    badge: 'Official Certificates',
+    url: 'https://grow.google/certificates/',
+    description:
+      'Earn recognized Google certificates in Digital Marketing & E-Commerce, Data Analytics, IT Support, or Project Management.',
+  },
+  {
+    name: 'Google Cloud Skills Boost & Innovators',
+    badge: 'Cloud & AI Track',
+    url: 'https://www.cloudskillsboost.google/',
+    description:
+      'Hands-on official Google Cloud and Gemini AI skill badges and professional certification paths.',
+  },
+];
 
 export function AdSenseSplitView({
   publisherId,
@@ -44,6 +94,9 @@ export function AdSenseSplitView({
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null,
   );
+  const [auditChecks, setAuditChecks] = useState<AuditCheck[]>([]);
+  const [runningAudit, setRunningAudit] = useState(false);
+  const [copiedReport, setCopiedReport] = useState(false);
 
   useEffect(() => {
     setPubInput(publisherId);
@@ -52,6 +105,186 @@ export function AdSenseSplitView({
   useEffect(() => {
     setSlotInput(slotId);
   }, [slotId]);
+
+  const runAdSenseAudit = useCallback(async () => {
+    setRunningAudit(true);
+    const checks: AuditCheck[] = [];
+    const currentHost =
+      typeof window !== 'undefined' ? window.location.hostname : '';
+    const isProductionCustomDomain =
+      currentHost === 'bezzlepulse.tech' || currentHost === 'www.bezzlepulse.tech';
+
+    checks.push({
+      id: 'domain',
+      label: 'Live Custom Domain Verification',
+      status: isProductionCustomDomain ? 'pass' : 'warn',
+      detail: isProductionCustomDomain
+        ? `Running on ${currentHost}. Ready for Google AdSense review.`
+        : `Currently viewing "${currentHost || 'preview'}". Deploy updates to https://bezzlepulse.tech before clicking Request Review in AdSense (Google does not approve temporary *.run.app or localhost preview URLs).`,
+    });
+
+    const metaTag =
+      typeof document !== 'undefined'
+        ? document.querySelector<HTMLMetaElement>('meta[name="google-adsense-account"]')
+        : null;
+    const scriptTag =
+      typeof document !== 'undefined'
+        ? document.querySelector<HTMLScriptElement>('script[src*="adsbygoogle.js"]')
+        : null;
+
+    checks.push({
+      id: 'head-tags',
+      label: 'HTML <head> AdSense Tag & Account Meta',
+      status: metaTag?.content && scriptTag?.src ? 'pass' : 'fail',
+      detail:
+        metaTag?.content && scriptTag?.src
+          ? `Found meta (${metaTag.content}) and adsbygoogle.js script in document head.`
+          : 'Missing google-adsense-account meta tag or adsbygoogle.js script.',
+    });
+
+    const cleanPub = publisherId.trim();
+    const expectedPubNum = cleanPub.replace(/^ca-/, '');
+    const validPub = /^ca-pub-[0-9]{10,20}$/.test(cleanPub);
+    const validSlot = /^[0-9a-zA-Z_-]{4,30}$/.test(slotId.trim());
+
+    checks.push({
+      id: 'credentials',
+      label: 'Publisher & Ad Slot IDs',
+      status: validPub && validSlot ? 'pass' : 'fail',
+      detail:
+        validPub && validSlot
+          ? `Active Publisher ${cleanPub} · Slot ${slotId.trim()}`
+          : 'Check Publisher ID (ca-pub-...) and Ad Slot ID format.',
+    });
+
+    try {
+      const adsRes = await fetch('/ads.txt', { cache: 'no-store' });
+      const adsText = adsRes.ok ? await adsRes.text() : '';
+      const hasMatchingPub =
+        adsRes.ok &&
+        adsText.includes('google.com') &&
+        (!expectedPubNum || adsText.includes(expectedPubNum));
+      checks.push({
+        id: 'ads-txt',
+        label: '/ads.txt Authorized Digital Sellers',
+        status: hasMatchingPub ? 'pass' : 'fail',
+        detail: hasMatchingPub
+          ? `Verified: ${adsText.trim()}`
+          : 'Could not verify /ads.txt containing your Google publisher ID.',
+      });
+    } catch {
+      checks.push({
+        id: 'ads-txt',
+        label: '/ads.txt Authorized Digital Sellers',
+        status: 'fail',
+        detail: 'Unable to fetch /ads.txt from current origin.',
+      });
+    }
+
+    try {
+      const robotsRes = await fetch('/robots.txt', { cache: 'no-store' });
+      const robotsText = robotsRes.ok ? await robotsRes.text() : '';
+      const allowsAdCrawler =
+        robotsRes.ok &&
+        !/Disallow:\s*\/\s*$/m.test(robotsText) &&
+        robotsText.toLowerCase().includes('allow: /');
+      checks.push({
+        id: 'robots-txt',
+        label: '/robots.txt & Mediapartners-Google Crawler Access',
+        status: allowsAdCrawler ? 'pass' : 'warn',
+        detail: allowsAdCrawler
+          ? 'Googlebot and Mediapartners-Google crawlers are allowed.'
+          : 'Verify /robots.txt allows Mediapartners-Google and Googlebot.',
+      });
+    } catch {
+      checks.push({
+        id: 'robots-txt',
+        label: '/robots.txt & Mediapartners-Google Crawler Access',
+        status: 'warn',
+        detail: 'Unable to inspect /robots.txt.',
+      });
+    }
+
+    try {
+      const [privRes, termsRes, aboutRes, contactRes] = await Promise.all([
+        fetch('/privacy.html', { cache: 'no-store' }),
+        fetch('/terms.html', { cache: 'no-store' }),
+        fetch('/about.html', { cache: 'no-store' }),
+        fetch('/contact.html', { cache: 'no-store' }),
+      ]);
+      const privHtml = privRes.ok ? await privRes.text() : '';
+      const hasAdSenseDisclosure =
+        privHtml.includes('Google AdSense') &&
+        privHtml.includes('adssettings.google.com');
+      const allLegalOk =
+        privRes.ok && termsRes.ok && aboutRes.ok && contactRes.ok && hasAdSenseDisclosure;
+
+      checks.push({
+        id: 'legal-pages',
+        label: 'Required Policy & Editorial Pages (Privacy, Terms, About, Contact)',
+        status: allLegalOk ? 'pass' : 'fail',
+        detail: allLegalOk
+          ? 'All 4 required pages live with Google AdSense cookie disclosure & opt-out links.'
+          : 'One or more legal/editorial pages or AdSense cookie disclosures could not be verified.',
+      });
+    } catch {
+      checks.push({
+        id: 'legal-pages',
+        label: 'Required Policy & Editorial Pages (Privacy, Terms, About, Contact)',
+        status: 'fail',
+        detail: 'Unable to check legal/policy pages.',
+      });
+    }
+
+    setAuditChecks(checks);
+    setRunningAudit(false);
+  }, [publisherId, slotId]);
+
+  useEffect(() => {
+    void runAdSenseAudit();
+  }, [runAdSenseAudit]);
+
+  const buildReportText = () => {
+    const lines = [
+      'BezzlePulse — Google AdSense Readiness & Certification Summary',
+      `Domain: https://bezzlepulse.tech`,
+      `Publisher ID: ${publisherId.trim() || 'ca-pub-8228982942202142'}`,
+      `Ad Slot ID: ${slotId.trim() || '9989744382'}`,
+      `Contact Email: uglyhead777@gmail.com`,
+      '',
+      'Pre-Flight Checks:',
+      ...auditChecks.map(
+        (c) => `- [${c.status.toUpperCase()}] ${c.label}: ${c.detail}`,
+      ),
+      '',
+      'Steps to Complete Google AdSense Approval & Receive Google Decision Email:',
+      '1. Deploy the latest build to https://bezzlepulse.tech.',
+      '2. Sign in to https://www.google.com/adsense using uglyhead777@gmail.com.',
+      '3. Go to Sites -> Add site -> enter bezzlepulse.tech -> click Request review.',
+      '4. Google reviews the live site (typically 2-14 days) and emails the approval result directly to uglyhead777@gmail.com.',
+      '',
+      'Official Google Certification & Ambassador Programs:',
+      ...GOOGLE_CERTIFICATION_PROGRAMS.map((p) => `- ${p.name}: ${p.url}`),
+    ];
+    return lines.join('\n');
+  };
+
+  const mailtoHref = `mailto:uglyhead777@gmail.com?subject=${encodeURIComponent(
+    'BezzlePulse — Google AdSense Pre-Flight Checklist & Certification Links',
+  )}&body=${encodeURIComponent(buildReportText())}`;
+
+  const handleCopyReport = async () => {
+    try {
+      await navigator.clipboard.writeText(buildReportText());
+      setCopiedReport(true);
+      setTimeout(() => setCopiedReport(false), 2500);
+    } catch {
+      setNotice({
+        type: 'err',
+        text: 'Clipboard copy was blocked by browser permissions.',
+      });
+    }
+  };
 
   const totalGross = ledger.reduce((acc, e) => acc + e.grossRevenueUsd, 0);
   const totalOwnerShare = ledger.reduce((acc, e) => acc + e.ownerShareUsd, 0);
@@ -165,7 +398,7 @@ export function AdSenseSplitView({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'terrapulse-adsense-50-50-ledger.csv';
+    link.download = 'bezzlepulse-adsense-50-50-ledger.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -177,13 +410,13 @@ export function AdSenseSplitView({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <p className="text-xs font-medium text-[#0F766E]">
-              Monetization & Shared Treasury
+              Monetization &amp; Shared Treasury
             </p>
             <h1 className="font-display text-3xl font-semibold text-[#0B2523] tracking-tight">
               Google AdSense 50/50 Revenue Split
             </h1>
             <p className="text-sm text-[#526562] leading-relaxed">
-              Connect your Google AdSense publisher account to serve live ads across Jamaica & Diaspora event feeds. Every dollar earned is accounted transparently: 50% goes directly to the site owner and 50% funds Web3 community payouts.
+              Connect your Google AdSense publisher account to serve standard Google display ads across BezzlePulse. BezzlePulse never rewards or compensates visitors for viewing or clicking ads—the 50/50 allocation happens strictly on the publisher side after Google settles eligible earnings.
             </p>
           </div>
 
@@ -201,7 +434,7 @@ export function AdSenseSplitView({
           </div>
           <div className="flex items-center justify-between text-xs text-[#526562]">
             <span>50% Publisher / Site Owner</span>
-            <span>50% Community & Web3 Payout Pool</span>
+            <span>50% Community &amp; Web3 Payout Pool</span>
           </div>
         </div>
 
@@ -230,6 +463,95 @@ export function AdSenseSplitView({
               ${totalCommunityPool.toFixed(2)}
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Google AdSense Approval Readiness Pre-Flight Audit */}
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+              <ShieldCheck className="w-4 h-4" />
+              <span>Google AdSense Pre-Flight Readiness Audit</span>
+            </div>
+            <h2 className="font-display text-2xl font-semibold text-[#0B2523]">
+              Approval Checklist for bezzlepulse.tech
+            </h2>
+            <p className="text-xs text-[#526562] max-w-2xl">
+              Only Google reviews and approves domains inside your AdSense console and emails the decision to{' '}
+              <span className="font-mono-num font-semibold text-[#0B2523]">
+                uglyhead777@gmail.com
+              </span>
+              . Run this live check, deploy to{' '}
+              <span className="font-mono-num font-semibold text-[#0B2523]">
+                https://bezzlepulse.tech
+              </span>
+              , and click <strong>Request review</strong> in Google AdSense.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void runAdSenseAudit()}
+              disabled={runningAudit}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${runningAudit ? 'animate-spin' : ''}`}
+              />
+              {runningAudit ? 'Checking...' : 'Re-Run Audit'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyReport()}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#FAF7F0] border border-[#E3DAC9] text-[#0B2523] rounded-lg hover:border-[#0B2523] transition-colors cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              {copiedReport ? 'Copied Summary' : 'Copy Report'}
+            </button>
+            <a
+              href={mailtoHref}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Draft Email to uglyhead777@gmail.com
+            </a>
+            <a
+              href="https://www.google.com/adsense"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-[#0F766E] text-white rounded-lg hover:bg-[#0D625B] transition-colors"
+            >
+              Open AdSense Console
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {auditChecks.map((check) => (
+            <div
+              key={check.id}
+              className="p-4 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9] flex items-start gap-3"
+            >
+              {check.status === 'pass' ? (
+                <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+              ) : check.status === 'warn' ? (
+                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              ) : (
+                <XCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+              )}
+              <div className="space-y-1 min-w-0">
+                <p className="text-xs font-semibold text-[#0B2523]">
+                  {check.label}
+                </p>
+                <p className="text-xs text-[#526562] break-words">
+                  {check.detail}
+                </p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -299,7 +621,7 @@ export function AdSenseSplitView({
                 Log 50/50 Revenue Cycle
               </h2>
               <p className="text-xs text-[#526562] mt-1">
-                Calculate and credit a 50/50 split batch from live event impressions.
+                Record a publisher settlement cycle split 50/50 between owner and community pool.
               </p>
             </div>
 
@@ -405,7 +727,7 @@ export function AdSenseSplitView({
                 50/50 Split Ledger
               </h2>
               <p className="text-xs text-[#526562] mt-0.5">
-                Verified impression batches split equally between creator and community pool
+                Publisher settlement batches split equally between creator and community pool
               </p>
             </div>
             <button
@@ -470,6 +792,56 @@ export function AdSenseSplitView({
               </table>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Official Google Certification & Ambassador Pathways */}
+      <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0F766E]">
+            <Award className="w-4 h-4" />
+            <span>Official Google Credentials &amp; Community Programs</span>
+          </div>
+          <h2 className="font-display text-2xl font-semibold text-[#0B2523]">
+            Google Certification &amp; Ambassador Pathways
+          </h2>
+          <p className="text-xs text-[#526562] max-w-3xl">
+            Official Google certifications and ambassador designations are issued solely by Google after completing official assessments or chapter applications on Google’s portals. Use the official Google program links below with{' '}
+            <span className="font-mono-num font-semibold text-[#0B2523]">
+              uglyhead777@gmail.com
+            </span>
+            :
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {GOOGLE_CERTIFICATION_PROGRAMS.map((program) => (
+            <a
+              key={program.name}
+              href={program.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group p-4 rounded-xl bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] transition-colors flex flex-col justify-between gap-3"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold text-[#0F766E]">
+                    {program.badge}
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-[#526562] group-hover:text-[#0F766E]" />
+                </div>
+                <h3 className="text-sm font-semibold text-[#0B2523]">
+                  {program.name}
+                </h3>
+                <p className="text-xs text-[#526562] leading-relaxed">
+                  {program.description}
+                </p>
+              </div>
+              <span className="text-xs font-medium text-[#0F766E] group-hover:underline">
+                Visit Official Google Portal
+              </span>
+            </a>
+          ))}
         </div>
       </div>
     </section>

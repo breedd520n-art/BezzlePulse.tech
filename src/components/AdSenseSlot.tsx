@@ -82,7 +82,7 @@ export function AdSenseSlot({
   return (
     <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-4 space-y-2">
       <div className="flex items-center justify-between text-xs text-[#526562]">
-        <span>Sponsored · 50/50 Creator & Diaspora Pool Revenue Split</span>
+        <span>Advertisement</span>
         <span className="font-mono-num">
           {cleanPub} · {cleanSlot}
         </span>
