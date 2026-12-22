@@ -583,7 +583,9 @@ export function DanceCrewsViralBillboard({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl bg-[#0B1412] border border-amber-400/45 rounded-2xl overflow-hidden shadow-2xl"
+              className={`w-full ${
+                playingVideo.mp4Url ? 'max-w-md' : 'max-w-4xl'
+              } bg-[#0B1412] border border-amber-400/45 rounded-2xl overflow-hidden shadow-2xl`}
             >
               <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
                 <div className="min-w-0">
@@ -599,7 +601,13 @@ export function DanceCrewsViralBillboard({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="aspect-[16/9] bg-black">
+              <div
+                className={
+                  playingVideo.mp4Url
+                    ? 'aspect-[9/16] max-h-[75vh] mx-auto bg-black'
+                    : 'aspect-[16/9] bg-black'
+                }
+              >
                 {playingVideo.mp4Url ? (
                   <video
                     src={playingVideo.mp4Url}

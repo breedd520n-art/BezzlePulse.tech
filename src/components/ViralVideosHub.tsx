@@ -693,10 +693,15 @@ export function ViralVideosHub({
               ) : (
                 <video
                   src={activeVideo.videoUrl}
+                  poster={activeVideo.posterUrl}
                   controls
                   autoPlay
                   playsInline
-                  className="w-full h-full object-cover"
+                  onError={() => {
+                    setIsPlayingEmbed(false);
+                    onToast?.('Video stream unavailable right now — showing preview.');
+                  }}
+                  className="w-full h-full object-contain bg-black"
                 />
               )}
             </div>

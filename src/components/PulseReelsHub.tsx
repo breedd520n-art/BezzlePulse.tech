@@ -725,7 +725,7 @@ export function PulseReelsHub({
                   loop
                   playsInline
                   muted={isMuted}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain bg-black"
                 />
               ) : activeReel.youtubeId ? (
                 <iframe

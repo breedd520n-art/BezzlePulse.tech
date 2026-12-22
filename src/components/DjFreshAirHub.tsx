@@ -1406,6 +1406,7 @@ export function DjFreshAirHub({
                         <video
                           src={playableUrl}
                           controls
+                          playsInline
                           autoPlay={isChunked}
                           preload="metadata"
                           onPlay={() => {

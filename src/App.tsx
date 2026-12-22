@@ -4625,7 +4625,7 @@ function TerraPulseApp() {
                             loop
                             playsInline
                             muted={frontStageMuted}
-                            className="w-full h-full object-cover"
+                            className="w-full h-full object-contain bg-black"
                           />
                         ) : currentReel.youtubeId ? (
                           <iframe

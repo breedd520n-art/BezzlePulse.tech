@@ -503,12 +503,12 @@ export function NewsAndSportsHub({
             <div className="relative aspect-video bg-[#0A2220] overflow-hidden">
               {article.mp4Url ? (
                 <video
-                  src={`${article.mp4Url}#t=1`}
+                  src={`${article.mp4Url}#t=0.5`}
                   muted
                   playsInline
                   preload="metadata"
                   aria-label={article.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-700"
                 />
               ) : (
                 <img
@@ -637,7 +637,9 @@ export function NewsAndSportsHub({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl bg-[#071A18] border border-white/20 rounded-2xl overflow-hidden shadow-2xl"
+            className={`w-full ${
+              playingNewsVideo.mp4Url ? 'max-w-md' : 'max-w-3xl'
+            } bg-[#071A18] border border-white/20 rounded-2xl overflow-hidden shadow-2xl`}
           >
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
               <p className="text-sm font-bold text-white truncate">{playingNewsVideo.title}</p>
@@ -650,7 +652,13 @@ export function NewsAndSportsHub({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="aspect-video bg-black">
+            <div
+              className={
+                playingNewsVideo.mp4Url
+                  ? 'aspect-[9/16] max-h-[76vh] mx-auto bg-black'
+                  : 'aspect-video bg-black'
+              }
+            >
               {playingNewsVideo.mp4Url ? (
                 <video
                   src={playingNewsVideo.mp4Url}

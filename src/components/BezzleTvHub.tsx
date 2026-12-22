@@ -580,7 +580,11 @@ export function BezzleTvHub({
         <video
           key={video.videoUrl}
           src={video.videoUrl}
-          poster={failedPosters[video.id] ? undefined : video.posterUrl}
+          poster={
+            failedPosters[video.id] || /\.mp4($|[?#])/i.test(video.posterUrl)
+              ? undefined
+              : video.posterUrl
+          }
           controls
           autoPlay
           playsInline
@@ -1060,7 +1064,16 @@ export function BezzleTvHub({
                       className="w-full text-left flex gap-2.5 p-2 rounded-xl bg-white border border-[#E3DAC9] hover:border-[#0F766E] transition-colors cursor-pointer group"
                     >
                       <div className="relative w-32 aspect-[16/10] rounded-lg overflow-hidden bg-[#071A18] shrink-0">
-                        {!failedPosters[video.id] ? (
+                        {video.videoUrl && video.posterUrl === video.videoUrl ? (
+                          <video
+                            src={`${video.videoUrl}#t=0.5`}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            aria-label={video.title}
+                            className="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-200"
+                          />
+                        ) : !failedPosters[video.id] ? (
                           <HighResYtImage
                             src={video.posterUrl}
                             alt={video.title}
@@ -1176,7 +1189,16 @@ export function BezzleTvHub({
                       className="w-[155px] sm:w-[172px] shrink-0 text-left group cursor-pointer space-y-1.5"
                     >
                       <div className="relative aspect-[9/16] rounded-xl overflow-hidden bg-[#071A18]">
-                        {!failedPosters[short.id] ? (
+                        {short.videoUrl && short.posterUrl === short.videoUrl ? (
+                          <video
+                            src={`${short.videoUrl}#t=0.5`}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            aria-label={short.title}
+                            className="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-200"
+                          />
+                        ) : !failedPosters[short.id] ? (
                           <HighResYtImage
                             src={short.posterUrl}
                             alt={short.title}
@@ -1250,7 +1272,7 @@ export function BezzleTvHub({
                           playsInline
                           preload="metadata"
                           aria-label={video.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          className="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-200"
                         />
                       ) : !failedPosters[video.id] ? (
                         <HighResYtImage

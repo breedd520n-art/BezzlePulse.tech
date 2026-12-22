@@ -182,9 +182,10 @@ export function PulseVideoCampaignsShowcase({
                   src={activeCommercial.videoUrl}
                   controls
                   autoPlay
+                  muted
                   playsInline
                   preload="metadata"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain bg-black"
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                 />
@@ -277,7 +278,9 @@ export function PulseVideoCampaignsShowcase({
                       >
                         <div className="relative w-28 aspect-video rounded-xl bg-black overflow-hidden shrink-0 border border-white/15">
                           <video
-                            src={commercial.videoUrl}
+                            src={`${commercial.videoUrl}#t=0.5`}
+                            muted
+                            playsInline
                             preload="metadata"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />

@@ -9,6 +9,7 @@ import {
   Maximize2,
   Pause,
   Play,
+  RefreshCw,
   Sparkles,
   Users,
   X,
@@ -60,6 +61,8 @@ export function SkullyEuropeTourBillboard({
   const [fireworksOn, setFireworksOn] = useState(true);
   const [burstCount, setBurstCount] = useState(0);
   const [pulseVideoError, setPulseVideoError] = useState(false);
+  const [workshopVideoError, setWorkshopVideoError] = useState(false);
+  const [theaterVideoError, setTheaterVideoError] = useState(false);
 
   useEffect(() => {
     if (!isTheaterOpen) return;
@@ -206,17 +209,57 @@ export function SkullyEuropeTourBillboard({
             {/* Left Column: Authentic 9:16 Granada Dance Workshop Video */}
             <figure className="space-y-3">
               <div className="relative w-full max-w-[360px] mx-auto aspect-[9/16] rounded-2xl overflow-hidden border border-amber-300/40 bg-black shadow-[0_24px_60px_-18px_rgba(0,0,0,0.92)]">
-                <video
-                  ref={videoRef}
-                  src={SKULLY_GRANADA_WORKSHOP_VIDEO}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  onPlay={() => setIsPlaying(true)}
-                  onPause={() => setIsPlaying(false)}
-                  onEnded={() => setIsPlaying(false)}
-                  className="w-full h-full object-cover bg-black"
-                />
+                {!workshopVideoError ? (
+                  <video
+                    ref={videoRef}
+                    src={`${SKULLY_GRANADA_WORKSHOP_VIDEO}#t=0.001`}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onEnded={() => setIsPlaying(false)}
+                    onError={() => setWorkshopVideoError(true)}
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#0C211D] to-[#061210] gap-4">
+                    <img
+                      src="/assets/aistudio/logo_neon_pulse.gif"
+                      alt="BezzlePulse AI"
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/aistudio/logo_dd1cb3d5.png';
+                      }}
+                      className="w-16 h-16 rounded-full object-cover border border-amber-300/60"
+                    />
+                    <div className="space-y-1">
+                      <p className="text-sm font-bold text-white">
+                        @skully_donnskankaz · Granada, Spain
+                      </p>
+                      <p className="text-xs text-teal-100/75">
+                        Workshop stream couldn&apos;t load in this player right now.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setWorkshopVideoError(false)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071B18] text-xs font-bold cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Retry Video
+                      </button>
+                      <a
+                        href={SKULLY_GRANADA_WORKSHOP_VIDEO}
+                        download="Skully-DonnSkankaz-Granada-Spain-Dec19-Workshop.mp4"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download MP4
+                      </a>
+                    </div>
+                  </div>
+                )}
 
                 {/* Top-Left BezzlePulse AI Live Emblem Bug */}
                 <div
@@ -249,7 +292,10 @@ export function SkullyEuropeTourBillboard({
                 {/* Top-Right Fullscreen Theater Trigger */}
                 <button
                   type="button"
-                  onClick={() => setIsTheaterOpen(true)}
+                  onClick={() => {
+                    setTheaterVideoError(false);
+                    setIsTheaterOpen(true);
+                  }}
                   aria-label="Open Granada workshop video in theater view"
                   className="absolute top-3 right-3 w-9 h-9 rounded-lg bg-black/65 hover:bg-amber-400 text-white hover:text-[#071B18] border border-white/20 flex items-center justify-center transition-colors cursor-pointer"
                 >
@@ -459,13 +505,40 @@ export function SkullyEuropeTourBillboard({
                 </button>
               </div>
               <div className="aspect-[9/16] max-h-[76vh] bg-black">
-                <video
-                  src={SKULLY_GRANADA_WORKSHOP_VIDEO}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="w-full h-full object-contain bg-black"
-                />
+                {!theaterVideoError ? (
+                  <video
+                    src={SKULLY_GRANADA_WORKSHOP_VIDEO}
+                    controls
+                    autoPlay
+                    playsInline
+                    onError={() => setTheaterVideoError(true)}
+                    className="w-full h-full object-contain bg-black"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#0C211D] to-[#061210] gap-4">
+                    <p className="text-sm font-bold text-white">
+                      Unable to play @skully_donnskankaz workshop video
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setTheaterVideoError(false)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071B18] text-xs font-bold cursor-pointer"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                        Retry Video
+                      </button>
+                      <a
+                        href={SKULLY_GRANADA_WORKSHOP_VIDEO}
+                        download="Skully-DonnSkankaz-Granada-Spain-Dec19-Workshop.mp4"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Download MP4
+                      </a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
