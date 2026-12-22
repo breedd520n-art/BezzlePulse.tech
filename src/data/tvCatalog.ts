@@ -97,7 +97,7 @@ export const TV_CATALOG: TvVideoItem[] = [
       'Jamaica',
     ],
     videoUrl: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
-    posterUrl: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
+    posterUrl: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
     durationLabel: '2:11',
     viewsCount: 124500,
     viewsLabel: '124.5K',

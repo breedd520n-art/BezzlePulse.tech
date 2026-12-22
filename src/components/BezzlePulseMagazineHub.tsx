@@ -21,6 +21,8 @@ const MAGAZINE_COVER_SRC = '/assets/aistudio/IMG-20261221-WA0010_b4ef2b57.webp';
 const MAGAZINE_DOWNLOAD_NAME = 'BezzlePulse-AI-Magazine-Issue-01-King-James.webp';
 const FOREVER_1NE_FESTIVAL_SRC = '/assets/aistudio/FB_IMG_1797940328601_3d4401f5.jpg';
 const FOREVER_1NE_DOWNLOAD_NAME = 'BezzlePulse-Magazine-Forever-1ne-Music-Festival.jpg';
+const SPVZO_MAGAZINE_SRC = '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
+const SPVZO_MAGAZINE_DOWNLOAD_NAME = 'BezzlePulse-AI-Magazine-14-Shots-And-Back-Spvzo.jpg';
 
 interface TriviaQuestion {
   id: string;
@@ -188,6 +190,14 @@ export function BezzlePulseMagazineHub({
       alt: 'Forever 1ne Music Festival VIP stage spotlight in BezzlePulse AI Magazine',
       title: 'BezzlePulse AI Magazine · Forever 1ne Music Festival Spread',
       downloadName: FOREVER_1NE_DOWNLOAD_NAME,
+    });
+
+  const openSpvzoLightbox = () =>
+    setLightboxMedia({
+      src: SPVZO_MAGAZINE_SRC,
+      alt: '14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes — BezzlePulse AI Magazine Special Cover',
+      title: 'BezzlePulse AI Magazine · 14 Shots and Back!!! (Spvzo / Spazzo)',
+      downloadName: SPVZO_MAGAZINE_DOWNLOAD_NAME,
     });
 
   const currentQuestion = PULSE_TRIVIA_QUESTIONS[currentQuestionIdx];
@@ -582,6 +592,102 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
+        {/* Page 03 Special Feature: 14 Shots and Back!!! — Spvzo / Spazzo */}
+        <section
+          aria-labelledby="spvzo-14-shots-mag-heading"
+          className="border-t border-amber-300/20 pt-9 grid grid-cols-1 lg:grid-cols-[minmax(280px,360px)_1fr] gap-8 lg:gap-12 items-center"
+        >
+          <figure className="space-y-3">
+            <button
+              type="button"
+              onClick={openSpvzoLightbox}
+              className="group relative block w-full max-w-[360px] mx-auto rounded-2xl overflow-hidden border border-amber-300/40 bg-[#041214] shadow-[0_26px_60px_-20px_rgba(0,0,0,0.9)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+              aria-label="Open full-size 14 Shots and Back BezzlePulse AI Magazine special cover"
+            >
+              <div className="relative w-full aspect-[4/5] bg-[#041214]">
+                <img
+                  src={SPVZO_MAGAZINE_SRC}
+                  alt="BezzlePulse AI Magazine Special Feature: 14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.015]"
+                />
+                <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 w-[92%] flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                  <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-amber-200 text-[10px] font-mono tabular-nums tracking-wider uppercase px-2 py-0.5 rounded">
+                    Special Cover · Pg 03
+                  </span>
+                  <span className="bg-[#041214]/85 backdrop-blur-sm border border-amber-300/40 text-white text-[10px] font-medium px-2 py-0.5 rounded inline-flex items-center gap-1">
+                    <Maximize2 className="w-2.5 h-2.5" />
+                    Expand
+                  </span>
+                </div>
+              </div>
+            </button>
+            <figcaption
+              className="text-xs text-teal-100/70 leading-relaxed text-center max-w-[360px] mx-auto"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              <em>Fig. 03 — Special Documentary Cover.</em> Orize’n Global × BezzlePulse TV · Franklyn Town, Kingston.
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="text-xs tracking-[0.18em] uppercase text-amber-300/90 font-medium">
+              05. Special Cover Story · Pulse Documentary &amp; Viral News TV
+            </div>
+            <h3
+              id="spvzo-14-shots-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              This one hits different. Like 50 Cent, but our very own Jamaican recording artist from{' '}
+              <strong className="text-white font-semibold">Franklyn Town, Kingston</strong> —{' '}
+              <strong className="text-amber-200 font-semibold">Spvzo / Spazzo</strong> survived
+              fourteen gunshots and chose faith and music over revenge.
+            </p>
+            <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
+              Presented by <strong className="text-white">Orize’n Global × BezzlePulse TV</strong>,
+              this special collector feature amplifies his voice from Franklyn Town to the world —
+              celebrating resilience, studio focus, and hope for the next generation.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={openSpvzoLightbox}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#0B1C19] transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                View Full Artwork
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  document
+                    .getElementById('pulse-documentary-14-shots')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-400/40 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <Flame className="w-3.5 h-3.5 text-amber-300" />
+                Watch Documentary Now
+              </button>
+              <a
+                href={SPVZO_MAGAZINE_SRC}
+                download={SPVZO_MAGAZINE_DOWNLOAD_NAME}
+                onClick={() =>
+                  onToast?.('Downloading 14 Shots and Back!!! BezzlePulse Magazine artwork.')
+                }
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Save Artwork
+              </a>
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -590,7 +696,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                05. Interactive Issue 01 Trivia
+                06. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"

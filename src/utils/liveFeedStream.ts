@@ -33,6 +33,19 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'Orize’n Global × BezzlePulse TV · Official',
+    handle: '@bezzlepulse.tv',
+    verified: true,
+    location: 'Franklyn Town, Kingston · Worldwide',
+    avatarInitials: '14',
+    avatarAccent: 'from-[#EF4444] to-[#B45309]',
+    message:
+      "❤️‍🔥🇯🇲 14 SHOTS AND BACK!!! — Spvzo / Spazzo: Beyond the Bullet Holes. From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. 🙏🏾🎤 Watch it now on Orize'n Global × BezzlePulse TV: https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots",
+    imageUrl: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'BezzlePulse AI Magazine · Official Feed',
     handle: '@bezzlepulse.magazine',
     verified: true,
@@ -230,6 +243,22 @@ export function buildInitialLiveFeed(
 
   initial.push({
     ...CHECKIN_TEMPLATES[0],
+    id: `init-official-14-shots-spvzo`,
+    createdAtMs: nowMs - 2_000,
+    likes: 1280,
+    shares: 410,
+    comments: [
+      {
+        id: 'c-14-shots-1',
+        author: 'FranklynTownStandUp · Kingston',
+        text: 'This one touches the soul 🙏🏾🇯🇲 Spvzo to the world! Faith & Music over everything!',
+        createdAtMs: nowMs - 1_500,
+      },
+    ],
+  });
+
+  initial.push({
+    ...CHECKIN_TEMPLATES[1],
     id: `init-official-forever-1ne`,
     createdAtMs: nowMs - 5_000,
     likes: 965,
@@ -245,7 +274,7 @@ export function buildInitialLiveFeed(
   });
 
   initial.push({
-    ...CHECKIN_TEMPLATES[1],
+    ...CHECKIN_TEMPLATES[2],
     id: `init-official-0`,
     createdAtMs: nowMs - 15_000,
     likes: 842,
@@ -254,7 +283,7 @@ export function buildInitialLiveFeed(
   });
 
   initial.push({
-    ...CHECKIN_TEMPLATES[2],
+    ...CHECKIN_TEMPLATES[3],
     id: `init-official-1`,
     createdAtMs: nowMs - 80_000,
     likes: 673,
@@ -263,7 +292,7 @@ export function buildInitialLiveFeed(
   });
 
   initial.push({
-    ...CHECKIN_TEMPLATES[3],
+    ...CHECKIN_TEMPLATES[4],
     id: `init-official-2`,
     createdAtMs: nowMs - 190_000,
     likes: 589,

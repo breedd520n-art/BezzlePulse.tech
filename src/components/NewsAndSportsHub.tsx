@@ -37,7 +37,7 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     category: 'Breaking',
     summary: 'Like 50 Cent, but the Jamaican artist from Franklyn Town, Kingston — Spvzo / Spazzo survives 14 gunshots, chooses faith & music over revenge, and uplifts his community.',
     content: 'Franklyn Town, Kingston — Filmed on location with zero reconstruction, Orize’n Global × BezzlePulse TV present "14 Shots and Back!!!" featuring Jamaican artist Spvzo / Spazzo. After surviving fourteen gunshots, Spvzo puts revenge aside ("Music is life. Just don’t give up"), teaming with Trapaneur and DJ Fresh Air on "Wicked and Bad" alongside ARU CORE support toward medical care for his foot.',
-    imageUrl: '/assets/aistudio/logo_whatsapp_card.jpg',
+    imageUrl: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
     mp4Url: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
     publishedAtLabel: 'PULSE DOCUMENTARY HEADLINE · VIRAL NEWS TV',
     likesCount: 6420,
@@ -501,7 +501,14 @@ export function NewsAndSportsHub({
             className="group rounded-3xl border border-[#E3DAC9] bg-white overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
           >
             <div className="relative aspect-video bg-[#0A2220] overflow-hidden">
-              {article.mp4Url ? (
+              {article.imageUrl ? (
+                <img
+                  src={article.imageUrl}
+                  alt={article.title}
+                  className={`w-full h-full ${article.mp4Url ? 'object-contain bg-black' : 'object-cover'} group-hover:scale-105 transition-transform duration-700`}
+                  referrerPolicy="no-referrer"
+                />
+              ) : article.mp4Url ? (
                 <video
                   src={`${article.mp4Url}#t=0.5`}
                   muted
@@ -510,14 +517,7 @@ export function NewsAndSportsHub({
                   aria-label={article.title}
                   className="w-full h-full object-contain bg-black group-hover:scale-105 transition-transform duration-700"
                 />
-              ) : (
-                <img
-                  src={article.imageUrl}
-                  alt={article.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                  referrerPolicy="no-referrer"
-                />
-              )}
+              ) : null}
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
               <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">

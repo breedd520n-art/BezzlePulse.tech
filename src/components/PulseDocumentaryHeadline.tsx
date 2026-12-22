@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Check,
+  Copy,
   Download,
   Film,
   Flame,
   HeartHandshake,
+  Image as ImageIcon,
   Maximize2,
   Newspaper,
   Pause,
@@ -18,6 +21,8 @@ import { UniversalShareBar } from './UniversalShareBar';
 
 export const SPVZO_DOCUMENTARY_VIDEO =
   '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4';
+export const SPVZO_DOCUMENTARY_POSTER =
+  '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
 export const BEZZLE_NEON_PULSE_LOGO_VIDEO =
   '/assets/aistudio/logo_neon_pulse_be1c2833.mp4';
 
@@ -48,20 +53,23 @@ export function PulseDocumentaryHeadline({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
+  const [isPosterOpen, setIsPosterOpen] = useState(false);
+  const [copiedPost, setCopiedPost] = useState(false);
   const [logoError, setLogoError] = useState(false);
   const [docVideoError, setDocVideoError] = useState(false);
   const [theaterVideoError, setTheaterVideoError] = useState(false);
 
   useEffect(() => {
-    if (!isTheaterOpen) return;
+    if (!isTheaterOpen && !isPosterOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsTheaterOpen(false);
+        setIsPosterOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isTheaterOpen]);
+  }, [isTheaterOpen, isPosterOpen]);
 
   const handleTogglePlayback = () => {
     const vid = videoRef.current;
@@ -95,9 +103,31 @@ export function PulseDocumentaryHeadline({
   };
 
   const shareTitle =
-    '14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes (Pulse Documentary & Viral News TV)';
+    '14 SHOTS AND BACK!!! — SPVZO / SPAZZO: BEYOND THE BULLET HOLES';
   const shareText =
-    'Story that touches our hearts — like 50 Cent, but the Jamaican artist from Franklyn Town, Kingston. Watch Spvzo / Spazzo survive 14 gunshots and choose faith & music on Orize’n Global × BezzlePulse TV.';
+    "From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. Watch it now on Orize'n Global × BezzlePulse TV!";
+  const copyPostText = `14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes
+From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. 🙏🏾🎤
+Watch it now on Orize'n Global × BezzlePulse TV
+https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
+
+  const handleCopyWorldwidePost = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(copyPostText);
+      }
+      setCopiedPost(true);
+      onToast?.('Copied official "14 Shots and Back!!!" post + link — paste everywhere worldwide!');
+      onTrackAnalytics?.(
+        'copy_spvzo_worldwide_post',
+        'Copied 14 Shots and Back!!! Official Worldwide Post',
+        1,
+      );
+      window.setTimeout(() => setCopiedPost(false), 2600);
+    } catch {
+      onToast?.('Share link: https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots');
+    }
+  };
 
   return (
     <div id="pulse-documentary-14-shots" className="relative scroll-mt-24">
@@ -191,6 +221,7 @@ export function PulseDocumentaryHeadline({
                   <video
                     ref={videoRef}
                     src={`${SPVZO_DOCUMENTARY_VIDEO}#t=0.001`}
+                    poster={SPVZO_DOCUMENTARY_POSTER}
                     controls
                     playsInline
                     preload="metadata"
@@ -201,14 +232,11 @@ export function PulseDocumentaryHeadline({
                     className="w-full h-full object-contain bg-black"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-[#0E1E1B] to-[#060D0C] gap-4">
+                  <div className="w-full h-full flex flex-col items-center justify-center p-5 text-center bg-gradient-to-b from-[#0E1E1B] to-[#060D0C] gap-3">
                     <img
-                      src="/assets/aistudio/logo_neon_pulse.gif"
-                      alt="BezzlePulse TV"
-                      onError={(e) => {
-                        e.currentTarget.src = '/assets/aistudio/logo_dd1cb3d5.png';
-                      }}
-                      className="w-16 h-16 rounded-full object-cover border border-amber-300/60"
+                      src={SPVZO_DOCUMENTARY_POSTER}
+                      alt="14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes"
+                      className="w-36 h-44 object-contain rounded-xl border border-amber-300/60 bg-black"
                     />
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-white">
@@ -312,6 +340,33 @@ export function PulseDocumentaryHeadline({
                   Save Film
                 </a>
               </div>
+
+              {/* Official Headline Poster Card (Expandable & Saveable) */}
+              <div className="max-w-[360px] mx-auto pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsPosterOpen(true)}
+                  className="group w-full flex items-center gap-3 p-2.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] border border-amber-300/30 transition-colors text-left cursor-pointer"
+                >
+                  <img
+                    src={SPVZO_DOCUMENTARY_POSTER}
+                    alt="14 Shots and Back!!! Official Cover Artwork"
+                    className="w-16 h-20 object-contain rounded-xl bg-black border border-amber-300/40 shrink-0"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="text-[11px] uppercase tracking-wider font-bold text-amber-300">
+                      Official Headline Cover
+                    </p>
+                    <p className="text-xs font-semibold text-white truncate">
+                      14 Shots and Back!!! · Spvzo / Spazzo
+                    </p>
+                    <p className="text-[11px] text-teal-100/75 flex items-center gap-1">
+                      <ImageIcon className="w-3 h-3 text-amber-300 shrink-0" />
+                      Tap to view full cover &amp; save poster
+                    </p>
+                  </div>
+                </button>
+              </div>
             </figure>
 
             {/* Right Column: Heartfelt Editorial Feature & Viral News Dispatch */}
@@ -411,15 +466,54 @@ export function PulseDocumentaryHeadline({
                 </span>
               </div>
 
-              {/* Universal Share Bar */}
-              <div className="pt-4 border-t border-white/12 flex flex-col gap-2.5">
-                <p className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5" />
-                  Share This Story — Help Spvzo / Spazzo &amp; Franklyn Town Be Heard
-                </p>
+              {/* Copy Official Post & Universal Share Bar */}
+              <div className="pt-4 border-t border-white/12 flex flex-col gap-3">
+                <div className="rounded-2xl bg-black/40 border border-amber-300/25 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+                      <Flame className="w-3.5 h-3.5" />
+                      Copy This Post — Blow Spvzo / Spazzo Up Worldwide
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyWorldwidePost}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#091815] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        {copiedPost ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            Copied Post
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            Copy Worldwide Post
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href={SPVZO_DOCUMENTARY_POSTER}
+                        download="14-Shots-And-Back-Spvzo-Official-Poster.jpg"
+                        onClick={() =>
+                          onToast?.('Downloading official "14 Shots and Back!!!" poster!')
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-semibold transition-colors whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Save Poster
+                      </a>
+                    </div>
+                  </div>
+                  <p className="text-xs text-teal-50/85 leading-relaxed whitespace-pre-line font-medium">
+                    {copyPostText}
+                  </p>
+                </div>
+
                 <UniversalShareBar
                   title={shareTitle}
                   text={shareText}
+                  imageUrl={`https://bezzlepulse.tech${SPVZO_DOCUMENTARY_POSTER}`}
                   targetId="pulse-documentary-14-shots"
                   variant="dark"
                   showPulseLogoBtn
@@ -514,6 +608,51 @@ export function PulseDocumentaryHeadline({
                   </div>
                 )}
               </div>
+            </div>
+          </div>
+        )}
+
+        {/* Full-Resolution Cover Artwork Lightbox */}
+        {isPosterOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="14 Shots and Back!!! Official Cover Artwork"
+            onClick={() => setIsPosterOpen(false)}
+            className="fixed inset-0 z-[120] bg-black/92 backdrop-blur-md p-4 sm:p-6 flex items-center justify-center"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[94vh] max-w-[94vw] flex flex-col items-center gap-3"
+            >
+              <div className="w-full flex items-center justify-between gap-4 text-xs text-amber-200">
+                <span className="font-mono tracking-wider uppercase truncate">
+                  14 SHOTS AND BACK!!! · SPVZO / SPAZZO: BEYOND THE BULLET HOLES
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={SPVZO_DOCUMENTARY_POSTER}
+                    download="14-Shots-And-Back-Spvzo-Official-Poster.jpg"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 text-[#071B18] font-semibold hover:bg-amber-300 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Save Poster
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setIsPosterOpen(false)}
+                    aria-label="Close cover poster"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <img
+                src={SPVZO_DOCUMENTARY_POSTER}
+                alt="14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes official documentary poster"
+                className="max-h-[84vh] w-auto object-contain rounded-xl border border-amber-300/35 shadow-2xl"
+              />
             </div>
           </div>
         )}

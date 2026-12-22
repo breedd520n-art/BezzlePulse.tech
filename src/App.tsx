@@ -719,6 +719,23 @@ function TerraPulseApp() {
   }, []);
 
   useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const itemTarget = params.get('item');
+      if (!itemTarget) return;
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(itemTarget);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 350);
+      return () => window.clearTimeout(timer);
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  useEffect(() => {
     const win = frontStageIframeRef.current?.contentWindow;
     if (!win) return;
     try {

@@ -84,6 +84,26 @@ const AD_META: Record<string, { title: string; description: string }> = {
   },
 };
 
+const ITEM_META: Record<
+  string,
+  { title: string; description: string; imagePath: string; imageType?: string }
+> = {
+  'pulse-documentary-14-shots': {
+    title: '14 SHOTS AND BACK!!! — SPVZO / SPAZZO: BEYOND THE BULLET HOLES',
+    description:
+      "From Franklyn Town, Kingston to the world. Survived 14 gunshots and chose FAITH & MUSIC. Watch now on Orize'n Global × BezzlePulse TV.",
+    imagePath: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
+    imageType: 'image/jpeg',
+  },
+  'bezzlepulse-magazine-issue-01': {
+    title: 'BezzlePulse AI Magazine — Issue 01 · DEC 2026 | King James · ClarksDon 1 Don',
+    description:
+      'Best of Pulse Magazine inaugural collector’s issue featuring King James, Forever 1ne Music Festival, and 14 Shots and Back!!!',
+    imagePath: '/assets/aistudio/IMG-20261221-WA0010_b4ef2b57.webp',
+    imageType: 'image/webp',
+  },
+};
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -108,21 +128,28 @@ export function buildFacebookShareHtml(options: {
   canonicalUrl: string;
   artistId?: string;
   adId?: string;
+  itemId?: string;
 }): string {
-  const { origin, shareUrl, canonicalUrl, artistId, adId } = options;
+  const { origin, shareUrl, canonicalUrl, artistId, adId, itemId } = options;
   const artistMeta = artistId ? ARTIST_META[artistId] : undefined;
   const adMeta = adId ? AD_META[adId] : undefined;
+  const itemMeta = itemId ? ITEM_META[itemId] : undefined;
 
   const title =
+    itemMeta?.title ||
     adMeta?.title ||
     artistMeta?.title ||
     'BezzlePulse — Tropical Live Events, Parties & Island Vacations';
   const description =
+    itemMeta?.description ||
     adMeta?.description ||
     artistMeta?.description ||
     'Live feeds of upcoming tropical events, beachfront parties, and island vacations with Jamaican Sound System tracks, Web3 payouts, and 50/50 AdSense revenue sharing.';
 
-  const fbGifUrl = `${origin}/assets/aistudio/logo_neon_pulse_fb.gif`;
+  const fbGifUrl = itemMeta
+    ? `${origin}${itemMeta.imagePath}`
+    : `${origin}/assets/aistudio/logo_neon_pulse_fb.gif`;
+  const primaryImageType = itemMeta?.imageType || 'image/gif';
   const mp4Url = `${origin}/assets/aistudio/logo_neon_pulse.mp4`;
   const cardFallbackUrl = `${origin}/assets/aistudio/logo_whatsapp_card.jpg`;
   const logoPngUrl = `${origin}/assets/aistudio/logo_share_card.png`;
@@ -144,7 +171,7 @@ export function buildFacebookShareHtml(options: {
     <meta property="og:url" content="${escapeHtml(shareUrl)}" />
     <meta property="og:image" content="${escapeHtml(fbGifUrl)}" />
     <meta property="og:image:secure_url" content="${escapeHtml(fbGifUrl)}" />
-    <meta property="og:image:type" content="image/gif" />
+    <meta property="og:image:type" content="${escapeHtml(primaryImageType)}" />
     <meta property="og:image:width" content="600" />
     <meta property="og:image:height" content="600" />
     <meta property="og:image:alt" content="BezzlePulse — Pulsing Neon Emblem" />
@@ -211,14 +238,20 @@ export default function handler(
     (Array.isArray(req.query?.ad) ? req.query?.ad[0] : req.query?.ad) ||
     parsed.searchParams.get('ad') ||
     '';
+  const itemFromQuery =
+    (Array.isArray(req.query?.item) ? req.query?.item[0] : req.query?.item) ||
+    parsed.searchParams.get('item') ||
+    '';
 
-  const shareUrl = adFromQuery
-    ? `${origin}/?ad=${encodeURIComponent(adFromQuery)}`
-    : artistFromQuery
-      ? `${origin}/?artist=${encodeURIComponent(artistFromQuery)}`
-      : parsed.pathname === '/' && !parsed.search
-        ? origin
-        : `${origin}${parsed.pathname}${parsed.search}`;
+  const shareUrl = itemFromQuery
+    ? `${origin}/?ref=BezzlePulse&item=${encodeURIComponent(itemFromQuery)}`
+    : adFromQuery
+      ? `${origin}/?ad=${encodeURIComponent(adFromQuery)}`
+      : artistFromQuery
+        ? `${origin}/?artist=${encodeURIComponent(artistFromQuery)}`
+        : parsed.pathname === '/' && !parsed.search
+          ? origin
+          : `${origin}${parsed.pathname}${parsed.search}`;
 
   const html = buildFacebookShareHtml({
     origin,
@@ -226,6 +259,7 @@ export default function handler(
     canonicalUrl: shareUrl,
     artistId: artistFromQuery.trim() || undefined,
     adId: adFromQuery.trim() || undefined,
+    itemId: itemFromQuery.trim() || undefined,
   });
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
