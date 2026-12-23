@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   Award,
+  Bell,
   BellRing,
   Check,
   Disc3,
   Flame,
+  Gift,
   Globe,
   Headphones,
   Music2,
@@ -30,6 +32,9 @@ interface OgChristmasHorizonHubProps {
   onToggleTrack: (track: SoundtrackItem) => void;
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
   onTriggerGlobalBlast?: () => void;
+  onClaimHolidayScrollBp?: () => void;
+  onOpenAdPopup?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 const ORIZEN_CHRISTMAS_TRACKS = [
@@ -85,6 +90,9 @@ export function OgChristmasHorizonHub({
   onToggleTrack,
   onTrackAnalytics,
   onTriggerGlobalBlast,
+  onClaimHolidayScrollBp,
+  onOpenAdPopup,
+  onOpenNotifications,
 }: OgChristmasHorizonHubProps) {
   const [isBlastingAlgorithm, setIsBlastingAlgorithm] = useState<boolean>(false);
   const [blastProgress, setBlastProgress] = useState<number>(0);
@@ -174,7 +182,37 @@ export function OgChristmasHorizonHub({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {onClaimHolidayScrollBp && (
+                <button
+                  type="button"
+                  onClick={onClaimHolidayScrollBp}
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-[#1db954] hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Zap className="w-4 h-4 fill-white" />
+                  Holiday 2X +20 BP
+                </button>
+              )}
+              {onOpenAdPopup && (
+                <button
+                  type="button"
+                  onClick={onOpenAdPopup}
+                  className="inline-flex items-center gap-1.5 px-4 py-3 rounded-2xl bg-[#f5c542] hover:brightness-105 text-[#071c14] font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Gift className="w-4 h-4" />
+                  Holiday Pop-Up
+                </button>
+              )}
+              {onOpenNotifications && (
+                <button
+                  type="button"
+                  onClick={onOpenNotifications}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <Bell className="w-4 h-4 text-[#f5c542]" />
+                  Alerts
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleGlobalAlgorithmBlast}
@@ -182,7 +220,7 @@ export function OgChristmasHorizonHub({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-[0_0_28px_rgba(239,68,68,0.55)] transition-all cursor-pointer whitespace-nowrap disabled:opacity-70"
               >
                 <Zap className={`w-4 h-4 text-amber-200 ${isBlastingAlgorithm ? 'animate-spin' : ''}`} />
-                {isBlastingAlgorithm ? `Blasting Algorithm (${blastProgress}%)...` : '🔥 Blast Global Algorithm (Worldwide)'}
+                {isBlastingAlgorithm ? `Blasting Algorithm (${blastProgress}%)...` : 'Blast Global Algorithm'}
               </button>
             </div>
           </div>

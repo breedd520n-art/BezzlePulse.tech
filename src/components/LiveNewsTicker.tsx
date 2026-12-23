@@ -18,6 +18,18 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-holiday-special-2026',
+    category: 'Culture',
+    text: 'BEZZLEPULSE HOLIDAY SPECIAL 2026: 2X Scroll & Earn Everywhere (+20 BP / +$0.02 per scroll), Live Notification Alerts & Holiday Ad Pop-Up (+25 BP / +$0.03) now live across EVERY page!',
+    time: 'HOLIDAY 2X',
+  },
+  {
+    id: 'n-holiday-og-christmas',
+    category: 'Culture',
+    text: 'OG CHRISTMAS 2026 × DJ FRESH AIR: Stream festive reggae & dancehall dubplates 24/7 + click Notification Bell & Holiday Pop-Up to stack instant USDC bonuses!',
+    time: 'OG XMAS',
+  },
+  {
     id: 'n-smart-tracker-v8-blowup',
     category: 'Markets',
     text: 'SMART TRACKER V8 SPOTLIGHT: Official BezzlePulse × Orize’n Global partner smarttrackerv8.com (Ref: ST-PLGRPB-JOX2) — live market signals, passive income, funding & fleet tracking hub live now!',

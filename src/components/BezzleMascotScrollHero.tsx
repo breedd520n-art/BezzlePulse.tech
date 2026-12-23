@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Flame, Music2, Share2, Star, Wallet, Zap } from 'lucide-react';
+import { Bell, Flame, Gift, Music2, Share2, Star, Wallet, Zap } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 
 interface BezzleMascotScrollHeroProps {
   wallet: WalletConnection | null;
   bpPoints: number;
+  scrollProgressPct?: number;
   activeIsrc: string;
   onConnectWallet: () => void;
   onClaimScrollBp: () => void;
@@ -13,6 +14,8 @@ interface BezzleMascotScrollHeroProps {
   onSelectTab: (tab: NavTab) => void;
   onOpenIsrc: () => void;
   onJumpToSpotlight: () => void;
+  onOpenAdPopup?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 const RAINING_COINS = [
@@ -29,6 +32,7 @@ const RAINING_COINS = [
 export function BezzleMascotScrollHero({
   wallet,
   bpPoints,
+  scrollProgressPct = 0,
   activeIsrc,
   onConnectWallet,
   onClaimScrollBp,
@@ -36,6 +40,8 @@ export function BezzleMascotScrollHero({
   onSelectTab,
   onOpenIsrc,
   onJumpToSpotlight,
+  onOpenAdPopup,
+  onOpenNotifications,
 }: BezzleMascotScrollHeroProps) {
   const [recentClaimBurst, setRecentClaimBurst] = useState(false);
 
@@ -46,7 +52,10 @@ export function BezzleMascotScrollHero({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border-2 border-[#f5c542]/80 bg-gradient-to-b from-[#071a10] via-[#0a1f14] to-[#081b11] p-5 sm:p-7 text-white shadow-[0_20px_54px_-20px_rgba(245,197,66,0.35)]">
+    <div
+      id="bezzle-scroll-earn-hero"
+      className="relative scroll-mt-24 overflow-hidden rounded-3xl border-2 border-[#f5c542]/85 bg-gradient-to-b from-[#2a090d] via-[#0a1f14] to-[#081b11] p-5 sm:p-7 text-white shadow-[0_20px_54px_-20px_rgba(245,197,66,0.4)]"
+    >
       {/* Raining Gold Coins Backdrop */}
       <div
         aria-hidden="true"
@@ -71,13 +80,16 @@ export function BezzleMascotScrollHero({
       <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-6 text-center lg:text-left space-y-4">
           <div className="space-y-2">
+            <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-red-300">
+              Holiday Special 2026 · 2X Scroll &amp; Earn Everywhere
+            </p>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-[1.06] text-white text-balance">
               BezzlePulse Pays You{' '}
-              <span className="text-[#f5c542]">To Scroll.</span>{' '}
-              <span className="block sm:inline">Why Wait?</span>
+              <span className="text-[#f5c542]">2X To Scroll.</span>{' '}
+              <span className="block sm:inline">Holiday Special!</span>
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/85 font-medium">
-              #BezzlePulse · #GetPaid · #CreatorsFirst · #EarlyAccess · #FreshAir
+              #BezzlePulseHoliday · #2XRewards · #CreatorsFirst · #OGChristmas · #FreshAir
             </p>
           </div>
 
@@ -123,7 +135,7 @@ export function BezzleMascotScrollHero({
                 }}
               />
               <p className="mt-2 text-xs font-bold text-[#f5c542]">
-                Sitting on BP Gold · Scroll = Earn · Post = Earn
+                Holiday Gold Pile · Scroll = +20 BP · Pop-Up = +25 BP
               </p>
             </div>
           </div>
@@ -135,20 +147,20 @@ export function BezzleMascotScrollHero({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="text-lg sm:text-xl font-black text-[#f5c542] tracking-tight">
-                  BEZZLEPULSE CORE · WEB3
+                  BEZZLEPULSE HOLIDAY CORE · WEB3
                 </h3>
                 <p className="text-xs text-white/85">
-                  Scroll Rewards · Wallet Sync · ISRC Royalties
+                  2X Scroll Boost · Live Alerts · Ads Pop-Up · ISRC Royalties
                 </p>
               </div>
               {recentClaimBurst && (
                 <span className="text-xs font-black text-[#1db954] bg-emerald-950/90 border border-emerald-400/50 px-2.5 py-1 rounded-lg">
-                  +10 BP Claimed!
+                  +20 BP Claimed!
                 </span>
               )}
             </div>
 
-            <div className="space-y-1 text-xs font-mono-num bg-black/30 border border-white/10 rounded-xl p-3">
+            <div className="space-y-2 text-xs font-mono-num bg-black/30 border border-white/10 rounded-xl p-3">
               <p className={wallet ? 'text-[#1db954] font-bold' : 'text-white/80'}>
                 Wallet:{' '}
                 {wallet ? `${formatShortAddress(wallet.address)} Connected` : 'Not Connected'}
@@ -160,6 +172,18 @@ export function BezzleMascotScrollHero({
                 </strong>{' '}
                 · ISRC: <strong className="text-[#f5c542]">{activeIsrc}</strong>
               </p>
+              <div className="pt-1 space-y-1">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="text-emerald-300 font-semibold">Holiday 2X Auto-Scroll Meter</span>
+                  <span className="text-[#f5c542] font-bold">{Math.round(scrollProgressPct)}%</span>
+                </div>
+                <div className="h-2 rounded-full bg-black/60 border border-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#ef4444] via-[#f5c542] to-[#1db954] transition-[width] duration-150"
+                    style={{ width: `${Math.max(4, Math.min(100, scrollProgressPct))}%` }}
+                  />
+                </div>
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -178,17 +202,51 @@ export function BezzleMascotScrollHero({
                 className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#1db954] text-white text-sm font-black hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer whitespace-nowrap shadow-sm"
               >
                 <Zap className="w-4 h-4 fill-white shrink-0" />
-                Scroll +10 BP · Claim Now
+                Holiday Scroll +20 BP · Claim Now
               </button>
 
-              <button
-                type="button"
-                onClick={onShareToBezzlePulse}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-[#1a3a28] text-[#f5c542] border border-[#f5c542] text-sm font-black hover:bg-[#234d36] active:scale-[0.99] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Share2 className="w-4 h-4 shrink-0" />
-                Share to BezzlePulse
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {onOpenAdPopup && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdPopup}
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Gift className="w-4 h-4 text-[#f5c542] shrink-0" />
+                    Holiday Pop-Up (+25 BP)
+                  </button>
+                )}
+                {onOpenNotifications ? (
+                  <button
+                    type="button"
+                    onClick={onOpenNotifications}
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[#1a3a28] text-[#f5c542] border border-[#f5c542] text-xs font-black hover:bg-[#234d36] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Bell className="w-4 h-4 shrink-0" />
+                    Live Alerts &amp; Push
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onShareToBezzlePulse}
+                    className="min-h-[42px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[#1a3a28] text-[#f5c542] border border-[#f5c542] text-xs font-black hover:bg-[#234d36] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Share2 className="w-4 h-4 shrink-0" />
+                    Share to BezzlePulse
+                  </button>
+                )}
+              </div>
+
+              {onOpenNotifications && (
+                <button
+                  type="button"
+                  onClick={onShareToBezzlePulse}
+                  className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-white/8 hover:bg-white/15 text-emerald-100 border border-white/15 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Share2 className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
+                  Share Holiday Special to BezzlePulse
+                </button>
+              )}
             </div>
           </div>
 

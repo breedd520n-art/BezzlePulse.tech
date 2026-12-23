@@ -31,6 +31,7 @@ import type {
   UserProfile,
 } from '../types';
 
+import { FounderUsersEarningsManager } from './FounderUsersEarningsManager';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
@@ -51,6 +52,13 @@ interface CreatorDashboardViewProps {
   onPublishVideoFeed?: (scene: LiveScene) => void;
   onDeleteVideoFeed?: (sceneId: string) => void;
   onRefreshFeeds?: () => void;
+  onSyncSelfEarnings?: (
+    uid: string,
+    xp: number,
+    rewardBalanceUsd: number,
+    totalEarnedUsd: number,
+  ) => void;
+  onToast?: (msg: string) => void;
 }
 
 export function CreatorDashboardView({
@@ -70,6 +78,8 @@ export function CreatorDashboardView({
   onPublishVideoFeed,
   onDeleteVideoFeed,
   onRefreshFeeds,
+  onSyncSelfEarnings,
+  onToast,
 }: CreatorDashboardViewProps) {
   const [announcementText, setAnnouncementText] = useState('');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -573,6 +583,13 @@ export function CreatorDashboardView({
           </div>
         </div>
       </div>
+
+      {/* Founder Cloud Users & Earnings Manager */}
+      <FounderUsersEarningsManager
+        currentUserUid={userProfile?.uid}
+        onSyncSelfProfile={onSyncSelfEarnings}
+        onToast={onToast}
+      />
 
       {/* Founder Real Reward Pool & Payout Approvals Desk */}
       <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-6">

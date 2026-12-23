@@ -1,4 +1,4 @@
-import { Download, Flame, Headphones, LogOut, Megaphone, MessageCircle, Pause, Play, Radio, Smartphone, Tv, Video } from 'lucide-react';
+import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, Radio, Smartphone, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -17,6 +17,9 @@ interface NavbarProps {
   onJumpToOgRadio?: () => void;
   isOgRadioPlaying?: boolean;
   isFounderVerified?: boolean;
+  unreadNotificationsCount?: number;
+  onOpenNotifications?: () => void;
+  onOpenAdPopup?: () => void;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
@@ -52,6 +55,9 @@ export function Navbar({
   onJumpToOgRadio,
   isOgRadioPlaying = false,
   isFounderVerified = false,
+  unreadNotificationsCount = 0,
+  onOpenNotifications,
+  onOpenAdPopup,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -203,6 +209,36 @@ export function Navbar({
             </button>
           )}
 
+          {onOpenAdPopup && (
+            <button
+              type="button"
+              onClick={onOpenAdPopup}
+              title="Open Holiday Special Pop-Up & Claim +25 BP"
+              aria-label="Open Holiday Special Pop-Up"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-105 text-white border border-amber-300 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Gift className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
+              <span className="hidden xl:inline">Holiday Pop-Up</span>
+            </button>
+          )}
+
+          {onOpenNotifications && (
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              title="Notifications & Live Alerts"
+              aria-label="Open notifications"
+              className="relative inline-flex items-center justify-center p-2 bg-white hover:bg-[#FAF7F0] text-[#0B2523] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm">
+                  {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+          )}
+
           {/* Live Earnings & Streaming Payout Badge */}
           <button
             type="button"
@@ -217,7 +253,7 @@ export function Navbar({
               </span>
               <span className="hidden sm:inline text-[#526562] mx-1">·</span>
               <span className="hidden sm:inline text-[#D97706] font-semibold">
-                {xp} XP
+                {xp.toLocaleString()} BP
               </span>
             </div>
           </button>

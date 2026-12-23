@@ -66,7 +66,10 @@ interface BezzlePulseCommandHubProps {
   freshAirRiddims?: FreshAirRiddimUpload[];
   wallet: WalletConnection | null;
   bpPoints: number;
+  scrollProgressPct?: number;
   onClaimScrollBp?: () => void;
+  onOpenAdPopup?: () => void;
+  onOpenNotifications?: () => void;
   isSignedIn: boolean;
   onToast: (msg: string) => void;
 }
@@ -218,7 +221,10 @@ export function BezzlePulseCommandHub({
   freshAirRiddims = [],
   wallet,
   bpPoints,
+  scrollProgressPct = 0,
   onClaimScrollBp,
+  onOpenAdPopup,
+  onOpenNotifications,
   isSignedIn,
   onToast,
 }: BezzlePulseCommandHubProps) {
@@ -228,8 +234,8 @@ export function BezzlePulseCommandHub({
   const [linkCopied, setLinkCopied] = useState(false);
   const [activeQuickTab, setActiveQuickTab] = useState<NavTab | 'radio'>('scenes');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(true);
-  const [shopDrawerOpen, setShopDrawerOpen] = useState(true);
+  const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(false);
+  const [shopDrawerOpen, setShopDrawerOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState<MerchDropItem | null>(null);
   const [isrcInput, setIsrcInput] = useState('');
   const [isrcResult, setIsrcResult] = useState<{
@@ -936,6 +942,38 @@ export function BezzlePulseCommandHub({
             </button>
           </div>
 
+          {/* BEZZLEPULSE PAYS YOU TO SCROLL — B MASCOT ON BP GOLD + RAINING COINS + CORE WEB3 */}
+          <BezzleMascotScrollHero
+            wallet={wallet}
+            bpPoints={bpPoints}
+            scrollProgressPct={scrollProgressPct}
+            activeIsrc={savedIsrcs[0] || VERIFIED_ISRC_RECORDS[0].code}
+            onConnectWallet={onOpenAuth}
+            onClaimScrollBp={() => {
+              if (onClaimScrollBp) {
+                onClaimScrollBp();
+              } else {
+                onToast('Scroll +10 BP claimed! Rewards added to your BezzlePulse balance.');
+              }
+            }}
+            onShareToBezzlePulse={() => {
+              setMenuOpen(false);
+              setShareOpen(true);
+              onToast('Shared to Fresh Air — BezzlePulse Pays You To Scroll');
+            }}
+            onSelectTab={onSelectTab}
+            onOpenIsrc={() => {
+              setIsrcDrawerOpen(true);
+              setShopDrawerOpen(false);
+              document
+                .getElementById('bezzlepulse-original-hub')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onJumpToSpotlight={onJumpToSpotlight}
+            onOpenAdPopup={onOpenAdPopup}
+            onOpenNotifications={onOpenNotifications}
+          />
+
           {/* Interactive Official Merch Shop Drawer */}
           {shopDrawerOpen && (
             <div className="rounded-3xl bg-[#071c12] border border-[#f5c542]/45 p-4 sm:p-6 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
@@ -1276,35 +1314,6 @@ export function BezzlePulseCommandHub({
           <p className="text-center text-[11px] tracking-[0.5em] text-[#f5c542] select-none pt-1">
             ✦ 🌿 ✦ 🌿 ✦
           </p>
-
-          {/* BEZZLEPULSE PAYS YOU TO SCROLL — B MASCOT ON BP GOLD + RAINING COINS + CORE WEB3 */}
-          <BezzleMascotScrollHero
-            wallet={wallet}
-            bpPoints={bpPoints}
-            activeIsrc={savedIsrcs[0] || VERIFIED_ISRC_RECORDS[0].code}
-            onConnectWallet={onOpenAuth}
-            onClaimScrollBp={() => {
-              if (onClaimScrollBp) {
-                onClaimScrollBp();
-              } else {
-                onToast('Scroll +10 BP claimed! Rewards added to your BezzlePulse balance.');
-              }
-            }}
-            onShareToBezzlePulse={() => {
-              setMenuOpen(false);
-              setShareOpen(true);
-              onToast('Shared to Fresh Air — BezzlePulse Pays You To Scroll');
-            }}
-            onSelectTab={onSelectTab}
-            onOpenIsrc={() => {
-              setIsrcDrawerOpen(true);
-              setShopDrawerOpen(false);
-              document
-                .getElementById('bezzlepulse-original-hub')
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }}
-            onJumpToSpotlight={onJumpToSpotlight}
-          />
 
           {/* BEZZLEPULSE TV + RADIO Stage Card with Real 32-Bar Web Audio Bass Visualizer */}
           <div className="relative rounded-2xl overflow-hidden border-2 border-[#f5c542] bg-black min-h-[360px] sm:min-h-[410px] flex flex-col justify-end">

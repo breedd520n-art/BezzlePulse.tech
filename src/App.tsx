@@ -33,6 +33,7 @@ import {
   Film,
   Flame,
   Gamepad2,
+  Gift,
   Globe,
   Heart,
   Megaphone,
@@ -80,13 +81,21 @@ import { NewsAndSportsHub } from './components/NewsAndSportsHub';
 import { QualityCertificateView } from './components/QualityCertificateView';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
+import { AdPopupModal } from './components/AdPopupModal';
+import { GlobalScrollEarnBar } from './components/GlobalScrollEarnBar';
 import { HighResYtImage } from './components/HighResYtImage';
+import { HolidaySpecialShowcase } from './components/HolidaySpecialShowcase';
 import { JamaicaLegendsShowcase } from './components/JamaicaLegendsShowcase';
 import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
 import { Navbar } from './components/Navbar';
+import {
+  NotificationCenterModal,
+  type AppNotificationItem,
+  type NotificationCategory,
+} from './components/NotificationCenterModal';
 import { NeuraAiSponsoredAd } from './components/NeuraAiSponsoredAd';
 import { OgChristmasHorizonHub } from './components/OgChristmasHorizonHub';
 import { OgRadioStationHub } from './components/OgRadioStationHub';
@@ -907,8 +916,65 @@ function TerraPulseApp() {
   const [heroBackdropError, setHeroBackdropError] = useState(false);
   const [heroLogoError, setHeroLogoError] = useState(false);
 
+  // Global Scroll & Earn, Notifications & Ads Pop-up state
+  const [scrollEarnProgress, setScrollEarnProgress] = useState<number>(0);
+  const [recentScrollBonusAt, setRecentScrollBonusAt] = useState<number>(0);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
+  const [browserNotifPermission, setBrowserNotifPermission] = useState<
+    NotificationPermission | 'unsupported'
+  >(() =>
+    typeof window !== 'undefined' && typeof Notification !== 'undefined'
+      ? Notification.permission
+      : 'unsupported',
+  );
+  const [notifications, setNotifications] = useState<AppNotificationItem[]>(() => {
+    const holidaySeed: AppNotificationItem[] = [
+      {
+        id: 'notif-holiday-2026-popup',
+        title: 'Holiday Special 2026: Open Pop-Up (+25 BP & +$0.03)',
+        body: 'All new integrations are boosted for the Holidays! Tap to open the Holiday Special Pop-Up and claim +25 BP per spotlight.',
+        category: 'promo',
+        createdAtIso: new Date().toISOString(),
+        read: false,
+      },
+      {
+        id: 'notif-welcome-scroll',
+        title: 'Holiday 2X Scroll & Earn Active Everywhere',
+        body: 'Scroll any page across BezzlePulse to automatically earn +20 BP & +$0.02 USD, or tap Claim +20 BP anytime.',
+        category: 'earnings',
+        createdAtIso: new Date().toISOString(),
+        read: false,
+        targetTab: 'scenes',
+      },
+      {
+        id: 'notif-og-radio',
+        title: 'OG Christmas 2026 & Fresh Air Royalties (+$0.05 USDC)',
+        body: 'Tap OG Radio 1-Click Play in the top bar to stream holiday dubplates 24/7 and stack royalties every 30 seconds.',
+        category: 'music',
+        createdAtIso: new Date().toISOString(),
+        read: false,
+        targetTab: 'soundtrack',
+      },
+    ];
+    try {
+      const raw = localStorage.getItem('bezzlepulse_notifications_v1');
+      if (!raw) return holidaySeed;
+      const parsed = JSON.parse(raw) as AppNotificationItem[];
+      if (!Array.isArray(parsed) || parsed.length === 0) return holidaySeed;
+      const hasHolidayAlert = parsed.some((n) => n.id === 'notif-holiday-2026-popup');
+      return hasHolidayAlert ? parsed : [holidaySeed[0], ...parsed].slice(0, 40);
+    } catch {
+      return holidaySeed;
+    }
+  });
+
   const toastTimerRef = useRef<number | null>(null);
   const royaltyTimerRef = useRef<number | null>(null);
+  const scrollAccumPxRef = useRef<number>(0);
+  const lastScrollYRef = useRef<number>(0);
+  const lastScrollRewardAtRef = useRef<number>(0);
+  const adPopupShownThisSessionRef = useRef<boolean>(false);
   const [sessionRadioRoyaltiesUsd, setSessionRadioRoyaltiesUsd] = useState<number>(0);
   const [sessionRadioTicks, setSessionRadioTicks] = useState<number>(0);
   const [radioCountdownSec, setRadioCountdownSec] = useState<number>(30);
@@ -946,6 +1012,70 @@ function TerraPulseApp() {
     toastTimerRef.current = window.setTimeout(() => {
       setToastText(null);
     }, 3600);
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        'bezzlepulse_notifications_v1',
+        JSON.stringify(notifications.slice(0, 40)),
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [notifications]);
+
+  const pushNotification = (params: {
+    title: string;
+    body: string;
+    category: NotificationCategory;
+    targetTab?: NavTab;
+  }) => {
+    const item: AppNotificationItem = {
+      id: `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      title: params.title,
+      body: params.body,
+      category: params.category,
+      createdAtIso: new Date().toISOString(),
+      read: false,
+      targetTab: params.targetTab,
+    };
+    setNotifications((prev) => [item, ...prev].slice(0, 40));
+
+    if (
+      typeof window !== 'undefined' &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted' &&
+      document.visibilityState === 'hidden'
+    ) {
+      try {
+        new Notification(params.title, {
+          body: params.body,
+          icon: '/assets/aistudio/logo_dd1cb3d5.png',
+        });
+      } catch {
+        // ignore notification errors in restricted iframes
+      }
+    }
+  };
+
+  const handleRequestBrowserNotifications = async () => {
+    if (typeof window === 'undefined' || typeof Notification === 'undefined') {
+      setBrowserNotifPermission('unsupported');
+      showToast('In-app notifications are enabled across every tab.');
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      setBrowserNotifPermission(perm);
+      if (perm === 'granted') {
+        showToast('Device notifications enabled for BezzlePulse alerts!');
+      } else {
+        showToast('In-app notifications remain active in your top bar.');
+      }
+    } catch {
+      showToast('In-app notifications remain active in your top bar.');
+    }
   };
 
   useEffect(() => {
@@ -2202,6 +2332,151 @@ function TerraPulseApp() {
     return { nextXp, nextBalance, nextTotal };
   };
 
+  const applyRewardDeltaRef = useRef(applyRewardDelta);
+  applyRewardDeltaRef.current = applyRewardDelta;
+
+  const pushNotificationRef = useRef(pushNotification);
+  pushNotificationRef.current = pushNotification;
+
+  const handleClaimScrollBp = (sourceLabel = 'Holiday 2X Scroll & Earn') => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // Audio context requires prior gesture
+    }
+    setRecentScrollBonusAt(Date.now());
+    void applyRewardDelta({
+      deltaXp: 20,
+      deltaBalanceUsd: 0.02,
+      deltaEarnedUsd: 0.02,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `${sourceLabel}: +20 BP (+$0.02) Holiday Bonus credited! Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: `${sourceLabel}: +20 BP Credited`,
+        body: `Earned Holiday 2X +20 BP & +$0.02 USD. Current balance: ${nextXp.toLocaleString()} BP ($${nextBalance.toFixed(2)} USD).`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleJumpToScrollHero = () => {
+    if (activeTab !== 'scenes') {
+      setActiveTab('scenes');
+    }
+    window.setTimeout(() => {
+      document
+        .getElementById('bezzle-scroll-earn-hero')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, activeTab !== 'scenes' ? 140 : 10);
+  };
+
+  const handleClaimAdReward = (campaignId: string, headline: string) => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics('ad_action', campaignId, `Holiday Pop-Up Claim: ${headline}`, 25);
+    void applyRewardDelta({
+      deltaXp: 25,
+      deltaBalanceUsd: 0.03,
+      deltaEarnedUsd: 0.03,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Holiday Bonus Claimed! +25 BP & +$0.03 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Holiday Pop-Up Bonus Claimed (+25 BP)',
+        body: `Credited +25 BP & +$0.03 USD from "${headline}". Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    lastScrollYRef.current = window.scrollY;
+    let rafPending = false;
+
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        const curY = window.scrollY;
+        const delta = Math.abs(curY - lastScrollYRef.current);
+        lastScrollYRef.current = curY;
+        if (delta <= 0) return;
+
+        scrollAccumPxRef.current += Math.min(delta, 240);
+        const pct = Math.min(100, Math.round((scrollAccumPxRef.current / 500) * 100));
+        setScrollEarnProgress(pct);
+
+        const now = Date.now();
+        if (
+          scrollAccumPxRef.current >= 500 &&
+          now - lastScrollRewardAtRef.current >= 2500
+        ) {
+          scrollAccumPxRef.current = 0;
+          lastScrollRewardAtRef.current = now;
+          setScrollEarnProgress(0);
+          setRecentScrollBonusAt(now);
+          try {
+            fieldSoundEngine.playDiscoveryChime();
+          } catch {
+            // Audio context may require gesture
+          }
+          void applyRewardDeltaRef
+            .current({
+              deltaXp: 20,
+              deltaBalanceUsd: 0.02,
+              deltaEarnedUsd: 0.02,
+            })
+            .then(({ nextXp }) => {
+              showToast(
+                `Holiday 2X Scroll & Earn: +20 BP (+$0.02) credited! Total: ${nextXp.toLocaleString()} BP`,
+              );
+            });
+        }
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  // Scheduled non-intrusive Holiday Special Ads Pop-up (once per session unless dismissed for today)
+  useEffect(() => {
+    if (showStartupSplash || adPopupShownThisSessionRef.current) return;
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem('bezzlepulse_holiday_ad_popup_dismissed_date') === today) {
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    const timer = window.setTimeout(() => {
+      if (
+        !adPopupShownThisSessionRef.current &&
+        !isWalletModalOpen &&
+        !isNotificationsOpen &&
+        !isGlobalBlastModalOpen
+      ) {
+        adPopupShownThisSessionRef.current = true;
+        setIsAdPopupOpen(true);
+      }
+    }, 12000);
+    return () => window.clearTimeout(timer);
+  }, [showStartupSplash, isWalletModalOpen, isNotificationsOpen, isGlobalBlastModalOpen]);
+
   const handleCreditStreamingRoyalty = async (track: SoundtrackItem) => {
     const royaltyUsd = 0.05;
     const royaltyXp = 10;
@@ -2239,8 +2514,15 @@ function TerraPulseApp() {
       setRecentRoyalty(null);
     }, 4500);
 
+    pushNotificationRef.current({
+      title: `+$${royaltyUsd.toFixed(2)} USDC Royalty Earned`,
+      body: `Streamed "${track.title}" (+${royaltyXp} BP). New balance: $${nextBalance.toFixed(2)} USDC.`,
+      category: 'music',
+      targetTab: 'payouts',
+    });
+
     showToast(
-      `🎵 Royalty Paid: +$${royaltyUsd.toFixed(2)} USDC & +${royaltyXp} XP for "${track.title}"! Total: $${nextBalance.toFixed(2)} USDC`,
+      `🎵 Royalty Paid: +$${royaltyUsd.toFixed(2)} USDC & +${royaltyXp} BP for "${track.title}"! Total: $${nextBalance.toFixed(2)} USDC`,
     );
   };
 
@@ -3599,6 +3881,9 @@ function TerraPulseApp() {
         isFounderVerified={isFounderVerified}
         onJumpToOgRadio={handleJumpToOgRadio}
         isOgRadioPlaying={isPlayingOgRadioNow}
+        unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        onOpenAdPopup={() => setIsAdPopupOpen(true)}
       />
 
       <LiveNewsTicker
@@ -3606,6 +3891,29 @@ function TerraPulseApp() {
         liveNews={realtimePulse.news}
         activeUsersCount={liveUsersCount}
         isSseConnected={realtimePulse.isSseConnected}
+      />
+
+      {/* Global Scroll & Earn Bar — Visible & Linked on EVERY Page/Tab */}
+      <GlobalScrollEarnBar
+        bpPoints={effectiveXp}
+        rewardBalanceUsd={effectiveRewardBalance}
+        scrollProgressPct={scrollEarnProgress}
+        recentScrollBonusAt={recentScrollBonusAt}
+        wallet={wallet}
+        unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+        onClaimScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+        onOpenWallet={() => setIsWalletModalOpen(true)}
+        onOpenPayouts={() => {
+          setActiveTab('payouts');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onJumpToScrollHero={handleJumpToScrollHero}
+        onSelectTab={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenAdPopup={() => setIsAdPopupOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
       />
 
       {/* Universal Campaign Banner for Owna Gun Riddim Talent Search (shown above content on secondary tabs so it never sits above Stardom Spotlight on Live Feeds) */}
@@ -3702,6 +4010,35 @@ function TerraPulseApp() {
 
       {/* Main Content Container */}
       <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+        {activeTab !== 'scenes' && (
+          <HolidaySpecialShowcase
+            variant="strip"
+            bpPoints={effectiveXp}
+            rewardBalanceUsd={effectiveRewardBalance}
+            scrollProgressPct={scrollEarnProgress}
+            unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+            browserPermission={browserNotifPermission}
+            wallet={wallet}
+            onClaimHolidayScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+            onOpenAdPopup={() => setIsAdPopupOpen(true)}
+            onOpenNotifications={() => setIsNotificationsOpen(true)}
+            onRequestBrowserAlerts={() => void handleRequestBrowserNotifications()}
+            onOpenWallet={() => setIsWalletModalOpen(true)}
+            onSelectTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onJumpToOgChristmas={() => {
+              setActiveTab('scenes');
+              window.setTimeout(() => {
+                document
+                  .getElementById('og-christmas-horizon-hub')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 120);
+            }}
+          />
+        )}
+
         {activeTab === 'scenes' && (
           <>
             {/* BEZZLEPULSE - ORIGINAL QUICK COMMAND HUB (Search · Shop · ISRC · Web3 Core · TV/Radio Bass Visualizer · Dropdown) */}
@@ -3733,22 +4070,37 @@ function TerraPulseApp() {
               freshAirRiddims={freshAirRiddims}
               wallet={wallet}
               bpPoints={effectiveXp}
-              onClaimScrollBp={() => {
-                try {
-                  fieldSoundEngine.playDiscoveryChime();
-                } catch {
-                  // Audio context requires prior gesture
-                }
-                void applyRewardDelta({
-                  deltaXp: 10,
-                  deltaBalanceUsd: 0.01,
-                  deltaEarnedUsd: 0.01,
-                }).then(({ nextXp }) => {
-                  showToast(`+10 BP Claimed! Total: ${nextXp.toLocaleString()} BP`);
-                });
-              }}
+              scrollProgressPct={scrollEarnProgress}
+              onClaimScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onOpenNotifications={() => setIsNotificationsOpen(true)}
               isSignedIn={Boolean(activeUser)}
               onToast={showToast}
+            />
+
+            {/* HOLIDAY SPECIAL 2026 INTEGRATIONS SHOWCASE (2X Scroll & Earn · Live Alerts · Ads Pop-Up · OG Christmas) */}
+            <HolidaySpecialShowcase
+              variant="full"
+              bpPoints={effectiveXp}
+              rewardBalanceUsd={effectiveRewardBalance}
+              scrollProgressPct={scrollEarnProgress}
+              unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+              browserPermission={browserNotifPermission}
+              wallet={wallet}
+              onClaimHolidayScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onOpenNotifications={() => setIsNotificationsOpen(true)}
+              onRequestBrowserAlerts={() => void handleRequestBrowserNotifications()}
+              onOpenWallet={() => setIsWalletModalOpen(true)}
+              onSelectTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onJumpToOgChristmas={() =>
+                document
+                  .getElementById('og-christmas-horizon-hub')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
             />
 
             {/* Front Page Vibration Switcher Bar */}
@@ -3759,6 +4111,14 @@ function TerraPulseApp() {
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-wider hidden sm:inline">Vibe Switcher</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => setIsAdPopupOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-red-600 via-rose-500 to-amber-400 text-white shadow-sm hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Gift className="w-3.5 h-3.5 text-[#f5c542]" />
+                  Holiday Special Pop-Up
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -4481,6 +4841,9 @@ function TerraPulseApp() {
                 trackUserAnalytics('ad_action', targetId, label, val)
               }
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimHolidayScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onOpenNotifications={() => setIsNotificationsOpen(true)}
             />
 
             {/* PINNED SEGMENT: Unified Jamaica & Diaspora TikTok Live Fraternity & Matches (Deeman Visit, Swissly, Rosealee, Short Ghad / Shorty Short, The Rollerz, Hauto, Quite Perry) */}
@@ -5801,6 +6164,16 @@ function TerraPulseApp() {
               onPublishVideoFeed={handlePublishVideoFeed}
               onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}
               onRefreshFeeds={() => void handleRefreshAllFeeds()}
+              onSyncSelfEarnings={(uid, xp, rewardBalanceUsd, totalEarnedUsd) => {
+                if (firebaseUser?.uid === uid) {
+                  setUserProfile((prev) =>
+                    prev
+                      ? { ...prev, xp, rewardBalanceUsd, totalEarnedUsd }
+                      : prev,
+                  );
+                }
+              }}
+              onToast={showToast}
             />
           ) : (
             <section className="max-w-lg mx-auto bg-white border border-[#E3DAC9] rounded-3xl p-8 text-center space-y-4 shadow-sm">
@@ -5998,6 +6371,14 @@ function TerraPulseApp() {
             >
               Download Riddim Beat
             </a>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => setIsAdPopupOpen(true)}
+              className="hover:text-red-700 font-bold text-red-600 cursor-pointer"
+            >
+              Holiday Special Pop-Up
+            </button>
           </div>
           <div className="flex items-center gap-3 font-mono-num flex-wrap">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-teal-50 text-teal-900 rounded-lg text-xs font-bold border border-teal-200">
@@ -6062,6 +6443,46 @@ function TerraPulseApp() {
         onClose={() => setIsPwaModalOpen(false)}
         installPromptEvent={installPromptEvent}
         onToast={showToast}
+      />
+
+      <NotificationCenterModal
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        notifications={notifications}
+        browserPermission={browserNotifPermission}
+        onRequestBrowserPermission={() => void handleRequestBrowserNotifications()}
+        onMarkAllRead={() =>
+          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+        }
+        onMarkRead={(id) =>
+          setNotifications((prev) =>
+            prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
+          )
+        }
+        onClearAll={() => setNotifications([])}
+        onSelectTab={(tab) => setActiveTab(tab)}
+        onOpenAdPopup={() => setIsAdPopupOpen(true)}
+      />
+
+      <AdPopupModal
+        isOpen={isAdPopupOpen}
+        onClose={() => setIsAdPopupOpen(false)}
+        onDismissForToday={() => {
+          try {
+            localStorage.setItem(
+              'bezzlepulse_holiday_ad_popup_dismissed_date',
+              new Date().toISOString().slice(0, 10),
+            );
+          } catch {
+            // ignore
+          }
+          setIsAdPopupOpen(false);
+          showToast('Holiday Special pop-up paused for today.');
+        }}
+        onClaimAdReward={handleClaimAdReward}
+        onSelectTab={(tab) => setActiveTab(tab)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        onJumpToScrollHero={handleJumpToScrollHero}
       />
 
       <ShareAndPostModal
