@@ -68,6 +68,7 @@ import {
 } from './components/ArtistPlatformsHub';
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
+import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2540,6 +2541,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimSurpriseDjBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'surprise-live-dj-blowup',
+      'Surprise Live DJ Superstar Bonus (The Edge 105 FM)',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Surprise Live DJ Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Surprise Live DJ Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the Surprise Live DJ Takeover (The Edge 105 FM studio). Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4251,6 +4281,18 @@ function TerraPulseApp() {
               onOpenAdPopup={() => setIsAdPopupOpen(true)}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimSuperstarBonus={handleClaimSuperstarBonus}
+              onToast={showToast}
+            />
+
+            {/* SURPRISE LIVE DJ SUPERSTAR TAKEOVER (THE EDGE 105 FM STUDIO) */}
+            <SurpriseLiveDjBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimSurpriseBonus={handleClaimSurpriseDjBonus}
               onToast={showToast}
             />
 

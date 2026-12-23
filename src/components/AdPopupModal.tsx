@@ -25,11 +25,29 @@ interface SponsoredCampaign {
   videoUrl?: string;
   rewardLabel: string;
   targetTab?: NavTab;
-  actionType?: 'notifications' | 'scroll-hero' | 'christmas-hub' | 'superstar-blowup';
+  actionType?:
+    | 'notifications'
+    | 'scroll-hero'
+    | 'christmas-hub'
+    | 'superstar-blowup'
+    | 'surprise-dj-blowup';
   externalUrl?: string;
 }
 
 const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
+  {
+    id: 'surprise-live-dj-edge105',
+    tag: 'Surprise Superstar · Live Studio',
+    headline: 'Surprise Live DJ Blow-Up — The Edge 105 FM Studio (Kingston, JA)',
+    description:
+      'Give him his flowers! Watch the live studio session straight from The Edge 105 FM red room, tune in live on edge105.com, and claim +25 BP & +$0.03 USD.',
+    ctaLabel: 'Jump to Live DJ Spotlight',
+    imageUrl: '/assets/aistudio/surprise_dj_poster.jpg',
+    videoUrl: '/assets/aistudio/VID-20261223-WA0036_f73e16bc.mp4',
+    rewardLabel: 'Live DJ Blow-Up · +25 BP & +$0.03',
+    actionType: 'surprise-dj-blowup',
+    externalUrl: 'https://edge105.com/',
+  },
   {
     id: 'bishmeezy-superstar-out-now',
     tag: 'Superstar Premiere · Video 1',
@@ -140,6 +158,16 @@ export function AdPopupModal({
       onJumpToScrollHero?.();
       return;
     }
+    if (campaign.actionType === 'surprise-dj-blowup') {
+      onSelectTab('scenes');
+      onClose();
+      window.setTimeout(() => {
+        document
+          .getElementById('surprise-live-dj-blowup')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return;
+    }
     if (campaign.actionType === 'superstar-blowup') {
       onSelectTab('scenes');
       onClose();
@@ -231,7 +259,9 @@ export function AdPopupModal({
           )}
           <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-red-600/95 text-white text-[10px] font-black tracking-wide shadow-md">
-              BISHMEEZY × BEZZLE BEZZLE ENT · HOLIDAY 2026
+              {campaign.id === 'surprise-live-dj-edge105'
+                ? 'SURPRISE SUPERSTAR · THE EDGE 105 FM LIVE STUDIO'
+                : 'BISHMEEZY × BEZZLE BEZZLE ENT · HOLIDAY 2026'}
             </span>
             <span className="text-[11px] font-mono font-bold bg-black/75 text-[#f5c542] px-2 py-0.5 rounded border border-[#f5c542]/40">
               {(campaignIndex % HOLIDAY_CAMPAIGNS.length) + 1} / {HOLIDAY_CAMPAIGNS.length}
@@ -253,6 +283,7 @@ export function AdPopupModal({
         {/* Quick Integration & Superstar Switcher Strip */}
         <div className="px-5 pt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
+            { label: 'Live DJ', icon: Radio },
             { label: 'Out Now!', icon: Crown },
             { label: 'Role Out', icon: Flame },
             { label: '2X Scroll', icon: Wallet },
@@ -314,7 +345,9 @@ export function AdPopupModal({
                   <span className="truncate">
                     {campaign.externalUrl.includes('amazecommerce.com')
                       ? 'Amaze Commerce'
-                      : 'Visit Sponsor'}
+                      : campaign.externalUrl.includes('edge105.com')
+                        ? 'The Edge 105 Live'
+                        : 'Visit Sponsor'}
                   </span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>

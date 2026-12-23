@@ -28,6 +28,20 @@ interface ViralVideosHubProps {
 
 const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
+    id: 'viral-surprise-live-dj-edge105',
+    title: 'SURPRISE SUPERSTAR BLOW-UP — Live DJ Studio Session (The Edge 105 FM · Kingston, JA)',
+    creatorName: 'Surprise Live DJ · The Edge 105 FM',
+    channelName: 'The Edge 105 FM Studio · BezzlePulse',
+    viewsCount: 6420000,
+    sharesCount: 289000,
+    velocityLabel: '🔥 SURPRISE LIVE DJ SUPERSTAR TAKEOVER',
+    durationLabel: '1:13',
+    videoUrl: '/assets/aistudio/VID-20261223-WA0036_f73e16bc.mp4',
+    posterUrl: '/assets/aistudio/surprise_dj_poster.jpg',
+    category: 'Kingston Street',
+    createdAtMs: Date.now() - 300000,
+  },
+  {
     id: 'viral-bishmeezy-out-now-superstar',
     title: 'Bishmeezy Out Now!!! — 3D Superstar Avatar & Vivid Blue Hoodie ($69.99)',
     creatorName: 'Bishmeezy × Bezzle Bezzle ENT',

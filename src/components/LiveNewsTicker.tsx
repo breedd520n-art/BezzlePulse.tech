@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-surprise-live-dj-edge105',
+    category: 'Culture',
+    text: 'SURPRISE SUPERSTAR BLOW-UP LIVE: Straight from The Edge 105 FM studio (Kingston, Jamaica) — watch the red-room DJ session on the front page, Holiday Pop-Up & Viral Videos Hub + listen live at edge105.com!',
+    time: 'LIVE NOW',
+  },
+  {
     id: 'n-bishmeezy-superstar-blowup',
     category: 'Culture',
     text: 'BISHMEEZY OUT NOW!!! & ROLE OUT...!!!! SUPERSTAR PREMIERE — Stream both Bezzle Bezzle ENT videos all day on the front page, Holiday Pop-Up, TV & Artist Hub! Promo Code 2CA6D7PELB ($6 OFF)!',
