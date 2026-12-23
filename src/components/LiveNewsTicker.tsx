@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-fyah-flames-king-selassie',
+    category: 'Culture',
+    text: 'ROYAL BLOW-UP · JAH RASTAFARI: Honoring Richardo Reynolds aka Fyah Flames (Bugle), Holy Emmanuel I, King Selassie I & Queen Omega I — "Be humble, gentle & patient in love. We are all star children of this universe."',
+    time: 'SELASSIE I',
+  },
+  {
     id: 'n-surprise-live-dj-edge105',
     category: 'Culture',
     text: 'SURPRISE SUPERSTAR BLOW-UP LIVE: Straight from The Edge 105 FM studio (Kingston, Jamaica) — watch the red-room DJ session on the front page, Holiday Pop-Up & Viral Videos Hub + listen live at edge105.com!',

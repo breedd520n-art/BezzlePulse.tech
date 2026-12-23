@@ -30,11 +30,25 @@ interface SponsoredCampaign {
     | 'scroll-hero'
     | 'christmas-hub'
     | 'superstar-blowup'
-    | 'surprise-dj-blowup';
+    | 'surprise-dj-blowup'
+    | 'fyah-flames-blowup';
   externalUrl?: string;
 }
 
 const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
+  {
+    id: 'fyah-flames-king-selassie-tribute',
+    tag: 'Royal Tribute · JAH Rastafari',
+    headline: 'Fyah Flames (Bugle) & King Selassie I — Star Children Tribute',
+    description:
+      '"Live a life worthy of the calling — humble, gentle, patient in love." Honoring Richardo Reynolds aka Fyah Flames, Holy Emmanuel I, King Selassie I & Queen Omega I.',
+    ctaLabel: 'Open Royal Tribute',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0039_67787c8f.jpg',
+    rewardLabel: 'Royal Tribute · +25 BP & +$0.03',
+    actionType: 'fyah-flames-blowup',
+    externalUrl:
+      'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyah+Flames+Bugle+L.I.V+Rastafari',
+  },
   {
     id: 'surprise-live-dj-edge105',
     tag: 'Surprise Superstar · Live Studio',
@@ -158,6 +172,16 @@ export function AdPopupModal({
       onJumpToScrollHero?.();
       return;
     }
+    if (campaign.actionType === 'fyah-flames-blowup') {
+      onSelectTab('scenes');
+      onClose();
+      window.setTimeout(() => {
+        document
+          .getElementById('fyah-flames-selassie-blowup')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return;
+    }
     if (campaign.actionType === 'surprise-dj-blowup') {
       onSelectTab('scenes');
       onClose();
@@ -259,9 +283,11 @@ export function AdPopupModal({
           )}
           <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-red-600/95 text-white text-[10px] font-black tracking-wide shadow-md">
-              {campaign.id === 'surprise-live-dj-edge105'
-                ? 'SURPRISE SUPERSTAR · THE EDGE 105 FM LIVE STUDIO'
-                : 'BISHMEEZY × BEZZLE BEZZLE ENT · HOLIDAY 2026'}
+              {campaign.id === 'fyah-flames-king-selassie-tribute'
+                ? 'HOLY EMMANUEL I · KING SELASSIE I · JAH RASTAFARI'
+                : campaign.id === 'surprise-live-dj-edge105'
+                  ? 'SURPRISE SUPERSTAR · THE EDGE 105 FM LIVE STUDIO'
+                  : 'BISHMEEZY × BEZZLE BEZZLE ENT · HOLIDAY 2026'}
             </span>
             <span className="text-[11px] font-mono font-bold bg-black/75 text-[#f5c542] px-2 py-0.5 rounded border border-[#f5c542]/40">
               {(campaignIndex % HOLIDAY_CAMPAIGNS.length) + 1} / {HOLIDAY_CAMPAIGNS.length}
@@ -283,6 +309,7 @@ export function AdPopupModal({
         {/* Quick Integration & Superstar Switcher Strip */}
         <div className="px-5 pt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
+            { label: 'Selassie I', icon: Crown },
             { label: 'Live DJ', icon: Radio },
             { label: 'Out Now!', icon: Crown },
             { label: 'Role Out', icon: Flame },
@@ -347,7 +374,9 @@ export function AdPopupModal({
                       ? 'Amaze Commerce'
                       : campaign.externalUrl.includes('edge105.com')
                         ? 'The Edge 105 Live'
-                        : 'Visit Sponsor'}
+                        : campaign.externalUrl.includes('youtube.com')
+                          ? 'Watch on YouTube'
+                          : 'Visit Sponsor'}
                   </span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>

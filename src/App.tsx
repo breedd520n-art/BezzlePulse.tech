@@ -69,6 +69,7 @@ import {
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
+import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2570,6 +2571,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimRoyalBlessingBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'fyah-flames-selassie-blowup',
+      'Fyah Flames (Bugle) & King Selassie I Royal Tribute Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Royal Blessing Bonus! +30 BP & +$0.04 USD · JAH Rastafari! Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Royal Tribute Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Richardo Reynolds aka Fyah Flames (Bugle) & King Selassie I Tribute. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4293,6 +4323,18 @@ function TerraPulseApp() {
               onOpenAdPopup={() => setIsAdPopupOpen(true)}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimSurpriseBonus={handleClaimSurpriseDjBonus}
+              onToast={showToast}
+            />
+
+            {/* RICHARD REYNOLDS AKA FYAH FLAMES (BUGLE) & KING SELASSIE I ROYAL BLOW-UP */}
+            <FyahFlamesSelassieBlowup
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimBlessingBonus={handleClaimRoyalBlessingBonus}
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               onToast={showToast}
             />
 
