@@ -1930,45 +1930,20 @@ export function DjFreshAirHub({
                           : 'border-white/12 hover:border-emerald-400/50'
                       }`}
                     >
-                      {/* Compact Thumbnail Banner */}
-                      <div className="relative aspect-[16/10] w-full bg-[#03120f] overflow-hidden border-b border-white/10">
-                        {item.mediaKind === 'video' && playableUrl ? (
-                          <video
-                            src={playableUrl}
-                            poster={effectiveCover}
-                            controls
-                            playsInline
-                            autoPlay={isChunked}
-                            preload="metadata"
-                            onLoadedMetadata={() =>
-                              setMediaHealth((prev) => ({
-                                ...prev,
-                                [item.id]: { status: 'working' },
-                              }))
-                            }
-                            onCanPlay={() =>
-                              setMediaHealth((prev) => ({
-                                ...prev,
-                                [item.id]: { status: 'working' },
-                              }))
-                            }
-                            onError={() =>
-                              setMediaHealth((prev) => ({
-                                ...prev,
-                                [item.id]: {
-                                  status: 'broken',
-                                  reason: 'Video failed to load or play.',
-                                },
-                              }))
-                            }
-                            onPlay={() => {
-                              setPlayingUploadId(item.id);
-                              onIncrementRiddimPlay?.(item.id);
-                            }}
-                            className={`w-full h-full bg-black ${coverClass}`}
-                          />
-                        ) : (
-                          <>
+                      {/* Horizontal Compact Card: Small Square Thumbnail + Info Side-by-Side */}
+                      <div className="p-3.5 flex items-start gap-3.5">
+                        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#03120f] border border-white/15 shrink-0">
+                          {item.mediaKind === 'video' && playableUrl ? (
+                            <video
+                              src={playableUrl}
+                              poster={effectiveCover}
+                              controls
+                              playsInline
+                              autoPlay={isChunked}
+                              preload="metadata"
+                              className={`w-full h-full bg-black ${coverClass}`}
+                            />
+                          ) : (
                             <img
                               src={effectiveCover}
                               alt={item.title}
@@ -1978,58 +1953,30 @@ export function DjFreshAirHub({
                               }
                               className={`w-full h-full ${coverClass}`}
                             />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
-                          </>
-                        )}
-
-                        {/* Top-left Format + Genre */}
-                        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 max-w-[72%]">
-                          <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-white/15 text-emerald-200 text-[10px] font-bold truncate">
-                            {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
-                          </span>
+                          )}
+                          {isChecking && (
+                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-[#0a1f14] text-[9px] font-black">
+                              <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                            </span>
+                          )}
+                          {isBroken && (
+                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black">
+                              <AlertTriangle className="w-2.5 h-2.5" />
+                            </span>
+                          )}
+                          {isWorking && (
+                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-emerald-400 text-[#041816] text-[9px] font-black">
+                              <CheckCircle2 className="w-2.5 h-2.5" />
+                            </span>
+                          )}
                         </div>
 
-                        {/* Top-right Health Status Indicator */}
-                        <div className="pointer-events-none absolute top-2.5 right-2.5">
-                          {isChecking ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 text-[#0a1f14] text-[10px] font-black">
-                              <RefreshCw className="w-3 h-3 animate-spin" />
-                              Checking
-                            </span>
-                          ) : isBroken ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-sm">
-                              <AlertTriangle className="w-3 h-3" />
-                              Broken
-                            </span>
-                          ) : isWorking ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-400 text-[#041816] text-[10px] font-black shadow-sm">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Working
-                            </span>
-                          ) : null}
-                        </div>
-
-                        {isChunked && !playableUrl && (
-                          <div className="absolute inset-x-0 bottom-2.5 px-3">
-                            <button
-                              type="button"
-                              disabled={Boolean(chunkProgress)}
-                              onClick={() => void resolvePlayableMediaUrl(item)}
-                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-70 shadow-lg"
-                            >
-                              <Play className="w-4 h-4 fill-current" />
-                              {chunkProgress
-                                ? `Loading Master (${chunkProgress.loaded}/${chunkProgress.total})...`
-                                : `Load & Play Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-4 flex-1 flex flex-col gap-3">
-                        <div className="space-y-1.5">
+                        <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">
+                                {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
+                              </span>
                               <h4 className="text-sm sm:text-base font-extrabold text-white leading-snug line-clamp-1">
                                 {item.title}
                               </h4>
@@ -2050,66 +1997,82 @@ export function DjFreshAirHub({
                           </div>
 
                           {item.description && (
-                            <p className="text-xs text-emerald-100/75 leading-relaxed line-clamp-2">
+                            <p className="text-xs text-emerald-100/75 leading-relaxed line-clamp-1">
                               {item.description}
                             </p>
                           )}
 
-                          {isBroken && (
-                            <p className="text-[11px] font-semibold text-rose-200 bg-rose-500/18 border border-rose-400/40 rounded-xl px-3 py-2">
-                              {chunkErr || health?.reason || 'This upload failed to load or play.'}
-                            </p>
-                          )}
-
-                          {chunkProgress && (
-                            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full bg-emerald-400 transition-all duration-200"
-                                style={{
-                                  width: `${Math.max(5, Math.round((chunkProgress.loaded / Math.max(1, chunkProgress.total)) * 100))}%`,
-                                }}
-                              />
-                            </div>
-                          )}
-
-                          {item.mediaKind === 'audio' && (!isChunked || playableUrl) && (
-                            <audio
-                              src={playableUrl}
-                              controls
-                              autoPlay={isChunked}
-                              preload="metadata"
-                              onLoadedMetadata={() =>
-                                setMediaHealth((prev) => ({
-                                  ...prev,
-                                  [item.id]: { status: 'working' },
-                                }))
-                              }
-                              onCanPlay={() =>
-                                setMediaHealth((prev) => ({
-                                  ...prev,
-                                  [item.id]: { status: 'working' },
-                                }))
-                              }
-                              onError={() =>
-                                setMediaHealth((prev) => ({
-                                  ...prev,
-                                  [item.id]: {
-                                    status: 'broken',
-                                    reason: 'Audio failed to load or play (missing or unsupported link).',
-                                  },
-                                }))
-                              }
-                              onPlay={() => {
-                                setPlayingUploadId(item.id);
-                                onIncrementRiddimPlay?.(item.id);
-                              }}
-                              className="w-full h-10 pt-1"
-                            />
+                          {isChunked && !playableUrl && (
+                            <button
+                              type="button"
+                              disabled={Boolean(chunkProgress)}
+                              onClick={() => void resolvePlayableMediaUrl(item)}
+                              className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-70 shadow-sm mt-1"
+                            >
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                              {chunkProgress
+                                ? `Loading (${chunkProgress.loaded}/${chunkProgress.total})...`
+                                : `Load & Play Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
+                            </button>
                           )}
                         </div>
+                      </div>
+
+                      <div className="px-3.5 pb-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                        {isBroken && (
+                          <p className="text-[11px] font-semibold text-rose-200 bg-rose-500/18 border border-rose-400/40 rounded-xl px-3 py-1.5">
+                            {chunkErr || health?.reason || 'This upload failed to load or play.'}
+                          </p>
+                        )}
+
+                        {chunkProgress && (
+                          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-400 transition-all duration-200"
+                              style={{
+                                width: `${Math.max(5, Math.round((chunkProgress.loaded / Math.max(1, chunkProgress.total)) * 100))}%`,
+                              }}
+                            />
+                          </div>
+                        )}
+
+                        {item.mediaKind === 'audio' && (!isChunked || playableUrl) && (
+                          <audio
+                            src={playableUrl}
+                            controls
+                            autoPlay={isChunked}
+                            preload="metadata"
+                            onLoadedMetadata={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: { status: 'working' },
+                              }))
+                            }
+                            onCanPlay={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: { status: 'working' },
+                              }))
+                            }
+                            onError={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: {
+                                  status: 'broken',
+                                  reason: 'Audio failed to load or play (missing or unsupported link).',
+                                },
+                              }))
+                            }
+                            onPlay={() => {
+                              setPlayingUploadId(item.id);
+                              onIncrementRiddimPlay?.(item.id);
+                            }}
+                            className="w-full h-9"
+                          />
+                        )}
 
                         {/* Aligned Action Footer */}
-                        <div className="mt-auto pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div className="mt-auto pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
