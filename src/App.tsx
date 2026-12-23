@@ -71,6 +71,7 @@ import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup'
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
+import { WorldOrbitTechBlowup } from './components/WorldOrbitTechBlowup';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2630,6 +2631,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimWorldOrbitBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'world-orbit-tech-blowup',
+      'World Wire, Weather & Orbital AI Computing Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `World & Orbital AI Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Orbital AI & World Wire Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the World Feed, Weather & Computers in Space spotlight. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4376,6 +4406,18 @@ function TerraPulseApp() {
               }}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimApexBonus={handleClaimBugleApexBonus}
+              onToast={showToast}
+            />
+
+            {/* WORLD WIRE, LIVE WEATHER, SILICON VALLEY, SPACEX & ORBITAL AI COMPUTING BLOW-UP */}
+            <WorldOrbitTechBlowup
+              liveNews={realtimePulse.news}
+              onOpenNewsHub={() => {
+                setActiveTab('news');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimGlobalTechBonus={handleClaimWorldOrbitBonus}
               onToast={showToast}
             />
 

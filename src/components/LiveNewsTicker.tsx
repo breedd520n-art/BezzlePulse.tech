@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-world-orbit-ai-blowup',
+    category: 'World',
+    text: 'ORBITAL AI & WORLD WIRE: Moving AI supercomputers to space (SpaceX Starmind, NVIDIA Kyber Galaxy, Starcloud & Google Suncatcher) with 24/7 solar & vacuum cooling — plus Elon Musk, Tesla/SpaceX, TSMC/Intel/AMD chips & live global weather!',
+    time: 'ORBITAL AI',
+  },
+  {
     id: 'n-bugle-apex-movement',
     category: 'Culture',
     text: 'BUGLE × APEX & THE MOVEMENT: Stream the Grammy-nominated 16-track Apex album ("Thank You Lord" ft. Buju Banton & Damian Marley, "Patience, God & Time", "Hopes" ft. Capleton) + watch Apex Live reviving free live reggae across Kingston communities!',

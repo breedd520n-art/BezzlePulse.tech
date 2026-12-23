@@ -31,6 +31,21 @@ interface NewsAndSportsHubProps {
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-orbital-ai-spacex-silicon-valley',
+    title: 'Computers in Space: SpaceX Starmind, NVIDIA Kyber Galaxy, Starcloud & Google Suncatcher Lead the Orbital AI Shift',
+    source: 'BezzlePulse World, Space & Silicon Valley Desk',
+    category: 'World & Markets',
+    summary: 'Facing Earth grid caps and water-heavy cooling, tech giants are testing orbital AI compute powered by 24/7 sunlight and deep-space infrared radiators — alongside late-2026 Elon Musk, Tesla/SpaceX, and semiconductor news.',
+    content: 'Orbit & Silicon Valley — As terrestrial data centers hit power-grid bottlenecks, SpaceX (Starmind + Starship), NVIDIA (Space Computing / Kyber Galaxy packing 72 GPUs & 36 CPUs into 1/3 Earth-rack size), Starcloud (Starcloud-1 H100s in LEO), and Google (Project Suncatcher TPUs with Planet Labs) are testing AI computing in Low Earth Orbit with continuous dawn-dusk solar energy and closed-loop radiative vacuum cooling. In corporate markets, Tesla and SpaceX ended mega-merger talks Dec 7, 2026 over valuation — leaving TSLA focused on ~480K Q4 delivery targets, 1.7M+ FSD users, Robotaxi & Optimus — while semiconductor stocks (AMD, Micron, Marvell, Intel) digest autumn pullbacks, Intel pitches Crescent Island AI chips into China amid Nvidia export hurdles, and TSMC holds ~90% of leading-edge AI silicon production.',
+    imageUrl: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1000&q=80',
+    externalUrl: 'https://www.space.com/',
+    publishedAtLabel: 'FEATURE BLOW-UP · WORLD & TECH WIRE',
+    likesCount: 9840,
+    sharesCount: 4210,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 5000,
+  },
+  {
     id: 'news-mutabaruka-young-muta-journey',
     title: 'Generational Torch: From Mutabaruka’s “Dis Poem” & Cutting Edge to Grandson Young Muta (Yungg Muta)',
     source: 'BezzlePulse Roots & Culture Wire · OG Radio',

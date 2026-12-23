@@ -269,6 +269,30 @@ const RSS_FEED_SPECS: Array<{
     category: 'World & Markets',
     fallbackImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=80',
   },
+  {
+    url: 'https://feeds.bbci.co.uk/news/world/rss.xml',
+    source: 'BBC World News',
+    category: 'World & Markets',
+    fallbackImage: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    url: 'https://feeds.bbci.co.uk/news/technology/rss.xml',
+    source: 'BBC Technology & AI',
+    category: 'World & Markets',
+    fallbackImage: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    url: 'https://techcrunch.com/feed/',
+    source: 'TechCrunch · Silicon Valley',
+    category: 'World & Markets',
+    fallbackImage: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
+    url: 'https://www.space.com/feeds/all',
+    source: 'Space.com · SpaceX & Orbit',
+    category: 'World & Markets',
+    fallbackImage: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1000&q=80',
+  },
 ];
 
 export async function fetchLiveNewsRss(force = false): Promise<LiveRssNewsItem[]> {
@@ -337,7 +361,7 @@ export async function fetchLiveNewsRss(force = false): Promise<LiveRssNewsItem[]
 
       merged.sort((a, b) => b.publishedAtMs - a.publishedAtMs);
       if (merged.length > 0) {
-        cachedNews = merged.slice(0, 24);
+        cachedNews = merged.slice(0, 42);
         lastNewsFetchMs = Date.now();
       }
       return cachedNews;
@@ -347,6 +371,107 @@ export async function fetchLiveNewsRss(force = false): Promise<LiveRssNewsItem[]
   })();
 
   return newsFetchPromise;
+}
+
+export interface WeatherCitySnapshot {
+  name: string;
+  region: string;
+  tempC: number;
+  tempF: number;
+  humidityPct: number;
+  windKmh: number;
+  weatherCode: number;
+  condition: string;
+  isDay: boolean;
+}
+
+const WORLD_WEATHER_HUBS: Array<{
+  name: string;
+  region: string;
+  lat: number;
+  lon: number;
+}> = [
+  { name: 'Kingston', region: 'Jamaica', lat: 17.997, lon: -76.794 },
+  { name: 'Silicon Valley', region: 'CA, USA', lat: 37.338, lon: -121.886 },
+  { name: 'New York', region: 'NY, USA', lat: 40.713, lon: -74.006 },
+  { name: 'Miami', region: 'FL, USA', lat: 25.762, lon: -80.192 },
+  { name: 'Toronto', region: 'Canada', lat: 43.653, lon: -79.383 },
+  { name: 'London', region: 'UK', lat: 51.507, lon: -0.128 },
+  { name: 'Accra', region: 'Ghana', lat: 5.604, lon: -0.187 },
+  { name: 'Tokyo', region: 'Japan', lat: 35.676, lon: 139.65 },
+];
+
+const WEATHER_TTL_MS = 10 * 60_000;
+let cachedGlobalWeather: WeatherCitySnapshot[] = [];
+let lastWeatherFetchMs = 0;
+
+function decodeWmoCode(code: number): string {
+  if (code === 0) return 'Clear Sky';
+  if (code === 1 || code === 2) return 'Partly Cloudy';
+  if (code === 3) return 'Overcast';
+  if (code === 45 || code === 48) return 'Foggy';
+  if (code >= 51 && code <= 57) return 'Light Drizzle';
+  if (code >= 61 && code <= 65) return 'Rain';
+  if (code >= 66 && code <= 67) return 'Freezing Rain';
+  if (code >= 71 && code <= 77) return 'Snow';
+  if (code >= 80 && code <= 82) return 'Rain Showers';
+  if (code >= 85 && code <= 86) return 'Snow Showers';
+  if (code >= 95) return 'Thunderstorm';
+  return 'Fair';
+}
+
+async function fetchGlobalWeather(
+  cities: Array<{ name: string; region: string; lat: number; lon: number }>,
+  bypassCache = false,
+): Promise<WeatherCitySnapshot[]> {
+  if (cities.length === 0) return [];
+  const now = Date.now();
+  if (!bypassCache && cachedGlobalWeather.length > 0 && now - lastWeatherFetchMs < WEATHER_TTL_MS) {
+    return cachedGlobalWeather;
+  }
+
+  const results = await Promise.allSettled(
+    cities.map(async (city) => {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=auto`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) throw new Error('Weather unavailable');
+      const data = (await res.json()) as {
+        current?: {
+          temperature_2m?: number;
+          relative_humidity_2m?: number;
+          wind_speed_10m?: number;
+          weather_code?: number;
+          is_day?: number;
+        };
+      };
+      const cur = data.current;
+      if (!cur || typeof cur.temperature_2m !== 'number') throw new Error('Missing temp');
+      const tempC = Math.round(cur.temperature_2m);
+      const tempF = Math.round((cur.temperature_2m * 9) / 5 + 32);
+      const code = Number(cur.weather_code ?? 0);
+      return {
+        name: city.name,
+        region: city.region,
+        tempC,
+        tempF,
+        humidityPct: Math.round(cur.relative_humidity_2m ?? 0),
+        windKmh: Math.round(cur.wind_speed_10m ?? 0),
+        weatherCode: code,
+        condition: decodeWmoCode(code),
+        isDay: cur.is_day !== 0,
+      } satisfies WeatherCitySnapshot;
+    }),
+  );
+
+  const valid = results
+    .filter((r): r is PromiseFulfilledResult<WeatherCitySnapshot> => r.status === 'fulfilled')
+    .map((r) => r.value);
+
+  if (!bypassCache && valid.length > 0) {
+    cachedGlobalWeather = valid;
+    lastWeatherFetchMs = now;
+  }
+  return valid;
 }
 
 export async function getRealtimePulseSnapshot(): Promise<RealtimePulsePayload> {
@@ -390,6 +515,45 @@ export function registerRealtimeRoutes(app: express.Express): void {
       res.json({ ok: true, items: news });
     } catch {
       res.status(502).json({ ok: false, items: cachedNews });
+    }
+  });
+
+  app.get('/api/realtime/weather', async (req, res) => {
+    try {
+      const cityQuery = String(req.query.city || '').trim();
+      const cities = cityQuery
+        ? await (async () => {
+            const geoRes = await fetch(
+              `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityQuery)}&count=1&language=en&format=json`,
+              { signal: AbortSignal.timeout(5000) },
+            );
+            if (!geoRes.ok) return [];
+            const geo = (await geoRes.json()) as {
+              results?: Array<{
+                name: string;
+                country?: string;
+                latitude: number;
+                longitude: number;
+              }>;
+            };
+            const first = geo.results?.[0];
+            if (!first) return [];
+            return [
+              {
+                name: first.name,
+                region: first.country || 'Global',
+                lat: first.latitude,
+                lon: first.longitude,
+              },
+            ];
+          })()
+        : WORLD_WEATHER_HUBS;
+
+      const weatherItems = await fetchGlobalWeather(cities, Boolean(cityQuery));
+      res.setHeader('Cache-Control', 'public, max-age=300');
+      res.json({ ok: true, updatedAtIso: new Date().toISOString(), items: weatherItems });
+    } catch {
+      res.status(502).json({ ok: false, items: cachedGlobalWeather });
     }
   });
 
