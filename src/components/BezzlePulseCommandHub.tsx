@@ -733,7 +733,7 @@ export function BezzlePulseCommandHub({
                   {wallet ? `${formatShortAddress(wallet.address)} Connected` : 'Not Connected'}
                 </p>
                 <p className="text-amber-200">
-                  BP Points: <strong className="text-white">{bpPoints.toLocaleString()}</strong> · ISRC:{' '}
+                  BP Points: <strong className="text-white">{Number(bpPoints || 0).toLocaleString()}</strong> · ISRC:{' '}
                   <strong className="text-[#f5c542]">
                     {savedIsrcs[0] || VERIFIED_ISRC_RECORDS[0].code}
                   </strong>

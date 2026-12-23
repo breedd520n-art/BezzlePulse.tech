@@ -3671,6 +3671,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('bezzlepulse-original-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-[#0f2e1d] text-[#f5c542] border border-[#f5c542] shadow-[0_0_16px_rgba(245,197,66,0.35)] hover:bg-[#1a3a28] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-[#f5c542] fill-[#f5c542]" />
+                  BezzlePulse Hub · TV &amp; Web3
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('pulse-documentary-14-shots')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-300 text-[#120B03] shadow-[0_0_18px_rgba(244,63,94,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
