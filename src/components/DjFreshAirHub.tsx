@@ -1930,8 +1930,8 @@ export function DjFreshAirHub({
                           : 'border-white/12 hover:border-emerald-400/50'
                       }`}
                     >
-                      {/* Uniform Aligned 16:9 Thumbnail Banner */}
-                      <div className="relative aspect-video w-full bg-[#03120f] overflow-hidden border-b border-white/10">
+                      {/* Compact Thumbnail Banner */}
+                      <div className="relative aspect-[16/10] w-full bg-[#03120f] overflow-hidden border-b border-white/10">
                         {item.mediaKind === 'video' && playableUrl ? (
                           <video
                             src={playableUrl}
