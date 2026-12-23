@@ -2580,7 +2580,7 @@ function TerraPulseApp() {
     trackUserAnalytics(
       'ad_action',
       'fyah-flames-selassie-blowup',
-      'Fyah Flames (Bugle) & King Selassie I Royal Tribute Bonus',
+      'Fyahflamez (Bugle) & King Selassie I Royal Tribute Bonus',
       30,
     );
     void applyRewardDelta({
@@ -2593,7 +2593,7 @@ function TerraPulseApp() {
       );
       pushNotification({
         title: 'Royal Tribute Bonus (+30 BP)',
-        body: `Credited +30 BP & +$0.04 USD from Richardo Reynolds aka Fyah Flames (Bugle) & King Selassie I Tribute. Balance: $${nextBalance.toFixed(2)} USD.`,
+        body: `Credited +30 BP & +$0.04 USD from Richardo Reynolds aka Fyahflamez (Bugle) & King Selassie I Tribute. Balance: $${nextBalance.toFixed(2)} USD.`,
         category: 'earnings',
         targetTab: 'payouts',
       });

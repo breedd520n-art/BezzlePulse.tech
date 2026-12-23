@@ -39,15 +39,15 @@ const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
   {
     id: 'fyah-flames-king-selassie-tribute',
     tag: 'Royal Tribute · JAH Rastafari',
-    headline: 'Fyah Flames (Bugle) & King Selassie I — Star Children Tribute',
+    headline: 'Fyahflamez (Bugle) & King Selassie I — Star Children Tribute',
     description:
-      '"Live a life worthy of the calling — humble, gentle, patient in love." Honoring Richardo Reynolds aka Fyah Flames, Holy Emmanuel I, King Selassie I & Queen Omega I.',
+      '"Live a life worthy of the calling — humble, gentle, patient in love." Honoring Richardo Reynolds aka Fyahflamez, Holy Emmanuel I, King Selassie I & Queen Omega I.',
     ctaLabel: 'Open Royal Tribute',
     imageUrl: '/assets/aistudio/IMG-20261223-WA0039_67787c8f.jpg',
     rewardLabel: 'Royal Tribute · +25 BP & +$0.03',
     actionType: 'fyah-flames-blowup',
     externalUrl:
-      'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyah+Flames+Bugle+L.I.V+Rastafari',
+      'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyahflamez+Bugle+L.I.V+Rastafari',
   },
   {
     id: 'surprise-live-dj-edge105',

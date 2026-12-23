@@ -19,7 +19,7 @@ const FYAH_FLAMES_LIV_RED = '/assets/aistudio/IMG-20261223-WA0038_4ea5ffd2.jpg';
 const FYAH_FLAMES_POOL = '/assets/aistudio/IMG-20261223-WA0037_a838b983.jpg';
 const KING_SELASSIE_SCREENSHOT = '/assets/aistudio/Screenshot_20261003-103129_cae9af6c.png';
 const LIV_YOUTUBE_SEARCH_URL =
-  'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyah+Flames+Bugle+L.I.V+Rastafari';
+  'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyahflamez+Bugle+L.I.V+Rastafari';
 
 interface TributePhoto {
   id: string;
@@ -35,7 +35,7 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
   {
     id: 'fyah-flames-prayer',
     src: FYAH_FLAMES_WHITE_ROBE,
-    title: 'Richardo Reynolds aka Fyah Flames (Bugle)',
+    title: 'Richardo Reynolds aka Fyahflamez (Bugle)',
     subtitle: 'Holy Emmanuel I · Bobo Shanti Order & Light',
     tag: 'PORTRAIT #1 · THE CALLING',
     caption:
@@ -55,7 +55,7 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
     id: 'fyah-flames-liv',
     src: FYAH_FLAMES_LIV_RED,
     title: '"L.I.V" — Red Robes, Africa & Strength',
-    subtitle: 'Fyah Flames × Brotherhood · Sound On',
+    subtitle: 'Fyahflamez × Brotherhood · Sound On',
     tag: 'VISUAL #3 · "L.I.V" EDITION',
     caption:
       'Crowned in royal crimson with the map of Mother Africa over the heart — standing strong in purpose, loyalty, and Rastafari righteousness.',
@@ -64,7 +64,7 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
     id: 'fyah-flames-pool',
     src: FYAH_FLAMES_POOL,
     title: 'Royal Gold, Green & Red — Island Peace',
-    subtitle: 'Richardo Reynolds aka Fyah Flames',
+    subtitle: 'Richardo Reynolds aka Fyahflamez',
     tag: 'VISUAL #4 · STAR CHILDREN',
     caption:
       'Living a life worthy of the calling under tropical skies — patience, elevation, and universal love across Jamaica, Ghana, and the diaspora.',
@@ -96,11 +96,11 @@ export function FyahFlamesSelassieBlowup({
     const url = `${window.location.origin}/?tribute=fyah-flames-king-selassie`;
     const result = await sharePulsingLogoLink(
       url,
-      'Holy Emmanuel I · King Selassie I · Queen Omega I · JAH Rastafari! Worldwide Superstar Tribute to Richardo Reynolds aka Fyah Flames (Bugle) & King Selassie I — "We are all star children of this universe."',
+      'Holy Emmanuel I · King Selassie I · Queen Omega I · JAH Rastafari! Worldwide Superstar Tribute to Richardo Reynolds aka Fyahflamez (Bugle) & King Selassie I — "We are all star children of this universe."',
     );
     onToast(
       result === 'shared'
-        ? 'Shared Fyah Flames & King Selassie I Royal Tribute!'
+        ? 'Shared Fyahflamez & King Selassie I Royal Tribute!'
         : 'Royal Tribute share link copied!',
     );
   };
@@ -113,7 +113,7 @@ export function FyahFlamesSelassieBlowup({
     >
       <TropicalLeafCorners variant="dark" size="lg" edges />
       <section
-        aria-label="Richardo Reynolds aka Fyah Flames (Bugle) and King Selassie I Worldwide Tribute"
+        aria-label="Richardo Reynolds aka Fyahflamez (Bugle) and King Selassie I Worldwide Tribute"
         className="panel-watermark relative overflow-hidden rounded-3xl border-2 border-[#f5c542] bg-gradient-to-br from-[#072616] via-[#1c1306] to-[#3b0a0a] text-white shadow-[0_24px_75px_-20px_rgba(245,197,66,0.45)] p-5 sm:p-8 lg:p-10 space-y-7"
       >
         {/* Ethiopian Royal Accent Stripe */}
@@ -139,7 +139,7 @@ export function FyahFlamesSelassieBlowup({
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white text-balance leading-[1.06]">
               Richardo Reynolds aka{' '}
-              <span className="text-[#f5c542]">Fyah Flames (Bugle)</span> &amp;{' '}
+              <span className="text-[#f5c542]">Fyahflamez (Bugle)</span> &amp;{' '}
               <span className="text-emerald-300">King Selassie I</span>
             </h2>
             <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
@@ -314,7 +314,7 @@ export function FyahFlamesSelassieBlowup({
                 className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#dc2626] via-[#f59e0b] to-[#16a34a] hover:brightness-110 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2 shadow-md transition-all"
               >
                 <Crown className="w-4 h-4 shrink-0" />
-                <span>Explore Fyah Flames &ldquo;L.I.V&rdquo; &amp; Music on YouTube</span>
+                <span>Explore Fyahflamez &ldquo;L.I.V&rdquo; &amp; Music on YouTube</span>
                 <ExternalLink className="w-4 h-4 shrink-0" />
               </a>
 

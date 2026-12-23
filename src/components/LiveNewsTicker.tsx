@@ -20,7 +20,7 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-fyah-flames-king-selassie',
     category: 'Culture',
-    text: 'ROYAL BLOW-UP · JAH RASTAFARI: Honoring Richardo Reynolds aka Fyah Flames (Bugle), Holy Emmanuel I, King Selassie I & Queen Omega I — "Be humble, gentle & patient in love. We are all star children of this universe."',
+    text: 'ROYAL BLOW-UP · JAH RASTAFARI: Honoring Richardo Reynolds aka Fyahflamez (Bugle), Holy Emmanuel I, King Selassie I & Queen Omega I — "Be humble, gentle & patient in love. We are all star children of this universe."',
     time: 'SELASSIE I',
   },
   {
