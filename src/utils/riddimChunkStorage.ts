@@ -262,3 +262,34 @@ export async function loadChunkedRiddimObjectUrl(params: {
   memoryObjectUrlCache.set(riddimId, objectUrl);
   return objectUrl;
 }
+
+/**
+ * Lightweight 1-read check to confirm a chunked riddim actually has stored media chunks.
+ */
+export async function verifyChunkedRiddimExists(
+  riddimId: string,
+): Promise<{ ok: boolean; reason?: string }> {
+  if (memoryObjectUrlCache.has(riddimId)) {
+    return { ok: true };
+  }
+  const cachedBlob = await readCachedBlob(riddimId);
+  if (cachedBlob && cachedBlob.size > 0) {
+    return { ok: true };
+  }
+  try {
+    const snap = await getDocs(
+      query(
+        collection(db, 'freshAirRiddims', riddimId, 'chunks'),
+        where('visibility', '==', 'public'),
+        limit(1),
+      ),
+    );
+    if (snap.empty) {
+      return { ok: false, reason: 'Missing studio audio chunks in cloud storage.' };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: 'Could not read studio chunks from cloud storage.' };
+  }
+}
+

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
+  AlertTriangle,
   Award,
   CheckCircle2,
   Compass,
@@ -15,6 +16,7 @@ import {
   Phone,
   Play,
   Radio,
+  RefreshCw,
   Send,
   ShieldAlert,
   ShieldCheck,
@@ -40,6 +42,7 @@ import {
   loadChunkedRiddimObjectUrl,
   MAX_RIDDIM_UPLOAD_BYTES,
   RIDDIM_CHUNK_RAW_BYTES,
+  verifyChunkedRiddimExists,
 } from '../utils/riddimChunkStorage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 
@@ -135,6 +138,105 @@ function isSafeHttpsOrDataMedia(url: string): boolean {
   }
 }
 
+const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
+
+/**
+ * Grabs a real compressed JPEG thumbnail frame from an uploaded video file
+ * so every DJ Fresh Air video upload automatically displays a crisp thumbnail.
+ */
+function captureVideoThumbnailDataUrl(file: File): Promise<string | null> {
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    let settled = false;
+    const finish = (result: string | null) => {
+      if (settled) return;
+      settled = true;
+      URL.revokeObjectURL(objectUrl);
+      video.removeAttribute('src');
+      resolve(result);
+    };
+
+    const timeout = window.setTimeout(() => finish(null), 5000);
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+
+    video.onloadedmetadata = () => {
+      const targetTime = Number.isFinite(video.duration) && video.duration > 1 ? Math.min(1, video.duration / 3) : 0;
+      video.currentTime = targetTime;
+    };
+
+    video.onseeked = () => {
+      window.clearTimeout(timeout);
+      try {
+        const vw = video.videoWidth || 640;
+        const vh = video.videoHeight || 360;
+        const maxW = 640;
+        const scale = Math.min(1, maxW / vw);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(vw * scale));
+        canvas.height = Math.max(1, Math.round(vh * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          finish(null);
+          return;
+        }
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        finish(dataUrl.length <= 65000 ? dataUrl : null);
+      } catch {
+        finish(null);
+      }
+    };
+
+    video.onerror = () => {
+      window.clearTimeout(timeout);
+      finish(null);
+    };
+
+    video.src = objectUrl;
+  });
+}
+
+function probeMediaElementLoad(
+  url: string,
+  kind: 'audio' | 'video',
+): Promise<{ ok: boolean; reason?: string }> {
+  return new Promise((resolve) => {
+    if (!url || !isSafeHttpsOrDataMedia(url)) {
+      resolve({ ok: false, reason: 'Invalid or empty media link.' });
+      return;
+    }
+    const el = document.createElement(kind === 'video' ? 'video' : 'audio');
+    let settled = false;
+    const finish = (res: { ok: boolean; reason?: string }) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      el.onloadedmetadata = null;
+      el.oncanplay = null;
+      el.onerror = null;
+      el.removeAttribute('src');
+      el.load();
+      resolve(res);
+    };
+
+    const timer = window.setTimeout(
+      () => finish({ ok: false, reason: 'Timed out loading media stream (broken link or blocked).' }),
+      6500,
+    );
+
+    el.preload = 'metadata';
+    el.muted = true;
+    el.onloadedmetadata = () => finish({ ok: true });
+    el.oncanplay = () => finish({ ok: true });
+    el.onerror = () =>
+      finish({ ok: false, reason: 'File or stream failed to load (missing, deleted, or unsupported format).' });
+    el.src = url;
+  });
+}
+
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -206,6 +308,14 @@ export function DjFreshAirHub({
     Record<string, { loaded: number; total: number }>
   >({});
   const [chunkLoadErrors, setChunkLoadErrors] = useState<Record<string, string>>({});
+  const [mediaHealth, setMediaHealth] = useState<
+    Record<string, { status: 'checking' | 'working' | 'broken'; reason?: string }>
+  >({});
+  const [isCheckingAll, setIsCheckingAll] = useState(false);
+  const [confirmDeleteBroken, setConfirmDeleteBroken] = useState(false);
+  const [isDeletingBroken, setIsDeletingBroken] = useState(false);
+  const [brokenCoverIds, setBrokenCoverIds] = useState<Record<string, boolean>>({});
+  const [isCapturingThumb, setIsCapturingThumb] = useState(false);
 
   // Booking Form State
   const [bookingName, setBookingName] = useState('');
@@ -261,6 +371,13 @@ export function DjFreshAirHub({
       if (!riddimTitle.trim()) {
         setRiddimTitle(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 90));
       }
+      if (isVideo && !riddimCoverUrl) {
+        setIsCapturingThumb(true);
+        void captureVideoThumbnailDataUrl(file).then((thumb) => {
+          if (thumb) setRiddimCoverUrl(thumb);
+          setIsCapturingThumb(false);
+        });
+      }
       e.target.value = '';
       return;
     }
@@ -280,6 +397,13 @@ export function DjFreshAirHub({
       setMediaFileName(file.name);
       if (!riddimTitle.trim()) {
         setRiddimTitle(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 90));
+      }
+      if (isVideo && !riddimCoverUrl) {
+        setIsCapturingThumb(true);
+        void captureVideoThumbnailDataUrl(file).then((thumb) => {
+          if (thumb) setRiddimCoverUrl(thumb);
+          setIsCapturingThumb(false);
+        });
       }
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Unable to read media file.');
@@ -385,10 +509,12 @@ export function DjFreshAirHub({
           setLoadingChunkProgress((prev) => ({ ...prev, [item.id]: { loaded, total } })),
       });
       setResolvedChunkUrls((prev) => ({ ...prev, [item.id]: url }));
+      setMediaHealth((prev) => ({ ...prev, [item.id]: { status: 'working' } }));
       return url;
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load studio master.';
       setChunkLoadErrors((prev) => ({ ...prev, [item.id]: msg }));
+      setMediaHealth((prev) => ({ ...prev, [item.id]: { status: 'broken', reason: msg } }));
       onToast(msg);
       return null;
     } finally {
@@ -398,6 +524,77 @@ export function DjFreshAirHub({
         return next;
       });
     }
+  };
+
+  const handleCheckAllUploads = async () => {
+    if (uploadedRiddims.length === 0 || isCheckingAll) return;
+    setIsCheckingAll(true);
+    setConfirmDeleteBroken(false);
+
+    const pendingMap: Record<string, { status: 'checking' }> = {};
+    for (const item of uploadedRiddims) {
+      pendingMap[item.id] = { status: 'checking' };
+    }
+    setMediaHealth((prev) => ({ ...prev, ...pendingMap }));
+
+    let workingCount = 0;
+    let brokenCount = 0;
+
+    await Promise.all(
+      uploadedRiddims.map(async (item) => {
+        const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
+        let res: { ok: boolean; reason?: string };
+
+        if (isChunked) {
+          res = await verifyChunkedRiddimExists(item.id);
+        } else {
+          res = await probeMediaElementLoad(item.mediaUrl, item.mediaKind);
+        }
+
+        if (res.ok) {
+          workingCount += 1;
+          setMediaHealth((prev) => ({ ...prev, [item.id]: { status: 'working' } }));
+        } else {
+          brokenCount += 1;
+          setMediaHealth((prev) => ({
+            ...prev,
+            [item.id]: { status: 'broken', reason: res.reason || 'Upload did not load.' },
+          }));
+        }
+      }),
+    );
+
+    setIsCheckingAll(false);
+    onToast(
+      brokenCount > 0
+        ? `Check complete: ${workingCount} working, ${brokenCount} broken upload(s) ready to delete.`
+        : `All ${workingCount} upload(s) checked out working!`,
+    );
+  };
+
+  const brokenUploadIds = uploadedRiddims
+    .filter((item) => mediaHealth[item.id]?.status === 'broken' || Boolean(chunkLoadErrors[item.id]))
+    .map((item) => item.id);
+
+  const workingUploadCount = uploadedRiddims.filter(
+    (item) => mediaHealth[item.id]?.status === 'working',
+  ).length;
+
+  const handleDeleteAllBroken = async () => {
+    if (!onDeleteRiddim || brokenUploadIds.length === 0 || isDeletingBroken) return;
+    setIsDeletingBroken(true);
+    let removed = 0;
+    for (const id of brokenUploadIds) {
+      try {
+        await onDeleteRiddim(id);
+        removed += 1;
+      } catch {
+        // continue deleting remaining broken uploads
+      }
+    }
+    setIsDeletingBroken(false);
+    setConfirmDeleteBroken(false);
+    onToast(`Deleted ${removed} broken upload(s) from DJ Fresh Air vault.`);
   };
 
   const toggleRiddimBeat = () => {
@@ -1202,11 +1399,15 @@ export function DjFreshAirHub({
                   <div className="lg:col-span-5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-emerald-100">
-                        Cover Art (Optional)
+                        Upload Thumbnail Preview
                       </span>
                       <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
                         <ImagePlus className="w-3.5 h-3.5 text-[#00F5D4]" />
-                        {riddimCoverUrl ? 'Cover Ready ✓' : 'Pick Cover JPEG'}
+                        {isCapturingThumb
+                          ? 'Capturing...'
+                          : riddimCoverUrl
+                            ? 'Change Cover'
+                            : 'Pick Cover JPEG'}
                         <input
                           type="file"
                           accept="image/*"
@@ -1214,6 +1415,35 @@ export function DjFreshAirHub({
                           onChange={(e) => void handlePickCoverArt(e)}
                         />
                       </label>
+                    </div>
+                    <div className="flex items-center gap-3 p-2 rounded-xl bg-black/45 border border-white/15">
+                      <img
+                        src={riddimCoverUrl || DEFAULT_FRESH_AIR_COVER}
+                        alt="Upload thumbnail preview"
+                        className="w-16 h-12 rounded-lg object-cover border border-emerald-400/40 shrink-0 bg-black"
+                      />
+                      <div className="min-w-0 flex-1 text-[11px]">
+                        <p className="font-bold text-emerald-200 truncate">
+                          {isCapturingThumb
+                            ? 'Grabbing frame from video...'
+                            : riddimCoverUrl
+                              ? 'Custom / Auto Video Thumbnail'
+                              : 'Default DJ Fresh Air Cover'}
+                        </p>
+                        {riddimCoverUrl ? (
+                          <button
+                            type="button"
+                            onClick={() => setRiddimCoverUrl('')}
+                            className="text-amber-300 hover:underline cursor-pointer"
+                          >
+                            Revert to default cover
+                          </button>
+                        ) : (
+                          <p className="text-white/55 truncate">
+                            Videos auto-capture a frame thumbnail
+                          </p>
+                        )}
+                      </div>
                     </div>
                     <input
                       type="text"
@@ -1308,14 +1538,74 @@ export function DjFreshAirHub({
 
           {/* PUBLIC SHOWCASE OF DJ FRESH AIR'S UPLOADED RIDDIMS */}
           <div className="relative z-10 space-y-3 pt-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
-                <Music2 className="w-4 h-4" />
-                Latest Riddims Uploaded by DJ Fresh Air ({uploadedRiddims.length})
-              </h3>
-              <span className="text-[11px] text-emerald-200/80">
-                Stream &amp; Download Direct from Studio
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h3 className="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
+                  <Music2 className="w-4 h-4" />
+                  Latest Riddims Uploaded by DJ Fresh Air ({uploadedRiddims.length})
+                </h3>
+                {(workingUploadCount > 0 || brokenUploadIds.length > 0) && (
+                  <p className="text-[11px] font-semibold text-white/80">
+                    <span className="text-emerald-300">{workingUploadCount} working</span>
+                    {brokenUploadIds.length > 0 && (
+                      <>
+                        {' · '}
+                        <span className="text-rose-300">
+                          {brokenUploadIds.length} broken / not playing
+                        </span>
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {uploadedRiddims.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={isCheckingAll}
+                    onClick={() => void handleCheckAllUploads()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 text-xs font-bold cursor-pointer disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAll ? 'animate-spin' : ''}`} />
+                    {isCheckingAll ? 'Checking Uploads...' : 'Check All Uploads'}
+                  </button>
+                )}
+
+                {(isAuthorizedDjFreshAir || isFounderVerified) &&
+                  onDeleteRiddim &&
+                  brokenUploadIds.length > 0 &&
+                  (!confirmDeleteBroken ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteBroken(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-black cursor-pointer shadow-sm"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Broken ({brokenUploadIds.length})
+                    </button>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isDeletingBroken}
+                        onClick={() => void handleDeleteAllBroken()}
+                        className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer disabled:opacity-60"
+                      >
+                        {isDeletingBroken
+                          ? 'Deleting...'
+                          : `Confirm Delete ${brokenUploadIds.length}`}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteBroken(false)}
+                        className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ))}
+              </div>
             </div>
 
             {uploadedRiddims.length === 0 ? (
@@ -1324,191 +1614,282 @@ export function DjFreshAirHub({
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {uploadedRiddims.map((item) => (
-                  <article
-                    key={item.id}
-                    className="rounded-2xl p-4 bg-black/40 border border-emerald-400/35 space-y-3"
-                  >
-                    <div className="flex items-start gap-3">
-                      <img
-                        src={
-                          item.coverUrl ||
-                          '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg'
-                        }
-                        alt={item.title}
-                        referrerPolicy="no-referrer"
-                        className="w-16 h-16 rounded-xl object-cover border border-white/20 shrink-0"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center justify-between gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 text-[10px] font-bold">
-                            {item.genre} · {item.bpm} BPM
-                          </span>
-                          <span className="text-[11px] text-white/60">
-                            {formatTimeAgo(item.createdAt)}
+                {uploadedRiddims.map((item) => {
+                  const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
+                  const playableUrl = isChunked
+                    ? resolvedChunkUrls[item.id] || ''
+                    : item.mediaUrl;
+                  const chunkProgress = loadingChunkProgress[item.id];
+                  const chunkErr = chunkLoadErrors[item.id];
+                  const health = mediaHealth[item.id];
+                  const isBroken = health?.status === 'broken' || Boolean(chunkErr);
+                  const isWorking = health?.status === 'working' && !isBroken;
+                  const isChecking = health?.status === 'checking';
+                  const effectiveCover =
+                    !brokenCoverIds[item.id] && item.coverUrl && isSafeHttpsOrDataMedia(item.coverUrl)
+                      ? item.coverUrl
+                      : DEFAULT_FRESH_AIR_COVER;
+
+                  return (
+                    <article
+                      key={item.id}
+                      className={`rounded-2xl overflow-hidden bg-black/45 border flex flex-col ${
+                        isBroken
+                          ? 'border-rose-400/80 shadow-[0_0_24px_rgba(244,63,94,0.2)]'
+                          : 'border-emerald-400/35'
+                      }`}
+                    >
+                      {/* Visible 16:9 Thumbnail Banner on EVERY Upload */}
+                      <div className="relative aspect-video w-full bg-[#031411] overflow-hidden border-b border-white/10">
+                        {item.mediaKind === 'video' && playableUrl ? (
+                          <video
+                            src={playableUrl}
+                            poster={effectiveCover}
+                            controls
+                            playsInline
+                            autoPlay={isChunked}
+                            preload="metadata"
+                            onLoadedMetadata={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: { status: 'working' },
+                              }))
+                            }
+                            onCanPlay={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: { status: 'working' },
+                              }))
+                            }
+                            onError={() =>
+                              setMediaHealth((prev) => ({
+                                ...prev,
+                                [item.id]: {
+                                  status: 'broken',
+                                  reason: 'Video failed to load or play.',
+                                },
+                              }))
+                            }
+                            onPlay={() => {
+                              setPlayingUploadId(item.id);
+                              onIncrementRiddimPlay?.(item.id);
+                            }}
+                            className="w-full h-full object-contain bg-black"
+                          />
+                        ) : (
+                          <>
+                            <img
+                              src={effectiveCover}
+                              alt={item.title}
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setBrokenCoverIds((prev) => ({ ...prev, [item.id]: true }))
+                              }
+                              className="w-full h-full object-cover"
+                            />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                          </>
+                        )}
+
+                        {/* Top-left Format + Genre */}
+                        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-white/15 text-emerald-200 text-[10px] font-bold">
+                            {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
                           </span>
                         </div>
-                        <h4 className="text-sm sm:text-base font-extrabold text-white truncate mt-1">
-                          {item.title}
-                        </h4>
-                        <p className="text-[11px] text-amber-200/90">
-                          Key: {item.musicalKey} · {item.playsCount} plays
-                        </p>
-                      </div>
-                    </div>
 
-                    {item.description && (
-                      <p className="text-xs text-emerald-100/80 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
+                        {/* Top-right Health Status Indicator */}
+                        <div className="pointer-events-none absolute top-2.5 right-2.5">
+                          {isChecking ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/90 text-[#0a1f14] text-[10px] font-black">
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              Checking
+                            </span>
+                          ) : isBroken ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black shadow-sm">
+                              <AlertTriangle className="w-3 h-3" />
+                              Broken
+                            </span>
+                          ) : isWorking ? (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500 text-[#041816] text-[10px] font-black shadow-sm">
+                              <CheckCircle2 className="w-3 h-3" />
+                              Working
+                            </span>
+                          ) : null}
+                        </div>
 
-                    {(() => {
-                      const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
-                      const playableUrl = isChunked
-                        ? resolvedChunkUrls[item.id] || ''
-                        : item.mediaUrl;
-                      const chunkProgress = loadingChunkProgress[item.id];
-                      const chunkErr = chunkLoadErrors[item.id];
-
-                      if (isChunked && !playableUrl) {
-                        return (
-                          <div className="rounded-xl p-3 bg-black/50 border border-emerald-400/30 space-y-2">
+                        {isChunked && !playableUrl && (
+                          <div className="absolute inset-x-0 bottom-2.5 px-3">
                             <button
                               type="button"
                               disabled={Boolean(chunkProgress)}
                               onClick={() => void resolvePlayableMediaUrl(item)}
-                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-70"
+                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-300 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-70 shadow-lg"
                             >
                               <Play className="w-4 h-4 fill-current" />
                               {chunkProgress
                                 ? `Loading Master (${chunkProgress.loaded}/${chunkProgress.total})...`
                                 : `Load & Play Studio Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
                             </button>
-                            {chunkProgress && (
-                              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                                <div
-                                  className="h-full bg-emerald-400 transition-all duration-200"
-                                  style={{
-                                    width: `${Math.max(5, Math.round((chunkProgress.loaded / Math.max(1, chunkProgress.total)) * 100))}%`,
-                                  }}
-                                />
-                              </div>
-                            )}
-                            {chunkErr && (
-                              <p className="text-[11px] text-rose-300 font-semibold">{chunkErr}</p>
-                            )}
                           </div>
-                        );
-                      }
-
-                      return item.mediaKind === 'video' ? (
-                        <video
-                          src={playableUrl}
-                          controls
-                          playsInline
-                          autoPlay={isChunked}
-                          preload="metadata"
-                          onPlay={() => {
-                            setPlayingUploadId(item.id);
-                            onIncrementRiddimPlay?.(item.id);
-                          }}
-                          className="w-full max-h-48 rounded-xl bg-black border border-white/15"
-                        />
-                      ) : (
-                        <audio
-                          src={playableUrl}
-                          controls
-                          autoPlay={isChunked}
-                          preload="metadata"
-                          onPlay={() => {
-                            setPlayingUploadId(item.id);
-                            onIncrementRiddimPlay?.(item.id);
-                          }}
-                          className="w-full h-10"
-                        />
-                      );
-                    })()}
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const url = await resolvePlayableMediaUrl(item);
-                            if (!url) return;
-                            const ext = item.mediaMimeType?.includes('wav')
-                              ? '.wav'
-                              : item.mediaMimeType?.includes('mp4') || item.mediaKind === 'video'
-                                ? '.mp4'
-                                : item.mediaMimeType?.includes('m4a')
-                                  ? '.m4a'
-                                  : '.mp3';
-                            const link = document.createElement('a');
-                            link.href = url;
-                            link.download = `${item.title.replace(/\s+/g, '_')}_DJ_Fresh_Air${ext}`;
-                            document.body.appendChild(link);
-                            link.click();
-                            link.remove();
-                            onToast(`Downloading ${item.title}...`);
-                          }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
-                        >
-                          <Download className="w-3.5 h-3.5 text-[#00F5D4]" />
-                          Download
-                        </button>
-                        {onAddTrackToSoundSystem && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const url = await resolvePlayableMediaUrl(item);
-                              if (!url) return;
-                              onAddTrackToSoundSystem({
-                                id: `freshair-drop-${item.id}`,
-                                artist: 'DJ Fresh Air',
-                                title: item.title,
-                                parishOrCity: 'Kingston & St. Thomas, Jamaica',
-                                genre: item.genre,
-                                musicCategory:
-                                  item.genre === 'One Drop Roots' ? 'reggae' : 'dancehall',
-                                bpm: item.bpm,
-                                riddimStyle: 'dancehall_bounce',
-                                featuredSpot: true,
-                                pairedEnvironment: 'both',
-                                vibeNote: item.description || 'Official DJ Fresh Air studio riddim upload.',
-                                listenUrl: url,
-                                customAudioUrl: url,
-                                artworkUrl:
-                                  item.coverUrl ||
-                                  '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg',
-                              });
-                              onToast(`Added "${item.title}" to Sound System deck!`);
-                            }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
-                              playingUploadId === item.id
-                                ? 'bg-amber-400 text-[#061816]'
-                                : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100'
-                            }`}
-                          >
-                            <Radio className="w-3.5 h-3.5" />
-                            Send to Sound System
-                          </button>
                         )}
                       </div>
 
-                      {(isAuthorizedDjFreshAir || isFounderVerified) && onDeleteRiddim && (
-                        <button
-                          type="button"
-                          onClick={() => void onDeleteRiddim(item.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 font-bold cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                          Delete
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                        <div className="space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h4 className="text-sm sm:text-base font-extrabold text-white truncate">
+                                {item.title}
+                              </h4>
+                              <p className="text-[11px] text-amber-200/90">
+                                Key: {item.musicalKey} · {item.playsCount} plays · {formatTimeAgo(item.createdAt)}
+                              </p>
+                            </div>
+                          </div>
+
+                          {item.description && (
+                            <p className="text-xs text-emerald-100/80 leading-relaxed">
+                              {item.description}
+                            </p>
+                          )}
+
+                          {isBroken && (
+                            <p className="text-[11px] font-semibold text-rose-200 bg-rose-500/20 border border-rose-400/45 rounded-xl px-3 py-2">
+                              {chunkErr || health?.reason || 'This upload failed to load or play.'}
+                            </p>
+                          )}
+
+                          {chunkProgress && (
+                            <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-emerald-400 transition-all duration-200"
+                                style={{
+                                  width: `${Math.max(5, Math.round((chunkProgress.loaded / Math.max(1, chunkProgress.total)) * 100))}%`,
+                                }}
+                              />
+                            </div>
+                          )}
+
+                          {item.mediaKind === 'audio' && (!isChunked || playableUrl) && (
+                            <audio
+                              src={playableUrl}
+                              controls
+                              autoPlay={isChunked}
+                              preload="metadata"
+                              onLoadedMetadata={() =>
+                                setMediaHealth((prev) => ({
+                                  ...prev,
+                                  [item.id]: { status: 'working' },
+                                }))
+                              }
+                              onCanPlay={() =>
+                                setMediaHealth((prev) => ({
+                                  ...prev,
+                                  [item.id]: { status: 'working' },
+                                }))
+                              }
+                              onError={() =>
+                                setMediaHealth((prev) => ({
+                                  ...prev,
+                                  [item.id]: {
+                                    status: 'broken',
+                                    reason: 'Audio failed to load or play (missing or unsupported link).',
+                                  },
+                                }))
+                              }
+                              onPlay={() => {
+                                setPlayingUploadId(item.id);
+                                onIncrementRiddimPlay?.(item.id);
+                              }}
+                              className="w-full h-10"
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const url = await resolvePlayableMediaUrl(item);
+                                if (!url) return;
+                                const ext = item.mediaMimeType?.includes('wav')
+                                  ? '.wav'
+                                  : item.mediaMimeType?.includes('mp4') || item.mediaKind === 'video'
+                                    ? '.mp4'
+                                    : item.mediaMimeType?.includes('m4a')
+                                      ? '.m4a'
+                                      : '.mp3';
+                                const link = document.createElement('a');
+                                link.href = url;
+                                link.download = `${item.title.replace(/\s+/g, '_')}_DJ_Fresh_Air${ext}`;
+                                document.body.appendChild(link);
+                                link.click();
+                                link.remove();
+                                onToast(`Downloading ${item.title}...`);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+                            >
+                              <Download className="w-3.5 h-3.5 text-[#00F5D4]" />
+                              Download
+                            </button>
+                            {onAddTrackToSoundSystem && (
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const url = await resolvePlayableMediaUrl(item);
+                                  if (!url) return;
+                                  onAddTrackToSoundSystem({
+                                    id: `freshair-drop-${item.id}`,
+                                    artist: 'DJ Fresh Air',
+                                    title: item.title,
+                                    parishOrCity: 'Kingston & St. Thomas, Jamaica',
+                                    genre: item.genre,
+                                    musicCategory:
+                                      item.genre === 'One Drop Roots' ? 'reggae' : 'dancehall',
+                                    bpm: item.bpm,
+                                    riddimStyle: 'dancehall_bounce',
+                                    featuredSpot: true,
+                                    pairedEnvironment: 'both',
+                                    vibeNote: item.description || 'Official DJ Fresh Air studio riddim upload.',
+                                    listenUrl: url,
+                                    customAudioUrl: url,
+                                    artworkUrl: effectiveCover,
+                                  });
+                                  onToast(`Added "${item.title}" to Sound System deck!`);
+                                }}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
+                                  playingUploadId === item.id
+                                    ? 'bg-amber-400 text-[#061816]'
+                                    : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100'
+                                }`}
+                              >
+                                <Radio className="w-3.5 h-3.5" />
+                                Send to Sound System
+                              </button>
+                            )}
+                          </div>
+
+                          {(isAuthorizedDjFreshAir || isFounderVerified) && onDeleteRiddim && (
+                            <button
+                              type="button"
+                              onClick={() => void onDeleteRiddim(item.id)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
+                                isBroken
+                                  ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm'
+                                  : 'bg-rose-500/20 hover:bg-rose-500/35 text-rose-200'
+                              }`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              {isBroken ? 'Delete Broken' : 'Delete'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
           </div>

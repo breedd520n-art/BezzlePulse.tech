@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Calendar,
   Check,
+  ChevronRight,
   Copy,
   Crown,
   Download,
   Flame,
+  Link2,
   LogIn,
-  Mail,
   Menu,
   MessageCircle,
   Mic,
@@ -20,7 +21,7 @@ import {
   Podcast,
   Radio,
   Search,
-  Send,
+  Share,
   Share2,
   Shirt,
   ShoppingBag,
@@ -92,9 +93,100 @@ const QUICK_TABS: Array<{ id: NavTab | 'radio'; label: string }> = [
 
 const TV_RADIO_COVER_URL =
   'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=80';
+const BEZZLEPULSE_EMBLEM_URL = '/assets/aistudio/logo_dd1cb3d5.png';
+
+interface MerchDropItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  priceLabel: string;
+  imageUrl: string;
+  kind: 'product' | 'lookbook';
+}
+
+const MERCH_DROP_ITEMS: MerchDropItem[] = [
+  {
+    id: 'bee-head-tee-classic',
+    title: 'Bishmeezy Bee Head Tee',
+    subtitle: 'Classic Black Edition',
+    priceLabel: '$35 USD · $5,500 JMD',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0004_bf3a98cb.webp',
+    kind: 'product',
+  },
+  {
+    id: 'bee-head-tee-collector',
+    title: 'Bee Head Tee · Collectors Edition',
+    subtitle: 'Collectors Masterpiece · BezzlePulse AI',
+    priceLabel: '$35 USD · $5,500 JMD',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA6693_63efaad2.jpg',
+    kind: 'product',
+  },
+  {
+    id: 'money-bee-tee',
+    title: 'Money Bee Tee',
+    subtitle: 'Bishmeezy Signature Graphic',
+    priceLabel: '$26.76 USD',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0003_d5a74e41.webp',
+    kind: 'product',
+  },
+  {
+    id: 'money-bee-zip-hoodie',
+    title: 'Money Bee Zip Hoodie',
+    subtitle: 'Classic · Modern · Rich',
+    priceLabel: '$51.74 USD',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0002_74ff64c3.webp',
+    kind: 'product',
+  },
+  {
+    id: 'lookbook-money-bee-drop',
+    title: 'Money Bee Limited Drop',
+    subtitle: 'Swarm Hoodie $60 · Tee $26.76 · Zip $51.74',
+    priceLabel: 'No Reprint',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0005_3daf62ae.webp',
+    kind: 'lookbook',
+  },
+  {
+    id: 'lookbook-four-pack',
+    title: 'Collectors Masterpiece 4-Pack',
+    subtitle: 'JMD · USD · Crypto · Lynk',
+    priceLabel: 'Limited Drop',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0006_f45e13cf.webp',
+    kind: 'lookbook',
+  },
+  {
+    id: 'lookbook-for-the-ladies',
+    title: 'BezzlePulse · For The Ladies',
+    subtitle: 'Bee Head $35 · Money Bee $26.76 · Zip $51.74',
+    priceLabel: 'Women’s Line',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0001_d02b8438.webp',
+    kind: 'lookbook',
+  },
+];
+
+const MONEY_BEE_DROP_001: MerchDropItem = {
+  id: 'money-bee-drop-001-white',
+  title: 'MONEY BEE by BISHMEEZY — Drop 001',
+  subtitle: 'White Backpack · Sweatshirt ($34.11) · Slides · Unisex Fit',
+  priceLabel: '$34.11 USD (Sweatshirt)',
+  imageUrl: '/assets/aistudio/14c7af23-9b17-43ef-98f0-db0edd8fd232_dcef0dc8.jpg',
+  kind: 'lookbook',
+};
+
+const MONEY_BEE_DROP_CAPTION = `🐝 MONEY BEE by BISHMEEZY is HERE!
+Backpack, Sweatshirt & Slides — Premium Merch Drop 001
+Sweatshirt only $34.11 — Unisex Fit
+Shop Now on BezzlePulse AI Magazine x Bishmeezy 💰
+https://bezzlepulse.tech`;
 
 const ISRC_STORAGE_KEY = 'bezzlepulse_isrc_saved_entries_v1';
 const BAR_COUNT = 32;
+
+function formatAudioTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
 
 export function BezzlePulseCommandHub({
   onSelectTab,
@@ -118,6 +210,8 @@ export function BezzlePulseCommandHub({
   const [activeQuickTab, setActiveQuickTab] = useState<NavTab | 'radio'>('scenes');
   const [searchQuery, setSearchQuery] = useState('');
   const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(false);
+  const [shopDrawerOpen, setShopDrawerOpen] = useState(false);
+  const [lightboxItem, setLightboxItem] = useState<MerchDropItem | null>(null);
   const [isrcInput, setIsrcInput] = useState('');
   const [isrcResult, setIsrcResult] = useState<{
     status: 'found' | 'valid_format' | 'invalid';
@@ -137,6 +231,8 @@ export function BezzlePulseCommandHub({
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [loadedTrackName, setLoadedTrackName] = useState<string | null>(null);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
 
   const menuWrapperRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -333,7 +429,24 @@ export function BezzlePulseCommandHub({
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    if (q.includes('shop') || q.includes('store') || q.includes('gear') || q.includes('sponsor') || q.includes('tracker')) {
+    if (
+      q.includes('shop') ||
+      q.includes('store') ||
+      q.includes('merch') ||
+      q.includes('tee') ||
+      q.includes('hoodie') ||
+      q.includes('bee') ||
+      q.includes('backpack') ||
+      q.includes('slides') ||
+      q.includes('sweatshirt') ||
+      q.includes('drop') ||
+      q.includes('gear')
+    ) {
+      setShopDrawerOpen(true);
+      setIsrcDrawerOpen(false);
+      return;
+    }
+    if (q.includes('sponsor') || q.includes('tracker')) {
       onJumpToShops();
       return;
     }
@@ -487,7 +600,13 @@ export function BezzlePulseCommandHub({
       icon: ShoppingBag,
       bgClass: 'bg-[#f5c542]',
       iconColorClass: 'text-[#0a1f14]',
-      onClick: onJumpToShops,
+      onClick: () => {
+        setShopDrawerOpen(true);
+        setIsrcDrawerOpen(false);
+        document
+          .getElementById('bezzlepulse-original-hub')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
     },
     {
       label: 'ISRC',
@@ -586,24 +705,33 @@ export function BezzlePulseCommandHub({
         className="relative overflow-hidden rounded-3xl border-2 border-[#f5c542]/70 bg-[#0a1f14] text-white shadow-[0_24px_70px_-22px_rgba(245,197,66,0.35)]"
       >
         {/* Top Command Header */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 border-b border-[#2a5a3a]/60">
-          <div className="min-w-0">
-            <p className="font-black text-xl sm:text-2xl tracking-tight text-[#f5c542] leading-none">
-              BEZZLEPULSE
-            </p>
-            <p className="text-[10px] tracking-[0.14em] uppercase text-white/85 mt-1">
-              Jamaica &amp; Diaspora Hub
-            </p>
+        <div className="relative flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-gradient-to-r from-[#071910] via-[#0a2316] to-[#071910] border-b border-[#2a5a3a]/60">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-10 h-10 rounded-xl overflow-hidden border border-[#f5c542]/80 bg-[#0a1f14] shadow-[0_0_16px_rgba(245,197,66,0.35)] shrink-0">
+              <img
+                src={BEZZLEPULSE_EMBLEM_URL}
+                alt="BezzlePulse emblem"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="font-black text-lg sm:text-xl tracking-tight text-white leading-none">
+                Bezzle<span className="text-[#f5c542]">Pulse</span>
+              </p>
+              <p className="text-[10px] tracking-[0.06em] text-emerald-300 font-semibold mt-0.5 truncate">
+                Jamaica &amp; Diaspora Hub
+              </p>
+            </div>
           </div>
 
           <div
             ref={menuWrapperRef}
-            className="relative flex flex-wrap items-center gap-2 shrink-0"
+            className="relative flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0"
           >
             <button
               type="button"
               onClick={onOpenPost}
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white text-[#0a1f14] text-xs font-extrabold hover:bg-amber-100 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-gradient-to-r from-[#f59e0b] to-[#f5c542] text-[#0a1f14] text-xs font-extrabold hover:brightness-105 transition-all cursor-pointer shadow-sm"
             >
               <Plus className="w-3.5 h-3.5" />
               Post
@@ -611,18 +739,29 @@ export function BezzlePulseCommandHub({
             <button
               type="button"
               onClick={onInstallApp}
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#1a3a28] text-white border border-[#f5c542] text-xs font-extrabold hover:bg-[#224c35] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-[#1a3a28] text-white border border-emerald-400/50 text-xs font-extrabold hover:bg-[#224c35] transition-colors cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-[#f5c542]" />
+              <Download className="w-3.5 h-3.5 text-emerald-300" />
               Install
             </button>
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-extrabold hover:brightness-105 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-gradient-to-r from-[#f5c542] to-[#fde047] text-[#0a1f14] text-xs font-extrabold hover:brightness-105 transition-all cursor-pointer shadow-sm"
             >
               <LogIn className="w-3.5 h-3.5" />
               {isSignedIn ? 'Account' : 'Log In'}
+            </button>
+            <button
+              type="button"
+              aria-label="Share BezzlePulse"
+              onClick={() => {
+                setMenuOpen(false);
+                setShareOpen(true);
+              }}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-white text-[#0a1f14] border-2 border-[#f5c542] hover:bg-amber-50 transition-colors cursor-pointer shadow-sm"
+            >
+              <Share className="w-4 h-4" />
             </button>
             <button
               type="button"
@@ -640,11 +779,11 @@ export function BezzlePulseCommandHub({
           </div>
         </div>
 
-        {/* Scrollable Quick Tabs */}
+        {/* Scrollable Quick Pill Tabs */}
         <div
           role="tablist"
           aria-label="BezzlePulse Quick Tabs"
-          className="flex items-center gap-5 px-4 sm:px-6 pt-3 pb-2 text-xs sm:text-sm overflow-x-auto no-scrollbar"
+          className="flex items-center gap-2 px-4 sm:px-6 pt-3 pb-2 text-xs sm:text-sm overflow-x-auto no-scrollbar"
         >
           {QUICK_TABS.map((tab) => {
             const active = activeQuickTab === tab.id;
@@ -655,12 +794,16 @@ export function BezzlePulseCommandHub({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleQuickTab(tab.id)}
-                className={`pb-1.5 whitespace-nowrap shrink-0 transition-colors cursor-pointer border-b-2 ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all cursor-pointer font-bold ${
                   active
-                    ? 'text-[#f5c542] border-[#f5c542] font-extrabold'
-                    : 'text-white/80 border-transparent hover:text-white font-medium'
+                    ? 'bg-[#f5c542] text-[#0a1f14] shadow-sm'
+                    : 'bg-[#143020] text-white/85 border border-white/10 hover:bg-[#1d452e] hover:text-white'
                 }`}
               >
+                {tab.id === 'scenes' && (
+                  <Star className={`w-3.5 h-3.5 ${active ? 'fill-[#0a1f14]' : 'text-[#f5c542] fill-[#f5c542]'}`} />
+                )}
+                {tab.id === 'freshair' && <Flame className="w-3.5 h-3.5 text-amber-400" />}
                 {tab.label}
               </button>
             );
@@ -668,61 +811,297 @@ export function BezzlePulseCommandHub({
         </div>
 
         <div className="px-4 sm:px-6 pb-6 space-y-4">
-          {/* Search Bar */}
+          {/* Crisp White Pill Search Bar */}
           <form
             onSubmit={handleSearch}
-            className="flex items-center gap-2 bg-[#0f2e1d] border border-[#f5c542] rounded-full px-3 py-1.5"
+            className="flex items-center gap-2 bg-white border-2 border-[#f5c542]/80 rounded-full pl-3.5 pr-1.5 py-1.5 shadow-sm"
           >
-            <Search className="w-4 h-4 text-[#f5c542] shrink-0 ml-1" />
+            <Search className="w-4 h-4 text-[#0a1f14]/60 shrink-0" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search BezzlePulse - Music, Fashion, Artists, Shops, ISRC..."
-              className="flex-1 min-w-0 bg-transparent border-none outline-none text-white placeholder:text-white/55 text-xs sm:text-sm py-1.5"
+              placeholder="Search BezzlePulse - Music, Fashion, Artists, Shops..."
+              className="flex-1 min-w-0 bg-transparent border-none outline-none text-[#0a1f14] placeholder:text-neutral-500 text-xs sm:text-sm py-1"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer shrink-0"
+              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#d4a017] to-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer shrink-0 shadow-xs"
             >
               SEARCH
             </button>
           </form>
 
-          {/* SHOP & ISRC Bold Split Cards */}
+          {/* SHOP & ISRC Bold Split Cards (Matching custom gold bag+star & emerald music+wave badges) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={onJumpToShops}
-              className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#f5c542] text-[#0a1f14] hover:brightness-105 transition-all text-left cursor-pointer"
+              onClick={() => {
+                setShopDrawerOpen((prev) => !prev);
+                setIsrcDrawerOpen(false);
+              }}
+              aria-expanded={shopDrawerOpen}
+              className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#fbf8f0] border-2 border-[#d4a017] text-[#0a1f14] hover:brightness-98 transition-all text-left cursor-pointer shadow-sm"
             >
-              <div className="w-11 h-11 rounded-xl bg-black/10 flex items-center justify-center shrink-0">
-                <ShoppingBag className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#c99312] via-[#f5c542] to-[#d9a416] text-white flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(212,160,23,0.38)] ring-2 ring-[#f5c542]/40">
+                <svg
+                  viewBox="0 0 32 32"
+                  className="w-7 h-7"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M11 11.5V9.8a5 5 0 0 1 10 0v1.7"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M7.5 11.5h17l1.3 13.6a2.4 2.4 0 0 1-2.4 2.6H8.6a2.4 2.4 0 0 1-2.4-2.6L7.5 11.5Z"
+                    fill="#ffffff"
+                  />
+                  <path
+                    d="M16 14.8l1.45 3.1 3.35.42-2.48 2.34.64 3.34L16 22.36 13.04 24l.64-3.34-2.48-2.34 3.35-.42L16 14.8Z"
+                    fill="#d4a017"
+                  />
+                </svg>
               </div>
               <div className="min-w-0">
-                <p className="text-base font-black leading-tight">SHOP</p>
-                <p className="text-[11px] font-semibold opacity-80 truncate">
-                  Music · Fashion · Gear · Sponsors
+                <p className="text-base font-black leading-tight text-[#0a1f14]">SHOP</p>
+                <p className="text-[11px] font-semibold text-neutral-600 truncate">
+                  Merch · Tees · Hoodies · Drops
                 </p>
               </div>
             </button>
 
             <button
               type="button"
-              onClick={() => setIsrcDrawerOpen((prev) => !prev)}
-              className="flex items-center gap-3.5 p-4 rounded-2xl bg-[#1db954] text-white hover:brightness-105 transition-all text-left cursor-pointer"
+              onClick={() => {
+                setIsrcDrawerOpen((prev) => !prev);
+                setShopDrawerOpen(false);
+              }}
+              aria-expanded={isrcDrawerOpen}
+              className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#f3fbf6] border-2 border-[#1db954] text-[#0a1f14] hover:brightness-98 transition-all text-left cursor-pointer shadow-sm"
             >
-              <div className="w-11 h-11 rounded-xl bg-black/15 flex items-center justify-center shrink-0">
-                <Music2 className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#0ea84b] via-[#1db954] to-[#22c55e] text-white flex items-center justify-center shrink-0 shadow-[0_3px_10px_rgba(29,185,84,0.38)] ring-2 ring-[#1db954]/35">
+                <svg
+                  viewBox="0 0 32 32"
+                  className="w-7 h-7"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6.5 14.5v3M9.5 12v8M22.5 11.5v9M25.5 14.5v3"
+                    fill="none"
+                    stroke="#d1fae5"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M14 21.5V10.6l6.2-1.8v10.2"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12.2" cy="21.5" r="2.6" fill="#ffffff" />
+                  <circle cx="18.4" cy="19.2" r="2.6" fill="#ffffff" />
+                </svg>
               </div>
               <div className="min-w-0">
-                <p className="text-base font-black leading-tight">ISRC</p>
-                <p className="text-[11px] font-semibold text-white/90 truncate">
+                <p className="text-base font-black leading-tight text-[#0a1f14]">ISRC</p>
+                <p className="text-[11px] font-semibold text-neutral-600 truncate">
                   Find · Verify · Register Codes
                 </p>
               </div>
             </button>
           </div>
+
+          {/* Interactive Official Merch Shop Drawer */}
+          {shopDrawerOpen && (
+            <div className="rounded-2xl bg-[#0f2e1d] border-2 border-[#f5c542]/80 p-4 sm:p-5 space-y-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-sm sm:text-base font-black text-[#f5c542]">
+                    BezzlePulse Official Merch · Collectors Masterpiece
+                  </h3>
+                  <p className="text-xs text-white/80">
+                    Bishmeezy Limited Drop — No Reprint · Pay via JMD, USD, Crypto, or Lynk
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShopDrawerOpen(false)}
+                  aria-label="Close merch shop"
+                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Featured Live Drop 001 — White Collection Banner */}
+              <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#06180f] via-[#0a1f14] to-[#1a1405] border-2 border-[#f5c542] grid grid-cols-1 md:grid-cols-12 gap-0 shadow-lg">
+                <button
+                  type="button"
+                  onClick={() => setLightboxItem(MONEY_BEE_DROP_001)}
+                  className="md:col-span-5 bg-black overflow-hidden cursor-pointer group max-h-[340px] md:max-h-none"
+                >
+                  <img
+                    src={MONEY_BEE_DROP_001.imageUrl}
+                    alt={MONEY_BEE_DROP_001.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </button>
+                <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-center gap-3">
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#f5c542]">
+                      Streetwear Essentials · Drop 001 Live Now
+                    </p>
+                    <h4 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                      MONEY BEE by BISHMEEZY
+                    </h4>
+                    <p className="text-xs sm:text-sm text-amber-100/90 font-semibold">
+                      White Backpack · Sweatshirt <strong className="text-[#f5c542]">$34.11 USD</strong> · Slides · Unisex Fit
+                    </p>
+                    <p className="text-xs text-white/75 pt-1">
+                      Featured on BezzlePulse AI Magazine × Bishmeezy · Pay via JMD, USD, Crypto, or Lynk
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onOpenChatCall();
+                        onToast('DM to order: MONEY BEE Drop 001 (Sweatshirt $34.11 / Backpack / Slides)');
+                      }}
+                      className="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#d4a017] via-[#f5c542] to-[#fde047] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer shadow-sm"
+                    >
+                      DM to Order Now
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(MONEY_BEE_DROP_CAPTION)
+                          .then(() => onToast('Money Bee Drop 001 post caption copied!'))
+                          .catch(() => onToast('Ready to post on bezzlepulse.tech'));
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#1a3a28] text-white border border-[#f5c542]/70 text-xs font-bold hover:bg-[#255239] transition-colors cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5 text-[#f5c542]" />
+                      Copy Post Caption
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxItem(MONEY_BEE_DROP_001)}
+                      className="px-3.5 py-2.5 rounded-full bg-white/10 text-white text-xs font-bold hover:bg-white/20 transition-colors cursor-pointer"
+                    >
+                      Full Flyer
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Product Cards Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {MERCH_DROP_ITEMS.filter((i) => i.kind === 'product').map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl overflow-hidden bg-[#fbf8f0] border border-[#f5c542]/70 text-[#0a1f14] flex flex-col"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLightboxItem(item)}
+                      className="block w-full aspect-square bg-[#f5efe2] overflow-hidden cursor-pointer group"
+                    >
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </button>
+                    <div className="p-3 flex flex-col gap-1.5 flex-1 justify-between">
+                      <div>
+                        <p className="text-xs font-black leading-snug text-[#0a1f14]">
+                          {item.title}
+                        </p>
+                        <p className="text-[10px] text-neutral-600">{item.subtitle}</p>
+                        <p className="text-xs font-extrabold text-[#9a6b00] mt-1">
+                          {item.priceLabel}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onOpenChatCall();
+                            onToast(`DM to order: ${item.title} (${item.priceLabel})`);
+                          }}
+                          className="flex-1 py-1.5 px-2 rounded-lg bg-[#0a1f14] text-[#f5c542] text-[11px] font-black hover:bg-[#173d28] transition-colors cursor-pointer"
+                        >
+                          DM to Order
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLightboxItem(item)}
+                          className="py-1.5 px-2 rounded-lg bg-[#f5c542]/25 text-[#0a1f14] border border-[#d4a017]/50 text-[11px] font-bold hover:bg-[#f5c542]/45 transition-colors cursor-pointer"
+                        >
+                          View
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Lookbook & Drop Flyers */}
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#f5c542]">
+                  Limited Drop Flyers &amp; Lookbook
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {MERCH_DROP_ITEMS.filter((i) => i.kind === 'lookbook').map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setLightboxItem(item)}
+                      className="rounded-xl overflow-hidden bg-black/50 border border-[#f5c542]/50 hover:border-[#f5c542] text-left cursor-pointer group transition-colors"
+                    >
+                      <div className="aspect-[4/5] overflow-hidden bg-black">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="p-2.5">
+                        <p className="text-xs font-extrabold text-white truncate">
+                          {item.title}
+                        </p>
+                        <p className="text-[10px] text-amber-200 truncate">
+                          {item.subtitle}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
+                <p className="text-[11px] text-emerald-200 font-semibold">
+                  JMD · USD · Crypto · Lynk
+                </p>
+                <button
+                  type="button"
+                  onClick={onJumpToShops}
+                  className="px-3.5 py-1.5 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 cursor-pointer"
+                >
+                  Browse Sponsors &amp; Trading Apps
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Interactive ISRC Lookup & Verification Drawer */}
           {isrcDrawerOpen && (
@@ -944,10 +1323,10 @@ export function BezzlePulseCommandHub({
               )}
             </div>
 
-            {/* 32-Bar Frequency-Reactive Bass Lights */}
+            {/* 32-Bar Segmented Green-to-Gold LED Equalizer Bass Lights */}
             <div
               aria-hidden="true"
-              className="relative z-10 flex items-end gap-[3px] sm:gap-1 h-[112px] px-4 sm:px-6 pb-3"
+              className="relative z-10 flex items-end gap-[3px] sm:gap-1 h-[112px] px-4 sm:px-6 pb-2"
             >
               {Array.from({ length: BAR_COUNT }, (_, idx) => (
                 <div
@@ -956,12 +1335,44 @@ export function BezzlePulseCommandHub({
                     barRefs.current[idx] = el;
                   }}
                   style={{
-                    height: '18px',
-                    background: 'linear-gradient(to top, #f5c542, #1db954, #ffffff)',
+                    height: '20px',
+                    background:
+                      'linear-gradient(to top, #16a34a 0%, #4ade80 50%, #f5c542 100%)',
+                    WebkitMaskImage:
+                      'repeating-linear-gradient(to top, #000 0px, #000 5px, transparent 5px, transparent 7px)',
+                    maskImage:
+                      'repeating-linear-gradient(to top, #000 0px, #000 5px, transparent 5px, transparent 7px)',
                   }}
-                  className="flex-1 rounded-t-md min-h-[8px] transition-[height] duration-75 will-change-[height]"
+                  className="flex-1 rounded-t-sm min-h-[10px] transition-[height] duration-75 will-change-[height]"
                 />
               ))}
+            </div>
+
+            {/* Scrubber Progress Bar + Real Timestamp (or LIVE indicator) */}
+            <div className="relative z-10 px-4 sm:px-6 pb-3 space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-white/90">
+                <span className="truncate pr-2">
+                  TV Radio · Music · Fashion{loadedTrackName ? ` · ${loadedTrackName}` : ''}
+                </span>
+                <span className="font-mono text-[#f5c542] shrink-0">
+                  {audioDuration > 0
+                    ? `${formatAudioTime(audioCurrentTime)} / ${formatAudioTime(audioDuration)}`
+                    : 'ON AIR'}
+                </span>
+              </div>
+              <div className="relative h-1.5 rounded-full bg-white/25 overflow-hidden">
+                <div
+                  className="absolute inset-y-0 left-0 rounded-full bg-[#ff2d55] transition-all duration-150"
+                  style={{
+                    width:
+                      audioDuration > 0
+                        ? `${Math.min(100, (audioCurrentTime / audioDuration) * 100)}%`
+                        : isAudioPlaying
+                          ? '65%'
+                          : '100%',
+                  }}
+                />
+              </div>
             </div>
 
             {/* Play/Load Song & Live TV Controls */}
@@ -1067,6 +1478,8 @@ export function BezzlePulseCommandHub({
               }}
               onPause={() => setIsAudioPlaying(false)}
               onEnded={() => setIsAudioPlaying(false)}
+              onLoadedMetadata={(e) => setAudioDuration(e.currentTarget.duration || 0)}
+              onTimeUpdate={(e) => setAudioCurrentTime(e.currentTarget.currentTime || 0)}
               className="hidden"
             />
           </div>
@@ -1117,7 +1530,8 @@ export function BezzlePulseCommandHub({
           }}
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
         >
-          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
+          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl border-b-4 border-[#f5c542] space-y-4">
+            <div className="w-10 h-1 rounded-full bg-neutral-300 mx-auto -mt-1" />
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
                 <h3 className="text-lg font-black tracking-tight text-neutral-950 truncate">
@@ -1204,14 +1618,23 @@ export function BezzlePulseCommandHub({
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
         >
           <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3 className="text-lg font-black text-neutral-950">
-                  Share to BezzlePulse
-                </h3>
-                <p className="text-xs text-neutral-500">
-                  TV Radio · Music · Fashion · Web3 Hub
-                </p>
+            <div className="w-10 h-1 rounded-full bg-neutral-300 mx-auto -mt-1" />
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={TV_RADIO_COVER_URL}
+                  alt="TV Radio preview"
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-11 rounded-xl object-cover border border-neutral-200 shrink-0"
+                />
+                <div className="min-w-0">
+                  <h3 className="text-lg font-black text-neutral-950 leading-tight truncate">
+                    Share to BezzlePulse
+                  </h3>
+                  <p className="text-xs text-neutral-500 truncate">
+                    TV Radio · Music · Fashion
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -1223,93 +1646,133 @@ export function BezzlePulseCommandHub({
               </button>
             </div>
 
-            {/* Social Circle Icon Row */}
-            <div className="flex items-center gap-4 overflow-x-auto pb-1">
-              <a
-                href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 shrink-0"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                  <MessageCircle className="w-6 h-6" />
-                </div>
-                <span className="text-[11px] font-semibold text-neutral-700">WhatsApp</span>
-              </a>
-
-              <a
-                href={`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 shrink-0"
-              >
-                <div className="w-14 h-14 rounded-full bg-neutral-950 text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform font-black text-lg">
-                  𝕏
-                </div>
-                <span className="text-[11px] font-semibold text-neutral-700">X</span>
-              </a>
-
+            {/* Social Circle Row with Center Hero BezzlePulse Emblem */}
+            <div className="grid grid-cols-5 items-center gap-2 pt-2 pb-1 text-center">
               <a
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 shrink-0"
+                className="flex flex-col items-center gap-1.5"
               >
-                <div className="w-14 h-14 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform font-black text-xl">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform font-black text-2xl">
                   f
                 </div>
                 <span className="text-[11px] font-semibold text-neutral-700">Facebook</span>
               </a>
 
               <a
-                href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
+                href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 shrink-0"
+                className="flex flex-col items-center gap-1.5"
               >
-                <div className="w-14 h-14 rounded-full bg-[#26A5E4] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                  <Send className="w-5 h-5" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <MessageCircle className="w-6 h-6" />
                 </div>
-                <span className="text-[11px] font-semibold text-neutral-700">Telegram</span>
-              </a>
-
-              <a
-                href={`mailto:?subject=${encodeURIComponent('BezzlePulse — Jamaica & Diaspora Hub')}&body=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`}
-                className="flex flex-col items-center gap-1.5 shrink-0"
-              >
-                <div className="w-14 h-14 rounded-full bg-[#0a1f14] text-[#f5c542] flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <span className="text-[11px] font-semibold text-neutral-700">Email</span>
+                <span className="text-[11px] font-semibold text-neutral-700">WhatsApp</span>
               </a>
 
               <button
                 type="button"
-                onClick={() => void handleNativeShare()}
-                className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer"
+                onClick={() => {
+                  void handleCopyShareLink();
+                  onToast('Link copied! Paste it in your Instagram Story or Bio.');
+                }}
+                className="flex flex-col items-center gap-1.5 cursor-pointer"
               >
-                <div className="w-14 h-14 rounded-full bg-[#f5c542] text-[#0a1f14] flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
-                  <Share2 className="w-5 h-5" />
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <span className="w-5 h-5 rounded-md border-2 border-white flex items-center justify-center">
+                    <span className="w-2 h-2 rounded-full border-2 border-white" />
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-neutral-700">More</span>
+                <span className="text-[11px] font-semibold text-neutral-700">Instagram</span>
               </button>
-            </div>
 
-            {/* In-App Share Actions */}
-            <div className="divide-y divide-neutral-100 border-t border-b border-neutral-100">
               <button
                 type="button"
                 onClick={() => {
                   setShareOpen(false);
                   onOpenPost();
                 }}
-                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
+                className="flex flex-col items-center gap-1 cursor-pointer -mt-2"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <Plus className="w-4 h-4 text-[#1db954]" />
-                  Post to BezzlePulse Feed
+                <div className="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full p-1 bg-gradient-to-tr from-[#d4a017] via-[#fde047] to-[#1db954] shadow-[0_0_24px_rgba(245,197,66,0.55)] hover:scale-105 transition-transform">
+                  <img
+                    src={BEZZLEPULSE_EMBLEM_URL}
+                    alt="Share to BezzlePulse App"
+                    className="w-full h-full rounded-full object-cover bg-[#0a1f14]"
+                  />
+                </div>
+                <span className="text-[11px] font-black text-neutral-950 leading-none">
+                  BezzlePulse
                 </span>
-                <span className="text-xs text-neutral-400">→</span>
+                <span className="text-[9px] text-neutral-500 font-medium leading-none">
+                  Share to App
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#f5c542]" />
+              </button>
+
+              <a
+                href={`sms:?&body=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+                className="flex flex-col items-center gap-1.5"
+              >
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#0ea5e9] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <MessageCircle className="w-6 h-6 fill-white" />
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">Messages</span>
+              </a>
+            </div>
+
+            {/* In-App Share List Rows */}
+            <div className="divide-y divide-neutral-100 border-t border-b border-neutral-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setShareOpen(false);
+                  onSelectTab('freshair');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  onToast('Opened Fresh Air feed to share your music & vibes!');
+                }}
+                className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 rounded-xl px-1 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#0a1f14] text-[#f5c542] flex items-center justify-center shrink-0">
+                    <Flame className="w-5 h-5 fill-[#f5c542]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-neutral-950">
+                      Share to Fresh Air
+                    </span>
+                    <span className="block text-xs text-neutral-500 truncate">
+                      Post to Fresh Air feed · Music &amp; vibes
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShareOpen(false);
+                  onOpenPost();
+                }}
+                className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 rounded-xl px-1 transition-colors cursor-pointer"
+              >
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#0a1f14] text-[#f5c542] flex items-center justify-center shrink-0">
+                    <Star className="w-5 h-5 fill-[#f5c542]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-neutral-950">
+                      Share to Official Feed
+                    </span>
+                    <span className="block text-xs text-neutral-500 truncate">
+                      BezzlePulse Official Feed
+                    </span>
+                  </span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
               </button>
 
               <button
@@ -1318,48 +1781,105 @@ export function BezzlePulseCommandHub({
                   setShareOpen(false);
                   onOpenChatCall();
                 }}
-                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
+                className="w-full py-3 flex items-center justify-between gap-3 text-left hover:bg-neutral-50 rounded-xl px-1 transition-colors cursor-pointer"
               >
-                <span className="inline-flex items-center gap-2.5">
-                  <MessageCircle className="w-4 h-4 text-[#1db954]" />
-                  Send in Chat &amp; Call
+                <span className="flex items-center gap-3 min-w-0">
+                  <span className="w-10 h-10 rounded-full bg-[#0a1f14] text-[#f5c542] flex items-center justify-center shrink-0">
+                    <MessageCircle className="w-5 h-5 fill-[#f5c542]" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-sm font-extrabold text-neutral-950">
+                      Share to Chat
+                    </span>
+                    <span className="block text-xs text-neutral-500 truncate">
+                      Share with your BezzlePulse community
+                    </span>
+                  </span>
                 </span>
-                <span className="text-xs text-neutral-400">→</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setShareOpen(false);
-                  onTriggerGlobalBlast();
-                }}
-                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
-              >
-                <span className="inline-flex items-center gap-2.5">
-                  <Zap className="w-4 h-4 text-[#ff4d00] fill-[#ff4d00]" />
-                  Blast Worldwide
-                </span>
-                <span className="text-xs text-neutral-400">→</span>
+                <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
               </button>
             </div>
 
+            <div className="flex items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => void handleCopyShareLink()}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0a1f14] text-white text-sm font-black hover:bg-[#143724] transition-colors cursor-pointer shadow-md"
+              >
+                {linkCopied ? (
+                  <>
+                    <Check className="w-4 h-4 text-[#1db954]" />
+                    Link Copied!
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-4 h-4 text-white" />
+                    Copy Link
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                aria-label="More share options"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 3. MERCH ITEM FULL-VIEW LIGHTBOX */}
+      {lightboxItem && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxItem.title}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightboxItem(null);
+          }}
+          className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="relative bg-[#0a1f14] border-2 border-[#f5c542] rounded-3xl max-w-[540px] w-full overflow-hidden shadow-2xl">
             <button
               type="button"
-              onClick={() => void handleCopyShareLink()}
-              className="mx-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0a1f14] text-white text-sm font-black hover:bg-[#143724] transition-colors cursor-pointer"
+              aria-label="Close preview"
+              onClick={() => setLightboxItem(null)}
+              className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/75 hover:bg-black text-white border border-white/25 flex items-center justify-center cursor-pointer"
             >
-              {linkCopied ? (
-                <>
-                  <Check className="w-4 h-4 text-[#1db954]" />
-                  Link Copied!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4 text-[#f5c542]" />
-                  Copy Link
-                </>
-              )}
+              <X className="w-4 h-4" />
             </button>
+            <div className="max-h-[70vh] overflow-auto bg-[#f6f1e6] flex items-center justify-center">
+              <img
+                src={lightboxItem.imageUrl}
+                alt={lightboxItem.title}
+                className="w-full h-auto object-contain"
+              />
+            </div>
+            <div className="p-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="text-sm sm:text-base font-black text-white">
+                  {lightboxItem.title}
+                </h4>
+                <p className="text-xs text-amber-200">
+                  {lightboxItem.subtitle} · {lightboxItem.priceLabel}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const chosen = lightboxItem;
+                  setLightboxItem(null);
+                  onOpenChatCall();
+                  onToast(`DM to order: ${chosen.title} (${chosen.priceLabel})`);
+                }}
+                className="px-4 py-2 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 cursor-pointer"
+              >
+                DM to Order
+              </button>
+            </div>
           </div>
         </div>
       )}

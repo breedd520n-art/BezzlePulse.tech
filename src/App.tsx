@@ -116,6 +116,7 @@ import {
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
+import { StartupSplashScreen } from './components/StartupSplashScreen';
 import { TradingBrokersSponsorsHub } from './components/TradingBrokersSponsorsHub';
 import { StardomSpotlight } from './components/StardomSpotlight';
 import { TalentSearchBanner } from './components/TalentSearchBanner';
@@ -352,6 +353,7 @@ function TerraPulseApp() {
     if (lower === 'chemical') return 'kemikal';
     return isArtistPlatformId(lower) ? lower : null;
   };
+  const [showStartupSplash, setShowStartupSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -3504,6 +3506,9 @@ function TerraPulseApp() {
 
   return (
     <div className="relative isolate min-h-screen overflow-x-clip flex flex-col bg-[#e9f6f4] text-[#0B2523]">
+      {showStartupSplash && (
+        <StartupSplashScreen onComplete={() => setShowStartupSplash(false)} />
+      )}
       {/* Pronounced Full-Page Tropical Banana Leaf & Turquoise Ocean Watermark Backdrop */}
       <div
         aria-hidden="true"
