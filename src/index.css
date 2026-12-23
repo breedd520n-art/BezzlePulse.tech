@@ -184,37 +184,28 @@
 @keyframes bezzleBackdropPulse {
   0%, 100% {
     opacity: 0.14;
-    transform: scale(0.96);
-    filter:
-      drop-shadow(0 0 18px rgba(0, 245, 212, 0.55))
-      drop-shadow(0 0 42px rgba(255, 42, 95, 0.35));
+    transform: scale(0.97);
   }
   50% {
-    opacity: 0.25;
-    transform: scale(1.045);
-    filter:
-      drop-shadow(0 0 32px rgba(57, 255, 20, 0.72))
-      drop-shadow(0 0 64px rgba(0, 245, 212, 0.58))
-      drop-shadow(0 0 90px rgba(251, 191, 36, 0.42));
+    opacity: 0.24;
+    transform: scale(1.03);
   }
 }
 
 .bezzle-backdrop-halo {
   background: conic-gradient(
     from 0deg,
-    rgba(0, 245, 212, 0.26),
-    rgba(255, 42, 95, 0.2),
-    rgba(251, 191, 36, 0.24),
-    rgba(57, 255, 20, 0.22),
-    rgba(0, 245, 212, 0.26)
+    rgba(0, 245, 212, 0.22),
+    rgba(255, 42, 95, 0.18),
+    rgba(251, 191, 36, 0.2),
+    rgba(57, 255, 20, 0.18),
+    rgba(0, 245, 212, 0.22)
   );
-  animation: bezzleNeonHaloSpin 6s linear infinite;
-  will-change: transform, opacity;
+  animation: bezzleNeonHaloSpin 10s linear infinite;
 }
 
 .bezzle-backdrop-watermark {
-  animation: bezzleBackdropPulse 2.6s ease-in-out infinite;
-  will-change: transform, opacity, filter;
+  animation: bezzleBackdropPulse 4s ease-in-out infinite;
 }
 
 .panel-watermark {
@@ -231,16 +222,12 @@
   height: clamp(54px, 7.2vw, 76px);
   border-radius: 9999px;
   pointer-events: none;
-  background: conic-gradient(
-    from 0deg,
-    rgba(0, 245, 212, 0.92),
-    rgba(255, 42, 95, 0.88),
-    rgba(251, 191, 36, 0.92),
-    rgba(57, 255, 20, 0.9),
-    rgba(0, 245, 212, 0.92)
+  background: radial-gradient(
+    circle,
+    rgba(0, 245, 212, 0.45) 0%,
+    rgba(251, 191, 36, 0.22) 55%,
+    transparent 75%
   );
-  filter: blur(8px);
-  animation: bezzleNeonHaloSpin 4.8s linear infinite;
   z-index: 1;
 }
 
@@ -539,6 +526,64 @@
   .bp-falling-coin {
     animation: none !important;
   }
+}
+
+/* Ultra-Stable Smart TV Mode: eliminates GPU-crashing blurs, blend modes, and infinite animations */
+html.tv-mode,
+html.tv-mode body {
+  scroll-behavior: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+html.tv-mode *,
+html.tv-mode *::before,
+html.tv-mode *::after {
+  animation: none !important;
+  transition: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  will-change: auto !important;
+}
+
+html.tv-mode .bezzle-backdrop-halo,
+html.tv-mode .bezzle-neon-ring,
+html.tv-mode .bp-falling-coin,
+html.tv-mode .pulse-celebration-sweep,
+html.tv-mode .panel-watermark::before {
+  display: none !important;
+}
+
+html.tv-mode .bezzle-backdrop-watermark {
+  mix-blend-mode: normal !important;
+  opacity: 0.12 !important;
+  filter: none !important;
+}
+
+html.tv-mode .bezzle-neon-emblem,
+html.tv-mode .panel-watermark::after,
+html.tv-mode .pulse-celebration-crest,
+html.tv-mode .video-hd-crisp {
+  filter: none !important;
+}
+
+html.tv-mode .modern-media-card {
+  background: rgba(6, 24, 23, 0.96) !important;
+}
+
+html.tv-mode .modern-light-card {
+  background: rgba(255, 255, 255, 0.97) !important;
+}
+
+html.tv-mode .modern-light-shell {
+  background-color: #f0faf8 !important;
+}
+
+html.tv-mode button:focus,
+html.tv-mode a:focus,
+html.tv-mode [tabindex="0"]:focus {
+  outline: 4px solid #f5c542 !important;
+  outline-offset: 2px !important;
 }
 
 

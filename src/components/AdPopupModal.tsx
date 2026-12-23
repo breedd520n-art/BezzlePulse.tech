@@ -41,6 +41,7 @@ const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
     videoUrl: '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4',
     rewardLabel: 'Superstar Drop · +25 BP & +$0.03',
     actionType: 'superstar-blowup',
+    externalUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
   },
   {
     id: 'bishmeezy-role-out-anthem',
@@ -53,6 +54,7 @@ const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
     videoUrl: '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4',
     rewardLabel: 'Code 2CA6D7PELB · +25 BP & +$0.03',
     targetTab: 'fashion',
+    externalUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
   },
   {
     id: 'holiday-scroll-earn-2x',
@@ -309,8 +311,12 @@ export function AdPopupModal({
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#f5c542] text-[#071c12] text-xs font-black hover:brightness-105"
                 >
-                  Visit Sponsor
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="truncate">
+                    {campaign.externalUrl.includes('amazecommerce.com')
+                      ? 'Amaze Commerce'
+                      : 'Visit Sponsor'}
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </a>
               ) : (
                 <button

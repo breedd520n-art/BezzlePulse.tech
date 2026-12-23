@@ -28,6 +28,7 @@ interface MasterCommercialItem {
   description: string;
   socialCaption: string;
   highlights: string[];
+  storeUrl?: string;
 }
 
 interface PulseVideoCampaignsShowcaseProps {
@@ -48,8 +49,9 @@ const MASTER_COMMERCIALS: MasterCommercialItem[] = [
     description:
       'Full 3D Bishmeezy Superstar avatar commercial over reggae/dancehall basslines showcasing the Bezzle Bezzle ENT All-Over Print Vivid Blue Unisex Hoodie ($69.99 USD).',
     socialCaption:
-      'BISHMEEZY OUT NOW!!! Catch the 3D Superstar Holiday Premiere & grab the All-Over Print Vivid Blue Hoodie ($69.99) from Bezzle Bezzle ENT on BezzlePulse! 👉 https://bezzlepulse.tech/?artist=bishmeezy #Bishmeezy #BezzleBezzleENT #BezzlePulse',
-    highlights: ['Bishmeezy Out Now!!!', 'Vivid Blue Hoodie ($69.99)', 'Bezzle Bezzle ENT'],
+      'BISHMEEZY OUT NOW!!! Catch the 3D Superstar Holiday Premiere & grab the All-Over Print Vivid Blue Hoodie ($69.99) from Bezzle Bezzle ENT on Amaze Commerce 👉 https://app.amazecommerce.com/shop/bezzle-bezzle-ent #Bishmeezy #BezzleBezzleENT #BezzlePulse',
+    highlights: ['Bishmeezy Out Now!!!', 'Vivid Blue Hoodie ($69.99)', 'Amaze Commerce Store'],
+    storeUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
   },
   {
     id: 'campaign-bishmeezy-role-out-anthem',
@@ -60,10 +62,11 @@ const MASTER_COMMERCIALS: MasterCommercialItem[] = [
     duration: '0:31',
     aspect: '9:16',
     description:
-      'Role out...!!!! From Beach Vibes and Canada to Kingston yard sessions — featuring the Bezzle Bezzle ENT Unisex Classic Crewneck Sweatshirt ($32.99 USD) with Promo Code 2CA6D7PELB ($6.00 OFF).',
+      'Role out...!!!! From Beach Vibes and Canada to Kingston yard sessions — featuring the Bezzle Bezzle ENT Unisex Classic Crewneck Sweatshirt ($32.99 USD) with Promo Code 2CA6D7PELB ($6.00 OFF) on Amaze Commerce.',
     socialCaption:
-      'Role out...!!!! 🔥🔥🔥 Bishmeezy taking Bezzle Bezzle ENT worldwide! Use promo code 2CA6D7PELB for $6 OFF the Classic Crewneck ($32.99) on BezzlePulse 👉 https://bezzlepulse.tech/?artist=bishmeezy #Bishmeezy #RoleOut #BezzlePulse',
-    highlights: ['Role Out...!!!!', 'Code: 2CA6D7PELB ($6 OFF)', 'Crewneck ($32.99)'],
+      'Role out...!!!! 🔥🔥🔥 Bishmeezy taking Bezzle Bezzle ENT worldwide! Use promo code 2CA6D7PELB for $6 OFF the Classic Crewneck ($32.99) on Amaze Commerce 👉 https://app.amazecommerce.com/shop/bezzle-bezzle-ent #Bishmeezy #RoleOut #BezzlePulse',
+    highlights: ['Role Out...!!!!', 'Code: 2CA6D7PELB ($6 OFF)', 'Amaze Commerce Store'],
+    storeUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
   },
   {
     id: 'campaign-00-aruengo-neura-legacy',
@@ -257,7 +260,18 @@ export function PulseVideoCampaignsShowcase({
                     </h3>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {activeCommercial.storeUrl && (
+                      <a
+                        href={activeCommercial.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#03141F] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Amaze Commerce
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleCopyCaption(activeCommercial)}
@@ -329,7 +343,7 @@ export function PulseVideoCampaignsShowcase({
                             src={`${commercial.videoUrl}#t=0.5`}
                             muted
                             playsInline
-                            preload="metadata"
+                            preload="none"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
                           <span className="absolute inset-0 flex items-center justify-center bg-black/30">

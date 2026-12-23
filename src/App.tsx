@@ -371,7 +371,37 @@ function TerraPulseApp() {
     if (lower === 'chemical') return 'kemikal';
     return isArtistPlatformId(lower) ? lower : null;
   };
-  const [showStartupSplash, setShowStartupSplash] = useState(true);
+  const [isTvMode, setIsTvMode] = useState<boolean>(() => {
+    try {
+      return document.documentElement.classList.contains('tv-mode');
+    } catch {
+      return false;
+    }
+  });
+  const toggleTvMode = () => {
+    setIsTvMode((prev) => {
+      const next = !prev;
+      try {
+        document.documentElement.classList.toggle('tv-mode', next);
+        localStorage.setItem('bezzlepulse_tv_mode', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      showToast(
+        next
+          ? 'TV Stable Mode ON — reduced animations & blurs for smoother TV browsing.'
+          : 'TV Stable Mode OFF — full visual effects restored.',
+      );
+      return next;
+    });
+  };
+  const [showStartupSplash, setShowStartupSplash] = useState<boolean>(() => {
+    try {
+      return !document.documentElement.classList.contains('tv-mode');
+    } catch {
+      return true;
+    }
+  });
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -681,9 +711,13 @@ function TerraPulseApp() {
     return () => window.removeEventListener('bezzlepulse:open-qr', onOpenQrEvent);
   }, []);
 
-  // Global Smart TV remote & keyboard navigation: translate D-pad Down/Up & Page/Channel keys to smooth scrolling
+  // Global Smart TV remote & keyboard navigation: throttled, modal-safe D-pad & Page/Channel scrolling
   useEffect(() => {
+    let lastScrollAt = 0;
     const handleTvRemoteKeyDown = (e: KeyboardEvent) => {
+      // Do not hijack arrow keys inside open modals/dialogs
+      if (document.querySelector('[role="dialog"]')) return;
+
       const activeEl = document.activeElement as HTMLElement | null;
       const target = e.target as HTMLElement | null;
       const el = activeEl || target;
@@ -695,27 +729,43 @@ function TerraPulseApp() {
         Boolean(el?.isContentEditable);
       if (isInput) return;
 
-      const SCROLL_STEP = 360;
-      if (
+      const now = Date.now();
+      if (now - lastScrollAt < 90) return;
+
+      const isDown =
         e.key === 'ArrowDown' ||
         e.keyCode === 40 ||
         e.key === 'PageDown' ||
         e.keyCode === 34 ||
-        e.key === 'ChannelDown'
-      ) {
-        window.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' });
-      } else if (
+        e.key === 'ChannelDown';
+      const isUp =
         e.key === 'ArrowUp' ||
         e.keyCode === 38 ||
         e.key === 'PageUp' ||
         e.keyCode === 33 ||
-        e.key === 'ChannelUp'
-      ) {
-        window.scrollBy({ top: -SCROLL_STEP, behavior: 'smooth' });
-      }
+        e.key === 'ChannelUp';
+
+      if (!isDown && !isUp) return;
+
+      const isPageKey =
+        e.key === 'PageDown' ||
+        e.keyCode === 34 ||
+        e.key === 'PageUp' ||
+        e.keyCode === 33 ||
+        e.key === 'ChannelDown' ||
+        e.key === 'ChannelUp';
+      if (isPageKey) e.preventDefault();
+
+      lastScrollAt = now;
+      const tvActive = document.documentElement.classList.contains('tv-mode');
+      const step = isPageKey ? Math.max(360, Math.round(window.innerHeight * 0.72)) : 320;
+      window.scrollBy({
+        top: isDown ? step : -step,
+        behavior: tvActive ? 'auto' : 'smooth',
+      });
     };
 
-    window.addEventListener('keydown', handleTvRemoteKeyDown, { passive: true });
+    window.addEventListener('keydown', handleTvRemoteKeyDown);
     return () => window.removeEventListener('keydown', handleTvRemoteKeyDown);
   }, []);
 
@@ -3934,7 +3984,7 @@ function TerraPulseApp() {
       {showStartupSplash && (
         <StartupSplashScreen onComplete={() => setShowStartupSplash(false)} />
       )}
-      {/* Pronounced Full-Page Tropical Banana Leaf & Turquoise Ocean Watermark Backdrop */}
+      {/* Pronounced Full-Page Tropical Banana Leaf & Turquoise Ocean Watermark Backdrop (lightweight in TV Mode) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
@@ -3942,20 +3992,29 @@ function TerraPulseApp() {
         <img
           src={tropicalOceanLeavesBg}
           alt=""
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-[0.42] saturate-[1.22] contrast-[1.04]"
+          loading="eager"
+          decoding="async"
+          className={`absolute inset-0 w-full h-full object-cover object-center ${
+            isTvMode ? 'opacity-[0.22]' : 'opacity-[0.42] saturate-[1.22] contrast-[1.04]'
+          }`}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#eaf7f5]/52 via-[#e2f5f2]/40 to-[#def3ef]/58" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,245,212,0.12),rgba(245,158,11,0.08)_44%,transparent_76%)]" />
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative flex items-center justify-center w-[min(86vw,640px)] aspect-square opacity-70">
-            <div className="bezzle-backdrop-halo absolute inset-[10%] rounded-full blur-3xl opacity-50" />
-            <img
-              src="/assets/aistudio/logo_dd1cb3d5.png"
-              alt=""
-              className="bezzle-backdrop-watermark relative w-[min(80vw,600px)] h-auto object-contain mix-blend-multiply"
-            />
-          </div>
-        </div>
+        {!isTvMode && (
+          <>
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(0,245,212,0.12),rgba(245,158,11,0.08)_44%,transparent_76%)]" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="relative flex items-center justify-center w-[min(86vw,640px)] aspect-square opacity-70">
+                <div className="bezzle-backdrop-halo absolute inset-[10%] rounded-full blur-3xl opacity-50" />
+                <img
+                  src="/assets/aistudio/logo_dd1cb3d5.png"
+                  alt=""
+                  decoding="async"
+                  className="bezzle-backdrop-watermark relative w-[min(80vw,600px)] h-auto object-contain mix-blend-multiply"
+                />
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       <Navbar
@@ -5365,8 +5424,9 @@ function TerraPulseApp() {
                             key={currentReel.videoUrl}
                             src={currentReel.videoUrl}
                             poster={currentReel.posterUrl}
-                            preload="metadata"
-                            autoPlay
+                            preload={isTvMode ? 'none' : 'metadata'}
+                            autoPlay={!isTvMode}
+                            controls={isTvMode}
                             loop
                             playsInline
                             muted={frontStageMuted}
@@ -5382,7 +5442,8 @@ function TerraPulseApp() {
                           <iframe
                             ref={frontStageIframeRef}
                             key={currentReel.youtubeId}
-                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
+                            loading="lazy"
+                            src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=${isTvMode ? 0 : 1}&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
                             title={currentReel.title}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                             allowFullScreen
@@ -6758,20 +6819,33 @@ function TerraPulseApp() {
         aria-label="Smart TV Quick Scroll Navigator"
         className="fixed bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 pointer-events-auto select-none"
       >
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#071c14]/92 backdrop-blur-md border border-[#f5c542]/70 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 p-1 rounded-2xl bg-[#071c14] border border-[#f5c542]/70 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
           <button
             type="button"
-            onClick={() => window.scrollBy({ top: -380, behavior: 'smooth' })}
+            onClick={toggleTvMode}
+            title="Toggle Ultra-Stable TV Mode (disables heavy blurs & animations)"
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer flex items-center gap-1 border ${
+              isTvMode
+                ? 'bg-[#1db954] text-[#051811] border-[#1db954]'
+                : 'bg-white/10 text-emerald-200 border-white/20 hover:bg-white/20'
+            }`}
+          >
+            <Tv className="w-3.5 h-3.5" />
+            <span>{isTvMode ? 'TV Stable: ON' : 'TV Stable'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollBy({ top: -380, behavior: isTvMode ? 'auto' : 'smooth' })}
             title="Scroll Up (Remote ▲)"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5c542] text-xs font-bold transition-all active:scale-90 cursor-pointer"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5c542] text-xs font-bold cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => window.scrollBy({ top: 380, behavior: 'smooth' })}
+            onClick={() => window.scrollBy({ top: 380, behavior: isTvMode ? 'auto' : 'smooth' })}
             title="Scroll Down (Remote ▼)"
-            className="p-2 rounded-xl bg-[#f5c542] hover:bg-[#ffd700] text-[#0a1f14] text-xs font-bold transition-all active:scale-90 cursor-pointer shadow-sm"
+            className="p-2 rounded-xl bg-[#f5c542] hover:bg-[#ffd700] text-[#0a1f14] text-xs font-bold cursor-pointer shadow-sm"
           >
             <ArrowDown className="w-4 h-4" />
           </button>
@@ -6781,13 +6855,13 @@ function TerraPulseApp() {
               const feedEl = document.getElementById('live-pulse-feed') || document.getElementById('bezzle-tv-hub');
               if (feedEl) {
                 const top = feedEl.getBoundingClientRect().top + window.pageYOffset - 70;
-                window.scrollTo({ top, behavior: 'smooth' });
+                window.scrollTo({ top, behavior: isTvMode ? 'auto' : 'smooth' });
               } else {
-                window.scrollBy({ top: 600, behavior: 'smooth' });
+                window.scrollBy({ top: 600, behavior: isTvMode ? 'auto' : 'smooth' });
               }
             }}
             title="Jump to Live Videos & TV"
-            className="px-2.5 py-1.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-white text-[11px] font-black transition-all active:scale-90 cursor-pointer flex items-center gap-1"
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer flex items-center gap-1"
           >
             <Tv className="w-3.5 h-3.5 text-[#f5c542]" />
             <span className="hidden sm:inline">Feed/TV</span>
@@ -6795,17 +6869,17 @@ function TerraPulseApp() {
           <button
             type="button"
             onClick={() => setIsTvFamilyModalOpen(true)}
-            title="Join TV Recommendation Family (Beside YouTube & Netflix)"
-            className="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#f5c542] border border-amber-400/40 text-[11px] font-black transition-all active:scale-90 cursor-pointer flex items-center gap-1 shadow-sm"
+            title="Pin BezzlePulse to Your Smart TV Browser"
+            className="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#f5c542] border border-amber-400/40 text-[11px] font-black cursor-pointer flex items-center gap-1 shadow-sm"
           >
             <Star className="w-3.5 h-3.5 fill-[#f5c542]" />
             <span className="hidden sm:inline">TV Family</span>
           </button>
           <button
             type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => window.scrollTo({ top: 0, behavior: isTvMode ? 'auto' : 'smooth' })}
             title="Scroll to Top"
-            className="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-bold transition-all active:scale-90 cursor-pointer"
+            className="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-bold cursor-pointer"
           >
             Top
           </button>

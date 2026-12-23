@@ -3,6 +3,7 @@ import {
   Check,
   Copy,
   Crown,
+  ExternalLink,
   Flame,
   Gift,
   Mic2,
@@ -18,6 +19,7 @@ import {
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 
+const AMAZE_STORE_URL = 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent';
 const SUPERSTAR_VID_1 = '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4';
 const SUPERSTAR_VID_2 = '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4';
 const BEZZLE_AVATAR_POSTER = '/assets/aistudio/avatar_0c89ecc8.png';
@@ -277,19 +279,34 @@ export function BishmeezySuperstarBlowup({
               </div>
 
               <div className="space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-2 py-1.5 border-b border-white/10">
-                  <span className="font-bold text-white truncate">
+                <a
+                  href={AMAZE_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 hover:text-[#f5c542] transition-colors"
+                >
+                  <span className="font-bold text-white hover:text-[#f5c542] truncate">
                     Bishmeezy All-Over Print Hoodie (Vivid Blue)
                   </span>
-                  <span className="font-mono-num font-black text-[#f5c542] shrink-0">$69.99</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 py-1.5 border-b border-white/10">
-                  <span className="font-bold text-white truncate">
+                  <span className="font-mono-num font-black text-[#f5c542] shrink-0">$69.99 ↗</span>
+                </a>
+                <a
+                  href={AMAZE_STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 py-1.5 border-b border-white/10 hover:text-[#1db954] transition-colors"
+                >
+                  <span className="font-bold text-white hover:text-[#1db954] truncate">
                     Bishmeezy Classic Crewneck Sweatshirt (Black)
                   </span>
-                  <span className="font-mono-num font-black text-[#1db954] shrink-0">$32.99</span>
-                </div>
-                <div className="flex items-center justify-between gap-2 py-1">
+                  <span className="font-mono-num font-black text-[#1db954] shrink-0">$32.99 ↗</span>
+                </a>
+                <a
+                  href={`${AMAZE_STORE_URL}/money-bee-by-bishmeezy`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 py-1 hover:text-[#f5c542] transition-colors"
+                >
                   <div className="flex items-center gap-2 min-w-0">
                     <img
                       src={MONEY_BEE_DROP_IMG}
@@ -300,18 +317,29 @@ export function BishmeezySuperstarBlowup({
                       MONEY BEE Sweatshirt Drop 001
                     </span>
                   </div>
-                  <span className="font-mono-num font-black text-[#f5c542] shrink-0">$34.11</span>
-                </div>
+                  <span className="font-mono-num font-black text-[#f5c542] shrink-0">$34.11 ↗</span>
+                </a>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 pt-1">
+              <a
+                href={AMAZE_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#f5c542] via-[#fde047] to-[#f59e0b] hover:brightness-105 text-[#071c14] text-xs font-black flex items-center justify-center gap-1.5 shadow-md transition-all"
+              >
+                <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                <span>Shop Official Amaze Commerce Store</span>
+                <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              </a>
+
+              <div className="grid grid-cols-3 gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={onOpenFashion}
-                  className="py-2 px-2.5 rounded-xl bg-[#f5c542] hover:brightness-105 text-[#071c14] text-[11px] font-black cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
+                  className="py-2 px-2.5 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 text-white text-[11px] font-black cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap"
                 >
                   <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
-                  Shop Merch
+                  Fashion Hub
                 </button>
                 <button
                   type="button"

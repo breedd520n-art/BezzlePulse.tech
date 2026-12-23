@@ -92,6 +92,11 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     searchQuery: 'Bishmeezy Bish Meezy official dancehall',
     socialLinks: [
       {
+        label: 'Amaze Commerce Store',
+        url: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
+        kind: 'web',
+      },
+      {
         label: 'YouTube @Bishmeezy',
         url: 'https://www.youtube.com/results?search_query=Bishmeezy+Bish+Meezy',
         kind: 'youtube',

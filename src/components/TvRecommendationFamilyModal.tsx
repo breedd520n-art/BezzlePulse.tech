@@ -83,10 +83,10 @@ export const TvRecommendationFamilyModal: React.FC<TvRecommendationFamilyModalPr
               </span>
             </div>
             <h2 id="tv-family-title" className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              BezzlePulse is Part of the TV Family!
+              Pin BezzlePulse to Your Smart TV Browser
             </h2>
             <p className="text-xs sm:text-sm text-emerald-100/80">
-              Pin BezzlePulse to your Smart TV browser&apos;s <strong>Recommendation shelf</strong> right alongside YouTube, Netflix, Google &amp; Facebook.
+              Your logo &amp; TV cards are published on your site so anyone can bookmark BezzlePulse right beside YouTube, Netflix, Google &amp; Facebook in their own TV browser.
             </p>
           </div>
           <button
