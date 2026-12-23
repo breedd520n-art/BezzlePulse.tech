@@ -30,12 +30,11 @@ import {
   Tv,
   Upload,
   Users,
-  Wallet,
   X,
   Zap,
 } from 'lucide-react';
 import type { FreshAirRiddimUpload, NavTab, WalletConnection } from '../types';
-import { formatShortAddress } from '../utils/web3';
+import { BezzleMascotScrollHero } from './BezzleMascotScrollHero';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 
 const DEFAULT_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
@@ -67,6 +66,7 @@ interface BezzlePulseCommandHubProps {
   freshAirRiddims?: FreshAirRiddimUpload[];
   wallet: WalletConnection | null;
   bpPoints: number;
+  onClaimScrollBp?: () => void;
   isSignedIn: boolean;
   onToast: (msg: string) => void;
 }
@@ -218,6 +218,7 @@ export function BezzlePulseCommandHub({
   freshAirRiddims = [],
   wallet,
   bpPoints,
+  onClaimScrollBp,
   isSignedIn,
   onToast,
 }: BezzlePulseCommandHubProps) {
@@ -1276,69 +1277,34 @@ export function BezzlePulseCommandHub({
             ✦ 🌿 ✦ 🌿 ✦
           </p>
 
-          {/* BEZZLEPULSE CORE · WEB3 (Live Wallet, Real XP/BP & In-App ISRC Registration) */}
-          <div className="rounded-2xl border-2 border-[#f5c542] bg-[#0f2e1d] p-4 sm:p-5 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg sm:text-xl font-black text-[#f5c542] tracking-tight">
-                  BEZZLEPULSE CORE · WEB3
-                </h2>
-                <p className="text-xs text-white/85">
-                  Fresh Air Web3 Feed · Watch = Earn · Post = Earn · ISRC Royalty
-                </p>
-              </div>
-              <div className="text-xs font-mono space-y-0.5 sm:text-right">
-                <p className={wallet ? 'text-[#1db954] font-bold' : 'text-white/75'}>
-                  Wallet:{' '}
-                  {wallet ? `${formatShortAddress(wallet.address)} Connected` : 'Not Connected'}
-                </p>
-                <p className="text-amber-200">
-                  BP Points: <strong className="text-white">{Number(bpPoints || 0).toLocaleString()}</strong> · ISRC:{' '}
-                  <strong className="text-[#f5c542]">
-                    {savedIsrcs[0] || VERIFIED_ISRC_RECORDS[0].code}
-                  </strong>
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer whitespace-nowrap"
-              >
-                <Wallet className="w-4 h-4 shrink-0" />
-                {wallet ? 'Manage Wallet' : 'Connect Wallet'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectTab('tv');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  onToast('Watch BezzlePulse TV clips or listen to OG Radio to earn verified BP / USDC rewards!');
-                }}
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#1db954] text-white text-xs font-black hover:brightness-105 transition-all cursor-pointer whitespace-nowrap"
-              >
-                <Zap className="w-4 h-4 shrink-0 fill-white" />
-                Watch +10 BP · Claim
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setIsrcDrawerOpen(true);
-                  document
-                    .getElementById('bezzlepulse-original-hub')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#1a3a28] text-[#f5c542] border border-[#f5c542] text-xs font-black hover:bg-[#234d36] transition-colors cursor-pointer whitespace-nowrap"
-              >
-                <Music2 className="w-4 h-4 shrink-0" />
-                Register ISRC
-              </button>
-            </div>
-          </div>
+          {/* BEZZLEPULSE PAYS YOU TO SCROLL — B MASCOT ON BP GOLD + RAINING COINS + CORE WEB3 */}
+          <BezzleMascotScrollHero
+            wallet={wallet}
+            bpPoints={bpPoints}
+            activeIsrc={savedIsrcs[0] || VERIFIED_ISRC_RECORDS[0].code}
+            onConnectWallet={onOpenAuth}
+            onClaimScrollBp={() => {
+              if (onClaimScrollBp) {
+                onClaimScrollBp();
+              } else {
+                onToast('Scroll +10 BP claimed! Rewards added to your BezzlePulse balance.');
+              }
+            }}
+            onShareToBezzlePulse={() => {
+              setMenuOpen(false);
+              setShareOpen(true);
+              onToast('Shared to Fresh Air — BezzlePulse Pays You To Scroll');
+            }}
+            onSelectTab={onSelectTab}
+            onOpenIsrc={() => {
+              setIsrcDrawerOpen(true);
+              setShopDrawerOpen(false);
+              document
+                .getElementById('bezzlepulse-original-hub')
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onJumpToSpotlight={onJumpToSpotlight}
+          />
 
           {/* BEZZLEPULSE TV + RADIO Stage Card with Real 32-Bar Web Audio Bass Visualizer */}
           <div className="relative rounded-2xl overflow-hidden border-2 border-[#f5c542] bg-black min-h-[360px] sm:min-h-[410px] flex flex-col justify-end">

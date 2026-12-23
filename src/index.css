@@ -485,13 +485,37 @@
   will-change: transform;
 }
 
+@keyframes bpCoinFall {
+  0% {
+    transform: translate3d(0, -48px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(0, 520px, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.bp-falling-coin {
+  animation: bpCoinFall linear infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tropical-leaf-sway-tl,
   .tropical-leaf-sway-tr,
   .tropical-leaf-sway-bl,
   .tropical-leaf-sway-br,
-  .tropical-leaf-sway-edge {
+  .tropical-leaf-sway-edge,
+  .bp-falling-coin {
     animation: none !important;
   }
 }
+
 

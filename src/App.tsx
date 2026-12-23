@@ -3732,6 +3732,20 @@ function TerraPulseApp() {
               freshAirRiddims={freshAirRiddims}
               wallet={wallet}
               bpPoints={effectiveXp}
+              onClaimScrollBp={() => {
+                try {
+                  fieldSoundEngine.playDiscoveryChime();
+                } catch {
+                  // Audio context requires prior gesture
+                }
+                void applyRewardDelta({
+                  deltaXp: 10,
+                  deltaBalanceUsd: 0.01,
+                  deltaEarnedUsd: 0.01,
+                }).then(({ nextXp }) => {
+                  showToast(`+10 BP Claimed! Total: ${nextXp.toLocaleString()} BP`);
+                });
+              }}
               isSignedIn={Boolean(activeUser)}
               onToast={showToast}
             />
