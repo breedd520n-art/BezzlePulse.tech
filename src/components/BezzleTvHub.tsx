@@ -724,7 +724,7 @@ export function BezzleTvHub({
   const isRewarded = activeVideo ? rewardedIds.includes(activeVideo.id) : false;
 
   return (
-    <div ref={watchAnchorRef} className="space-y-5 pb-10">
+    <div id="bezzle-tv-hub" tabIndex={0} ref={watchAnchorRef} className="space-y-5 pb-10 focus:outline-none focus:ring-4 focus:ring-[#f5c542]/70 rounded-3xl">
       {/* Compact Live YouTube-Style Search & Category Bar */}
       <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">

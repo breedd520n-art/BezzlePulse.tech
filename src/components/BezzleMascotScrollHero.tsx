@@ -54,7 +54,8 @@ export function BezzleMascotScrollHero({
   return (
     <div
       id="bezzle-scroll-earn-hero"
-      className="relative scroll-mt-24 overflow-hidden rounded-3xl border-2 border-[#f5c542]/85 bg-gradient-to-b from-[#2a090d] via-[#0a1f14] to-[#081b11] p-5 sm:p-7 text-white shadow-[0_20px_54px_-20px_rgba(245,197,66,0.4)]"
+      tabIndex={0}
+      className="relative scroll-mt-24 overflow-hidden rounded-3xl border-2 border-[#f5c542]/85 bg-gradient-to-b from-[#2a090d] via-[#0a1f14] to-[#081b11] p-5 sm:p-7 text-white shadow-[0_20px_54px_-20px_rgba(245,197,66,0.4)] focus:outline-none focus:ring-4 focus:ring-[#f5c542]"
     >
       {/* Raining Gold Coins Backdrop */}
       <div

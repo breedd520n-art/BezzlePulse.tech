@@ -330,8 +330,9 @@ export function LivePulseFeed({
   return (
     <section
       id="live-pulse-feed"
+      tabIndex={0}
       aria-label="Live Community Feed"
-      className="space-y-5"
+      className="space-y-5 focus:outline-none focus:ring-4 focus:ring-[#f5c542]/60 rounded-3xl"
     >
       {/* Header + Controls */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">

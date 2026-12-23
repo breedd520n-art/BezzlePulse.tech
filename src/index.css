@@ -9,11 +9,14 @@
 
   html,
   body {
-    overflow-x: clip;
+    overflow-x: hidden;
+    overflow-y: auto;
     max-width: 100%;
     -webkit-text-size-adjust: 100%;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
   }
 
   body {
@@ -35,9 +38,11 @@
   a:focus-visible,
   input:focus-visible,
   select:focus-visible,
-  textarea:focus-visible {
-    outline: 3px solid #f5c542;
-    outline-offset: 2px;
+  textarea:focus-visible,
+  [tabindex="0"]:focus-visible {
+    outline: 4px solid #f5c542 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 24px rgba(245, 197, 66, 0.9) !important;
   }
 }
 

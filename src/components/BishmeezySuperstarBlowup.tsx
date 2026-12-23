@@ -94,7 +94,7 @@ export function BishmeezySuperstarBlowup({
   };
 
   return (
-    <div id="bishmeezy-superstar-blowup" className="relative scroll-mt-24">
+    <div id="bishmeezy-superstar-blowup" tabIndex={0} className="relative scroll-mt-24 focus:outline-none focus:ring-4 focus:ring-[#f5c542]/70 rounded-3xl">
       <TropicalLeafCorners variant="dark" size="lg" edges />
       <section
         aria-label="Bishmeezy and Bezzle Bezzle ENT Worldwide Superstar Blow-Up"

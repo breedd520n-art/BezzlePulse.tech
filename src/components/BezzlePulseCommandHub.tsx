@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ArrowDown,
   Calendar,
   Check,
   ChevronRight,
@@ -71,6 +72,7 @@ interface BezzlePulseCommandHubProps {
   onOpenAdPopup?: () => void;
   onOpenNotifications?: () => void;
   isSignedIn: boolean;
+  onOpenTvFamilyModal?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -226,6 +228,7 @@ export function BezzlePulseCommandHub({
   onOpenAdPopup,
   onOpenNotifications,
   isSignedIn,
+  onOpenTvFamilyModal,
   onToast,
 }: BezzlePulseCommandHubProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -432,9 +435,15 @@ export function BezzlePulseCommandHub({
       return;
     }
     if (id === 'scenes') {
-      document
-        .getElementById('live-pulse-feed')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const feedEl = document.getElementById('live-pulse-feed');
+      if (feedEl) {
+        try {
+          const top = feedEl.getBoundingClientRect().top + window.pageYOffset - 75;
+          window.scrollTo({ top, behavior: 'smooth' });
+        } catch {
+          feedEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
       return;
     }
     onSelectTab(id);
@@ -945,6 +954,58 @@ export function BezzlePulseCommandHub({
                 </p>
               </div>
             </button>
+          </div>
+
+          {/* Smart TV & Remote D-Pad Navigation Aid (Directly at 1080p Fold Below SHOP & ISRC) */}
+          <div
+            tabIndex={0}
+            className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-[#072418] via-[#0d3322] to-[#072418] border-2 border-[#f5c542] shadow-[0_8px_24px_rgba(245,197,66,0.25)] text-white focus:outline-none focus:ring-4 focus:ring-[#f5c542]"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="flex h-3 w-3 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f5c542] opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#f5c542]"></span>
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-black text-[#f5c542] tracking-wide truncate">
+                  Smart TV &amp; Remote Navigation Active
+                </p>
+                <p className="text-[11px] text-emerald-200/90 truncate">
+                  Press remote <kbd className="px-1.5 py-0.5 rounded bg-black/60 text-[#f5c542] font-mono text-[10px] border border-white/20">▼ Down</kbd> or click to explore Videos, Feeds &amp; Holiday Specials
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {onOpenTvFamilyModal && (
+                <button
+                  type="button"
+                  onClick={onOpenTvFamilyModal}
+                  className="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/60 text-xs font-black transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  title="See how to pin BezzlePulse to your TV Recommendation Shelf beside YouTube & Netflix"
+                >
+                  <Star className="w-3.5 h-3.5 text-[#f5c542] fill-[#f5c542]" />
+                  <span>⭐ TV Family Icon</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const targetEl =
+                    document.getElementById('bezzle-scroll-earn-hero') ||
+                    document.getElementById('live-pulse-feed');
+                  if (targetEl) {
+                    const top = targetEl.getBoundingClientRect().top + window.pageYOffset - 75;
+                    window.scrollTo({ top, behavior: 'smooth' });
+                  } else {
+                    window.scrollBy({ top: 450, behavior: 'smooth' });
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-[#f5c542] hover:bg-[#ffe066] text-[#0a1f14] text-xs font-black shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+              >
+                <ArrowDown className="w-3.5 h-3.5" />
+                <span>Explore Feed &amp; Videos</span>
+              </button>
+            </div>
           </div>
 
           {/* BEZZLEPULSE PAYS YOU TO SCROLL — B MASCOT ON BP GOLD + RAINING COINS + CORE WEB3 */}

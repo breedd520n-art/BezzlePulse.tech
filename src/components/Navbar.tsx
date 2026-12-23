@@ -1,4 +1,4 @@
-import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, QrCode, Radio, Smartphone, Tv, Video } from 'lucide-react';
+import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, QrCode, Radio, Smartphone, Star, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -21,6 +21,7 @@ interface NavbarProps {
   onOpenNotifications?: () => void;
   onOpenAdPopup?: () => void;
   onOpenQrModal?: () => void;
+  onOpenTvFamilyModal?: () => void;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
@@ -60,6 +61,7 @@ export function Navbar({
   onOpenNotifications,
   onOpenAdPopup,
   onOpenQrModal,
+  onOpenTvFamilyModal,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -221,6 +223,19 @@ export function Navbar({
             >
               <QrCode className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
               <span className="hidden lg:inline">QR Code</span>
+            </button>
+          )}
+
+          {onOpenTvFamilyModal && (
+            <button
+              type="button"
+              onClick={onOpenTvFamilyModal}
+              title="Pin BezzlePulse to your Smart TV Recommendation Shelf beside YouTube & Netflix"
+              aria-label="TV Family Icon Guide"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#071c14] hover:bg-[#0d3322] text-[#f5c542] border border-[#f5c542]/70 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Star className="w-3.5 h-3.5 fill-[#f5c542] text-[#f5c542] shrink-0" />
+              <span className="hidden xl:inline">TV Family</span>
             </button>
           )}
 

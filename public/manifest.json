@@ -2,11 +2,12 @@
   "id": "/",
   "name": "BezzlePulse — Tropical Events & Sound System",
   "short_name": "BezzlePulse",
-  "description": "Tropical live event feeds, Jamaican Sound System streaming royalties, and island vacation guides.",
+  "description": "Tropical live event feeds, Jamaican Sound System streaming royalties, BezzlePulse TV, and island vacation guides.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
+  "categories": ["entertainment", "music", "tv", "video", "news"],
   "background_color": "#071A18",
   "theme_color": "#0B2523",
   "icons": [
@@ -32,7 +33,57 @@
       "src": "/favicon-512.png?v=20261224",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-maskable-512.png?v=20261224",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/tv-tile-wide.png?v=20261224",
+      "sizes": "640x360",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/tv-recommendation-card.png?v=20261224",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/tv-recommendation-card.png?v=20261224",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "BezzlePulse TV & Sound System Showcase"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "BezzlePulse TV",
+      "short_name": "TV Stream",
+      "description": "Watch live Jamaican sound systems, music videos and cultural documentaries",
+      "url": "/?tab=tv",
+      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+    },
+    {
+      "name": "Fresh Air Riddims",
+      "short_name": "Fresh Air",
+      "description": "Stream Jamaican riddims and earn while you listen",
+      "url": "/?tab=freshair",
+      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+    },
+    {
+      "name": "Holiday Special 2026",
+      "short_name": "Holiday 2X",
+      "description": "2X Scroll & Earn, Bishmeezy Superstar Blow-Up, and Ad Pop-Ups",
+      "url": "/?tab=scenes",
+      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
     }
   ]
 }

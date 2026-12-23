@@ -25,6 +25,7 @@ import {
 } from 'firebase/firestore';
 import {
   ArrowDown,
+  ArrowUp,
   BarChart3,
   BookOpen,
   Bus,
@@ -47,6 +48,7 @@ import {
   RefreshCw,
   Smartphone,
   Sparkles,
+  Star,
   Tv,
   Users,
   Video,
@@ -130,6 +132,7 @@ import {
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
+import { TvRecommendationFamilyModal } from './components/TvRecommendationFamilyModal';
 import { StartupSplashScreen } from './components/StartupSplashScreen';
 import { TradingBrokersSponsorsHub } from './components/TradingBrokersSponsorsHub';
 import { StardomSpotlight } from './components/StardomSpotlight';
@@ -678,6 +681,44 @@ function TerraPulseApp() {
     return () => window.removeEventListener('bezzlepulse:open-qr', onOpenQrEvent);
   }, []);
 
+  // Global Smart TV remote & keyboard navigation: translate D-pad Down/Up & Page/Channel keys to smooth scrolling
+  useEffect(() => {
+    const handleTvRemoteKeyDown = (e: KeyboardEvent) => {
+      const activeEl = document.activeElement as HTMLElement | null;
+      const target = e.target as HTMLElement | null;
+      const el = activeEl || target;
+      const tag = el?.tagName?.toLowerCase();
+      const isInput =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        Boolean(el?.isContentEditable);
+      if (isInput) return;
+
+      const SCROLL_STEP = 360;
+      if (
+        e.key === 'ArrowDown' ||
+        e.keyCode === 40 ||
+        e.key === 'PageDown' ||
+        e.keyCode === 34 ||
+        e.key === 'ChannelDown'
+      ) {
+        window.scrollBy({ top: SCROLL_STEP, behavior: 'smooth' });
+      } else if (
+        e.key === 'ArrowUp' ||
+        e.keyCode === 38 ||
+        e.key === 'PageUp' ||
+        e.keyCode === 33 ||
+        e.key === 'ChannelUp'
+      ) {
+        window.scrollBy({ top: -SCROLL_STEP, behavior: 'smooth' });
+      }
+    };
+
+    window.addEventListener('keydown', handleTvRemoteKeyDown, { passive: true });
+    return () => window.removeEventListener('keydown', handleTvRemoteKeyDown);
+  }, []);
+
   const refreshFrontStageReels = async (notify = false) => {
     const queries = [
       'Sean Paul official dancehall video',
@@ -881,6 +922,7 @@ function TerraPulseApp() {
   const [wallet, setWallet] = useState<WalletConnection | null>(null);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
+  const [isTvFamilyModalOpen, setIsTvFamilyModalOpen] = useState(false);
   const [toastText, setToastText] = useState<string | null>(null);
   const [recentRoyalty, setRecentRoyalty] = useState<{
     amount: number;
@@ -3888,7 +3930,7 @@ function TerraPulseApp() {
   };
 
   return (
-    <div className="relative isolate min-h-screen overflow-x-clip flex flex-col bg-[#e9f6f4] text-[#0B2523]">
+    <div className="relative isolate min-h-screen overflow-x-hidden flex flex-col bg-[#e9f6f4] text-[#0B2523]">
       {showStartupSplash && (
         <StartupSplashScreen onComplete={() => setShowStartupSplash(false)} />
       )}
@@ -3944,6 +3986,7 @@ function TerraPulseApp() {
             title: 'BezzlePulse — Jamaica & Diaspora Hub',
           })
         }
+        onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
       />
 
       <LiveNewsTicker
@@ -4135,6 +4178,7 @@ function TerraPulseApp() {
               onOpenAdPopup={() => setIsAdPopupOpen(true)}
               onOpenNotifications={() => setIsNotificationsOpen(true)}
               isSignedIn={Boolean(activeUser)}
+              onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
               onToast={showToast}
             />
 
@@ -6624,6 +6668,13 @@ function TerraPulseApp() {
         onToast={showToast}
       />
 
+      <TvRecommendationFamilyModal
+        isOpen={isTvFamilyModalOpen}
+        onClose={() => setIsTvFamilyModalOpen(false)}
+        onInstallApp={() => void handleInstallApp()}
+        onToast={showToast}
+      />
+
       {recentRoyalty && (
         <div
           role="status"
@@ -6701,6 +6752,65 @@ function TerraPulseApp() {
         <span className="hidden sm:inline truncate">Blast Whole Page Worldwide</span>
         <span className="sm:hidden truncate">Blast</span>
       </button>
+
+      {/* Floating Smart TV Remote & Quick Scroll Dock */}
+      <aside
+        aria-label="Smart TV Quick Scroll Navigator"
+        className="fixed bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 pointer-events-auto select-none"
+      >
+        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-[#071c14]/92 backdrop-blur-md border border-[#f5c542]/70 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+          <button
+            type="button"
+            onClick={() => window.scrollBy({ top: -380, behavior: 'smooth' })}
+            title="Scroll Up (Remote ▲)"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5c542] text-xs font-bold transition-all active:scale-90 cursor-pointer"
+          >
+            <ArrowUp className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollBy({ top: 380, behavior: 'smooth' })}
+            title="Scroll Down (Remote ▼)"
+            className="p-2 rounded-xl bg-[#f5c542] hover:bg-[#ffd700] text-[#0a1f14] text-xs font-bold transition-all active:scale-90 cursor-pointer shadow-sm"
+          >
+            <ArrowDown className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const feedEl = document.getElementById('live-pulse-feed') || document.getElementById('bezzle-tv-hub');
+              if (feedEl) {
+                const top = feedEl.getBoundingClientRect().top + window.pageYOffset - 70;
+                window.scrollTo({ top, behavior: 'smooth' });
+              } else {
+                window.scrollBy({ top: 600, behavior: 'smooth' });
+              }
+            }}
+            title="Jump to Live Videos & TV"
+            className="px-2.5 py-1.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-white text-[11px] font-black transition-all active:scale-90 cursor-pointer flex items-center gap-1"
+          >
+            <Tv className="w-3.5 h-3.5 text-[#f5c542]" />
+            <span className="hidden sm:inline">Feed/TV</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsTvFamilyModalOpen(true)}
+            title="Join TV Recommendation Family (Beside YouTube & Netflix)"
+            className="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#f5c542] border border-amber-400/40 text-[11px] font-black transition-all active:scale-90 cursor-pointer flex items-center gap-1 shadow-sm"
+          >
+            <Star className="w-3.5 h-3.5 fill-[#f5c542]" />
+            <span className="hidden sm:inline">TV Family</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            title="Scroll to Top"
+            className="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-bold transition-all active:scale-90 cursor-pointer"
+          >
+            Top
+          </button>
+        </div>
+      </aside>
 
       {toastText && (
         <div

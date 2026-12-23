@@ -112,8 +112,9 @@ export function HolidaySpecialShowcase({
   return (
     <section
       id="holiday-special-integrations-hub"
+      tabIndex={0}
       aria-label="BezzlePulse Holiday Special 2026 Integrations Showcase"
-      className="relative scroll-mt-24 overflow-hidden rounded-3xl border-2 border-[#f5c542]/80 bg-gradient-to-br from-[#2a090d] via-[#092418] to-[#061812] p-5 sm:p-8 text-white shadow-[0_28px_75px_-22px_rgba(220,38,38,0.42)] space-y-6"
+      className="relative scroll-mt-24 overflow-hidden rounded-3xl border-2 border-[#f5c542]/80 bg-gradient-to-br from-[#2a090d] via-[#092418] to-[#061812] p-5 sm:p-8 text-white shadow-[0_28px_75px_-22px_rgba(220,38,38,0.42)] space-y-6 focus:outline-none focus:ring-4 focus:ring-[#f5c542]"
     >
       {/* Header Row */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/12 pb-5">
