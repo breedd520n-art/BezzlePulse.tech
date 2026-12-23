@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-bishmeezy-superstar-blowup',
+    category: 'Culture',
+    text: 'BISHMEEZY OUT NOW!!! & ROLE OUT...!!!! SUPERSTAR PREMIERE — Stream both Bezzle Bezzle ENT videos all day on the front page, Holiday Pop-Up, TV & Artist Hub! Promo Code 2CA6D7PELB ($6 OFF)!',
+    time: 'SUPERSTAR',
+  },
+  {
     id: 'n-holiday-special-2026',
     category: 'Culture',
     text: 'BEZZLEPULSE HOLIDAY SPECIAL 2026: 2X Scroll & Earn Everywhere (+20 BP / +$0.02 per scroll), Live Notification Alerts & Holiday Ad Pop-Up (+25 BP / +$0.03) now live across EVERY page!',

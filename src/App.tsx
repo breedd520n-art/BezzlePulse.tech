@@ -29,6 +29,7 @@ import {
   BookOpen,
   Bus,
   Car,
+  Crown,
   Disc3,
   Film,
   Flame,
@@ -64,6 +65,7 @@ import {
   type ArtistPlatformId,
 } from './components/ArtistPlatformsHub';
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
+import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2397,6 +2399,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimSuperstarBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'bishmeezy-superstar-blowup',
+      'Bishmeezy Superstar Premiere Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Superstar Premiere Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Bishmeezy Superstar Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Bishmeezy Out Now!!! & Role Out Superstar Premiere. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4078,6 +4109,19 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
+            {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
+            <BishmeezySuperstarBlowup
+              onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
+              onOpenFashion={() => {
+                setActiveTab('fashion');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenAdPopup={() => setIsAdPopupOpen(true)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimSuperstarBonus={handleClaimSuperstarBonus}
+              onToast={showToast}
+            />
+
             {/* HOLIDAY SPECIAL 2026 INTEGRATIONS SHOWCASE (2X Scroll & Earn · Live Alerts · Ads Pop-Up · OG Christmas) */}
             <HolidaySpecialShowcase
               variant="full"
@@ -4111,6 +4155,18 @@ function TerraPulseApp() {
                 <span className="text-xs font-bold text-amber-300 uppercase tracking-wider hidden sm:inline">Vibe Switcher</span>
               </div>
               <div className="flex items-center gap-2 overflow-x-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    document
+                      .getElementById('bishmeezy-superstar-blowup')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-[#f5c542] via-[#fde047] to-[#f59e0b] text-[#071c14] shadow-sm hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Crown className="w-3.5 h-3.5 text-[#071c14] fill-[#071c14]" />
+                  Bishmeezy Superstar Premiere
+                </button>
                 <button
                   type="button"
                   onClick={() => setIsAdPopupOpen(true)}

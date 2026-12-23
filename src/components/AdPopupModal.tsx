@@ -3,6 +3,7 @@ import {
   Bell,
   ChevronRight,
   Coins,
+  Crown,
   ExternalLink,
   Flame,
   Gift,
@@ -21,19 +22,44 @@ interface SponsoredCampaign {
   description: string;
   ctaLabel: string;
   imageUrl: string;
+  videoUrl?: string;
   rewardLabel: string;
   targetTab?: NavTab;
-  actionType?: 'notifications' | 'scroll-hero' | 'christmas-hub';
+  actionType?: 'notifications' | 'scroll-hero' | 'christmas-hub' | 'superstar-blowup';
   externalUrl?: string;
 }
 
 const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
   {
+    id: 'bishmeezy-superstar-out-now',
+    tag: 'Superstar Premiere · Video 1',
+    headline: 'Bishmeezy Out Now!!! — 3D Superstar & Vivid Blue Hoodie ($69.99)',
+    description:
+      'Watch the official animated Bishmeezy Superstar drop from Bezzle Bezzle ENT! Cop the All-Over Print Unisex Hoodie ($69.99) and claim +25 BP & +$0.03 USD.',
+    ctaLabel: 'Open Superstar Premiere',
+    imageUrl: '/assets/aistudio/avatar_0c89ecc8.png',
+    videoUrl: '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4',
+    rewardLabel: 'Superstar Drop · +25 BP & +$0.03',
+    actionType: 'superstar-blowup',
+  },
+  {
+    id: 'bishmeezy-role-out-anthem',
+    tag: 'Superstar Premiere · Video 2',
+    headline: 'Role Out...!!!! Bishmeezy — Crewneck $32.99 (Code: 2CA6D7PELB)',
+    description:
+      'From Kingston streets to Canada beach vibes: stream the Role Out anthem and save $6.00 OFF the Unisex Classic Crewneck Sweatshirt with code 2CA6D7PELB!',
+    ctaLabel: 'Shop Crewneck & Merch',
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg',
+    videoUrl: '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4',
+    rewardLabel: 'Code 2CA6D7PELB · +25 BP & +$0.03',
+    targetTab: 'fashion',
+  },
+  {
     id: 'holiday-scroll-earn-2x',
     tag: 'Holiday Special · 2X Scroll Boost',
     headline: 'Scroll & Earn Everywhere — Holiday Double Rewards (+20 BP)',
     description:
-      'Every page and tab on BezzlePulse now pays you 2X Holiday Bonus (+20 BP & +$0.02 USD) automatically as you scroll, synced live to your wallet and Payouts.',
+      'Every page and tab on BezzlePulse pays you 2X Holiday Bonus (+20 BP & +$0.02 USD) automatically as you scroll, synced live to your wallet and Payouts.',
     ctaLabel: 'Jump to Scroll Mascot Hub',
     imageUrl: '/assets/aistudio/logo_share_card.png',
     rewardLabel: 'Holiday 2X · +25 BP & +$0.03',
@@ -60,17 +86,6 @@ const HOLIDAY_CAMPAIGNS: SponsoredCampaign[] = [
     imageUrl: '/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg',
     rewardLabel: 'Holiday Audio · +25 BP & +$0.03',
     actionType: 'christmas-hub',
-  },
-  {
-    id: 'holiday-money-bee-drop',
-    tag: 'Holiday Merch Drop 001',
-    headline: 'MONEY BEE by BISHMEEZY — Holiday Collector Drop',
-    description:
-      'Limited Holiday run: Sweatshirt ($34.11 USD), White Backpack & Slides. Tap to explore Fashion Hub or claim your Holiday Ad Bonus right here.',
-    ctaLabel: 'Explore Fashion & Merch',
-    imageUrl: '/assets/aistudio/14c7af23-9b17-43ef-98f0-db0edd8fd232_dcef0dc8.jpg',
-    rewardLabel: 'Holiday Merch · +25 BP & +$0.03',
-    targetTab: 'fashion',
   },
   {
     id: 'holiday-adsense-5050',
@@ -123,6 +138,16 @@ export function AdPopupModal({
       onJumpToScrollHero?.();
       return;
     }
+    if (campaign.actionType === 'superstar-blowup') {
+      onSelectTab('scenes');
+      onClose();
+      window.setTimeout(() => {
+        document
+          .getElementById('bishmeezy-superstar-blowup')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return;
+    }
     if (campaign.actionType === 'christmas-hub') {
       onSelectTab('scenes');
       onClose();
@@ -165,7 +190,7 @@ export function AdPopupModal({
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#f5c542] text-[#071c12] text-[10px] font-black uppercase tracking-wider shrink-0">
               <Gift className="w-3 h-3" />
-              HOLIDAY SPECIAL
+              HOLIDAY SUPERSTAR
             </span>
             <span className="text-xs font-bold text-amber-100 truncate">
               {campaign.tag}
@@ -181,40 +206,56 @@ export function AdPopupModal({
           </button>
         </div>
 
-        {/* Hero Creative */}
+        {/* Hero Creative (Video or Image) */}
         <div className="relative aspect-[16/9] bg-black overflow-hidden border-b border-white/10">
-          <img
-            src={campaign.imageUrl}
-            alt={campaign.headline}
-            className="w-full h-full object-cover object-center"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#071c12] via-black/30 to-transparent" />
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+          {campaign.videoUrl ? (
+            <video
+              key={campaign.videoUrl}
+              src={campaign.videoUrl}
+              poster={campaign.imageUrl}
+              autoPlay
+              muted
+              loop
+              controls
+              playsInline
+              className="w-full h-full object-contain bg-black"
+            />
+          ) : (
+            <img
+              src={campaign.imageUrl}
+              alt={campaign.headline}
+              className="w-full h-full object-cover object-center"
+            />
+          )}
+          <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
             <span className="px-2.5 py-1 rounded-lg bg-red-600/95 text-white text-[10px] font-black tracking-wide shadow-md">
-              OG CHRISTMAS 2026 · ALL NEW INTEGRATIONS
+              BISHMEEZY × BEZZLE BEZZLE ENT · HOLIDAY 2026
             </span>
             <span className="text-[11px] font-mono font-bold bg-black/75 text-[#f5c542] px-2 py-0.5 rounded border border-[#f5c542]/40">
               {(campaignIndex % HOLIDAY_CAMPAIGNS.length) + 1} / {HOLIDAY_CAMPAIGNS.length}
             </span>
           </div>
-          <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1db954] text-white text-[11px] font-black shadow-md">
-              <Coins className="w-3.5 h-3.5" />
-              {campaign.rewardLabel}
-            </span>
-            <span className="text-[10px] font-mono bg-black/75 px-2 py-0.5 rounded text-amber-200 border border-white/15">
-              AdSense 50/50 · Holiday Pool
-            </span>
-          </div>
+          {!campaign.videoUrl && (
+            <div className="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1db954] text-white text-[11px] font-black shadow-md">
+                <Coins className="w-3.5 h-3.5" />
+                {campaign.rewardLabel}
+              </span>
+              <span className="text-[10px] font-mono bg-black/75 px-2 py-0.5 rounded text-amber-200 border border-white/15">
+                AdSense 50/50 · Holiday Pool
+              </span>
+            </div>
+          )}
         </div>
 
-        {/* Quick Integration Switcher Strip */}
+        {/* Quick Integration & Superstar Switcher Strip */}
         <div className="px-5 pt-3.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
           {[
+            { label: 'Out Now!', icon: Crown },
+            { label: 'Role Out', icon: Flame },
             { label: '2X Scroll', icon: Wallet },
             { label: 'Alerts', icon: Bell },
             { label: 'OG Xmas', icon: Radio },
-            { label: 'Money Bee', icon: Sparkles },
             { label: 'Payouts', icon: Coins },
           ].map((item, idx) => {
             const Icon = item.icon;
@@ -256,7 +297,7 @@ export function AdPopupModal({
             >
               <Zap className="w-4 h-4 fill-white" />
               {alreadyClaimed
-                ? 'Holiday Bonus Claimed · Launch Integration'
+                ? 'Holiday Bonus Claimed · Launch Spotlight'
                 : 'Claim Holiday Bonus (+25 BP · +$0.03)'}
             </button>
 

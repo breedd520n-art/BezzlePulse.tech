@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   Award,
   Check,
+  Copy,
+  Crown,
   ExternalLink,
   Flame,
   Globe,
@@ -42,6 +44,34 @@ const BENABLE_LISTS = [
 ];
 
 const INITIAL_FASHION_CATALOG: FashionPiece[] = [
+  {
+    id: 'amaze-bishmeezy-vivid-blue-hoodie',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Bishmeezy — All-Over Print Unisex Hoodie (Vivid Blue)',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 69.99,
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0002_74ff64c3.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Featured in "Bishmeezy Out Now!!!" 3D Superstar Video! Vivid Blue all-over print edition. Promo code: 2CA6D7PELB ($6.00 OFF).',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
+    visibility: 'public',
+    createdAtMs: Date.now() - 1800000 * 1,
+  },
+  {
+    id: 'amaze-bishmeezy-classic-crewneck',
+    brandName: 'Bezzle Bezzle Ent · Amaze',
+    pieceTitle: 'Bishmeezy — Unisex Classic Crewneck Sweatshirt (Black · Code 2CA6D7PELB)',
+    category: 'Bezzle Bezzle Ent',
+    priceUsd: 32.99,
+    imageUrl: '/assets/aistudio/IMG-20261223-WA0004_bf3a98cb.webp',
+    creatorName: 'Bishmeezy & Bezzle',
+    creatorHandle: '@bishmeezy',
+    description: 'Featured in the "Role Out...!!!!" Worldwide Video! Use promo code 2CA6D7PELB for $6.00 OFF at Bezzle Bezzle ENT.',
+    shopUrl: 'https://app.amazecommerce.com/shop/bezzle-bezzle-ent',
+    visibility: 'public',
+    createdAtMs: Date.now() - 1800000 * 2,
+  },
   {
     id: 'amaze-street-mechanic-sweatshirt',
     brandName: 'Bezzle Bezzle Ent · Amaze',
@@ -288,6 +318,18 @@ export function FashionHub({
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [isUploadModalOpen, setIsUploadModalOpen] = useState<boolean>(false);
+  const [promoCopied, setPromoCopied] = useState<boolean>(false);
+
+  const handleCopyFashionPromo = async () => {
+    try {
+      await navigator.clipboard.writeText('2CA6D7PELB');
+      setPromoCopied(true);
+      onToast?.('Promo code 2CA6D7PELB copied ($6.00 OFF Bezzle Bezzle ENT)!');
+      window.setTimeout(() => setPromoCopied(false), 2400);
+    } catch {
+      onToast?.('Promo Code: 2CA6D7PELB ($6.00 OFF)');
+    }
+  };
 
   // Form state for community creator showcase
   const [brandName, setBrandName] = useState<string>('');
@@ -420,6 +462,94 @@ export function FashionHub({
               onTrackAnalytics?.('fashion_store_share', `Shared fashion store via ${platform}`, 1)
             }
           />
+        </div>
+      </section>
+
+      {/* Bishmeezy x Bezzle Bezzle ENT Superstar Merch Video Banner */}
+      <section
+        aria-label="Bishmeezy and Bezzle Bezzle ENT Superstar Merch Video Banner"
+        className="rounded-3xl border-2 border-[#f5c542]/70 bg-gradient-to-br from-[#230c0e] via-[#0a2318] to-[#04100b] p-5 sm:p-7 text-white shadow-2xl space-y-5"
+      >
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#f5c542]">
+              <Crown className="w-4 h-4 fill-[#f5c542]" />
+              Bishmeezy × Bezzle Bezzle ENT · Superstar Video Merch Drops
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-black text-white">
+              Watch Both Superstar Commercials &amp; Save $6.00
+            </h2>
+            <p className="text-xs sm:text-sm text-emerald-100/80">
+              Featuring the <strong className="text-white">All-Over Print Vivid Blue Hoodie ($69.99)</strong> and <strong className="text-white">Unisex Classic Crewneck ($32.99)</strong> — apply code <span className="font-mono font-black text-[#f5c542]">2CA6D7PELB</span> at checkout.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleCopyFashionPromo()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#f5c542] hover:brightness-105 text-[#071c14] text-xs font-black cursor-pointer whitespace-nowrap"
+            >
+              {promoCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {promoCopied ? 'Copied 2CA6D7PELB!' : 'Copy Code: 2CA6D7PELB ($6 OFF)'}
+            </button>
+            <a
+              href={AMAZE_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => onTrackAnalytics?.('fashion_superstar_store', 'Opened Bezzle Bezzle ENT merch from video banner', 1)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-bold whitespace-nowrap"
+            >
+              Shop Merch Drops
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-2xl overflow-hidden bg-black/60 border border-white/15 flex flex-col">
+            <div className="aspect-[16/10] bg-black">
+              <video
+                src="/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4"
+                poster="/assets/aistudio/avatar_0c89ecc8.png"
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-contain bg-black"
+              />
+            </div>
+            <div className="p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-black text-[#f5c542]">Bishmeezy Out Now!!! (3D Premiere)</p>
+                <p className="text-[11px] text-white/80">All-Over Print Unisex Hoodie · Vivid Blue · $69.99</p>
+              </div>
+              <span className="text-xs font-mono-num font-black text-emerald-300">$69.99</span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl overflow-hidden bg-black/60 border border-white/15 flex flex-col">
+            <div className="aspect-[16/10] bg-black">
+              <video
+                src="/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4"
+                poster="/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg"
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                className="w-full h-full object-contain bg-black"
+              />
+            </div>
+            <div className="p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-black text-[#1db954]">Role Out...!!!! Worldwide Video</p>
+                <p className="text-[11px] text-white/80">Unisex Classic Crewneck · Black · Code 2CA6D7PELB</p>
+              </div>
+              <span className="text-xs font-mono-num font-black text-[#f5c542]">$32.99</span>
+            </div>
+          </div>
         </div>
       </section>
 

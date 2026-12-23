@@ -73,6 +73,73 @@ const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
  */
 export const TV_CATALOG: TvVideoItem[] = [
   // ========================
+  // BISHMEEZY x BEZZLE BEZZLE ENT SUPERSTAR PREMIERES
+  // ========================
+  {
+    id: 'tv-bishmeezy-out-now-superstar',
+    title: 'Bishmeezy Out Now!!! — 3D Superstar Avatar & Vivid Blue Hoodie ($69.99)',
+    channelId: 'ch-bezzle-ent-tv',
+    channelName: 'Bezzle Bezzle ENT × Bishmeezy',
+    channelInitials: 'BZ',
+    channelAccent: 'from-[#f5c542] to-[#0a2f1d]',
+    verified: true,
+    baseSubscribers: 615000,
+    category: 'music_video',
+    description:
+      'World Holiday Premiere featuring the 3D Bishmeezy Superstar Avatar ("Rich as a Boss") and the Bezzle Bezzle ENT All-Over Print Unisex Hoodie ($69.99 USD, Vivid Blue).',
+    tags: [
+      'Bishmeezy',
+      'Bezzle Bezzle ENT',
+      'Bishmeezy Out Now',
+      'Holiday Special',
+      'Dancehall',
+      'Vivid Blue Hoodie',
+    ],
+    videoUrl: '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4',
+    posterUrl: '/assets/aistudio/avatar_0c89ecc8.png',
+    durationLabel: '0:24',
+    viewsCount: 384200,
+    viewsLabel: '384.2K',
+    publishedLabel: 'Superstar Premiere #1',
+    baseLikes: 42900,
+    baseShares: 12800,
+    rewardXp: 30,
+    rewardUsd: 0.15,
+    isFullFeature: true,
+  },
+  {
+    id: 'tv-bishmeezy-role-out-anthem',
+    title: 'Role Out...!!!! Bishmeezy 🔥🔥🔥 — Worldwide Street Anthem & Crewneck ($32.99)',
+    channelId: 'ch-bezzle-ent-tv',
+    channelName: 'Bezzle Bezzle ENT × Bishmeezy',
+    channelInitials: 'BZ',
+    channelAccent: 'from-[#1db954] to-[#0a1f14]',
+    verified: true,
+    baseSubscribers: 615000,
+    category: 'music_video',
+    description:
+      'Bishmeezy "Role Out...!!!!" visual from Jamaica & Canada featuring the Unisex Classic Crewneck Sweatshirt ($32.99 USD) — use promo code 2CA6D7PELB for $6.00 OFF.',
+    tags: [
+      'Bishmeezy',
+      'Role Out',
+      '2CA6D7PELB',
+      'Bezzle Bezzle ENT',
+      'Jamaica',
+      'Crewneck',
+    ],
+    videoUrl: '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4',
+    posterUrl: '/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg',
+    durationLabel: '0:31',
+    viewsCount: 349500,
+    viewsLabel: '349.5K',
+    publishedLabel: 'Superstar Premiere #2',
+    baseLikes: 39100,
+    baseShares: 11400,
+    rewardXp: 30,
+    rewardUsd: 0.15,
+    isFullFeature: true,
+  },
+  // ========================
   // PULSE DOCUMENTARY HEADLINE & VIRAL NEWS TV
   // ========================
   {

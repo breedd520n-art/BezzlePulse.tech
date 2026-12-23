@@ -38,6 +38,34 @@ interface PulseVideoCampaignsShowcaseProps {
 
 const MASTER_COMMERCIALS: MasterCommercialItem[] = [
   {
+    id: 'campaign-bishmeezy-out-now-superstar',
+    title: 'Bishmeezy Out Now!!! · 3D Superstar Avatar & Vivid Blue Hoodie',
+    subtitle: '“Rich as a Boss” · Bezzle Bezzle ENT ($69.99 Hoodie Drop)',
+    badge: '★ #1 Superstar Premiere · Holiday 2026',
+    videoUrl: '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4',
+    duration: '0:24',
+    aspect: '9:16',
+    description:
+      'Full 3D Bishmeezy Superstar avatar commercial over reggae/dancehall basslines showcasing the Bezzle Bezzle ENT All-Over Print Vivid Blue Unisex Hoodie ($69.99 USD).',
+    socialCaption:
+      'BISHMEEZY OUT NOW!!! Catch the 3D Superstar Holiday Premiere & grab the All-Over Print Vivid Blue Hoodie ($69.99) from Bezzle Bezzle ENT on BezzlePulse! 👉 https://bezzlepulse.tech/?artist=bishmeezy #Bishmeezy #BezzleBezzleENT #BezzlePulse',
+    highlights: ['Bishmeezy Out Now!!!', 'Vivid Blue Hoodie ($69.99)', 'Bezzle Bezzle ENT'],
+  },
+  {
+    id: 'campaign-bishmeezy-role-out-anthem',
+    title: 'Role Out...!!!! Bishmeezy · Jamaica & Canada Street Anthem',
+    subtitle: 'Bezzle Bezzle ENT Classic Crewneck ($32.99) · Code: 2CA6D7PELB ($6 OFF)',
+    badge: '★ Worldwide Blow-Up · Role Out',
+    videoUrl: '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4',
+    duration: '0:31',
+    aspect: '9:16',
+    description:
+      'Role out...!!!! From Beach Vibes and Canada to Kingston yard sessions — featuring the Bezzle Bezzle ENT Unisex Classic Crewneck Sweatshirt ($32.99 USD) with Promo Code 2CA6D7PELB ($6.00 OFF).',
+    socialCaption:
+      'Role out...!!!! 🔥🔥🔥 Bishmeezy taking Bezzle Bezzle ENT worldwide! Use promo code 2CA6D7PELB for $6 OFF the Classic Crewneck ($32.99) on BezzlePulse 👉 https://bezzlepulse.tech/?artist=bishmeezy #Bishmeezy #RoleOut #BezzlePulse',
+    highlights: ['Role Out...!!!!', 'Code: 2CA6D7PELB ($6 OFF)', 'Crewneck ($32.99)'],
+  },
+  {
     id: 'campaign-00-aruengo-neura-legacy',
     title: 'ARU — The Face of ARUENGO · The Neura Legacy',
     subtitle: '“Neura was the beginning. ARUENGO is the evolution.” · Orize’n Global',

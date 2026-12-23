@@ -23,6 +23,7 @@ export interface ArtistVideo {
   durationLabel?: string;
   viewsLabel?: string;
   posterUrl: string;
+  videoUrl?: string;
 }
 
 export interface SocialLink {
@@ -73,6 +74,8 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       'Smooth Kingston bounce, heavy 2026 VIP dubplates, and landmark collaborations uniting St. Thomas and the global diaspora.',
     bio: 'Bishmeezy (also credited as Bish Meezy) delivers sleek late-night dancehall melodies, rooftop twilight anthems, and heavyweight riddim collaborations. From "Roll Out (2026 VIP Dubplate Master)" and "Lights On" to "Silhouette", "21st", and joint sessions alongside Money Pallet, Dizzle JA, Prap King, and MARSHANZ RECORDS, his catalog bridges raw yard culture and polished global sound systems.',
     highlights: [
+      'Bishmeezy Out Now!!! (3D Premiere)',
+      'Role Out...!!!! (Worldwide Video)',
       'Roll Out (2026 VIP Dubplate)',
       'Lights On (Official Release)',
       'Silhouette',
@@ -105,6 +108,24 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       },
     ],
     verifiedVideos: [
+      {
+        videoId: 'bishmeezy-superstar-out-now',
+        title: 'Bishmeezy Out Now!!! — 3D Superstar Avatar & Vivid Blue Hoodie ($69.99)',
+        channelName: 'Bezzle Bezzle ENT · Holiday Premiere',
+        durationLabel: '0:24',
+        viewsLabel: '384K',
+        posterUrl: '/assets/aistudio/avatar_0c89ecc8.png',
+        videoUrl: '/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4',
+      },
+      {
+        videoId: 'bishmeezy-role-out-2026',
+        title: 'Role Out...!!!! Bishmeezy 🔥🔥🔥 — Crewneck ($32.99 · Code 2CA6D7PELB)',
+        channelName: 'Bezzle Bezzle ENT · Worldwide',
+        durationLabel: '0:31',
+        viewsLabel: '349K',
+        posterUrl: '/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg',
+        videoUrl: '/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4',
+      },
       {
         videoId: 'phea8V55l4c',
         title: 'Bish Meezy — Lights On (Official Release)',
