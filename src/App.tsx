@@ -115,6 +115,7 @@ import {
 } from './components/ShareAndPulseHub';
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
+import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
 import { TradingBrokersSponsorsHub } from './components/TradingBrokersSponsorsHub';
 import { StardomSpotlight } from './components/StardomSpotlight';
 import { TalentSearchBanner } from './components/TalentSearchBanner';
@@ -4074,6 +4075,38 @@ function TerraPulseApp() {
               }}
             />
 
+            {/* BEZZLEPULSE - ORIGINAL QUICK COMMAND HUB (Search · Shop · ISRC · Bass Visualizer · Spotlight · Dropdown) */}
+            <BezzlePulseCommandHub
+              onSelectTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenPost={() => setIsMp4UploaderOpen(true)}
+              onInstallApp={() => void handleInstallApp()}
+              onOpenAuth={() => setIsWalletModalOpen(true)}
+              onJumpToOgRadio={handleJumpToOgRadio}
+              onOpenChatCall={() => {
+                setSocialInitialSubTab('chats');
+                setActiveTab('social');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onJumpToSpotlight={() =>
+                document
+                  .getElementById('bezzlepulse-magazine-issue-01')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              onJumpToShops={() =>
+                document
+                  .getElementById('trading-brokers-sponsors')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              wallet={wallet}
+              bpPoints={effectiveXp}
+              isSignedIn={Boolean(activeUser)}
+              onToast={showToast}
+            />
+
             {/* OG RADIO · ORIZE'N GLOBAL LIVE STATION & ROYALTIES CONSOLE */}
             <OgRadioStationHub
               tracks={tracks}
@@ -5302,7 +5335,13 @@ function TerraPulseApp() {
               }
             />
 
-            <SmartTrackerV8Hub onToast={showToast} />
+            <SmartTrackerV8Hub
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
 
             <AdSenseSlot
               publisherId={effectivePublisherId}

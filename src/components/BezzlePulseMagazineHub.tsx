@@ -1260,6 +1260,85 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
+        {/* Page 09 Feature: Smart Tracker V8 — Official Partner & Sponsor Spotlight */}
+        <section
+          id="smart-tracker-v8-magazine"
+          aria-labelledby="smart-tracker-v8-mag-heading"
+          className="border-t border-amber-400/25 pt-9 grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 lg:gap-9 items-center"
+        >
+          <figure className="space-y-3 mx-auto w-full max-w-[340px]">
+            <div className="rounded-2xl overflow-hidden border border-amber-400/40 bg-[#051610] shadow-[0_24px_64px_-22px_rgba(245,158,11,0.45)]">
+              <div className="aspect-video bg-black overflow-hidden">
+                <img
+                  src="https://assets.benable.com/rec_object_photos/86771846/full_size/713f779f053c4e125353.jpeg"
+                  alt="Smart Tracker V8 App — Official BezzlePulse Sponsor"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="px-3 py-2.5 border-t border-white/10 bg-black/60 flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-amber-300 font-mono font-semibold">ST-PLGRPB-JOX2</span>
+                <span aria-hidden="true" className="text-white/30">·</span>
+                <span className="text-emerald-300 font-semibold">@NerdRus Benable</span>
+              </div>
+            </div>
+            <figcaption className="flex items-center justify-between text-[11px] text-amber-200/80 font-mono tabular-nums px-1">
+              <span>PAGE 09 · OFFICIAL SPONSOR</span>
+              <span>SMARTTRACKERV8.COM</span>
+            </figcaption>
+          </figure>
+
+          <article className="space-y-4 max-w-[68ch]">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <OrizenGlobalLogo size="xs" jointLabel="Official Partner" />
+              <div className="text-xs tracking-[0.18em] uppercase text-amber-300/95 font-medium">
+                11. Technology, Market Signals &amp; Fleet Protection
+              </div>
+            </div>
+            <h3
+              id="smart-tracker-v8-mag-heading"
+              className="text-2xl sm:text-3xl font-semibold text-white leading-tight [text-wrap:balance]"
+              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+            >
+              Smart Tracker V8 · Signals, Funding &amp; Real-Time Tracking
+            </h3>
+            <p className="text-[15px] sm:text-base text-teal-50/88 leading-[1.8]">
+              Spotlighting <strong className="text-white font-semibold">Smart Tracker V8</strong> (
+              <span className="font-mono text-amber-200">smarttrackerv8.com</span>) — featured on Joel
+              Oakley’s <strong className="text-emerald-200 font-semibold">@NerdRus Benable</strong> partner
+              roster. Built for live market tracking, trading signals, funding pathways, passive partner
+              income, and mobile fleet security across Jamaica and the Diaspora.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <a
+                href="https://smarttrackerv8.com/?tab=partners&ref=ST-PLGRPB-JOX2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#051C14] transition-colors whitespace-nowrap"
+              >
+                <ArrowRight className="w-3.5 h-3.5" />
+                Open Smart Tracker V8
+              </a>
+              <a
+                href="#smart-tracker-v8-billboard"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap"
+              >
+                Open Partner Codes Vault
+              </a>
+              {onTriggerGlobalBlast && (
+                <button
+                  type="button"
+                  onClick={onTriggerGlobalBlast}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100 border border-emerald-300/40 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  <Zap className="w-3.5 h-3.5 text-emerald-300" />
+                  Blow Up Smart Tracker V8
+                </button>
+              )}
+            </div>
+          </article>
+        </section>
+
         {/* Interactive Trivia Band */}
         <section
           aria-labelledby="pulse-trivia-heading"
@@ -1268,7 +1347,7 @@ export function BezzlePulseMagazineHub({
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-xs tracking-[0.18em] uppercase text-amber-300 font-medium">
-                11. Interactive Issue 01 Trivia
+                12. Interactive Issue 01 Trivia
               </div>
               <h3
                 id="pulse-trivia-heading"

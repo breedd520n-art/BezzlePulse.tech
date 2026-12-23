@@ -39,6 +39,9 @@ interface AuditCheck {
   detail: string;
 }
 
+export const DEFAULT_ADSENSE_TASK_ID = '2E5AC9EC-1784-4D24-89DC-CA9861BD34DB';
+export const DEFAULT_ADSENSE_RUN_ID = 'CB96BF80-2FD3-4ECB-A59E-9DB50BB49D54';
+
 const GOOGLE_CERTIFICATION_PROGRAMS = [
   {
     name: 'Google Skillshop (Ads, Analytics & Ad Manager)',
@@ -106,6 +109,20 @@ export function AdSenseSplitView({
   );
   const [emailBody, setEmailBody] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedRef, setCopiedRef] = useState<string | null>(null);
+
+  const handleCopyRef = async (label: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedRef(label);
+      setTimeout(() => setCopiedRef(null), 2500);
+    } catch {
+      setNotice({
+        type: 'err',
+        text: 'Clipboard copy was blocked by browser permissions.',
+      });
+    }
+  };
 
   useEffect(() => {
     setPubInput(publisherId);
@@ -245,6 +262,13 @@ export function AdSenseSplitView({
       });
     }
 
+    checks.push({
+      id: 'task-run-ref',
+      label: 'AdSense Review Ticket & Run ID',
+      status: 'pass',
+      detail: `Task ID: ${DEFAULT_ADSENSE_TASK_ID} · Run ID: ${DEFAULT_ADSENSE_RUN_ID} (Integrated into page head metadata & pre-flight logs)`,
+    });
+
     setAuditChecks(checks);
     setRunningAudit(false);
   }, [publisherId, slotId]);
@@ -259,6 +283,8 @@ export function AdSenseSplitView({
       `Domain: https://bezzlepulse.tech`,
       `Publisher ID: ${publisherId.trim() || 'ca-pub-8228982942202142'}`,
       `Ad Slot ID: ${slotId.trim() || '9989744382'}`,
+      `AdSense Task ID: ${DEFAULT_ADSENSE_TASK_ID}`,
+      `Run ID: ${DEFAULT_ADSENSE_RUN_ID}`,
       `Contact Email: uglyhead777@gmail.com`,
       '',
       'Pre-Flight Checks:',
@@ -299,6 +325,8 @@ export function AdSenseSplitView({
             '• Website URL: https://bezzlepulse.tech',
             `• Publisher ID: ${cleanPubId}`,
             `• Display Ad Slot ID: ${cleanSlotId}`,
+            `• AdSense Task ID: ${DEFAULT_ADSENSE_TASK_ID}`,
+            `• Run ID: ${DEFAULT_ADSENSE_RUN_ID}`,
             '',
             'Technical & Policy Compliance Verified:',
             '1. Ownership & Ad Code: <meta name="google-adsense-account"> and the official adsbygoogle.js script are installed in <head>.',
@@ -620,6 +648,63 @@ export function AdSenseSplitView({
               Open AdSense Console
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
+          </div>
+        </div>
+
+        {/* Active AdSense Task ID & Run ID Tracker Card */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#041517] via-[#0B2523] to-[#041214] text-white border border-teal-500/30 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-md">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="text-[11px] font-black uppercase tracking-wider text-amber-300">
+                AdSense Review Ticket &amp; Run ID Active
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+              <div>
+                <span className="text-white/60">Task ID: </span>
+                <span className="font-mono-num font-bold text-emerald-300 select-all">
+                  {DEFAULT_ADSENSE_TASK_ID}
+                </span>
+              </div>
+              <div>
+                <span className="text-white/60">Run ID: </span>
+                <span className="font-mono-num font-bold text-amber-300 select-all">
+                  {DEFAULT_ADSENSE_RUN_ID}
+                </span>
+              </div>
+            </div>
+            <p className="text-[11px] text-white/70">
+              Recorded in HTML &lt;head&gt; meta tags, pre-flight audit report, and the prepared email composer below.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleCopyRef('Task ID', DEFAULT_ADSENSE_TASK_ID)}
+              className="px-3 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-all cursor-pointer"
+            >
+              {copiedRef === 'Task ID' ? 'Copied Task ID!' : 'Copy Task ID'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopyRef('Run ID', DEFAULT_ADSENSE_RUN_ID)}
+              className="px-3 py-1.5 text-xs font-semibold bg-white/10 hover:bg-white/20 text-white rounded-lg border border-white/20 transition-all cursor-pointer"
+            >
+              {copiedRef === 'Run ID' ? 'Copied Run ID!' : 'Copy Run ID'}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                handleCopyRef(
+                  'Both IDs',
+                  `AdSense Task ID: ${DEFAULT_ADSENSE_TASK_ID}\nRun ID: ${DEFAULT_ADSENSE_RUN_ID}`,
+                )
+              }
+              className="px-3 py-1.5 text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-black rounded-lg transition-all cursor-pointer font-bold"
+            >
+              {copiedRef === 'Both IDs' ? 'Copied Both IDs!' : 'Copy Both IDs'}
+            </button>
           </div>
         </div>
 

@@ -33,6 +33,19 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'Smart Tracker V8 × Orize’n Global · Official Sponsor',
+    handle: '@smarttrackerv8',
+    verified: true,
+    location: 'Kingston, JA · Worldwide',
+    avatarInitials: 'V8',
+    avatarAccent: 'from-[#F59E0B] to-[#0F766E]',
+    message:
+      '🚀📡 SMART TRACKER V8 BLOW-UP: Live market signals, funding pathways, passive income & GPS fleet protection on smarttrackerv8.com — official partner ref ST-PLGRPB-JOX2 via @NerdRus Benable! Open Smart Tracker V8 right on BezzlePulse.',
+    imageUrl: 'https://assets.benable.com/rec_object_photos/86771846/full_size/713f779f053c4e125353.jpeg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'Mutabaruka × Young Muta · Official Lineage Feed',
     handle: '@yunggmuta',
     verified: true,

@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-smart-tracker-v8-blowup',
+    category: 'Markets',
+    text: 'SMART TRACKER V8 SPOTLIGHT: Official BezzlePulse × Orize’n Global partner smarttrackerv8.com (Ref: ST-PLGRPB-JOX2) — live market signals, passive income, funding & fleet tracking hub live now!',
+    time: 'PARTNER',
+  },
+  {
     id: 'n-mutabaruka-young-muta',
     category: 'Culture',
     text: "MUSICAL LINEAGE BLOW-UP: Legendary dub poet MUTABARUKA ('Dis Poem' · Cutting Edge) & grandson YOUNG MUTA ('Omnipresent' · 'Thank You Jah' · 'Feelings') featured with full story, videos & OG Radio rotation!",

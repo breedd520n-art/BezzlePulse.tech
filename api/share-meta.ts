@@ -152,6 +152,20 @@ const ITEM_META: Record<
     imagePath: '/assets/aistudio/logo_share_card.png',
     imageType: 'image/png',
   },
+  'smart-tracker-v8': {
+    title: 'Smart Tracker V8 — Official BezzlePulse Sponsor (Ref: ST-PLGRPB-JOX2)',
+    description:
+      'Live market tracking, trading signals, funding pathways & real-time GPS fleet protection at smarttrackerv8.com via @NerdRus Benable.',
+    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imageType: 'image/png',
+  },
+  'smart-tracker-v8-billboard': {
+    title: 'Smart Tracker V8 — Official BezzlePulse Sponsor (Ref: ST-PLGRPB-JOX2)',
+    description:
+      'Live market tracking, trading signals, funding pathways & real-time GPS fleet protection at smarttrackerv8.com via @NerdRus Benable.',
+    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imageType: 'image/png',
+  },
 };
 
 function escapeHtml(value: string): string {
