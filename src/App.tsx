@@ -3650,6 +3650,38 @@ function TerraPulseApp() {
       <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
         {activeTab === 'scenes' && (
           <>
+            {/* BEZZLEPULSE - ORIGINAL QUICK COMMAND HUB (Search · Shop · ISRC · Web3 Core · TV/Radio Bass Visualizer · Dropdown) */}
+            <BezzlePulseCommandHub
+              onSelectTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenPost={() => setIsMp4UploaderOpen(true)}
+              onInstallApp={() => void handleInstallApp()}
+              onOpenAuth={() => setIsWalletModalOpen(true)}
+              onJumpToOgRadio={handleJumpToOgRadio}
+              onOpenChatCall={() => {
+                setSocialInitialSubTab('chats');
+                setActiveTab('social');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onJumpToSpotlight={() =>
+                document
+                  .getElementById('bezzlepulse-magazine-issue-01')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              onJumpToShops={() =>
+                document
+                  .getElementById('trading-brokers-sponsors')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              }
+              wallet={wallet}
+              bpPoints={effectiveXp}
+              isSignedIn={Boolean(activeUser)}
+              onToast={showToast}
+            />
+
             {/* Front Page Vibration Switcher Bar */}
             <div className="bg-gradient-to-r from-[#031714] via-[#062621] to-[#0A1F1B] border border-emerald-500/30 rounded-2xl p-2.5 sm:p-3 text-white shadow-lg flex items-center justify-between gap-3 overflow-x-auto">
               <div className="flex items-center gap-2 shrink-0 px-2">
@@ -4074,7 +4106,7 @@ function TerraPulseApp() {
               </div>
             </div>
 
-            {/* PERMANENT #1 TOP HEADER: Bezzle Bezzle Ent. AI Stardom Spotlight — keep all promos and monthly spotlights underneath this */}
+            {/* PERMANENT #1 TOP SPOTLIGHT: Bezzle Bezzle Ent. AI Stardom Spotlight — keep all promos and monthly spotlights underneath this */}
             <StardomSpotlight
               onToast={showToast}
               onOpenUploader={() => setIsMp4UploaderOpen(true)}
@@ -4083,38 +4115,6 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-            />
-
-            {/* BEZZLEPULSE - ORIGINAL QUICK COMMAND HUB (Search · Shop · ISRC · Bass Visualizer · Spotlight · Dropdown) */}
-            <BezzlePulseCommandHub
-              onSelectTab={(tab) => {
-                setActiveTab(tab);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenPost={() => setIsMp4UploaderOpen(true)}
-              onInstallApp={() => void handleInstallApp()}
-              onOpenAuth={() => setIsWalletModalOpen(true)}
-              onJumpToOgRadio={handleJumpToOgRadio}
-              onOpenChatCall={() => {
-                setSocialInitialSubTab('chats');
-                setActiveTab('social');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
-              onJumpToSpotlight={() =>
-                document
-                  .getElementById('bezzlepulse-magazine-issue-01')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              onJumpToShops={() =>
-                document
-                  .getElementById('trading-brokers-sponsors')
-                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-              }
-              wallet={wallet}
-              bpPoints={effectiveXp}
-              isSignedIn={Boolean(activeUser)}
-              onToast={showToast}
             />
 
             {/* OG RADIO · ORIZE'N GLOBAL LIVE STATION & ROYALTIES CONSOLE */}
