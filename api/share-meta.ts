@@ -216,7 +216,7 @@ export function buildFacebookShareHtml(options: {
   const primaryImageType = itemMeta?.imageType || 'image/gif';
   const mp4Url = `${origin}/assets/aistudio/logo_neon_pulse.mp4`;
   const cardFallbackUrl = `${origin}/assets/aistudio/logo_whatsapp_card.jpg`;
-  const logoPngUrl = `${origin}/assets/aistudio/logo_share_card.png`;
+  const logoPngUrl = `${origin}/favicon-512.png`;
 
   return `<!doctype html>
 <html lang="en">

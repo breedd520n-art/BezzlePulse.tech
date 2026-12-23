@@ -223,18 +223,24 @@ export function PulseVideoCampaignsShowcase({
                   key={activeCommercial.videoUrl}
                   src={activeCommercial.videoUrl}
                   controls
-                  autoPlay
-                  muted
+                  muted={isMuted}
                   playsInline
                   preload="metadata"
                   className="w-full h-full object-contain bg-black"
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
+                  onError={() => {
+                    setIsPlaying(false);
+                    onToast?.('Commercial stream unavailable on this device — try switching spots.');
+                  }}
                 />
 
-                <div className="absolute top-3 left-3 pointer-events-none">
+                <div className="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/80 backdrop-blur-md border border-teal-400/50 text-[11px] font-bold text-teal-300 shadow-md">
                     {activeCommercial.badge}
+                  </span>
+                  <span className="inline-flex items-center px-2 py-1 rounded-lg bg-black/75 border border-white/15 text-[10px] font-mono text-amber-200">
+                    {isPlaying ? 'PLAYING' : 'TAP PLAY'}
                   </span>
                 </div>
               </div>

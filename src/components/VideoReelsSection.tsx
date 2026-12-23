@@ -111,11 +111,29 @@ export function VideoReelsSection({
   };
 
   const handleFullscreen = () => {
-    const el = mainVideoRef.current;
+    const el = mainVideoRef.current as
+      | (HTMLVideoElement & {
+          webkitRequestFullscreen?: () => Promise<void> | void;
+          msRequestFullscreen?: () => void;
+          webkitEnterFullscreen?: () => void;
+        })
+      | null;
     if (!el) return;
     try {
       if (el.requestFullscreen) {
-        void el.requestFullscreen();
+        void el.requestFullscreen().catch(() => {
+          try {
+            el.webkitEnterFullscreen?.();
+          } catch {
+            // ignore
+          }
+        });
+      } else if (el.webkitRequestFullscreen) {
+        void el.webkitRequestFullscreen();
+      } else if (el.webkitEnterFullscreen) {
+        el.webkitEnterFullscreen();
+      } else if (el.msRequestFullscreen) {
+        el.msRequestFullscreen();
       }
     } catch {
       // Fullscreen unavailable

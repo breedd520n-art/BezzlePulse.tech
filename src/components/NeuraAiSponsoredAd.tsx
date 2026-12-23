@@ -284,6 +284,7 @@ export function NeuraAiSponsoredAd({
                         autoPlay
                         playsInline
                         preload="metadata"
+                        onError={() => setIsPlayingEmbed(false)}
                         className="w-full h-full object-contain bg-black"
                       />
                     ) : (
@@ -291,7 +292,7 @@ export function NeuraAiSponsoredAd({
                         key={activeSpot.videoId}
                         src={`https://www.youtube.com/embed/${activeSpot.videoId}?autoplay=1&rel=0`}
                         title={activeSpot.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                         allowFullScreen
                         className="w-full h-full border-0"
                       />

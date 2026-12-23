@@ -41,7 +41,7 @@ export function PwaInstallModal({
     setIsIOS(isIOSDevice);
 
     const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean(window.matchMedia?.('(display-mode: standalone)').matches) ||
       Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
     setIsStandalone(standalone);
   }, []);

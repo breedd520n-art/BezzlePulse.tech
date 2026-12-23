@@ -60,7 +60,6 @@ export function SkullyEuropeTourBillboard({
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
   const [fireworksOn, setFireworksOn] = useState(true);
   const [burstCount, setBurstCount] = useState(0);
-  const [pulseVideoError, setPulseVideoError] = useState(false);
   const [workshopVideoError, setWorkshopVideoError] = useState(false);
   const [theaterVideoError, setTheaterVideoError] = useState(false);
 
@@ -141,26 +140,16 @@ export function SkullyEuropeTourBillboard({
           {/* Top Broadcast Header */}
           <header className="border-b border-amber-300/20 pb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
             <div className="flex items-start sm:items-center gap-4">
-              {/* Official Looping Neon Pulse Emblem MP4 */}
+              {/* Official Looping Neon Pulse Emblem */}
               <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-teal-300/80 bg-black shadow-[0_0_28px_rgba(0,245,212,0.55)] shrink-0">
-                {!pulseVideoError ? (
-                  <video
-                    src={BEZZLE_NEON_PULSE_VIDEO}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    onError={() => setPulseVideoError(true)}
-                    aria-label="BezzlePulse AI live neon logo"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src="/assets/aistudio/logo_neon_pulse.gif"
-                    alt="BezzlePulse AI"
-                    className="w-full h-full object-cover"
-                  />
-                )}
+                <img
+                  src="/assets/aistudio/logo_neon_pulse.gif"
+                  onError={(e) => {
+                    e.currentTarget.src = '/assets/aistudio/logo_share_card.png';
+                  }}
+                  alt="BezzlePulse AI"
+                  className="w-full h-full object-cover"
+                />
               </div>
 
               <div className="space-y-1.5 min-w-0">
@@ -267,22 +256,14 @@ export function SkullyEuropeTourBillboard({
                   className="pointer-events-none absolute top-3 left-3 flex items-center gap-2"
                 >
                   <div className="w-10 h-10 rounded-full overflow-hidden border border-teal-300/80 bg-black shadow-lg">
-                    {!pulseVideoError ? (
-                      <video
-                        src={BEZZLE_NEON_PULSE_VIDEO}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src="/assets/aistudio/logo_neon_pulse.gif"
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    )}
+                    <img
+                      src="/assets/aistudio/logo_neon_pulse.gif"
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/aistudio/logo_share_card.png';
+                      }}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <span className="bg-black/65 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-white">
                     Granada · Dec 19
@@ -504,13 +485,14 @@ export function SkullyEuropeTourBillboard({
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="aspect-[9/16] max-h-[76vh] bg-black">
+              <div className="aspect-[9/16] max-h-[76dvh] bg-black">
                 {!theaterVideoError ? (
                   <video
                     src={SKULLY_GRANADA_WORKSHOP_VIDEO}
                     controls
                     autoPlay
                     playsInline
+                    preload="metadata"
                     onError={() => setTheaterVideoError(true)}
                     className="w-full h-full object-contain bg-black"
                   />

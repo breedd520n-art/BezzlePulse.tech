@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Mail, MessageSquare, Share2 } from 'lucide-react';
+import { Check, Copy, Mail, MessageSquare, QrCode, Share2 } from 'lucide-react';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 export interface UniversalShareBarProps {
@@ -116,6 +116,17 @@ export function UniversalShareBar({
       onToast?.('Pulsing neon logo saved & link copied!');
     } else {
       onToast?.(`Link copied for "${title}"`);
+    }
+  };
+
+  const handleOpenQrCode = () => {
+    onShare?.('qr');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('bezzlepulse:open-qr', {
+          detail: { title, url: resolvedUrl },
+        }),
+      );
     }
   };
 
@@ -339,6 +350,21 @@ export function UniversalShareBar({
         }`}
       >
         {copied ? <Check className={iconSize} /> : <Copy className={iconSize} />}
+      </button>
+
+      {/* Instant QR Code Generator */}
+      <button
+        type="button"
+        onClick={handleOpenQrCode}
+        title="Create QR Code for this link"
+        aria-label={`Create QR code for ${title}`}
+        className={`${baseBtn} ${
+          isDark
+            ? 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/40'
+            : 'bg-[#E9F5F2] hover:bg-[#D5ECE6] text-[#0B2523] border border-[#0F766E]/30'
+        }`}
+      >
+        <QrCode className={iconSize} />
       </button>
 
       {/* Native Device Share */}

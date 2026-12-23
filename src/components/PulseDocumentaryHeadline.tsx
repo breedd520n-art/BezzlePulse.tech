@@ -56,7 +56,6 @@ export function PulseDocumentaryHeadline({
   const [isTheaterOpen, setIsTheaterOpen] = useState(false);
   const [isPosterOpen, setIsPosterOpen] = useState(false);
   const [copiedPost, setCopiedPost] = useState(false);
-  const [logoError, setLogoError] = useState(false);
   const [docVideoError, setDocVideoError] = useState(false);
   const [theaterVideoError, setTheaterVideoError] = useState(false);
 
@@ -142,24 +141,14 @@ https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
           <header className="border-b border-amber-300/20 pb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
             <div className="flex items-start sm:items-center gap-4 min-w-0">
               <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-amber-300/75 bg-black shadow-[0_0_26px_rgba(251,191,36,0.4)] shrink-0">
-                {!logoError ? (
-                  <video
-                    src={BEZZLE_NEON_PULSE_LOGO_VIDEO}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    onError={() => setLogoError(true)}
-                    aria-label="BezzlePulse TV live neon emblem"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src="/assets/aistudio/logo_neon_pulse.gif"
-                    alt="BezzlePulse TV"
-                    className="w-full h-full object-cover"
-                  />
-                )}
+                <img
+                  src="/assets/aistudio/logo_neon_pulse.gif"
+                  onError={(e) => {
+                    e.currentTarget.src = '/assets/aistudio/logo_share_card.png';
+                  }}
+                  alt="BezzlePulse TV"
+                  className="w-full h-full object-cover"
+                />
               </div>
 
               <div className="space-y-2 min-w-0">
@@ -273,22 +262,14 @@ https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
                   className="pointer-events-none absolute top-3 left-3 flex items-center gap-2"
                 >
                   <div className="w-9 h-9 rounded-full overflow-hidden border border-amber-300/75 bg-black shadow-lg">
-                    {!logoError ? (
-                      <video
-                        src={BEZZLE_NEON_PULSE_LOGO_VIDEO}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src="/assets/aistudio/logo_neon_pulse.gif"
-                        alt=""
-                        className="w-full h-full object-cover"
-                      />
-                    )}
+                    <img
+                      src="/assets/aistudio/logo_neon_pulse.gif"
+                      onError={(e) => {
+                        e.currentTarget.src = '/assets/aistudio/logo_share_card.png';
+                      }}
+                      alt=""
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                   <span className="bg-black/75 backdrop-blur-sm border border-white/15 px-2.5 py-1 rounded-lg text-[10px] font-semibold tracking-wider uppercase text-amber-200">
                     Viral News TV
@@ -572,13 +553,15 @@ https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="aspect-[9/16] max-h-[76vh] bg-black">
+              <div className="aspect-[9/16] max-h-[76dvh] bg-black">
                 {!theaterVideoError ? (
                   <video
                     src={SPVZO_DOCUMENTARY_VIDEO}
+                    poster={SPVZO_DOCUMENTARY_POSTER}
                     controls
                     autoPlay
                     playsInline
+                    preload="metadata"
                     onError={() => setTheaterVideoError(true)}
                     className="w-full h-full object-contain bg-black"
                   />

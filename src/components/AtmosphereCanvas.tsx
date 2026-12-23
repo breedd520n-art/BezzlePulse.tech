@@ -25,7 +25,7 @@ export function AtmosphereCanvas({ effect, enabled }: AtmosphereCanvasProps) {
 
     const prefersReduced =
       typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     if (prefersReduced) return;
 
     const ctx = canvas.getContext('2d');

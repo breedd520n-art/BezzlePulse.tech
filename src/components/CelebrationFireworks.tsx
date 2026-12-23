@@ -140,8 +140,9 @@ export function CelebrationFireworks({
     };
 
     resize();
-    const ro = new ResizeObserver(resize);
-    ro.observe(canvas);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
+    ro?.observe(canvas);
+    window.addEventListener('resize', resize);
 
     // Kick off immediately with a welcoming celebration burst
     spawnBurst(width, height, width * 0.5, height * 0.22);
@@ -281,7 +282,8 @@ export function CelebrationFireworks({
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener('visibilitychange', onVisibility);
-      ro.disconnect();
+      window.removeEventListener('resize', resize);
+      ro?.disconnect();
       sparksRef.current = [];
       rocketsRef.current = [];
     };

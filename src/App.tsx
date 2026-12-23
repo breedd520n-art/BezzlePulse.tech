@@ -117,6 +117,7 @@ import { PulseDocumentaryHeadline } from './components/PulseDocumentaryHeadline'
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
 import { PulseReelsHub } from './components/PulseReelsHub';
 import { PwaInstallModal } from './components/PwaInstallModal';
+import { QrCodeModal } from './components/QrCodeModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
 import { SceneDirectory } from './components/SceneDirectory';
 import { SelectorsShowcase } from './components/SelectorsShowcase';
@@ -655,8 +656,27 @@ function TerraPulseApp() {
     { id: number; x: number; y: number }[]
   >([]);
   const [selectedPulseReelId, setSelectedPulseReelId] = useState<string | undefined>(undefined);
+  const [frontStageFailedIds, setFrontStageFailedIds] = useState<Record<string, boolean>>({});
+  const [qrModalState, setQrModalState] = useState<{
+    isOpen: boolean;
+    url?: string;
+    title?: string;
+  }>({ isOpen: false });
   const frontStageQueryIdxRef = useRef(0);
   const frontStageIframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  useEffect(() => {
+    const onOpenQrEvent = (event: Event) => {
+      const custom = event as CustomEvent<{ title?: string; url?: string }>;
+      setQrModalState({
+        isOpen: true,
+        title: custom.detail?.title,
+        url: custom.detail?.url,
+      });
+    };
+    window.addEventListener('bezzlepulse:open-qr', onOpenQrEvent);
+    return () => window.removeEventListener('bezzlepulse:open-qr', onOpenQrEvent);
+  }, []);
 
   const refreshFrontStageReels = async (notify = false) => {
     const queries = [
@@ -1053,7 +1073,7 @@ function TerraPulseApp() {
       try {
         new Notification(params.title, {
           body: params.body,
-          icon: '/assets/aistudio/logo_dd1cb3d5.png',
+          icon: '/favicon-192.png',
         });
       } catch {
         // ignore notification errors in restricted iframes
@@ -3917,6 +3937,13 @@ function TerraPulseApp() {
         unreadNotificationsCount={notifications.filter((n) => !n.read).length}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
         onOpenAdPopup={() => setIsAdPopupOpen(true)}
+        onOpenQrModal={() =>
+          setQrModalState({
+            isOpen: true,
+            url: typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.tech/',
+            title: 'BezzlePulse — Jamaica & Diaspora Hub',
+          })
+        }
       />
 
       <LiveNewsTicker
@@ -5289,14 +5316,22 @@ function TerraPulseApp() {
                     return (
                       <div className="relative w-full max-w-[340px] aspect-[9/16] bg-black rounded-3xl overflow-hidden shadow-2xl border-2 border-emerald-400/40 select-none group">
                         {/* Video Frame */}
-                        {currentReel.videoUrl ? (
+                        {currentReel.videoUrl && !frontStageFailedIds[currentReel.id] ? (
                           <video
                             key={currentReel.videoUrl}
                             src={currentReel.videoUrl}
+                            poster={currentReel.posterUrl}
+                            preload="metadata"
                             autoPlay
                             loop
                             playsInline
                             muted={frontStageMuted}
+                            onError={() =>
+                              setFrontStageFailedIds((prev) => ({
+                                ...prev,
+                                [currentReel.id]: true,
+                              }))
+                            }
                             className="w-full h-full object-contain bg-black"
                           />
                         ) : currentReel.youtubeId ? (
@@ -5305,7 +5340,7 @@ function TerraPulseApp() {
                             key={currentReel.youtubeId}
                             src={`https://www.youtube.com/embed/${currentReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${currentReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
                             title={currentReel.title}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                             allowFullScreen
                             onLoad={() => {
                               if (!frontStageMuted) {
@@ -6578,6 +6613,14 @@ function TerraPulseApp() {
         onSpendRewardUsd={handleSpendWalletUsd}
         onCreateShare={handleCreatePulseShare}
         onUpgradeShareToPulse={handleUpgradeShareToPulse}
+        onToast={showToast}
+      />
+
+      <QrCodeModal
+        isOpen={qrModalState.isOpen}
+        onClose={() => setQrModalState((prev) => ({ ...prev, isOpen: false }))}
+        initialUrl={qrModalState.url}
+        initialTitle={qrModalState.title}
         onToast={showToast}
       />
 

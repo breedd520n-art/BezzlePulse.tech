@@ -13,7 +13,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg).*)",
+      "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg|favicon\\.ico|favicon-48\\.png|favicon-96\\.png|favicon-192\\.png|favicon-512\\.png|apple-touch-icon\\.png).*)",
       "has": [
         {
           "type": "header",
@@ -24,7 +24,7 @@
       "destination": "/api/share-meta"
     },
     {
-      "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg).*)",
+      "source": "/((?!api/|__/auth/|ads\\.txt|robots\\.txt|sitemap\\.xml|privacy\\.html|terms\\.html|about\\.html|contact\\.html|manifest\\.json|assets/|src/|CNAME|icon\\.jpg|favicon\\.ico|favicon-48\\.png|favicon-96\\.png|favicon-192\\.png|favicon-512\\.png|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ],

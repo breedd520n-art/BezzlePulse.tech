@@ -121,6 +121,7 @@ export function PulseReelsHub({
     return PULSE_REELS_CATALOG[0]?.id ?? '';
   });
   const [isMuted, setIsMuted] = useState(true);
+  const [failedReelIds, setFailedReelIds] = useState<Record<string, boolean>>({});
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
 
@@ -440,13 +441,13 @@ export function PulseReelsHub({
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
       }
-      if (e.key === 'ArrowDown' || e.key === 'j') {
+      if (e.key === 'ArrowDown' || e.key === 'j' || e.key === 'MediaTrackNext' || e.key === 'PageDown') {
         e.preventDefault();
         goToIndex(activeIndex + 1);
-      } else if (e.key === 'ArrowUp' || e.key === 'k') {
+      } else if (e.key === 'ArrowUp' || e.key === 'k' || e.key === 'MediaTrackPrevious' || e.key === 'PageUp') {
         e.preventDefault();
         goToIndex(activeIndex - 1);
-      } else if (e.key === 'm') {
+      } else if (e.key === 'm' || e.key === 'AudioVolumeMute') {
         setIsMuted((prev) => !prev);
       }
     };
@@ -712,19 +713,25 @@ export function PulseReelsHub({
         <div
           ref={containerRef}
           onClick={handleVideoAreaClick}
-          className="relative w-full max-w-[420px] aspect-[9/16] bg-[#031513] rounded-3xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(2,19,16,0.8)] border-2 border-emerald-500/30 select-none group"
+          className="relative w-full max-w-[420px] max-h-[78dvh] aspect-[9/16] bg-[#031513] rounded-3xl overflow-hidden shadow-[0_24px_60px_-15px_rgba(2,19,16,0.8)] border-2 border-emerald-500/30 select-none group"
         >
           {activeReel ? (
             <>
               {/* Media Element: Direct MP4 Video or YouTube Short IFrame */}
-              {activeReel.videoUrl ? (
+              {activeReel.videoUrl && !failedReelIds[activeReel.id] ? (
                 <video
                   key={activeReel.videoUrl}
                   src={activeReel.videoUrl}
+                  poster={activeReel.posterUrl}
+                  preload="metadata"
                   autoPlay
                   loop
                   playsInline
                   muted={isMuted}
+                  onError={() => {
+                    setFailedReelIds((prev) => ({ ...prev, [activeReel.id]: true }));
+                    onToast('Reel stream could not play on this device — showing preview.');
+                  }}
                   className="w-full h-full object-contain bg-black"
                 />
               ) : activeReel.youtubeId ? (
@@ -733,7 +740,7 @@ export function PulseReelsHub({
                   key={activeReel.youtubeId}
                   src={`https://www.youtube.com/embed/${activeReel.youtubeId}?autoplay=1&mute=1&enablejsapi=1&loop=1&playlist=${activeReel.youtubeId}&controls=1&modestbranding=1&rel=0&playsinline=1&vq=hd1080&hd=1`}
                   title={activeReel.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                   allowFullScreen
                   onLoad={() => {
                     if (!isMuted) {

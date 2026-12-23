@@ -1,4 +1,4 @@
-import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, Radio, Smartphone, Tv, Video } from 'lucide-react';
+import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, QrCode, Radio, Smartphone, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -20,6 +20,7 @@ interface NavbarProps {
   unreadNotificationsCount?: number;
   onOpenNotifications?: () => void;
   onOpenAdPopup?: () => void;
+  onOpenQrModal?: () => void;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
@@ -58,6 +59,7 @@ export function Navbar({
   unreadNotificationsCount = 0,
   onOpenNotifications,
   onOpenAdPopup,
+  onOpenQrModal,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -206,6 +208,19 @@ export function Navbar({
               <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
               <span className="hidden sm:inline">Download App</span>
               <span className="sm:hidden">Install</span>
+            </button>
+          )}
+
+          {onOpenQrModal && (
+            <button
+              type="button"
+              onClick={onOpenQrModal}
+              title="Create & Share QR Code"
+              aria-label="Create QR Code"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#f5c542]/25 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <QrCode className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <span className="hidden lg:inline">QR Code</span>
             </button>
           )}
 

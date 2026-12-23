@@ -731,8 +731,8 @@ export function NewsAndSportsHub({
             <div
               className={
                 playingNewsVideo.mp4Url
-                  ? 'aspect-[9/16] max-h-[76vh] mx-auto bg-black'
-                  : 'aspect-video bg-black'
+                  ? 'aspect-[9/16] max-h-[76dvh] mx-auto bg-black'
+                  : 'aspect-video max-h-[76dvh] bg-black'
               }
             >
               {playingNewsVideo.mp4Url ? (
@@ -741,13 +741,18 @@ export function NewsAndSportsHub({
                   controls
                   autoPlay
                   playsInline
+                  preload="metadata"
+                  onError={() => {
+                    onToast?.('Video stream unavailable on this device right now.');
+                    setPlayingNewsVideo(null);
+                  }}
                   className="w-full h-full object-contain bg-black"
                 />
               ) : playingNewsVideo.videoId ? (
                 <iframe
                   src={`https://www.youtube.com/embed/${playingNewsVideo.videoId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
                   title={playingNewsVideo.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                   allowFullScreen
                   className="w-full h-full border-0"
                 />

@@ -9,15 +9,16 @@ import {
   ExternalLink,
   Film,
   Flame,
+  Fullscreen,
   HeartHandshake,
   History,
   Loader2,
   Maximize2,
   Minimize2,
   Play,
+  RefreshCw,
   Search,
   SkipForward,
-  Tv,
   Upload,
   X,
 } from 'lucide-react';
@@ -201,6 +202,7 @@ export function BezzleTvHub({
   );
   const [videoPool, setVideoPool] = useState<Record<string, TvVideoItem>>({});
   const [theaterMode, setTheaterMode] = useState(false);
+  const [useStandardYtHost, setUseStandardYtHost] = useState(false);
   const [autoplayNext, setAutoplayNext] = useState(true);
   const [descExpanded, setDescExpanded] = useState(false);
   const [tipOpen, setTipOpen] = useState(false);
@@ -216,6 +218,7 @@ export function BezzleTvHub({
     readArray(REWARDED_KEY),
   );
   const watchAnchorRef = useRef<HTMLDivElement | null>(null);
+  const playerContainerRef = useRef<HTMLDivElement | null>(null);
   const fetchSeqRef = useRef(0);
 
   const registerVideos = useCallback((items: TvVideoItem[]) => {
@@ -573,6 +576,80 @@ export function BezzleTvHub({
     setFailedPosters((prev) => ({ ...prev, [id]: true }));
   };
 
+  const handleToggleTvFullscreen = useCallback(() => {
+    const container = playerContainerRef.current;
+    if (!container) return;
+    try {
+      const doc = document as Document & {
+        webkitFullscreenElement?: Element | null;
+        webkitExitFullscreen?: () => Promise<void> | void;
+      };
+      if (document.fullscreenElement || doc.webkitFullscreenElement) {
+        if (document.exitFullscreen) {
+          void document.exitFullscreen().catch(() => undefined);
+        } else if (doc.webkitExitFullscreen) {
+          void doc.webkitExitFullscreen();
+        }
+        return;
+      }
+
+      const target = container as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+        msRequestFullscreen?: () => void;
+      };
+      if (target.requestFullscreen) {
+        void target.requestFullscreen().catch(() => {
+          const videoEl = container.querySelector('video') as
+            | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+            | null;
+          try {
+            videoEl?.webkitEnterFullscreen?.();
+          } catch {
+            // ignore
+          }
+        });
+      } else if (target.webkitRequestFullscreen) {
+        void target.webkitRequestFullscreen();
+      } else if (target.msRequestFullscreen) {
+        target.msRequestFullscreen();
+      } else {
+        const videoEl = container.querySelector('video') as
+          | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+          | null;
+        videoEl?.webkitEnterFullscreen?.();
+      }
+    } catch {
+      // Fullscreen unavailable on restricted WebView
+    }
+  }, []);
+
+  // Smart TV Remote / D-Pad / Keyboard Watch Mode Shortcuts
+  useEffect(() => {
+    if (!activeVideo) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'Escape' || e.key === 'BrowserBack') {
+        if (!document.fullscreenElement) {
+          setSelectedVideoId(null);
+        }
+      } else if (e.key === 'MediaTrackNext' || (e.key.toLowerCase() === 'n' && !e.metaKey && !e.ctrlKey)) {
+        if (upNextVideos.length > 0) {
+          e.preventDefault();
+          handleOpenVideo(upNextVideos[0]);
+        }
+      } else if (e.key.toLowerCase() === 't' && !e.metaKey && !e.ctrlKey) {
+        setTheaterMode((v) => !v);
+      } else if (e.key.toLowerCase() === 'f' && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        handleToggleTvFullscreen();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeVideo, upNextVideos, handleToggleTvFullscreen]);
+
   const renderPlayer = (video: TvVideoItem) => {
     const mp4Failed = Boolean(failedMp4[video.id]);
     if (video.videoUrl && !mp4Failed) {
@@ -601,12 +678,15 @@ export function BezzleTvHub({
     }
 
     if (video.youtubeId && VALID_YT_ID.test(video.youtubeId)) {
+      const ytHost = useStandardYtHost
+        ? 'https://www.youtube.com'
+        : 'https://www.youtube-nocookie.com';
       return (
         <iframe
-          key={`yt-${video.youtubeId}`}
-          src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?rel=0&modestbranding=1&playsinline=1&autoplay=1`}
+          key={`yt-${video.youtubeId}-${useStandardYtHost ? 'std' : 'nc'}`}
+          src={`${ytHost}/embed/${video.youtubeId}?rel=0&modestbranding=1&playsinline=1&autoplay=1&enablejsapi=1`}
           title={video.title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
           className="w-full h-full border-0 bg-black"
@@ -825,7 +905,21 @@ export function BezzleTvHub({
               Back to Feed
             </button>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {activeVideo.youtubeId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseStandardYtHost((v) => !v);
+                    onToast('Switched TV stream server for better device compatibility.');
+                  }}
+                  title="Switch YouTube player server if video is blocked on your TV or network"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#E3DAC9] hover:border-[#0F766E] text-xs font-semibold text-[#0B2523] cursor-pointer transition-colors"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#0F766E]" />
+                  <span className="hidden sm:inline">Switch Stream</span>
+                </button>
+              )}
               {upNextVideos.length > 0 && (
                 <button
                   type="button"
@@ -851,6 +945,15 @@ export function BezzleTvHub({
                   </>
                 )}
               </button>
+              <button
+                type="button"
+                onClick={handleToggleTvFullscreen}
+                title="Expand player to Fullscreen TV mode (Shortcut: F)"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Fullscreen className="w-3.5 h-3.5 text-amber-300" />
+                Fullscreen
+              </button>
             </div>
           </div>
 
@@ -862,8 +965,9 @@ export function BezzleTvHub({
             <div className={theaterMode ? 'space-y-4' : 'lg:col-span-8 space-y-4'}>
               <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-2xl overflow-hidden shadow-sm">
                 <div
+                  ref={playerContainerRef}
                   className={`relative bg-black mx-auto overflow-hidden ${
-                    activeVideo.isShort ? 'aspect-[9/16] max-h-[640px]' : 'aspect-[16/9]'
+                    activeVideo.isShort ? 'aspect-[9/16] max-h-[75dvh]' : 'aspect-[16/9]'
                   }`}
                 >
                   {/* Official BezzlePulse Broadcast Channel Bug & Logo */}
@@ -1246,8 +1350,8 @@ export function BezzleTvHub({
             <div
               className={
                 category === 'shorts' && !activeSearchQuery
-                  ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4'
-                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-6'
+                  ? 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 gap-4'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-4 gap-y-6'
               }
             >
               {displayVideos.map((video) => {
