@@ -1,21 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Calendar,
   Check,
   Copy,
+  Crown,
   Download,
   Flame,
   LogIn,
+  Mail,
   Menu,
   MessageCircle,
   Mic,
+  MoreHorizontal,
   Music2,
+  Newspaper,
   Pause,
   Play,
   Plus,
+  Podcast,
   Radio,
   Search,
+  Send,
+  Share2,
   Shirt,
   ShoppingBag,
+  Sparkles,
   Star,
   Tv,
   Upload,
@@ -103,6 +112,9 @@ export function BezzlePulseCommandHub({
   onToast,
 }: BezzlePulseCommandHubProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [showMoreHubs, setShowMoreHubs] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [activeQuickTab, setActiveQuickTab] = useState<NavTab | 'radio'>('scenes');
   const [searchQuery, setSearchQuery] = useState('');
   const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(false);
@@ -266,25 +278,18 @@ export function BezzlePulseCommandHub({
   };
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onPointerDown = (event: MouseEvent) => {
-      if (
-        menuWrapperRef.current &&
-        !menuWrapperRef.current.contains(event.target as Node)
-      ) {
+    if (!menuOpen && !shareOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
         setMenuOpen(false);
+        setShareOpen(false);
       }
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, shareOpen]);
 
   useEffect(() => {
     try {
@@ -399,27 +404,178 @@ export function BezzlePulseCommandHub({
     }
   };
 
+  const shareUrl =
+    typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.com';
+  const shareText =
+    'Tap in on BezzlePulse — Jamaica & Diaspora Hub (TV Radio, Music, Fashion, ISRC & Web3 Rewards)!';
+  const encodedUrl = encodeURIComponent(shareUrl);
+  const encodedText = encodeURIComponent(shareText);
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      onToast('BezzlePulse link copied!');
+      window.setTimeout(() => setLinkCopied(false), 2200);
+    } catch {
+      onToast(`Share link: ${shareUrl}`);
+    }
+  };
+
+  const handleNativeShare = async () => {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'BezzlePulse — Jamaica & Diaspora Hub',
+          text: shareText,
+          url: shareUrl,
+        });
+        setShareOpen(false);
+        return;
+      } catch {
+        // User cancelled or browser blocked native share; fall back to copy
+      }
+    }
+    void handleCopyShareLink();
+  };
+
   const menuActions: Array<{
     label: string;
     icon: typeof Tv;
+    bgClass: string;
+    iconColorClass: string;
     onClick: () => void;
+    keepOpen?: boolean;
   }> = [
-    { label: 'TV', icon: Tv, onClick: () => onSelectTab('tv') },
-    { label: 'Radio', icon: Radio, onClick: onJumpToOgRadio },
-    { label: 'Music', icon: Music2, onClick: () => onSelectTab('soundtrack') },
-    { label: 'Fashion', icon: Shirt, onClick: () => onSelectTab('fashion') },
-    { label: 'Artists', icon: Mic, onClick: () => onSelectTab('artists') },
-    { label: 'Shops', icon: ShoppingBag, onClick: onJumpToShops },
+    {
+      label: 'TV',
+      icon: Play,
+      bgClass: 'bg-[#7b2ff7]',
+      iconColorClass: 'text-white fill-white',
+      onClick: () => onSelectTab('tv'),
+    },
+    {
+      label: 'Radio',
+      icon: Radio,
+      bgClass: 'bg-[#ff2d55]',
+      iconColorClass: 'text-white',
+      onClick: onJumpToOgRadio,
+    },
+    {
+      label: 'Music',
+      icon: Music2,
+      bgClass: 'bg-[#1db954]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('soundtrack'),
+    },
+    {
+      label: 'Fashion',
+      icon: Shirt,
+      bgClass: 'bg-[#ff5a8a]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('fashion'),
+    },
+    {
+      label: 'Artists',
+      icon: Mic,
+      bgClass: 'bg-[#ff6a00]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('artists'),
+    },
+    {
+      label: 'Shops',
+      icon: ShoppingBag,
+      bgClass: 'bg-[#f5c542]',
+      iconColorClass: 'text-[#0a1f14]',
+      onClick: onJumpToShops,
+    },
     {
       label: 'ISRC',
       icon: Music2,
-      onClick: () => setIsrcDrawerOpen(true),
+      bgClass: 'bg-[#1db954]',
+      iconColorClass: 'text-white',
+      onClick: () => {
+        setIsrcDrawerOpen(true);
+        document
+          .getElementById('bezzlepulse-original-hub')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      },
     },
-    { label: 'Spotlight', icon: Star, onClick: onJumpToSpotlight },
-    { label: 'Chat & Call', icon: MessageCircle, onClick: onOpenChatCall },
-    { label: 'Blast', icon: Zap, onClick: onTriggerGlobalBlast },
-    { label: 'Fresh Air', icon: Flame, onClick: () => onSelectTab('freshair') },
-    { label: 'Live', icon: Users, onClick: () => handleQuickTab('scenes') },
+    {
+      label: 'Spotlight',
+      icon: Star,
+      bgClass: 'bg-[#e6b800]',
+      iconColorClass: 'text-white fill-white',
+      onClick: onJumpToSpotlight,
+    },
+    {
+      label: 'Chat & Call',
+      icon: MessageCircle,
+      bgClass: 'bg-[#1db954]',
+      iconColorClass: 'text-white',
+      onClick: onOpenChatCall,
+    },
+    {
+      label: 'Blast',
+      icon: Zap,
+      bgClass: 'bg-[#ff4d00]',
+      iconColorClass: 'text-white fill-white',
+      onClick: onTriggerGlobalBlast,
+    },
+    {
+      label: 'Fresh Air',
+      icon: Flame,
+      bgClass: 'bg-[#5cb85c]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('freshair'),
+    },
+    {
+      label: 'Live',
+      icon: Users,
+      bgClass: 'bg-[#ff2d55]',
+      iconColorClass: 'text-white',
+      onClick: () => handleQuickTab('scenes'),
+    },
+    {
+      label: 'Podcasts',
+      icon: Podcast,
+      bgClass: 'bg-[#a855f7]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('tv'),
+    },
+    {
+      label: 'News',
+      icon: Newspaper,
+      bgClass: 'bg-[#3b82f6]',
+      iconColorClass: 'text-white',
+      onClick: () => onSelectTab('news'),
+    },
+    {
+      label: 'Events',
+      icon: Calendar,
+      bgClass: 'bg-[#065f46]',
+      iconColorClass: 'text-white',
+      onClick: () => handleQuickTab('scenes'),
+    },
+    {
+      label: 'More',
+      icon: MoreHorizontal,
+      bgClass: 'bg-neutral-200',
+      iconColorClass: 'text-neutral-700',
+      keepOpen: true,
+      onClick: () => setShowMoreHubs((prev) => !prev),
+    },
+  ];
+
+  const extraHubLinks: Array<{ label: string; tab: NavTab }> = [
+    { label: 'Viral Hub', tab: 'viral' },
+    { label: 'Arcade', tab: 'arcade' },
+    { label: 'Shorts', tab: 'shorts' },
+    { label: 'Shuttles', tab: 'shuttles' },
+    { label: 'Payouts', tab: 'payouts' },
+    { label: 'AdSense', tab: 'adsense' },
+    { label: 'Analytics', tab: 'analytics' },
+    { label: 'Creator Studio', tab: 'creator' },
   ];
 
   return (
@@ -472,43 +628,15 @@ export function BezzlePulseCommandHub({
               type="button"
               aria-expanded={menuOpen}
               aria-label="Open All in BezzlePulse menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={() => {
+                setShareOpen(false);
+                setShowMoreHubs(false);
+                setMenuOpen(true);
+              }}
               className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#1a3a28] text-white border border-[#f5c542] hover:bg-[#224c35] transition-colors cursor-pointer"
             >
               {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
-
-            {/* Bybit-Style Dropdown Grid */}
-            {menuOpen && (
-              <div
-                role="menu"
-                className="absolute right-0 top-12 z-40 w-[280px] rounded-2xl bg-[#0f2e1d] border border-[#f5c542] p-4 shadow-2xl space-y-3"
-              >
-                <h3 className="text-sm font-extrabold text-[#f5c542]">
-                  All in BezzlePulse
-                </h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {menuActions.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.label}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          setMenuOpen(false);
-                          item.onClick();
-                        }}
-                        className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[#1a3a28] hover:bg-[#255239] border border-[#2a5a3a] text-white text-xs font-bold transition-colors cursor-pointer text-left"
-                      >
-                        <Icon className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
-                        <span className="truncate">{item.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
@@ -790,6 +918,17 @@ export function BezzlePulseCommandHub({
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#06180f]/95 via-black/40 to-black/25" />
 
+            {/* Top-left LIVE + TV Radio Badges */}
+            <div className="absolute top-3.5 left-3.5 z-10 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ff2d55] text-white text-xs font-black shadow-md">
+                <Play className="w-3 h-3 fill-white" />
+                LIVE
+              </span>
+              <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-sm border border-white/15 text-white text-xs font-bold">
+                TV Radio
+              </span>
+            </div>
+
             <div className="relative z-10 p-4 sm:p-6 space-y-1">
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-none">
                 BEZZLEPULSE TV + RADIO
@@ -932,6 +1071,19 @@ export function BezzlePulseCommandHub({
             />
           </div>
 
+          {/* Share to BezzlePulse Button */}
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              setShareOpen(true);
+            }}
+            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#f5c542] text-[#0a1f14] text-sm font-black tracking-wide hover:brightness-105 transition-all cursor-pointer shadow-lg"
+          >
+            <Share2 className="w-4 h-4" />
+            SHARE TO BEZZLEPULSE
+          </button>
+
           {/* Action Footer Bar (Chat & Call + Blast) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <button
@@ -953,6 +1105,264 @@ export function BezzlePulseCommandHub({
           </div>
         </div>
       </section>
+
+      {/* 1. ALL IN BEZZLEPULSE — Bottom Sheet 16-Tile Menu */}
+      {menuOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="All in BezzlePulse menu"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setMenuOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
+        >
+          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="text-lg font-black tracking-tight text-neutral-950 truncate">
+                  All in BezzlePulse
+                </h3>
+                <Crown className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
+                <span className="text-[11px] text-neutral-500 font-medium hidden sm:inline">
+                  One tap · Everything
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+                className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-700 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-4 gap-3.5 text-center">
+              {menuActions.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      if (!item.keepOpen) setMenuOpen(false);
+                      item.onClick();
+                    }}
+                    className="group flex flex-col items-center gap-1.5 cursor-pointer"
+                  >
+                    <div
+                      className={`w-14 h-14 rounded-2xl ${item.bgClass} flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform`}
+                    >
+                      <Icon className={`w-6 h-6 ${item.iconColorClass}`} />
+                    </div>
+                    <span className="text-[11px] font-bold text-neutral-800 leading-tight">
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {showMoreHubs && (
+              <div className="pt-3 border-t border-neutral-200 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  More BezzlePulse Hubs
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {extraHubLinks.map((hub) => (
+                    <button
+                      key={hub.tab}
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        setShowMoreHubs(false);
+                        onSelectTab(hub.tab);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-neutral-100 hover:bg-[#0a1f14] hover:text-[#f5c542] text-neutral-800 text-xs font-bold transition-colors text-left cursor-pointer"
+                    >
+                      {hub.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 2. SHARE TO BEZZLEPULSE — Bottom Sheet */}
+      {shareOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share to BezzlePulse"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShareOpen(false);
+          }}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
+        >
+          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="text-lg font-black text-neutral-950">
+                  Share to BezzlePulse
+                </h3>
+                <p className="text-xs text-neutral-500">
+                  TV Radio · Music · Fashion · Web3 Hub
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close share sheet"
+                onClick={() => setShareOpen(false)}
+                className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center text-neutral-700 cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Social Circle Icon Row */}
+            <div className="flex items-center gap-4 overflow-x-auto pb-1">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#25D366] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <MessageCircle className="w-6 h-6" />
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">WhatsApp</span>
+              </a>
+
+              <a
+                href={`https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-14 h-14 rounded-full bg-neutral-950 text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform font-black text-lg">
+                  𝕏
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">X</span>
+              </a>
+
+              <a
+                href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#1877F2] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform font-black text-xl">
+                  f
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">Facebook</span>
+              </a>
+
+              <a
+                href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#26A5E4] text-white flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <Send className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">Telegram</span>
+              </a>
+
+              <a
+                href={`mailto:?subject=${encodeURIComponent('BezzlePulse — Jamaica & Diaspora Hub')}&body=${encodeURIComponent(`${shareText}\n\n${shareUrl}`)}`}
+                className="flex flex-col items-center gap-1.5 shrink-0"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#0a1f14] text-[#f5c542] flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">Email</span>
+              </a>
+
+              <button
+                type="button"
+                onClick={() => void handleNativeShare()}
+                className="flex flex-col items-center gap-1.5 shrink-0 cursor-pointer"
+              >
+                <div className="w-14 h-14 rounded-full bg-[#f5c542] text-[#0a1f14] flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                  <Share2 className="w-5 h-5" />
+                </div>
+                <span className="text-[11px] font-semibold text-neutral-700">More</span>
+              </button>
+            </div>
+
+            {/* In-App Share Actions */}
+            <div className="divide-y divide-neutral-100 border-t border-b border-neutral-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setShareOpen(false);
+                  onOpenPost();
+                }}
+                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Plus className="w-4 h-4 text-[#1db954]" />
+                  Post to BezzlePulse Feed
+                </span>
+                <span className="text-xs text-neutral-400">→</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShareOpen(false);
+                  onOpenChatCall();
+                }}
+                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <MessageCircle className="w-4 h-4 text-[#1db954]" />
+                  Send in Chat &amp; Call
+                </span>
+                <span className="text-xs text-neutral-400">→</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShareOpen(false);
+                  onTriggerGlobalBlast();
+                }}
+                className="w-full py-3 flex items-center justify-between text-sm font-bold text-neutral-900 hover:text-[#065f46] cursor-pointer"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Zap className="w-4 h-4 text-[#ff4d00] fill-[#ff4d00]" />
+                  Blast Worldwide
+                </span>
+                <span className="text-xs text-neutral-400">→</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="mx-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0a1f14] text-white text-sm font-black hover:bg-[#143724] transition-colors cursor-pointer"
+            >
+              {linkCopied ? (
+                <>
+                  <Check className="w-4 h-4 text-[#1db954]" />
+                  Link Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 text-[#f5c542]" />
+                  Copy Link
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
