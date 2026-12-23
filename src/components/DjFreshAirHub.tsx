@@ -1336,40 +1336,61 @@ export function DjFreshAirHub({
       {activeReleaseTab === 'bio' && (
         <div className="relative">
           <TropicalLeafCorners variant="light" size="md" edges />
-          <div className="modern-light-shell relative p-6 sm:p-9 space-y-6">
-          <div className="max-w-3xl space-y-4">
-            <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523]">
-              Biography: DJ Fresh Air &amp; The Bezzle Bezzle Sound
-            </h3>
+          <div className="modern-light-shell relative p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#0B2523]">
+                Biography: DJ Fresh Air &amp; The Bezzle Bezzle Sound
+              </h3>
 
-            <p className="text-sm text-[#425754] leading-relaxed">
-              Rooted in the vibrant musical soil of Jamaica, <strong>DJ Fresh Air</strong> emerged from the grassroots sound system tradition, where selector timing, bass calibration, and crowd energy rule supreme.
-            </p>
+              <p className="text-sm text-[#425754] leading-relaxed">
+                Rooted in the vibrant musical soil of Jamaica, <strong>DJ Fresh Air</strong> emerged from the grassroots sound system tradition, where selector timing, bass calibration, and crowd energy rule supreme.
+              </p>
 
-            <p className="text-sm text-[#425754] leading-relaxed">
-              Known for his signature blend of thunderous 808 kicks, sharp dancehall snares, and dubwise textures, DJ Fresh Air has collaborated with top-tier selectors and producers across Kingston and St. Thomas.
-              In 2026, he partnered with <strong>Bezzle Bezzle Ent AI</strong> to launch the ground-breaking <em>Owna Gun Riddim</em> 10-artist campaign, establishing a fair, decentralized platform where Jamaican artists retain streaming royalties and receive global exposure.
-            </p>
+              <p className="text-sm text-[#425754] leading-relaxed">
+                Known for his signature blend of thunderous 808 kicks, sharp dancehall snares, and dubwise textures, DJ Fresh Air has collaborated with top-tier selectors and producers across Kingston and St. Thomas.
+                In 2026, he partnered with <strong>Bezzle Bezzle Ent AI</strong> to launch the ground-breaking <em>Owna Gun Riddim</em> 10-artist campaign and starred in the animated <strong>Yard Kings (Aruengo Original)</strong> series.
+              </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-stone-200 text-xs">
-              <div>
-                <p className="font-bold text-[#0B2523]">Production Headquarters:</p>
-                <p className="text-[#526562]">Kingston &amp; St. Thomas, Jamaica</p>
-              </div>
-              <div>
-                <p className="font-bold text-[#0B2523]">Collab Label &amp; Web3 Platform:</p>
-                <p className="text-[#526562]">Bezzle Bezzle Ent · BezzlePulse AI</p>
-              </div>
-              <div>
-                <p className="font-bold text-[#0B2523]">Signature Sound:</p>
-                <p className="text-[#526562]">Heavyweight Sound System Dancehall &amp; Dubplates</p>
-              </div>
-              <div>
-                <p className="font-bold text-[#0B2523]">Distribution &amp; Royalties:</p>
-                <p className="text-[#526562]">Web3 USDC Payouts + Worldwide Streaming</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-stone-200 text-xs">
+                <div>
+                  <p className="font-bold text-[#0B2523]">Production Headquarters:</p>
+                  <p className="text-[#526562]">Kingston &amp; St. Thomas, Jamaica</p>
+                </div>
+                <div>
+                  <p className="font-bold text-[#0B2523]">Collab Label &amp; Series:</p>
+                  <p className="text-[#526562]">Bezzle Bezzle Ent · Yard Kings / OG Circle</p>
+                </div>
+                <div>
+                  <p className="font-bold text-[#0B2523]">Signature Sound:</p>
+                  <p className="text-[#526562]">Heavyweight Sound System Dancehall &amp; Dubplates</p>
+                </div>
+                <div>
+                  <p className="font-bold text-[#0B2523]">Distribution &amp; Royalties:</p>
+                  <p className="text-[#526562]">Web3 USDC Payouts + Worldwide Streaming</p>
+                </div>
               </div>
             </div>
-          </div>
+
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl overflow-hidden border border-slate-300/80 bg-[#051412] shadow-lg">
+                <img
+                  src="/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg"
+                  alt="Yard Kings: DJ Fresh Air — Cartoon Persona (Aruengo Original)"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-auto object-contain"
+                />
+                <div className="p-3 bg-[#061816] text-white flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-amber-300">Yard Kings · Cartoon Persona</span>
+                  <a
+                    href="/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg"
+                    download="Yard-Kings-DJ-Fresh-Air-Cartoon-Persona.jpg"
+                    className="text-emerald-300 hover:underline font-semibold"
+                  >
+                    Save Sheet
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

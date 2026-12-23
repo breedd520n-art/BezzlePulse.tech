@@ -137,6 +137,7 @@ import { WalletModal } from './components/WalletModal';
 import { UniversalShareBar } from './components/UniversalShareBar';
 import { UserAnalyticsHub } from './components/UserAnalyticsHub';
 import { Web3PayoutsView } from './components/Web3PayoutsView';
+import { YardKingsOgCircleShowcase } from './components/YardKingsOgCircleShowcase';
 import { useRealtimePulse } from './hooks/useRealtimePulse';
 import { LIVE_SCENES } from './data/scenes';
 import { PULSE_REELS_CATALOG } from './data/pulseReels';
@@ -3781,6 +3782,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('yard-kings-og-circle')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-sky-500 via-blue-600 to-amber-400 text-white shadow-[0_0_18px_rgba(56,189,248,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[#f5c542]" />
+                  OG Circle .Space · Yard Kings
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('pulse-documentary-14-shots')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-rose-500 via-amber-400 to-yellow-300 text-[#120B03] shadow-[0_0_18px_rgba(244,63,94,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -4183,6 +4194,19 @@ function TerraPulseApp() {
                 setActiveTab('social');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+            />
+
+            {/* OG CIRCLE .SPACE × YARD KINGS: THE MONSTER YEARS & DJ FRESH AIR CARTOON PERSONA */}
+            <YardKingsOgCircleShowcase
+              onSelectTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onToast={showToast}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* OG RADIO · ORIZE'N GLOBAL LIVE STATION & ROYALTIES CONSOLE */}

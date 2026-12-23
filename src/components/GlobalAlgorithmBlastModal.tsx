@@ -72,9 +72,9 @@ export function GlobalAlgorithmBlastModal({
       return;
     }
 
-    onToast?.('🚀 Global Algorithm Blast initiated for the entire Orize’n Global platform worldwide!');
+    onToast?.('🚀 Global Algorithm Blast initiated for OG Circle .Space, Yard Kings & the entire Orize’n Global platform worldwide!');
     runBlast(
-      '🌟 SUCCESS! The whole entire platform is now blasting live across 194 countries worldwide!',
+      '🌟 SUCCESS! OG Circle .Space, Yard Kings & the entire platform are blasting live across 194 countries worldwide!',
       6420000,
       '99.99% Worldwide Viral Dominance',
     );
@@ -168,7 +168,7 @@ export function GlobalAlgorithmBlastModal({
                   🔥 Whole Page &amp; Flagship Roster Blasted Worldwide!
                 </h4>
                 <p className="text-xs sm:text-sm text-emerald-200/90 max-w-md mx-auto">
-                  Mutabaruka &amp; Young Muta, PM Andrew Holness, Hon. Olivia &ldquo;Babsy&rdquo; Grange, Capt. Ibrahim Traoré, ARU · ARUENGO (Orize’n Global), King Swagah, Kemikal, Spvzo, Masicka, Yaksta, DJ Shawn 13, Bishmeezy, Trapaneur, Short Ghad, Money Pallet &amp; Auto-Radar Virals are surging worldwide!
+                  OG Circle .Space, Yard Kings: The Monster Years (Ringo Kid · Trapaneur · Fatted), DJ Fresh Air Cartoon Persona, ARU · ARUENGO (Orize’n Global), Mutabaruka &amp; Young Muta, King Swagah, Kemikal, Spvzo, Masicka, Yaksta, DJ Shawn 13, Bishmeezy &amp; Auto-Radar Virals are surging worldwide!
                 </p>
               </div>
 
@@ -194,7 +194,7 @@ export function GlobalAlgorithmBlastModal({
                   Share Worldwide on Every Platform
                 </p>
                 <UniversalShareBar
-                  title="BezzlePulse x King Swagah & Orize’n Global — Live Events, Music & Viral Hub"
+                  title="OG Circle .Space × Yard Kings: The Monster Years × BezzlePulse & Orize’n Global"
                   variant="dark"
                   showPulseLogoBtn
                   onToast={onToast}

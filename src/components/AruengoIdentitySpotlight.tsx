@@ -398,6 +398,70 @@ Visit 👉 https://orizenglobal.com`;
             </div>
           </div>
 
+          {/* Aruengo Original Concept Art & OG Circle .Space Showcase Strip */}
+          <div className="rounded-2xl border border-amber-300/25 bg-black/30 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                Aruengo Original Concept Art · Yard Kings × OG Circle .Space
+              </p>
+              <button
+                type="button"
+                onClick={handleBlowUpWorldwide}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071D49] text-xs font-black cursor-pointer whitespace-nowrap"
+              >
+                <Zap className="w-3.5 h-3.5 fill-[#071D49]" />
+                Blast Series Worldwide
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <a
+                href="#yard-kings-og-circle"
+                className="group rounded-xl overflow-hidden border border-white/15 bg-black/60 hover:border-sky-400/60 transition-colors"
+              >
+                <div className="aspect-video overflow-hidden bg-black">
+                  <img
+                    src="/assets/aistudio/IMG-20261223-WA0024_880c6f72.jpg"
+                    alt="OG Circle .Space Original Series"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <p className="px-3 py-2 text-xs font-bold text-white truncate">
+                  OG Circle .Space · Original Series
+                </p>
+              </a>
+              <a
+                href="#yard-kings-og-circle"
+                className="group rounded-xl overflow-hidden border border-white/15 bg-black/60 hover:border-amber-400/60 transition-colors"
+              >
+                <div className="aspect-video overflow-hidden bg-black">
+                  <img
+                    src="/assets/aistudio/IMG-20261223-WA0023_e7d73ba4.jpg"
+                    alt="Yard Kings: The Monster Years Concept Art"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <p className="px-3 py-2 text-xs font-bold text-white truncate">
+                  Yard Kings: Ringo Kid · Trapaneur · Fatted
+                </p>
+              </a>
+              <a
+                href="#yard-kings-og-circle"
+                className="group rounded-xl overflow-hidden border border-white/15 bg-black/60 hover:border-emerald-400/60 transition-colors"
+              >
+                <div className="aspect-video overflow-hidden bg-black">
+                  <img
+                    src="/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg"
+                    alt="Yard Kings: DJ Fresh Air Cartoon Persona"
+                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                  />
+                </div>
+                <p className="px-3 py-2 text-xs font-bold text-white truncate">
+                  Yard Kings: DJ Fresh Air Cartoon Persona
+                </p>
+              </a>
+            </div>
+          </div>
+
           <div className="pt-2 border-t border-white/10">
             <UniversalShareBar
               title={shareTitle}
