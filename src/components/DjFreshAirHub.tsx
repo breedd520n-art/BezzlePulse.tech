@@ -1932,7 +1932,7 @@ export function DjFreshAirHub({
                     >
                       {/* Horizontal Compact Card: Small Square Thumbnail + Info Side-by-Side */}
                       <div className="p-3.5 flex items-start gap-3.5">
-                        <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-[#03120f] border border-white/15 shrink-0">
+                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[#03120f] border border-white/15 shrink-0">
                           {item.mediaKind === 'video' && playableUrl ? (
                             <video
                               src={playableUrl}
