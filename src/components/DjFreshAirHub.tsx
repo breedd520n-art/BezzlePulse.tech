@@ -162,9 +162,9 @@ const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.j
 
 function getCoverAlignClass(
   position: 'top' | 'center' | 'bottom' = 'center',
-  fit: 'cover' | 'contain' = 'cover',
+  fit: 'cover' | 'contain' = 'contain',
 ): string {
-  const fitClass = fit === 'contain' ? 'object-contain bg-[#031411]' : 'object-cover';
+  const fitClass = fit === 'cover' ? 'object-cover' : 'object-contain bg-[#031411]';
   const posClass =
     position === 'top'
       ? 'object-top'
