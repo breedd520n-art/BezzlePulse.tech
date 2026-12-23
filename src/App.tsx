@@ -70,6 +70,7 @@ import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight'
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
+import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2600,6 +2601,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimBugleApexBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'bugle-apex-movement-spotlight',
+      'Bugle Apex & Apex Live Movement Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Bugle × Apex Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Bugle × Apex Movement Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Bugle’s Apex Album & Apex Live Community Movement spotlight. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4335,6 +4365,17 @@ function TerraPulseApp() {
                 setActiveTab('viral');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onToast={showToast}
+            />
+
+            {/* BUGLE — APEX ALBUM & APEX LIVE COMMUNITY MOVEMENT */}
+            <BugleApexMovementSpotlight
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimApexBonus={handleClaimBugleApexBonus}
               onToast={showToast}
             />
 

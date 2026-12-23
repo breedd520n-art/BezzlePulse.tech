@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-bugle-apex-movement',
+    category: 'Culture',
+    text: 'BUGLE × APEX & THE MOVEMENT: Stream the Grammy-nominated 16-track Apex album ("Thank You Lord" ft. Buju Banton & Damian Marley, "Patience, God & Time", "Hopes" ft. Capleton) + watch Apex Live reviving free live reggae across Kingston communities!',
+    time: 'APEX LIVE',
+  },
+  {
     id: 'n-fyah-flames-king-selassie',
     category: 'Culture',
     text: 'ROYAL BLOW-UP · JAH RASTAFARI: Honoring Richardo Reynolds aka Fyahflamez (Bugle), Holy Emmanuel I, King Selassie I & Queen Omega I — "Be humble, gentle & patient in love. We are all star children of this universe."',
