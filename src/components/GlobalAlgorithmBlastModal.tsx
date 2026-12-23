@@ -103,15 +103,26 @@ export function GlobalAlgorithmBlastModal({
                 Global Algorithm Blast · Worldwide
               </h3>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close blast modal"
-              title="Close and exit"
-              className="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 border border-red-400/80 flex items-center justify-center text-white shadow-[0_0_20px_rgba(239,68,68,0.5)] transition-transform hover:scale-105 cursor-pointer shrink-0"
-            >
-              <X className="w-6 h-6 stroke-[2.5]" />
-            </button>
+            <div className="flex items-center gap-2">
+              {isBlasting && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white/90 border border-white/15 cursor-pointer transition-colors"
+                >
+                  Cancel / Skip
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close blast modal"
+                title="Close and exit"
+                className="w-11 h-11 rounded-2xl bg-gradient-to-br from-red-600 to-rose-700 hover:from-red-500 hover:to-rose-600 border border-red-400/80 flex items-center justify-center text-white shadow-[0_0_20px_rgba(239,68,68,0.5)] transition-transform hover:scale-105 cursor-pointer shrink-0"
+              >
+                <X className="w-6 h-6 stroke-[2.5]" />
+              </button>
+            </div>
           </div>
 
           {isBlasting ? (

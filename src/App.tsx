@@ -77,6 +77,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { FashionHub } from './components/FashionHub';
 import { ViralVideosHub } from './components/ViralVideosHub';
 import { NewsAndSportsHub } from './components/NewsAndSportsHub';
+import { QualityCertificateView } from './components/QualityCertificateView';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { HighResYtImage } from './components/HighResYtImage';
@@ -579,6 +580,7 @@ function TerraPulseApp() {
       fashion: 'Fashion Hub',
       viral: 'Most Viral Videos',
       news: 'News & Sports Live Feed',
+      certificate: 'Quality & Monetization Certificate',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -3633,6 +3635,7 @@ function TerraPulseApp() {
             { id: 'arcade', label: 'GTA & Arcade' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
+            { id: 'certificate', label: '🛡️ Quality & Payouts Cert' },
             { id: 'payouts', label: 'Payouts' },
             ...(isFounderVerified
               ? [
@@ -5846,6 +5849,20 @@ function TerraPulseApp() {
             )}
           </div>
         )}
+        {activeTab === 'certificate' && (
+          <QualityCertificateView
+            onToast={showToast}
+            onOpenPayouts={() => {
+              setActiveTab('payouts');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenAdsense={() => {
+              setActiveTab('adsense');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
         {/* Universal All-Platform Share Bar for every page/tab */}
         <section
           aria-label="Share this page everywhere"
@@ -5879,6 +5896,7 @@ function TerraPulseApp() {
                 fashion: 'Bezzle & Amaze Fashion Showcase',
                 viral: 'Most Viral Videos',
                 news: 'News & Sports Live Feed',
+                certificate: 'Certificate of Quality & Monetization',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}
