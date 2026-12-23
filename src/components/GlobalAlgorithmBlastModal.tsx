@@ -231,6 +231,18 @@ export function GlobalAlgorithmBlastModal({
               </div>
             </div>
           )}
+
+          {/* Sticky Bottom Exit Bar for mobile ease */}
+          <div className="pt-2 border-t border-white/10">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full py-3 px-4 rounded-2xl bg-red-600/90 hover:bg-red-600 text-white font-black text-xs sm:text-sm shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all cursor-pointer flex items-center justify-center gap-2"
+            >
+              <X className="w-4 h-4 stroke-[2.5]" />
+              <span>Exit &amp; Return to BezzlePulse</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
