@@ -331,25 +331,30 @@ export function BezzlePulseCommandHub({
     const audioEl = audioRef.current;
     if (!audioEl) return;
 
-    if (!audioCtxRef.current) {
-      const AudioCtxCtor =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtxCtor) return;
-      const ctx = new AudioCtxCtor();
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 64;
-      const source = ctx.createMediaElementSource(audioEl);
-      source.connect(analyser);
-      analyser.connect(ctx.destination);
-      audioCtxRef.current = ctx;
-      analyserRef.current = analyser;
-      sourceNodeRef.current = source;
-      freqDataRef.current = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
-    }
+    try {
+      if (!audioCtxRef.current) {
+        const AudioCtxCtor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext })
+            .webkitAudioContext;
+        if (!AudioCtxCtor) return;
+        const ctx = new AudioCtxCtor();
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        const source = ctx.createMediaElementSource(audioEl);
+        source.connect(analyser);
+        analyser.connect(ctx.destination);
+        audioCtxRef.current = ctx;
+        analyserRef.current = analyser;
+        sourceNodeRef.current = source;
+        freqDataRef.current = new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount));
+      }
 
-    if (audioCtxRef.current.state === 'suspended') {
-      void audioCtxRef.current.resume().catch(() => undefined);
+      if (audioCtxRef.current.state === 'suspended') {
+        void audioCtxRef.current.resume().catch(() => undefined);
+      }
+    } catch {
+      // Fallback gracefully on restricted iOS/WebView browsers so HTMLAudio playback continues
     }
   };
 
@@ -533,7 +538,7 @@ export function BezzlePulseCommandHub({
 
   const handleCopyIsrc = async (code: string) => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard?.writeText(code);
       setCopiedCode(code);
       onToast(`Copied ISRC ${code}`);
       window.setTimeout(() => setCopiedCode(null), 2000);
@@ -551,7 +556,7 @@ export function BezzlePulseCommandHub({
 
   const handleCopyShareLink = async () => {
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard?.writeText(shareUrl);
       setLinkCopied(true);
       onToast('BezzlePulse link copied!');
       window.setTimeout(() => setLinkCopied(false), 2200);
@@ -1648,9 +1653,9 @@ export function BezzlePulseCommandHub({
           onClick={(e) => {
             if (e.target === e.currentTarget) setMenuOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
         >
-          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl border-b-4 border-[#f5c542] space-y-4">
+          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[85dvh] overflow-y-auto shadow-2xl border-b-4 border-[#f5c542] space-y-4">
             <div className="w-10 h-1 rounded-full bg-neutral-300 mx-auto -mt-1" />
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 min-w-0">
@@ -1735,9 +1740,9 @@ export function BezzlePulseCommandHub({
           onClick={(e) => {
             if (e.target === e.currentTarget) setShareOpen(false);
           }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-[2px] flex items-end justify-center p-0 sm:p-4"
         >
-          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto shadow-2xl space-y-4">
+          <div className="bg-white text-neutral-900 w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-h-[85dvh] overflow-y-auto shadow-2xl space-y-4">
             <div className="w-10 h-1 rounded-full bg-neutral-300 mx-auto -mt-1" />
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">

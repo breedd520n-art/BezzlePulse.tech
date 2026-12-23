@@ -11,30 +11,43 @@ export async function sharePulsingLogoLink(
 
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-      const resp = await fetch('/assets/aistudio/logo_neon_pulse.mp4');
-      if (resp.ok) {
-        const blob = await resp.blob();
-        const file = new File([blob], 'bezzlepulse-neon-logo.mp4', {
-          type: 'video/mp4',
-        });
-        const navWithFiles = navigator as Navigator & {
-          canShare?: (data: ShareData) => boolean;
-        };
-        if (
-          typeof navWithFiles.canShare === 'function' &&
-          navWithFiles.canShare({ files: [file] })
-        ) {
-          await navigator.share({
-            files: [file],
-            title: 'BezzlePulse',
-            text: caption,
+      try {
+        const resp = await fetch('/assets/aistudio/logo_neon_pulse.mp4');
+        if (resp.ok) {
+          const blob = await resp.blob();
+          const file = new File([blob], 'bezzlepulse-neon-logo.mp4', {
+            type: 'video/mp4',
           });
-          return 'shared';
+          const navWithFiles = navigator as Navigator & {
+            canShare?: (data: ShareData) => boolean;
+          };
+          if (
+            typeof navWithFiles.canShare === 'function' &&
+            navWithFiles.canShare({ files: [file] })
+          ) {
+            await navigator.share({
+              files: [file],
+              title: 'BezzlePulse',
+              text: caption,
+            });
+            return 'shared';
+          }
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return 'copied';
         }
       }
+
+      await navigator.share({
+        title: 'BezzlePulse',
+        text: title,
+        url: shareUrl,
+      });
+      return 'shared';
     }
   } catch {
-    // Fallback below if user cancelled or Web Share file sharing is unavailable
+    // Fallback below if user cancelled or Web Share is unavailable
   }
 
   try {
@@ -43,14 +56,19 @@ export async function sharePulsingLogoLink(
     // ignore clipboard errors
   }
 
-  if (typeof document !== 'undefined') {
-    const a = document.createElement('a');
-    a.href = '/assets/aistudio/logo_neon_pulse.mp4';
-    a.download = 'bezzlepulse-neon-logo.mp4';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    return 'downloaded';
+  if (typeof document !== 'undefined' && typeof navigator !== 'undefined') {
+    const isRestrictedWebView = /iphone|ipad|ipod|fban|fbav|instagram|whatsapp/i.test(
+      navigator.userAgent || '',
+    );
+    if (!isRestrictedWebView) {
+      const a = document.createElement('a');
+      a.href = '/assets/aistudio/logo_neon_pulse.mp4';
+      a.download = 'bezzlepulse-neon-logo.mp4';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      return 'downloaded';
+    }
   }
 
   return 'copied';

@@ -71,7 +71,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-30 bg-gradient-to-r from-[#FAF7F0] via-[#FFFDF9] to-[#F7F2E8]/98 backdrop-blur-md border-b border-[#E3DAC9] shadow-[0_4px_24px_-8px_rgba(11,37,35,0.08)]">
-      <div className="relative z-10 max-w-[1440px] mx-auto px-3 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-2.5 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
         {/* Brand Home Button */}
         <button
           type="button"
@@ -182,13 +182,13 @@ export function Navbar({
         </nav>
 
         {/* Right Controls */}
-        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+        <div className="shrink-0 flex items-center gap-1 sm:gap-2">
           {onOpenSharePost && (
             <button
               type="button"
               onClick={onOpenSharePost}
               title="Share & Post free or boost into Paid Pulse with Card, Coins, or Wallets"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-xs font-black transition-all shadow-[0_0_18px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-[11px] sm:text-xs font-black transition-all shadow-[0_0_18px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
             >
               <Megaphone className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Share &amp; Post</span>

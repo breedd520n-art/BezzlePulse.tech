@@ -74,7 +74,7 @@ export function BishmeezySuperstarBlowup({
 
   const handleCopyCode = async () => {
     try {
-      await navigator.clipboard.writeText('2CA6D7PELB');
+      await navigator.clipboard?.writeText('2CA6D7PELB');
       setCodeCopied(true);
       onToast('Promo code 2CA6D7PELB copied ($6.00 OFF Bezzle Bezzle ENT merch)!');
       window.setTimeout(() => setCodeCopied(false), 2400);
@@ -194,7 +194,7 @@ export function BishmeezySuperstarBlowup({
                 src={currentVideo.src}
                 poster={currentVideo.poster}
                 controls
-                autoPlay
+                preload="metadata"
                 loop
                 muted={isMutedMain}
                 playsInline
@@ -238,13 +238,11 @@ export function BishmeezySuperstarBlowup({
                     }`}
                   >
                     <div className="relative aspect-[16/10] bg-black overflow-hidden">
-                      <video
-                        src={vid.src}
-                        muted
-                        loop
-                        autoPlay
-                        playsInline
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      <img
+                        src={vid.poster}
+                        alt={vid.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                       <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f5c542] text-[#071c14] text-[10px] font-black">

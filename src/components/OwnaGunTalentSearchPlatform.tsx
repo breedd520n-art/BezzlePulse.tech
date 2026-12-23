@@ -312,10 +312,14 @@ export function OwnaGunTalentSearchPlatform({
     const url = window.location.href;
     const shareText =
       '🔥 10 ARTIST TALENT SEARCH: Audition now for Owna Gun Riddim produced by DJ Fresh Air & Bezzle Bezzle Ent! Submit your demo:';
-    if (navigator.share) {
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       navigator.share({ title: 'Owna Gun Riddim Talent Search', text: shareText, url }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(`${shareText} ${url}`);
+      try {
+        void navigator.clipboard?.writeText(`${shareText} ${url}`).catch(() => undefined);
+      } catch {
+        // Clipboard unavailable
+      }
       onToast('Campaign link copied! Share on WhatsApp & Socials.');
     }
   };

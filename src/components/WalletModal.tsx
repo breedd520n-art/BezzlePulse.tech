@@ -129,9 +129,12 @@ export function WalletModal({
       role="dialog"
       aria-modal="true"
       aria-label="Account and Web3 Wallet"
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[60] bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
     >
-      <div className="panel-watermark w-full max-w-md bg-white border border-[#E3DAC9] rounded-2xl p-6 space-y-6 shadow-xl max-h-[92vh] overflow-y-auto">
+      <div className="panel-watermark w-full max-w-md bg-white border border-[#E3DAC9] rounded-2xl p-5 sm:p-6 space-y-6 shadow-xl max-h-[90dvh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-start gap-3">
             <BrandLogo size="md" showWordmark={false} />

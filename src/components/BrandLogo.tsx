@@ -45,37 +45,40 @@ export function BrandLogo({
               className="w-full h-full"
               aria-hidden="true"
             >
-              <rect width="64" height="64" fill="#FAF7F0" />
-              <circle cx="32" cy="27" r="15" fill="#F59E0B" />
+              <rect width="64" height="64" rx="14" fill="#071A14" />
+              <circle cx="32" cy="32" r="24" fill="none" stroke="#F5C542" strokeWidth="3" />
+              <circle cx="32" cy="32" r="20" fill="#FAF7F0" />
               <path
-                d="M14 36 C21 28, 30 28, 35 35 C40 42, 48 40, 52 32 C49 44, 38 49, 27 47 C19 45, 15 41, 14 36 Z"
-                fill="#0F766E"
-              />
-              <path
-                d="M44 37 C48 29, 49 21, 44 14"
-                stroke="#071A18"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                fill="none"
-              />
-              <path
-                d="M24 51 v4 M28 49 v8 M32 47 v12 M36 49 v8 M40 51 v4"
-                stroke="#D97706"
+                d="M16 32 H22 L26 24 L30 40 L34 21 L38 42 L42 28 L45 32 H48"
+                stroke="#EF4444"
                 strokeWidth="2.4"
                 strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
               />
+              <text
+                x="32"
+                y="38"
+                textAnchor="middle"
+                fontFamily="system-ui, sans-serif"
+                fontWeight="900"
+                fontSize="20"
+                fill="#0A1F14"
+              >
+                ZZ
+              </text>
             </svg>
           )}
         </span>
       </span>
 
       {showWordmark && (
-        <span className="flex flex-col text-left leading-none">
-          <span className="font-display text-xl font-semibold tracking-tight text-[#0B2523]">
+        <span className="flex flex-col text-left leading-none min-w-0">
+          <span className="font-display text-lg sm:text-xl font-semibold tracking-tight text-[#0B2523]">
             BezzlePulse
           </span>
           {subtitle && (
-            <span className="text-[11px] font-medium text-[#0F766E] mt-0.5">
+            <span className="hidden sm:inline text-[11px] font-medium text-[#0F766E] mt-0.5 truncate">
               {subtitle}
             </span>
           )}

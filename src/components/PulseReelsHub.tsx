@@ -1279,9 +1279,15 @@ export function PulseReelsHub({
               <button
                 type="button"
                 onClick={() => {
-                  navigator.clipboard.writeText(
-                    `https://bezzlepulse.tech/?reel=${activeReel.id}&ref=BezzlePulse`,
-                  );
+                  try {
+                    void navigator.clipboard
+                      ?.writeText(
+                        `https://bezzlepulse.tech/?reel=${activeReel.id}&ref=BezzlePulse`,
+                      )
+                      .catch(() => undefined);
+                  } catch {
+                    // Clipboard unavailable
+                  }
                   onToast('Link copied to clipboard!');
                   setShareOpen(false);
                 }}

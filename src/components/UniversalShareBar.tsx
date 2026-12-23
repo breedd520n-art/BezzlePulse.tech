@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy, Mail, MessageSquare, Share2, Sparkles } from 'lucide-react';
+import { Check, Copy, Mail, MessageSquare, Share2 } from 'lucide-react';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 
 export interface UniversalShareBarProps {
@@ -135,11 +135,15 @@ export function UniversalShareBar({
         <button
           type="button"
           onClick={() => void handlePulseLogoShare()}
-          title="Share with Pulsing Neon Logo"
-          aria-label={`Share ${title} with pulsing logo`}
-          className={`${baseBtn} bg-gradient-to-br from-[#0F766E] to-[#F59E0B] text-[#041517]`}
+          title="Share with BezzlePulse Logo"
+          aria-label={`Share ${title} with BezzlePulse logo`}
+          className={`${baseBtn} rounded-full p-[2px] bg-gradient-to-tr from-[#d4a017] via-[#fde047] to-[#1db954] shadow-[0_0_12px_rgba(245,197,66,0.45)]`}
         >
-          <Sparkles className={iconSize} />
+          <img
+            src="/assets/aistudio/logo_dd1cb3d5.png"
+            alt="BezzlePulse Logo"
+            className="w-full h-full rounded-full object-cover bg-[#0a1f14]"
+          />
         </button>
       )}
 

@@ -54,7 +54,7 @@ export function StartupSplashScreen({ onComplete }: StartupSplashScreenProps) {
       tabIndex={0}
       aria-label="Skip BezzlePulse startup intro"
       onClick={dismiss}
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#04140e] text-white select-none cursor-pointer transition-opacity duration-350 ${
+      className={`fixed inset-0 min-h-[100dvh] z-[100] flex flex-col items-center justify-center bg-[#04140e] text-white select-none cursor-pointer transition-opacity duration-350 ${
         fadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
@@ -67,7 +67,7 @@ export function StartupSplashScreen({ onComplete }: StartupSplashScreenProps) {
               autoPlay
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               onEnded={dismiss}
               onError={() => setVideoFailed(true)}
               className="w-full h-full object-cover"

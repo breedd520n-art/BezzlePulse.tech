@@ -322,7 +322,7 @@ export function FashionHub({
 
   const handleCopyFashionPromo = async () => {
     try {
-      await navigator.clipboard.writeText('2CA6D7PELB');
+      await navigator.clipboard?.writeText('2CA6D7PELB');
       setPromoCopied(true);
       onToast?.('Promo code 2CA6D7PELB copied ($6.00 OFF Bezzle Bezzle ENT)!');
       window.setTimeout(() => setPromoCopied(false), 2400);
@@ -513,8 +513,7 @@ export function FashionHub({
                 src="/assets/aistudio/FB_VID_8949084691215158606_2fa24d5b.mp4"
                 poster="/assets/aistudio/avatar_0c89ecc8.png"
                 controls
-                autoPlay
-                muted
+                preload="metadata"
                 loop
                 playsInline
                 className="w-full h-full object-contain bg-black"
@@ -535,8 +534,7 @@ export function FashionHub({
                 src="/assets/aistudio/FB_VID_4419206922954435981_68a29945.mp4"
                 poster="/assets/aistudio/IMG-20261223-WA0022_068a758d.jpg"
                 controls
-                autoPlay
-                muted
+                preload="metadata"
                 loop
                 playsInline
                 className="w-full h-full object-contain bg-black"
@@ -808,7 +806,7 @@ export function FashionHub({
           aria-label="Showcase Your Piece"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
         >
-          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white border border-[#E3DAC9] p-6 sm:p-8 text-[#0B2523] shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="relative w-full max-w-lg overflow-hidden rounded-3xl bg-white border border-[#E3DAC9] p-6 sm:p-8 text-[#0B2523] shadow-2xl max-h-[90dvh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E3DAC9] pb-4 mb-5">
               <div className="space-y-0.5">
                 <h3 className="font-display text-xl font-bold text-[#0B2523]">

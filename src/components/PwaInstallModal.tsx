@@ -69,16 +69,20 @@ export function PwaInstallModal({
 
   const handleCopyLink = () => {
     const url = window.location.origin || 'https://bezzlepulse.tech';
-    navigator.clipboard
-      .writeText(url)
-      .then(() => {
-        setCopiedLink(true);
-        onToast?.('App link copied to clipboard.');
-        setTimeout(() => setCopiedLink(false), 2400);
-      })
-      .catch(() => {
-        onToast?.('Unable to copy link.');
-      });
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard
+        .writeText(url)
+        .then(() => {
+          setCopiedLink(true);
+          onToast?.('App link copied to clipboard.');
+          setTimeout(() => setCopiedLink(false), 2400);
+        })
+        .catch(() => {
+          onToast?.(`Copy link manually: ${url}`);
+        });
+    } else {
+      onToast?.(`Share link: ${url}`);
+    }
   };
 
   const handleDownloadGlowingClip = async () => {

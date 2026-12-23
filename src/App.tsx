@@ -3302,7 +3302,9 @@ function TerraPulseApp() {
       const msg = err instanceof Error ? err.message : '';
 
       if (
-        (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) &&
+        (code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment' ||
+          msg.includes('popup-blocked')) &&
         typeof window !== 'undefined' &&
         window.self === window.top
       ) {
@@ -3328,7 +3330,7 @@ function TerraPulseApp() {
         );
       }
       throw new Error(
-        'Google Sign-In could not open here. Please allow popups or sign in with your own email below.',
+        'Google Sign-In is blocked inside this browser window. Open in Safari/Chrome or sign in instantly with your email below.',
       );
     }
   };
@@ -3959,7 +3961,7 @@ function TerraPulseApp() {
       )}
 
       {/* Mobile Tab Bar (compact, non-overflowing) */}
-      <div className="relative z-10 md:hidden bg-white/90 backdrop-blur-md border-b border-[#E3DAC9] px-3 py-2.5 flex items-center justify-between gap-1.5 overflow-x-auto shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
+      <div className="relative z-10 md:hidden bg-white/95 backdrop-blur-md border-b border-[#E3DAC9] px-2.5 py-2 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shadow-[0_4px_16px_-4px_rgba(11,37,35,0.06)]">
         {(
           [
             { id: 'scenes', label: '⭐ Official Feed' },
@@ -4040,7 +4042,7 @@ function TerraPulseApp() {
       </div>
 
       {/* Main Content Container */}
-      <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+      <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-6 py-6 sm:py-8 pb-12 space-y-10 min-w-0">
         {activeTab !== 'scenes' && (
           <HolidaySpecialShowcase
             variant="strip"
@@ -6377,7 +6379,7 @@ function TerraPulseApp() {
         </section>
       </main>
 
-      <footer className="relative z-10 border-t border-teal-800/15 bg-white/72 backdrop-blur-xl py-6 pb-24 sm:pb-8">
+      <footer className="relative z-10 border-t border-teal-800/15 bg-white/72 backdrop-blur-xl py-6 pb-24">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#526562]">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -6636,12 +6638,12 @@ function TerraPulseApp() {
             setActiveTab('social');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0B2523] to-[#0F766E] hover:from-[#0F766E] hover:to-[#0D625B] text-white text-xs font-bold shadow-xl border border-emerald-400/40 cursor-pointer transition-transform hover:scale-105"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 sm:left-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0B2523] to-[#0F766E] hover:from-[#0F766E] hover:to-[#0D625B] text-white text-xs font-bold shadow-xl border border-emerald-400/40 cursor-pointer transition-transform hover:scale-105"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <Video className="w-4 h-4 text-amber-300" />
-          <span className="hidden sm:inline">Social &amp; Live Video Calls</span>
-          <span className="sm:hidden">Chat &amp; Call</span>
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+          <Video className="w-4 h-4 text-amber-300 shrink-0" />
+          <span className="hidden sm:inline truncate">Social &amp; Live Video Calls</span>
+          <span className="sm:hidden truncate">Chat &amp; Call</span>
         </button>
       )}
 
@@ -6649,19 +6651,19 @@ function TerraPulseApp() {
       <button
         type="button"
         onClick={() => setIsGlobalBlastModalOpen(true)}
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-4 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
         title="Touch to blast the whole entire page worldwide in the algorithm"
       >
         <Zap className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
-        <span className="hidden sm:inline">Blast Whole Page Worldwide</span>
-        <span className="sm:hidden">Blast</span>
+        <span className="hidden sm:inline truncate">Blast Whole Page Worldwide</span>
+        <span className="sm:hidden truncate">Blast</span>
       </button>
 
       {toastText && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-5 z-[60] max-w-sm bg-[#071A18] text-[#FAF7F0] text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-white/15"
+          className="fixed bottom-20 left-3 right-3 sm:left-auto sm:right-5 z-[60] max-w-sm mx-auto sm:mx-0 bg-[#071A18] text-[#FAF7F0] text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-white/15"
         >
           {toastText}
         </div>

@@ -182,9 +182,9 @@ export function AdPopupModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/78 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[60] bg-black/78 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#082216] via-[#071c12] to-[#110809] border-2 border-[#f5c542] text-white shadow-[0_28px_90px_-12px_rgba(245,197,66,0.5)] overflow-hidden my-4">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#082216] via-[#071c12] to-[#110809] border-2 border-[#f5c542] text-white shadow-[0_28px_90px_-12px_rgba(245,197,66,0.5)] my-auto">
         {/* Top Holiday Special Sponsor Header */}
         <div className="px-4 py-3 bg-gradient-to-r from-[#7f1d1d] via-[#0e3422] to-[#0a2418] border-b border-[#f5c542]/35 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -213,7 +213,7 @@ export function AdPopupModal({
               key={campaign.videoUrl}
               src={campaign.videoUrl}
               poster={campaign.imageUrl}
-              autoPlay
+              preload="metadata"
               muted
               loop
               controls

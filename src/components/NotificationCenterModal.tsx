@@ -81,9 +81,9 @@ export function NotificationCenterModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-[60] bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
     >
-      <div className="w-full max-w-lg rounded-3xl bg-[#071c14] border-2 border-[#f5c542]/80 text-white shadow-2xl overflow-hidden my-4">
+      <div className="w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-3xl bg-[#071c14] border-2 border-[#f5c542]/80 text-white shadow-2xl my-auto">
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#0a2319] via-[#0e2e21] to-[#0a2319] border-b border-white/10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">

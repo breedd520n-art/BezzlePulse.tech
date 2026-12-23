@@ -11,27 +11,27 @@
   "theme_color": "#0B2523",
   "icons": [
     {
-      "src": "/assets/aistudio/logo_dd1cb3d5.png",
+      "src": "/favicon-48.png?v=20261223",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-192.png?v=20261223",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/aistudio/logo_dd1cb3d5.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/aistudio/logo_share_card.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "/assets/aistudio/logo_neon_pulse.gif",
+      "src": "/assets/aistudio/logo_share_card.png?v=20261223",
       "sizes": "400x400",
-      "type": "image/gif",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/aistudio/logo_dd1cb3d5.png?v=20261223",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
