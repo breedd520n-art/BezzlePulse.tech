@@ -356,6 +356,8 @@
         "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 680000 },
         "mediaKind": { "type": "string", "enum": ["audio", "video"] },
         "coverUrl": { "type": "string", "maxLength": 70000 },
+        "coverPosition": { "type": "string", "enum": ["top", "center", "bottom"] },
+        "coverFit": { "type": "string", "enum": ["cover", "contain"] },
         "description": { "type": "string", "maxLength": 600 },
         "playsCount": { "type": "number" },
         "createdByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },

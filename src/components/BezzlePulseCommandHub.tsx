@@ -34,9 +34,25 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { NavTab, WalletConnection } from '../types';
+import type { FreshAirRiddimUpload, NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+
+const DEFAULT_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
+
+function getThumbAlignClass(
+  position: 'top' | 'center' | 'bottom' = 'center',
+  fit: 'cover' | 'contain' = 'cover',
+): string {
+  const fitClass = fit === 'contain' ? 'object-contain bg-[#04140e]' : 'object-cover';
+  const posClass =
+    position === 'top'
+      ? 'object-top'
+      : position === 'bottom'
+        ? 'object-bottom'
+        : 'object-center';
+  return `${fitClass} ${posClass}`;
+}
 
 interface BezzlePulseCommandHubProps {
   onSelectTab: (tab: NavTab) => void;
@@ -48,6 +64,7 @@ interface BezzlePulseCommandHubProps {
   onTriggerGlobalBlast: () => void;
   onJumpToSpotlight: () => void;
   onJumpToShops: () => void;
+  freshAirRiddims?: FreshAirRiddimUpload[];
   wallet: WalletConnection | null;
   bpPoints: number;
   isSignedIn: boolean;
@@ -198,6 +215,7 @@ export function BezzlePulseCommandHub({
   onTriggerGlobalBlast,
   onJumpToSpotlight,
   onJumpToShops,
+  freshAirRiddims = [],
   wallet,
   bpPoints,
   isSignedIn,
@@ -209,8 +227,8 @@ export function BezzlePulseCommandHub({
   const [linkCopied, setLinkCopied] = useState(false);
   const [activeQuickTab, setActiveQuickTab] = useState<NavTab | 'radio'>('scenes');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(false);
-  const [shopDrawerOpen, setShopDrawerOpen] = useState(false);
+  const [isrcDrawerOpen, setIsrcDrawerOpen] = useState(true);
+  const [shopDrawerOpen, setShopDrawerOpen] = useState(true);
   const [lightboxItem, setLightboxItem] = useState<MerchDropItem | null>(null);
   const [isrcInput, setIsrcInput] = useState('');
   const [isrcResult, setIsrcResult] = useState<{
@@ -919,63 +937,68 @@ export function BezzlePulseCommandHub({
 
           {/* Interactive Official Merch Shop Drawer */}
           {shopDrawerOpen && (
-            <div className="rounded-2xl bg-[#0f2e1d] border-2 border-[#f5c542]/80 p-4 sm:p-5 space-y-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-sm sm:text-base font-black text-[#f5c542]">
-                    BezzlePulse Official Merch · Collectors Masterpiece
+            <div className="rounded-3xl bg-[#071c12] border border-[#f5c542]/45 p-4 sm:p-6 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.7)]">
+              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
+                <div className="space-y-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5c542]">
+                    Official Store · Limited Collectors Run
+                  </p>
+                  <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
+                    BezzlePulse Official Merch × Bishmeezy
                   </h3>
-                  <p className="text-xs text-white/80">
-                    Bishmeezy Limited Drop — No Reprint · Pay via JMD, USD, Crypto, or Lynk
+                  <p className="text-xs text-white/65">
+                    No reprints · Pay via JMD, USD, Crypto, or Lynk
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShopDrawerOpen(false)}
                   aria-label="Close merch shop"
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+                  className="p-2 rounded-xl bg-white/8 hover:bg-white/16 border border-white/10 text-white cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Featured Live Drop 001 — White Collection Banner */}
-              <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#06180f] via-[#0a1f14] to-[#1a1405] border-2 border-[#f5c542] grid grid-cols-1 md:grid-cols-12 gap-0 shadow-lg">
+              <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-[#0b2619] via-[#071911] to-[#171206] border border-[#f5c542]/50 grid grid-cols-1 md:grid-cols-12 gap-0 shadow-xl">
                 <button
                   type="button"
                   onClick={() => setLightboxItem(MONEY_BEE_DROP_001)}
-                  className="md:col-span-5 bg-black overflow-hidden cursor-pointer group max-h-[340px] md:max-h-none"
+                  className="md:col-span-5 relative aspect-[4/3] md:aspect-auto md:min-h-[280px] bg-black overflow-hidden cursor-pointer group"
                 >
                   <img
                     src={MONEY_BEE_DROP_001.imageUrl}
                     alt={MONEY_BEE_DROP_001.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent md:hidden" />
                 </button>
-                <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-center gap-3">
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#f5c542]">
-                      Streetwear Essentials · Drop 001 Live Now
+                <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-center gap-4">
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f5c542]">
+                      Drop 001 · Live Now
                     </p>
-                    <h4 className="text-xl sm:text-2xl font-black text-white leading-tight">
+                    <h4 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
                       MONEY BEE by BISHMEEZY
                     </h4>
-                    <p className="text-xs sm:text-sm text-amber-100/90 font-semibold">
-                      White Backpack · Sweatshirt <strong className="text-[#f5c542]">$34.11 USD</strong> · Slides · Unisex Fit
+                    <p className="text-sm text-emerald-100/90 font-medium">
+                      White Backpack · Sweatshirt{' '}
+                      <strong className="text-[#f5c542] font-extrabold">$34.11 USD</strong> · Slides · Unisex Fit
                     </p>
-                    <p className="text-xs text-white/75 pt-1">
-                      Featured on BezzlePulse AI Magazine × Bishmeezy · Pay via JMD, USD, Crypto, or Lynk
+                    <p className="text-xs text-white/60 pt-0.5">
+                      Featured on BezzlePulse AI Magazine × Bishmeezy
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={() => {
                         onOpenChatCall();
                         onToast('DM to order: MONEY BEE Drop 001 (Sweatshirt $34.11 / Backpack / Slides)');
                       }}
-                      className="px-4 py-2.5 rounded-full bg-gradient-to-r from-[#d4a017] via-[#f5c542] to-[#fde047] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer shadow-sm"
+                      className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#d4a017] via-[#f5c542] to-[#fde047] text-[#0a1f14] text-xs font-black hover:brightness-105 transition-all cursor-pointer shadow-md"
                     >
                       DM to Order Now
                     </button>
@@ -987,15 +1010,15 @@ export function BezzlePulseCommandHub({
                           .then(() => onToast('Money Bee Drop 001 post caption copied!'))
                           .catch(() => onToast('Ready to post on bezzlepulse.tech'));
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#1a3a28] text-white border border-[#f5c542]/70 text-xs font-bold hover:bg-[#255239] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/8 text-white border border-white/15 text-xs font-bold hover:bg-white/16 transition-colors cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5 text-[#f5c542]" />
-                      Copy Post Caption
+                      Copy Caption
                     </button>
                     <button
                       type="button"
                       onClick={() => setLightboxItem(MONEY_BEE_DROP_001)}
-                      className="px-3.5 py-2.5 rounded-full bg-white/10 text-white text-xs font-bold hover:bg-white/20 transition-colors cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-transparent text-amber-200 border border-[#f5c542]/35 text-xs font-bold hover:bg-[#f5c542]/12 transition-colors cursor-pointer"
                     >
                       Full Flyer
                     </button>
@@ -1003,49 +1026,49 @@ export function BezzlePulseCommandHub({
                 </div>
               </div>
 
-              {/* Product Cards Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Product Cards Grid — Aligned Thumbnails & Footers */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
                 {MERCH_DROP_ITEMS.filter((i) => i.kind === 'product').map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl overflow-hidden bg-[#fbf8f0] border border-[#f5c542]/70 text-[#0a1f14] flex flex-col"
+                    className="rounded-2xl overflow-hidden bg-[#0c271b] border border-white/12 hover:border-[#f5c542]/60 text-white flex flex-col h-full transition-colors group"
                   >
                     <button
                       type="button"
                       onClick={() => setLightboxItem(item)}
-                      className="block w-full aspect-square bg-[#f5efe2] overflow-hidden cursor-pointer group"
+                      className="block w-full aspect-square bg-[#05140d] overflow-hidden cursor-pointer border-b border-white/10"
                     >
                       <img
                         src={item.imageUrl}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                       />
                     </button>
-                    <div className="p-3 flex flex-col gap-1.5 flex-1 justify-between">
-                      <div>
-                        <p className="text-xs font-black leading-snug text-[#0a1f14]">
+                    <div className="p-3.5 flex flex-col gap-2.5 flex-1">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-extrabold leading-snug text-white line-clamp-1">
                           {item.title}
                         </p>
-                        <p className="text-[10px] text-neutral-600">{item.subtitle}</p>
-                        <p className="text-xs font-extrabold text-[#9a6b00] mt-1">
+                        <p className="text-[11px] text-white/60 line-clamp-1">{item.subtitle}</p>
+                        <p className="text-xs font-black text-[#f5c542] pt-1 tabular-nums">
                           {item.priceLabel}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5 pt-1">
+                      <div className="mt-auto flex items-center gap-1.5 pt-2 border-t border-white/10">
                         <button
                           type="button"
                           onClick={() => {
                             onOpenChatCall();
                             onToast(`DM to order: ${item.title} (${item.priceLabel})`);
                           }}
-                          className="flex-1 py-1.5 px-2 rounded-lg bg-[#0a1f14] text-[#f5c542] text-[11px] font-black hover:bg-[#173d28] transition-colors cursor-pointer"
+                          className="flex-1 py-2 px-2 rounded-lg bg-[#f5c542] text-[#0a1f14] text-[11px] font-black hover:brightness-105 transition-all cursor-pointer"
                         >
                           DM to Order
                         </button>
                         <button
                           type="button"
                           onClick={() => setLightboxItem(item)}
-                          className="py-1.5 px-2 rounded-lg bg-[#f5c542]/25 text-[#0a1f14] border border-[#d4a017]/50 text-[11px] font-bold hover:bg-[#f5c542]/45 transition-colors cursor-pointer"
+                          className="py-2 px-2.5 rounded-lg bg-white/10 text-white border border-white/12 text-[11px] font-bold hover:bg-white/20 transition-colors cursor-pointer"
                         >
                           View
                         </button>
@@ -1055,31 +1078,31 @@ export function BezzlePulseCommandHub({
                 ))}
               </div>
 
-              {/* Lookbook & Drop Flyers */}
-              <div className="space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#f5c542]">
+              {/* Lookbook & Drop Flyers — Uniform Aligned 4:5 Frames */}
+              <div className="space-y-2.5 pt-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#f5c542]">
                   Limited Drop Flyers &amp; Lookbook
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
                   {MERCH_DROP_ITEMS.filter((i) => i.kind === 'lookbook').map((item) => (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => setLightboxItem(item)}
-                      className="rounded-xl overflow-hidden bg-black/50 border border-[#f5c542]/50 hover:border-[#f5c542] text-left cursor-pointer group transition-colors"
+                      className="rounded-2xl overflow-hidden bg-[#05140d] border border-white/12 hover:border-[#f5c542]/60 text-left cursor-pointer group transition-colors flex flex-col h-full"
                     >
-                      <div className="aspect-[4/5] overflow-hidden bg-black">
+                      <div className="aspect-[4/5] w-full overflow-hidden bg-black border-b border-white/10">
                         <img
                           src={item.imageUrl}
                           alt={item.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
-                      <div className="p-2.5">
-                        <p className="text-xs font-extrabold text-white truncate">
+                      <div className="p-3 space-y-0.5 mt-auto">
+                        <p className="text-xs font-extrabold text-white line-clamp-1">
                           {item.title}
                         </p>
-                        <p className="text-[10px] text-amber-200 truncate">
+                        <p className="text-[11px] text-amber-200/80 line-clamp-1">
                           {item.subtitle}
                         </p>
                       </div>
@@ -1088,14 +1111,14 @@ export function BezzlePulseCommandHub({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
-                <p className="text-[11px] text-emerald-200 font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+                <p className="text-[11px] text-emerald-200/80 font-semibold">
                   JMD · USD · Crypto · Lynk
                 </p>
                 <button
                   type="button"
                   onClick={onJumpToShops}
-                  className="px-3.5 py-1.5 rounded-full bg-[#f5c542] text-[#0a1f14] text-xs font-black hover:brightness-105 cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/18 border border-[#f5c542]/45 text-[#f5c542] text-xs font-black transition-colors cursor-pointer"
                 >
                   Browse Sponsors &amp; Trading Apps
                 </button>
@@ -1103,23 +1126,26 @@ export function BezzlePulseCommandHub({
             </div>
           )}
 
-          {/* Interactive ISRC Lookup & Verification Drawer */}
+          {/* Interactive ISRC Lookup, Verifier & Official Guide Drawer */}
           {isrcDrawerOpen && (
-            <div className="rounded-2xl bg-[#0f2e1d] border border-[#1db954]/70 p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-sm font-extrabold text-white">
-                    ISRC Finder, Verifier &amp; Saved Registry
+            <div className="rounded-3xl bg-[#071c12] border border-[#1db954]/50 p-4 sm:p-6 space-y-5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]">
+              <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-3.5">
+                <div className="space-y-0.5">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#1db954]">
+                    Royalty &amp; Tracking Registry
+                  </p>
+                  <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
+                    ISRC Finder, Verifier &amp; Guide
                   </h3>
-                  <p className="text-xs text-white/75">
-                    Check any 12-character ISRC against OG Radio’s verified releases or save codes locally.
+                  <p className="text-xs text-white/65">
+                    Verify any 12-character ISRC format, copy OG Radio codes, or learn how official ISRCs are issued.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsrcDrawerOpen(false)}
                   aria-label="Close ISRC tool"
-                  className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                  className="p-2 rounded-xl bg-white/8 hover:bg-white/16 border border-white/10 text-white cursor-pointer shrink-0 transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1130,46 +1156,73 @@ export function BezzlePulseCommandHub({
                   e.preventDefault();
                   runIsrcCheck(isrcInput);
                 }}
-                className="flex flex-col sm:flex-row gap-2"
+                className="flex flex-col sm:flex-row gap-2.5"
               >
                 <input
                   type="text"
                   value={isrcInput}
                   onChange={(e) => setIsrcInput(e.target.value)}
-                  placeholder="Enter ISRC, e.g. USJ3V2466496"
-                  className="flex-1 px-3.5 py-2 rounded-xl bg-[#06180f] border border-white/15 text-xs font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#1db954]"
+                  placeholder="Enter ISRC, e.g. USJ3V2466496 or JM-B78-26-00001"
+                  className="flex-1 px-4 py-2.5 rounded-xl bg-[#05140d] border border-white/15 text-xs font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#1db954]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#1db954] text-white text-xs font-black hover:brightness-105 cursor-pointer shrink-0"
+                  className="px-5 py-2.5 rounded-xl bg-[#1db954] text-white text-xs font-black hover:brightness-105 cursor-pointer shrink-0"
                 >
-                  Verify ISRC
+                  Verify &amp; Save
                 </button>
               </form>
 
               {isrcResult && (
                 <div
-                  className={`p-3 rounded-xl text-xs border ${
+                  className={`p-3.5 rounded-xl text-xs border ${
                     isrcResult.status === 'found'
-                      ? 'bg-[#1db954]/15 border-[#1db954]/50 text-emerald-100'
+                      ? 'bg-[#1db954]/15 border-[#1db954]/45 text-emerald-100'
                       : isrcResult.status === 'valid_format'
-                        ? 'bg-[#f5c542]/15 border-[#f5c542]/50 text-amber-100'
-                        : 'bg-red-500/15 border-red-400/50 text-red-100'
+                        ? 'bg-[#f5c542]/12 border-[#f5c542]/45 text-amber-100'
+                        : 'bg-red-500/15 border-red-400/45 text-red-100'
                   }`}
                 >
                   {isrcResult.message}
                 </div>
               )}
 
-              <div className="space-y-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#f5c542]">
+              {/* How to Get an Official ISRC Code Guide */}
+              <div className="rounded-2xl bg-[#0c271b] border border-white/10 p-4 space-y-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5c542]">
+                  How to Get an Official ISRC Code
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs text-white/80">
+                  <div className="rounded-xl bg-black/25 border border-white/8 p-3 space-y-1">
+                    <p className="font-extrabold text-emerald-300">1. Use a Distributor (Fastest)</p>
+                    <p className="text-[11px] text-white/70 leading-relaxed">
+                      Upload your track on DistroKid, TuneCore, CD Baby, UnitedMasters, or Amuse — they assign a real ISRC free automatically on release.
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-black/25 border border-white/8 p-3 space-y-1">
+                    <p className="font-extrabold text-emerald-300">2. Label / Registrant Prefix</p>
+                    <p className="text-[11px] text-white/70 leading-relaxed">
+                      To issue codes under your own label (like JM-B78), apply once to your national agency (IFPI / USISRC.org / local music office) for a 3-char registrant code.
+                    </p>
+                  </div>
+                  <div className="rounded-xl bg-black/25 border border-white/8 p-3 space-y-1">
+                    <p className="font-extrabold text-emerald-300">3. Format: CC-XXX-YY-NNNNN</p>
+                    <p className="text-[11px] text-white/70 leading-relaxed">
+                      Country (2) · Registrant (3) · Year (2) · Unique Track Number (5). Never invent official codes without a registered prefix.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#f5c542]">
                   Verified OG Radio ISRCs
                 </p>
-                <div className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#06180f]/80">
+                <div className="divide-y divide-white/8 rounded-2xl border border-white/10 bg-[#05140d]">
                   {VERIFIED_ISRC_RECORDS.map((rec) => (
                     <div
                       key={rec.code}
-                      className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
                         <span className="font-mono font-bold text-[#f5c542]">
@@ -1179,12 +1232,12 @@ export function BezzlePulseCommandHub({
                           ·
                         </span>
                         <span className="text-white font-semibold">{rec.title}</span>
-                        <span className="text-white/65 ml-1.5">{rec.artist}</span>
+                        <span className="text-white/55 ml-1.5">{rec.artist}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => void handleCopyIsrc(rec.code)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/16 border border-white/10 text-[11px] font-semibold text-white cursor-pointer"
                       >
                         {copiedCode === rec.code ? (
                           <Check className="w-3 h-3 text-[#1db954]" />
@@ -1198,15 +1251,15 @@ export function BezzlePulseCommandHub({
                   {savedIsrcs.map((code) => (
                     <div
                       key={code}
-                      className="px-3.5 py-2 flex items-center justify-between gap-2 text-xs"
+                      className="px-4 py-2.5 flex items-center justify-between gap-2 text-xs"
                     >
                       <span className="font-mono text-emerald-300">
-                        {code} <span className="font-sans text-white/55">· Saved locally</span>
+                        {code} <span className="font-sans text-white/50">· Saved locally</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleCopyIsrc(code)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/16 border border-white/10 text-[11px] text-white cursor-pointer"
                       >
                         <Copy className="w-3 h-3" />
                         Copy
@@ -1484,25 +1537,117 @@ export function BezzlePulseCommandHub({
             />
           </div>
 
-          {/* Share to BezzlePulse Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              setShareOpen(true);
-            }}
-            className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-full bg-[#f5c542] text-[#0a1f14] text-sm font-black tracking-wide hover:brightness-105 transition-all cursor-pointer shadow-lg"
-          >
-            <Share2 className="w-4 h-4" />
-            SHARE TO BEZZLEPULSE
-          </button>
+          {/* LIVE NOW · DJ Fresh Air Aligned Riddim Vault Showcase */}
+          <div className="rounded-3xl bg-[#071c12] border border-emerald-400/35 p-4 sm:p-5 space-y-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.65)]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#f5c542]">
+                  DJ Fresh Air · Studio Vault &amp; Edit Tools
+                </p>
+                <h3 className="text-base sm:text-lg font-black text-white tracking-tight">
+                  Fresh Air Riddims ({freshAirRiddims.length + 1})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectTab('freshair');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#f5c542] to-emerald-400 text-[#051812] text-xs font-black hover:brightness-105 cursor-pointer"
+              >
+                Open Vault · Edit &amp; Check
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
 
-          {/* Action Footer Bar (Chat & Call + Blast) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
+              {/* Featured Lead Drop */}
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectTab('freshair');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="rounded-2xl overflow-hidden bg-[#05140d] border border-[#f5c542]/45 hover:border-[#f5c542] text-left cursor-pointer group flex flex-col h-full transition-colors"
+              >
+                <div className="relative aspect-video w-full overflow-hidden bg-black border-b border-white/10">
+                  <img
+                    src="/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg"
+                    alt="Owna Gun Riddim — DJ Fresh Air"
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 border border-[#f5c542]/40 text-[10px] font-black text-[#f5c542]">
+                    FEATURED · 105 BPM
+                  </span>
+                </div>
+                <div className="p-3 space-y-0.5 mt-auto">
+                  <p className="text-xs font-extrabold text-white line-clamp-1">
+                    Owna Gun Riddim (10-Artist Collab)
+                  </p>
+                  <p className="text-[11px] text-emerald-200/75 line-clamp-1">
+                    DJ Fresh Air · Auditions Open
+                  </p>
+                </div>
+              </button>
+
+              {/* Live Uploaded Riddims (Aligned 16:9 Thumbnails) */}
+              {freshAirRiddims.slice(0, 5).map((riddim) => (
+                <button
+                  key={riddim.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectTab('freshair');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="rounded-2xl overflow-hidden bg-[#05140d] border border-white/12 hover:border-emerald-400/60 text-left cursor-pointer group flex flex-col h-full transition-colors"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-black border-b border-white/10">
+                    <img
+                      src={riddim.coverUrl || DEFAULT_FRESH_AIR_THUMB}
+                      alt={riddim.title}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_THUMB;
+                      }}
+                      className={`w-full h-full ${getThumbAlignClass(
+                        riddim.coverPosition,
+                        riddim.coverFit,
+                      )} group-hover:scale-105 transition-transform duration-500`}
+                    />
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 border border-white/15 text-[10px] font-bold text-emerald-200">
+                      {riddim.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {riddim.bpm} BPM
+                    </span>
+                  </div>
+                  <div className="p-3 space-y-0.5 mt-auto">
+                    <p className="text-xs font-extrabold text-white line-clamp-1">
+                      {riddim.title}
+                    </p>
+                    <p className="text-[11px] text-white/60 line-clamp-1">
+                      {riddim.genre} · {riddim.musicalKey}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Share, Chat & Call, and Blast Everywhere Action Bar */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                setShareOpen(true);
+              }}
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#f5c542] text-[#0a1f14] text-sm font-black tracking-wide hover:brightness-105 transition-all cursor-pointer shadow-lg"
+            >
+              <Share2 className="w-4 h-4" />
+              Share
+            </button>
             <button
               type="button"
               onClick={onOpenChatCall}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#1a3a28] text-white border border-[#f5c542] text-sm font-black hover:bg-[#244e37] transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#1a3a28] text-white border border-[#f5c542]/70 text-sm font-black hover:bg-[#244e37] transition-colors cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-[#f5c542]" />
               Chat &amp; Call
@@ -1510,10 +1655,10 @@ export function BezzlePulseCommandHub({
             <button
               type="button"
               onClick={onTriggerGlobalBlast}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#f5c542] text-[#0a1f14] text-sm font-black hover:brightness-105 transition-all cursor-pointer"
+              className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#1db954] via-emerald-400 to-[#f5c542] text-[#041812] text-sm font-black tracking-wide hover:brightness-105 transition-all cursor-pointer shadow-lg"
             >
-              <Zap className="w-4 h-4 fill-[#0a1f14]" />
-              Blast
+              <Zap className="w-4 h-4 fill-[#041812]" />
+              Blast Everywhere
             </button>
           </div>
         </div>

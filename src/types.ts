@@ -514,6 +514,8 @@ export interface FreshAirRiddimUpload {
   mediaUrl: string;
   mediaKind: 'audio' | 'video';
   coverUrl: string;
+  coverPosition?: 'top' | 'center' | 'bottom';
+  coverFit?: 'cover' | 'contain';
   description: string;
   playsCount: number;
   createdByUid: string;

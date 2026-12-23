@@ -71,6 +71,7 @@ import { DancerMonthlySpotlight } from './components/DancerMonthlySpotlight';
 import {
   DjFreshAirHub,
   type CreateFreshAirRiddimPayload,
+  type UpdateFreshAirRiddimPayload,
 } from './components/DjFreshAirHub';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FashionHub } from './components/FashionHub';
@@ -2705,6 +2706,8 @@ function TerraPulseApp() {
           mediaUrl: `${CHUNKED_MEDIA_PREFIX}${riddimRef.id}`,
           mediaKind: payload.mediaKind,
           coverUrl: payload.coverUrl,
+          coverPosition: payload.coverPosition || 'center',
+          coverFit: payload.coverFit || 'cover',
           description: payload.description,
           playsCount: 0,
           createdByUid: firebaseUser.uid,
@@ -2748,6 +2751,8 @@ function TerraPulseApp() {
         mediaUrl: payload.mediaUrl,
         mediaKind: payload.mediaKind,
         coverUrl: payload.coverUrl,
+        coverPosition: payload.coverPosition || 'center',
+        coverFit: payload.coverFit || 'cover',
         description: payload.description,
         playsCount: 0,
         createdByUid: firebaseUser.uid,
@@ -2777,6 +2782,46 @@ function TerraPulseApp() {
       showToast('Removed riddim from DJ Fresh Air vault.');
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `freshAirRiddims/${riddimId}`);
+    }
+  };
+
+  const handleUpdateFreshAirRiddim = async (
+    riddimId: string,
+    payload: UpdateFreshAirRiddimPayload,
+  ) => {
+    if (!firebaseUser || (!isAuthorizedDjFreshAir && !isFounderVerified)) {
+      showToast('Only DJ Fresh Air or the founder can edit riddims.');
+      return;
+    }
+    const target = freshAirRiddims.find((r) => r.id === riddimId);
+    if (!target) return;
+    try {
+      const safeBpm = Math.max(50, Math.min(220, Math.round(Number(payload.bpm) || 105)));
+      const updates: Record<string, any> = {
+        title: payload.title.trim().slice(0, 100),
+        genre: payload.genre,
+        bpm: safeBpm,
+        musicalKey: payload.musicalKey.trim().slice(0, 24) || 'C Minor',
+        coverUrl: payload.coverUrl.trim().slice(0, 68000),
+        coverPosition: payload.coverPosition,
+        coverFit: payload.coverFit,
+        description: payload.description.trim().slice(0, 600),
+        updatedAt: serverTimestamp(),
+      };
+      if (
+        !target.isChunked &&
+        !isChunkedRiddimUrl(target.mediaUrl) &&
+        typeof payload.mediaUrl === 'string' &&
+        payload.mediaUrl.trim()
+      ) {
+        updates.mediaUrl = payload.mediaUrl.trim().slice(0, 680000);
+        if (payload.mediaKind) updates.mediaKind = payload.mediaKind;
+      }
+      await updateDoc(doc(db, 'freshAirRiddims', riddimId), updates);
+      showToast(`Saved adjustments for "${updates.title}"!`);
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, `freshAirRiddims/${riddimId}`);
+      throw err;
     }
   };
 
@@ -3681,6 +3726,7 @@ function TerraPulseApp() {
                   .getElementById('trading-brokers-sponsors')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
+              freshAirRiddims={freshAirRiddims}
               wallet={wallet}
               bpPoints={effectiveXp}
               isSignedIn={Boolean(activeUser)}
@@ -5382,6 +5428,7 @@ function TerraPulseApp() {
             uploadedRiddims={freshAirRiddims}
             onSaveProducerEmail={handleSaveDjFreshAirEmail}
             onUploadRiddim={handleUploadFreshAirRiddim}
+            onUpdateRiddim={handleUpdateFreshAirRiddim}
             onDeleteRiddim={handleDeleteFreshAirRiddim}
             onIncrementRiddimPlay={handleIncrementFreshAirPlay}
             onOpenSignIn={() => setIsWalletModalOpen(true)}

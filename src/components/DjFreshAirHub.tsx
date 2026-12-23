@@ -2,9 +2,11 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   AlertTriangle,
   Award,
+  Check,
   CheckCircle2,
   Compass,
   Download,
+  Edit3,
   Flame,
   ImagePlus,
   KeyRound,
@@ -20,10 +22,12 @@ import {
   Send,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Unlock,
   Upload,
+  X,
   Zap,
 } from 'lucide-react';
 import type {
@@ -55,8 +59,23 @@ export interface CreateFreshAirRiddimPayload {
   mediaKind: 'audio' | 'video';
   mediaFile?: File;
   coverUrl: string;
+  coverPosition?: 'top' | 'center' | 'bottom';
+  coverFit?: 'cover' | 'contain';
   description: string;
   onUploadProgress?: (uploadedChunks: number, totalChunks: number) => void;
+}
+
+export interface UpdateFreshAirRiddimPayload {
+  title: string;
+  genre: FreshAirRiddimGenre;
+  bpm: number;
+  musicalKey: string;
+  mediaUrl?: string;
+  mediaKind?: 'audio' | 'video';
+  coverUrl: string;
+  coverPosition: 'top' | 'center' | 'bottom';
+  coverFit: 'cover' | 'contain';
+  description: string;
 }
 
 interface DjFreshAirHubProps {
@@ -71,6 +90,7 @@ interface DjFreshAirHubProps {
   uploadedRiddims?: FreshAirRiddimUpload[];
   onSaveProducerEmail?: (email: string) => Promise<void>;
   onUploadRiddim?: (payload: CreateFreshAirRiddimPayload) => Promise<void>;
+  onUpdateRiddim?: (riddimId: string, payload: UpdateFreshAirRiddimPayload) => Promise<void>;
   onDeleteRiddim?: (riddimId: string) => Promise<void>;
   onIncrementRiddimPlay?: (riddimId: string) => void;
   onOpenSignIn?: () => void;
@@ -139,6 +159,20 @@ function isSafeHttpsOrDataMedia(url: string): boolean {
 }
 
 const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
+
+function getCoverAlignClass(
+  position: 'top' | 'center' | 'bottom' = 'center',
+  fit: 'cover' | 'contain' = 'cover',
+): string {
+  const fitClass = fit === 'contain' ? 'object-contain bg-[#031411]' : 'object-cover';
+  const posClass =
+    position === 'top'
+      ? 'object-top'
+      : position === 'bottom'
+        ? 'object-bottom'
+        : 'object-center';
+  return `${fitClass} ${posClass}`;
+}
 
 /**
  * Grabs a real compressed JPEG thumbnail frame from an uploaded video file
@@ -264,6 +298,7 @@ export function DjFreshAirHub({
   uploadedRiddims = [],
   onSaveProducerEmail,
   onUploadRiddim,
+  onUpdateRiddim,
   onDeleteRiddim,
   onIncrementRiddimPlay,
   onOpenSignIn,
@@ -297,6 +332,8 @@ export function DjFreshAirHub({
   const [riddimMediaKind, setRiddimMediaKind] = useState<'audio' | 'video'>('audio');
   const [pendingMediaFile, setPendingMediaFile] = useState<File | null>(null);
   const [riddimCoverUrl, setRiddimCoverUrl] = useState('');
+  const [riddimCoverPosition, setRiddimCoverPosition] = useState<'top' | 'center' | 'bottom'>('center');
+  const [riddimCoverFit, setRiddimCoverFit] = useState<'cover' | 'contain'>('cover');
   const [mediaFileName, setMediaFileName] = useState('');
   const [isProcessingMedia, setIsProcessingMedia] = useState(false);
   const [isUploadingRiddim, setIsUploadingRiddim] = useState(false);
@@ -314,8 +351,26 @@ export function DjFreshAirHub({
   const [isCheckingAll, setIsCheckingAll] = useState(false);
   const [confirmDeleteBroken, setConfirmDeleteBroken] = useState(false);
   const [isDeletingBroken, setIsDeletingBroken] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [brokenCoverIds, setBrokenCoverIds] = useState<Record<string, boolean>>({});
   const [isCapturingThumb, setIsCapturingThumb] = useState(false);
+  const [vaultFilter, setVaultFilter] = useState<'all' | 'working' | 'broken' | 'audio' | 'video'>('all');
+
+  // Edit / Adjust Modal State
+  const [editingRiddim, setEditingRiddim] = useState<FreshAirRiddimUpload | null>(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editGenre, setEditGenre] = useState<FreshAirRiddimGenre>('Hardcore Dancehall');
+  const [editBpm, setEditBpm] = useState(105);
+  const [editKey, setEditKey] = useState('F# Minor');
+  const [editDescription, setEditDescription] = useState('');
+  const [editMediaUrl, setEditMediaUrl] = useState('');
+  const [editCoverUrl, setEditCoverUrl] = useState('');
+  const [editCoverPosition, setEditCoverPosition] = useState<'top' | 'center' | 'bottom'>('center');
+  const [editCoverFit, setEditCoverFit] = useState<'cover' | 'contain'>('cover');
+  const [editError, setEditError] = useState<string | null>(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [confirmDeleteInEditor, setConfirmDeleteInEditor] = useState(false);
 
   // Booking Form State
   const [bookingName, setBookingName] = useState('');
@@ -460,6 +515,8 @@ export function DjFreshAirHub({
         mediaKind: riddimMediaKind,
         mediaFile: pendingMediaFile || undefined,
         coverUrl: riddimCoverUrl.trim().slice(0, 68000),
+        coverPosition: riddimCoverPosition,
+        coverFit: riddimCoverFit,
         description: riddimDescription.trim().slice(0, 600),
         onUploadProgress: (current, total) => setUploadProgress({ current, total }),
       });
@@ -468,6 +525,8 @@ export function DjFreshAirHub({
       setRiddimMediaUrl('');
       setPendingMediaFile(null);
       setRiddimCoverUrl('');
+      setRiddimCoverPosition('center');
+      setRiddimCoverFit('cover');
       setMediaFileName('');
     } catch (err) {
       setUploadError(
@@ -580,6 +639,130 @@ export function DjFreshAirHub({
     (item) => mediaHealth[item.id]?.status === 'working',
   ).length;
 
+  const handleCheckSingleUpload = async (item: FreshAirRiddimUpload) => {
+    setMediaHealth((prev) => ({ ...prev, [item.id]: { status: 'checking' } }));
+    const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
+    const res = isChunked
+      ? await verifyChunkedRiddimExists(item.id)
+      : await probeMediaElementLoad(item.mediaUrl, item.mediaKind);
+
+    if (res.ok) {
+      setChunkLoadErrors((prev) => {
+        const next = { ...prev };
+        delete next[item.id];
+        return next;
+      });
+      setMediaHealth((prev) => ({ ...prev, [item.id]: { status: 'working' } }));
+      onToast(`"${item.title}" is working and ready to play!`);
+    } else {
+      setMediaHealth((prev) => ({
+        ...prev,
+        [item.id]: { status: 'broken', reason: res.reason || 'Upload did not load.' },
+      }));
+      onToast(`"${item.title}" looks broken: ${res.reason || 'failed to load.'}`);
+    }
+  };
+
+  const openEditModal = (item: FreshAirRiddimUpload) => {
+    setEditingRiddim(item);
+    setEditTitle(item.title);
+    setEditGenre(item.genre);
+    setEditBpm(item.bpm);
+    setEditKey(item.musicalKey);
+    setEditDescription(item.description || '');
+    setEditMediaUrl(
+      item.isChunked || isChunkedRiddimUrl(item.mediaUrl) ? '' : item.mediaUrl,
+    );
+    setEditCoverUrl(item.coverUrl || '');
+    setEditCoverPosition(item.coverPosition || 'center');
+    setEditCoverFit(item.coverFit || 'cover');
+    setEditError(null);
+    setConfirmDeleteInEditor(false);
+  };
+
+  const handlePickEditCoverFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setEditError(null);
+    try {
+      const compressed = await compressImageToDataUrl(file, 640, 0.72, 60000);
+      setEditCoverUrl(compressed);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Unable to process cover image.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveEdit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingRiddim || !onUpdateRiddim) return;
+    setEditError(null);
+    if (editTitle.trim().length < 2) {
+      setEditError('Enter a riddim title (at least 2 characters).');
+      return;
+    }
+    const isChunked = Boolean(
+      editingRiddim.isChunked || isChunkedRiddimUrl(editingRiddim.mediaUrl),
+    );
+    if (!isChunked && editMediaUrl.trim() && !isSafeHttpsOrDataMedia(editMediaUrl.trim())) {
+      setEditError('Enter a valid https:// audio/video URL (or keep the current file).');
+      return;
+    }
+    if (editCoverUrl.trim() && !isSafeHttpsOrDataMedia(editCoverUrl.trim())) {
+      setEditError('Enter a valid https:// image URL or upload a cover file.');
+      return;
+    }
+
+    setIsSavingEdit(true);
+    try {
+      await onUpdateRiddim(editingRiddim.id, {
+        title: editTitle.trim().slice(0, 100),
+        genre: editGenre,
+        bpm: Math.max(50, Math.min(220, Math.round(Number(editBpm) || 105))),
+        musicalKey: editKey.trim().slice(0, 24) || 'C Minor',
+        mediaUrl: !isChunked && editMediaUrl.trim() ? editMediaUrl.trim() : undefined,
+        mediaKind:
+          !isChunked && editMediaUrl.trim()
+            ? /\.(mp4|webm|mov)/i.test(editMediaUrl.trim())
+              ? 'video'
+              : editingRiddim.mediaKind
+            : undefined,
+        coverUrl: editCoverUrl.trim().slice(0, 68000),
+        coverPosition: editCoverPosition,
+        coverFit: editCoverFit,
+        description: editDescription.trim().slice(0, 600),
+      });
+      setBrokenCoverIds((prev) => {
+        const next = { ...prev };
+        delete next[editingRiddim.id];
+        return next;
+      });
+      setEditingRiddim(null);
+    } catch (err) {
+      setEditError(
+        err instanceof Error ? err.message : 'Could not save edits. Check sign-in permissions.',
+      );
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleConfirmSingleDelete = async (riddimId: string) => {
+    if (!onDeleteRiddim || deletingId) return;
+    setDeletingId(riddimId);
+    try {
+      await onDeleteRiddim(riddimId);
+      setConfirmDeleteId(null);
+      if (editingRiddim?.id === riddimId) {
+        setEditingRiddim(null);
+        setConfirmDeleteInEditor(false);
+      }
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const handleDeleteAllBroken = async () => {
     if (!onDeleteRiddim || brokenUploadIds.length === 0 || isDeletingBroken) return;
     setIsDeletingBroken(true);
@@ -596,6 +779,18 @@ export function DjFreshAirHub({
     setConfirmDeleteBroken(false);
     onToast(`Deleted ${removed} broken upload(s) from DJ Fresh Air vault.`);
   };
+
+  const filteredUploadedRiddims = uploadedRiddims.filter((item) => {
+    if (vaultFilter === 'all') return true;
+    const health = mediaHealth[item.id];
+    const isBroken = health?.status === 'broken' || Boolean(chunkLoadErrors[item.id]);
+    const isWorking = health?.status === 'working' && !isBroken;
+    if (vaultFilter === 'broken') return isBroken;
+    if (vaultFilter === 'working') return isWorking;
+    if (vaultFilter === 'audio') return item.mediaKind === 'audio';
+    if (vaultFilter === 'video') return item.mediaKind === 'video';
+    return true;
+  });
 
   const toggleRiddimBeat = () => {
     const video = document.getElementById('freshair-owna-gun-video') as HTMLVideoElement | null;
@@ -984,32 +1179,35 @@ export function DjFreshAirHub({
 
       {/* TAB CONTENT: RIDDIMS & DISCOGRAPHY */}
       {activeReleaseTab === 'discography' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
           {FRESH_AIR_RELEASES.map((rel) => (
             <div
               key={rel.id}
-              className="modern-light-card p-5 space-y-4 flex flex-col justify-between"
+              className="modern-light-card p-4 sm:p-5 flex flex-col justify-between h-full border border-slate-200/80 hover:border-amber-400/70 transition-colors"
             >
-              <div className="space-y-3">
-                <div className="relative aspect-square rounded-2xl overflow-hidden bg-black ring-1 ring-slate-900/[0.07]">
+              <div className="space-y-3.5">
+                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#031411] ring-1 ring-slate-900/10">
                   <img
                     src={rel.coverUrl}
                     alt={rel.title}
-                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
+                    }}
+                    className="w-full h-full object-cover object-center"
                   />
-                  <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/80 text-amber-300 backdrop-blur-xs border border-amber-300/40">
+                  <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-black/80 text-amber-300 backdrop-blur-xs border border-amber-300/35">
                     {rel.year}
                   </span>
                 </div>
 
-                <div>
+                <div className="space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
                     {rel.genre} · {rel.bpm} BPM
                   </span>
-                  <h4 className="font-display text-lg font-bold text-[#0B2523] leading-tight">
+                  <h4 className="font-display text-lg font-bold text-[#0B2523] leading-snug line-clamp-2">
                     {rel.title}
                   </h4>
-                  <p className="text-xs text-[#526562] mt-0.5">{rel.credits}</p>
+                  <p className="text-xs text-[#526562]">{rel.credits}</p>
                 </div>
 
                 <p className="text-xs text-[#425754] leading-relaxed">
@@ -1017,15 +1215,15 @@ export function DjFreshAirHub({
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-stone-200 flex items-center justify-between">
-                <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              <div className="pt-3.5 mt-4 border-t border-slate-200/80 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 truncate">
                   {rel.status}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => onOpenAuditionModal()}
-                  className="px-3 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
                 >
                   Audition
                 </button>
@@ -1396,10 +1594,10 @@ export function DjFreshAirHub({
                     )}
                   </div>
 
-                  <div className="lg:col-span-5 space-y-2">
+                  <div className="lg:col-span-5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-emerald-100">
-                        Upload Thumbnail Preview
+                        Aligned Thumbnail Preview (16:9)
                       </span>
                       <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer">
                         <ImagePlus className="w-3.5 h-3.5 text-[#00F5D4]" />
@@ -1407,7 +1605,7 @@ export function DjFreshAirHub({
                           ? 'Capturing...'
                           : riddimCoverUrl
                             ? 'Change Cover'
-                            : 'Pick Cover JPEG'}
+                            : 'Pick Cover'}
                         <input
                           type="file"
                           accept="image/*"
@@ -1416,35 +1614,75 @@ export function DjFreshAirHub({
                         />
                       </label>
                     </div>
-                    <div className="flex items-center gap-3 p-2 rounded-xl bg-black/45 border border-white/15">
-                      <img
-                        src={riddimCoverUrl || DEFAULT_FRESH_AIR_COVER}
-                        alt="Upload thumbnail preview"
-                        className="w-16 h-12 rounded-lg object-cover border border-emerald-400/40 shrink-0 bg-black"
-                      />
-                      <div className="min-w-0 flex-1 text-[11px]">
-                        <p className="font-bold text-emerald-200 truncate">
-                          {isCapturingThumb
-                            ? 'Grabbing frame from video...'
-                            : riddimCoverUrl
-                              ? 'Custom / Auto Video Thumbnail'
-                              : 'Default DJ Fresh Air Cover'}
-                        </p>
-                        {riddimCoverUrl ? (
-                          <button
-                            type="button"
-                            onClick={() => setRiddimCoverUrl('')}
-                            className="text-amber-300 hover:underline cursor-pointer"
-                          >
-                            Revert to default cover
-                          </button>
-                        ) : (
-                          <p className="text-white/55 truncate">
-                            Videos auto-capture a frame thumbnail
-                          </p>
-                        )}
+
+                    <div className="rounded-xl overflow-hidden bg-[#031411] border border-white/15">
+                      <div className="relative aspect-video w-full overflow-hidden">
+                        <img
+                          src={riddimCoverUrl || DEFAULT_FRESH_AIR_COVER}
+                          alt="Upload thumbnail preview"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
+                          }}
+                          className={`w-full h-full ${getCoverAlignClass(riddimCoverPosition, riddimCoverFit)}`}
+                        />
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/85 to-transparent flex items-center justify-between text-[10px]">
+                          <span className="font-bold text-emerald-200 truncate">
+                            {isCapturingThumb
+                              ? 'Grabbing video frame...'
+                              : riddimCoverUrl
+                                ? 'Custom / Auto Cover'
+                                : 'Default Fresh Air Cover'}
+                          </span>
+                          {riddimCoverUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setRiddimCoverUrl('')}
+                              className="pointer-events-auto text-amber-300 hover:underline font-bold cursor-pointer shrink-0 ml-2"
+                            >
+                              Reset
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="px-2.5 py-2 bg-black/55 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                        <div className="inline-flex items-center gap-1">
+                          <span className="text-white/55 font-semibold mr-0.5">Align:</span>
+                          {(['top', 'center', 'bottom'] as const).map((pos) => (
+                            <button
+                              key={pos}
+                              type="button"
+                              onClick={() => setRiddimCoverPosition(pos)}
+                              className={`px-2 py-0.5 rounded-md font-bold capitalize cursor-pointer ${
+                                riddimCoverPosition === pos
+                                  ? 'bg-amber-400 text-[#061816]'
+                                  : 'bg-white/10 text-white/80 hover:bg-white/20'
+                              }`}
+                            >
+                              {pos}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="inline-flex items-center gap-1">
+                          <span className="text-white/55 font-semibold mr-0.5">Fit:</span>
+                          {(['cover', 'contain'] as const).map((fit) => (
+                            <button
+                              key={fit}
+                              type="button"
+                              onClick={() => setRiddimCoverFit(fit)}
+                              className={`px-2 py-0.5 rounded-md font-bold cursor-pointer ${
+                                riddimCoverFit === fit
+                                  ? 'bg-emerald-400 text-[#061816]'
+                                  : 'bg-white/10 text-white/80 hover:bg-white/20'
+                              }`}
+                            >
+                              {fit === 'cover' ? 'Fill' : 'Full'}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
+
                     <input
                       type="text"
                       maxLength={600}
@@ -1537,26 +1775,30 @@ export function DjFreshAirHub({
           </div>
 
           {/* PUBLIC SHOWCASE OF DJ FRESH AIR'S UPLOADED RIDDIMS */}
-          <div className="relative z-10 space-y-3 pt-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="relative z-10 space-y-4 pt-3 border-t border-white/10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <h3 className="text-base sm:text-lg font-extrabold text-amber-300 flex items-center gap-2">
                   <Music2 className="w-4 h-4" />
-                  Latest Riddims Uploaded by DJ Fresh Air ({uploadedRiddims.length})
+                  Riddim Vault ({uploadedRiddims.length})
                 </h3>
-                {(workingUploadCount > 0 || brokenUploadIds.length > 0) && (
-                  <p className="text-[11px] font-semibold text-white/80">
-                    <span className="text-emerald-300">{workingUploadCount} working</span>
-                    {brokenUploadIds.length > 0 && (
-                      <>
-                        {' · '}
-                        <span className="text-rose-300">
-                          {brokenUploadIds.length} broken / not playing
-                        </span>
-                      </>
-                    )}
-                  </p>
-                )}
+                <p className="text-[11px] font-semibold text-white/75">
+                  Aligned 16:9 thumbnails on all uploads
+                  {(workingUploadCount > 0 || brokenUploadIds.length > 0) && (
+                    <>
+                      {' · '}
+                      <span className="text-emerald-300">{workingUploadCount} working</span>
+                      {brokenUploadIds.length > 0 && (
+                        <>
+                          {' · '}
+                          <span className="text-rose-300">
+                            {brokenUploadIds.length} broken
+                          </span>
+                        </>
+                      )}
+                    </>
+                  )}
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1565,7 +1807,7 @@ export function DjFreshAirHub({
                     type="button"
                     disabled={isCheckingAll}
                     onClick={() => void handleCheckAllUploads()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-100 text-xs font-bold cursor-pointer disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-100 text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isCheckingAll ? 'animate-spin' : ''}`} />
                     {isCheckingAll ? 'Checking Uploads...' : 'Check All Uploads'}
@@ -1579,7 +1821,7 @@ export function DjFreshAirHub({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteBroken(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-600 text-white text-xs font-black cursor-pointer shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-black cursor-pointer shadow-sm"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Delete Broken ({brokenUploadIds.length})
@@ -1590,7 +1832,7 @@ export function DjFreshAirHub({
                         type="button"
                         disabled={isDeletingBroken}
                         onClick={() => void handleDeleteAllBroken()}
-                        className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer disabled:opacity-60"
+                        className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer disabled:opacity-60"
                       >
                         {isDeletingBroken
                           ? 'Deleting...'
@@ -1599,7 +1841,7 @@ export function DjFreshAirHub({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteBroken(false)}
-                        className="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+                        className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
                       >
                         Cancel
                       </button>
@@ -1608,13 +1850,60 @@ export function DjFreshAirHub({
               </div>
             </div>
 
+            {/* Filter Strip */}
+            {uploadedRiddims.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: `All (${uploadedRiddims.length})` },
+                    { id: 'working', label: `Working (${workingUploadCount})` },
+                    { id: 'broken', label: `Broken (${brokenUploadIds.length})` },
+                    {
+                      id: 'audio',
+                      label: `Audio (${uploadedRiddims.filter((r) => r.mediaKind === 'audio').length})`,
+                    },
+                    {
+                      id: 'video',
+                      label: `Video (${uploadedRiddims.filter((r) => r.mediaKind === 'video').length})`,
+                    },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setVaultFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer border ${
+                      vaultFilter === tab.id
+                        ? tab.id === 'broken'
+                          ? 'bg-rose-600 text-white border-rose-400'
+                          : 'bg-amber-400 text-[#061816] border-amber-300'
+                        : 'bg-white/5 text-white/75 border-white/10 hover:bg-white/10 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {uploadedRiddims.length === 0 ? (
-              <div className="p-5 rounded-2xl bg-black/25 border border-white/10 text-xs text-emerald-100/75 text-center">
+              <div className="p-6 rounded-2xl bg-black/25 border border-white/10 text-xs text-emerald-100/75 text-center">
                 No extra studio riddims uploaded yet — DJ Fresh Air&apos;s featured Owna Gun Riddim is streaming above!
               </div>
+            ) : filteredUploadedRiddims.length === 0 ? (
+              <div className="p-6 rounded-2xl bg-black/25 border border-white/10 text-xs text-emerald-100/75 text-center">
+                No uploads match the selected filter.{' '}
+                <button
+                  type="button"
+                  onClick={() => setVaultFilter('all')}
+                  className="text-amber-300 font-bold underline cursor-pointer ml-1"
+                >
+                  Show all
+                </button>
+              </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {uploadedRiddims.map((item) => {
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                {filteredUploadedRiddims.map((item) => {
                   const isChunked = Boolean(item.isChunked || isChunkedRiddimUrl(item.mediaUrl));
                   const playableUrl = isChunked
                     ? resolvedChunkUrls[item.id] || ''
@@ -1625,22 +1914,24 @@ export function DjFreshAirHub({
                   const isBroken = health?.status === 'broken' || Boolean(chunkErr);
                   const isWorking = health?.status === 'working' && !isBroken;
                   const isChecking = health?.status === 'checking';
+                  const canManage = isAuthorizedDjFreshAir || isFounderVerified;
                   const effectiveCover =
                     !brokenCoverIds[item.id] && item.coverUrl && isSafeHttpsOrDataMedia(item.coverUrl)
                       ? item.coverUrl
                       : DEFAULT_FRESH_AIR_COVER;
+                  const coverClass = getCoverAlignClass(item.coverPosition, item.coverFit);
 
                   return (
                     <article
                       key={item.id}
-                      className={`rounded-2xl overflow-hidden bg-black/45 border flex flex-col ${
+                      className={`rounded-2xl overflow-hidden bg-[#051814]/90 border flex flex-col h-full transition-colors ${
                         isBroken
-                          ? 'border-rose-400/80 shadow-[0_0_24px_rgba(244,63,94,0.2)]'
-                          : 'border-emerald-400/35'
+                          ? 'border-rose-400/75 shadow-[0_0_24px_rgba(244,63,94,0.16)]'
+                          : 'border-white/12 hover:border-emerald-400/50'
                       }`}
                     >
-                      {/* Visible 16:9 Thumbnail Banner on EVERY Upload */}
-                      <div className="relative aspect-video w-full bg-[#031411] overflow-hidden border-b border-white/10">
+                      {/* Uniform Aligned 16:9 Thumbnail Banner */}
+                      <div className="relative aspect-video w-full bg-[#03120f] overflow-hidden border-b border-white/10">
                         {item.mediaKind === 'video' && playableUrl ? (
                           <video
                             src={playableUrl}
@@ -1674,7 +1965,7 @@ export function DjFreshAirHub({
                               setPlayingUploadId(item.id);
                               onIncrementRiddimPlay?.(item.id);
                             }}
-                            className="w-full h-full object-contain bg-black"
+                            className={`w-full h-full bg-black ${coverClass}`}
                           />
                         ) : (
                           <>
@@ -1685,15 +1976,15 @@ export function DjFreshAirHub({
                               onError={() =>
                                 setBrokenCoverIds((prev) => ({ ...prev, [item.id]: true }))
                               }
-                              className="w-full h-full object-cover"
+                              className={`w-full h-full ${coverClass}`}
                             />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25" />
                           </>
                         )}
 
                         {/* Top-left Format + Genre */}
-                        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-white/15 text-emerald-200 text-[10px] font-bold">
+                        <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 max-w-[72%]">
+                          <span className="px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-xs border border-white/15 text-emerald-200 text-[10px] font-bold truncate">
                             {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
                           </span>
                         </div>
@@ -1701,7 +1992,7 @@ export function DjFreshAirHub({
                         {/* Top-right Health Status Indicator */}
                         <div className="pointer-events-none absolute top-2.5 right-2.5">
                           {isChecking ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/90 text-[#0a1f14] text-[10px] font-black">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400 text-[#0a1f14] text-[10px] font-black">
                               <RefreshCw className="w-3 h-3 animate-spin" />
                               Checking
                             </span>
@@ -1711,7 +2002,7 @@ export function DjFreshAirHub({
                               Broken
                             </span>
                           ) : isWorking ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500 text-[#041816] text-[10px] font-black shadow-sm">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-400 text-[#041816] text-[10px] font-black shadow-sm">
                               <CheckCircle2 className="w-3 h-3" />
                               Working
                             </span>
@@ -1729,33 +2020,43 @@ export function DjFreshAirHub({
                               <Play className="w-4 h-4 fill-current" />
                               {chunkProgress
                                 ? `Loading Master (${chunkProgress.loaded}/${chunkProgress.total})...`
-                                : `Load & Play Studio Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
+                                : `Load & Play Master${item.mediaFileSize ? ` (${formatMbSize(item.mediaFileSize)})` : ''}`}
                             </button>
                           </div>
                         )}
                       </div>
 
-                      <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
-                        <div className="space-y-2">
+                      <div className="p-4 flex-1 flex flex-col gap-3">
+                        <div className="space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <h4 className="text-sm sm:text-base font-extrabold text-white truncate">
+                              <h4 className="text-sm sm:text-base font-extrabold text-white leading-snug line-clamp-1">
                                 {item.title}
                               </h4>
-                              <p className="text-[11px] text-amber-200/90">
+                              <p className="text-[11px] text-amber-200/85 tabular-nums">
                                 Key: {item.musicalKey} · {item.playsCount} plays · {formatTimeAgo(item.createdAt)}
                               </p>
                             </div>
+                            <button
+                              type="button"
+                              disabled={isChecking}
+                              onClick={() => void handleCheckSingleUpload(item)}
+                              title="Check if this upload plays properly"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-white/80 hover:text-white cursor-pointer shrink-0 disabled:opacity-60"
+                            >
+                              <RefreshCw className={`w-3 h-3 ${isChecking ? 'animate-spin' : ''}`} />
+                              Check
+                            </button>
                           </div>
 
                           {item.description && (
-                            <p className="text-xs text-emerald-100/80 leading-relaxed">
+                            <p className="text-xs text-emerald-100/75 leading-relaxed line-clamp-2">
                               {item.description}
                             </p>
                           )}
 
                           {isBroken && (
-                            <p className="text-[11px] font-semibold text-rose-200 bg-rose-500/20 border border-rose-400/45 rounded-xl px-3 py-2">
+                            <p className="text-[11px] font-semibold text-rose-200 bg-rose-500/18 border border-rose-400/40 rounded-xl px-3 py-2">
                               {chunkErr || health?.reason || 'This upload failed to load or play.'}
                             </p>
                           )}
@@ -1802,13 +2103,14 @@ export function DjFreshAirHub({
                                 setPlayingUploadId(item.id);
                                 onIncrementRiddimPlay?.(item.id);
                               }}
-                              className="w-full h-10"
+                              className="w-full h-10 pt-1"
                             />
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10 text-xs">
-                          <div className="flex flex-wrap items-center gap-2">
+                        {/* Aligned Action Footer */}
+                        <div className="mt-auto pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             <button
                               type="button"
                               onClick={async () => {
@@ -1829,10 +2131,10 @@ export function DjFreshAirHub({
                                 link.remove();
                                 onToast(`Downloading ${item.title}...`);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
                             >
                               <Download className="w-3.5 h-3.5 text-[#00F5D4]" />
-                              Download
+                              Save
                             </button>
                             {onAddTrackToSoundSystem && (
                               <button
@@ -1859,31 +2161,66 @@ export function DjFreshAirHub({
                                   });
                                   onToast(`Added "${item.title}" to Sound System deck!`);
                                 }}
-                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
+                                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
                                   playingUploadId === item.id
                                     ? 'bg-amber-400 text-[#061816]'
-                                    : 'bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-100'
+                                    : 'bg-emerald-500/18 hover:bg-emerald-500/30 text-emerald-100'
                                 }`}
                               >
                                 <Radio className="w-3.5 h-3.5" />
-                                Send to Sound System
+                                Deck
                               </button>
                             )}
                           </div>
 
-                          {(isAuthorizedDjFreshAir || isFounderVerified) && onDeleteRiddim && (
-                            <button
-                              type="button"
-                              onClick={() => void onDeleteRiddim(item.id)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold cursor-pointer ${
-                                isBroken
-                                  ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm'
-                                  : 'bg-rose-500/20 hover:bg-rose-500/35 text-rose-200'
-                              }`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              {isBroken ? 'Delete Broken' : 'Delete'}
-                            </button>
+                          {canManage && (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {onUpdateRiddim && (
+                                <button
+                                  type="button"
+                                  onClick={() => openEditModal(item)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-amber-200 font-bold cursor-pointer"
+                                >
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                  Edit
+                                </button>
+                              )}
+
+                              {onDeleteRiddim &&
+                                (confirmDeleteId === item.id ? (
+                                  <div className="inline-flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      disabled={deletingId === item.id}
+                                      onClick={() => void handleConfirmSingleDelete(item.id)}
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black cursor-pointer disabled:opacity-60"
+                                    >
+                                      <Check className="w-3.5 h-3.5" />
+                                      {deletingId === item.id ? '...' : 'Confirm'}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setConfirmDeleteId(null)}
+                                      className="px-2 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold cursor-pointer"
+                                    >
+                                      No
+                                    </button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => setConfirmDeleteId(item.id)}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg font-bold cursor-pointer ${
+                                      isBroken
+                                        ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm'
+                                        : 'bg-rose-500/18 hover:bg-rose-500/30 text-rose-200'
+                                    }`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    {isBroken ? 'Delete Broken' : 'Delete'}
+                                  </button>
+                                ))}
+                            </div>
                           )}
                         </div>
                       </div>
@@ -1895,6 +2232,309 @@ export function DjFreshAirHub({
           </div>
         </div>
       </section>
+
+      {/* EDIT & ADJUST RIDDIM MODAL (Title, Metadata, Thumbnail Alignment, Media URL & Delete) */}
+      {editingRiddim && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="freshair-edit-modal-title"
+          onClick={() => {
+            if (!isSavingEdit && !deletingId) setEditingRiddim(null);
+          }}
+        >
+          <form
+            onSubmit={(e) => void handleSaveEdit(e)}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#051a16] border border-emerald-400/45 shadow-2xl text-white"
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-[#051a16]/95 backdrop-blur-sm border-b border-white/10">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-300/45 flex items-center justify-center shrink-0">
+                  <SlidersHorizontal className="w-4 h-4 text-amber-300" />
+                </div>
+                <div className="min-w-0">
+                  <h3
+                    id="freshair-edit-modal-title"
+                    className="text-sm sm:text-base font-extrabold text-white truncate"
+                  >
+                    Edit &amp; Adjust Fresh Air Upload
+                  </h3>
+                  <p className="text-[11px] text-emerald-200/75 truncate">
+                    Update details, swap cover, align thumbnail, or delete this riddim
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close editor"
+                onClick={() => setEditingRiddim(null)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              {/* Live 16:9 Aligned Thumbnail Preview + Adjustment Controls */}
+              <div className="rounded-2xl overflow-hidden bg-black/50 border border-white/12">
+                <div className="relative aspect-video w-full overflow-hidden bg-[#03120f]">
+                  <img
+                    src={
+                      editCoverUrl && isSafeHttpsOrDataMedia(editCoverUrl)
+                        ? editCoverUrl
+                        : DEFAULT_FRESH_AIR_COVER
+                    }
+                    alt="Thumbnail adjustment preview"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
+                    }}
+                    className={`w-full h-full ${getCoverAlignClass(editCoverPosition, editCoverFit)}`}
+                  />
+                  <div className="pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-bold text-emerald-200">
+                    Live Card Preview · 16:9
+                  </div>
+                </div>
+
+                <div className="p-3.5 bg-[#041411] border-t border-white/10 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-white/65 mr-1">
+                        Alignment:
+                      </span>
+                      {(['top', 'center', 'bottom'] as const).map((pos) => (
+                        <button
+                          key={pos}
+                          type="button"
+                          onClick={() => setEditCoverPosition(pos)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold capitalize cursor-pointer ${
+                            editCoverPosition === pos
+                              ? 'bg-amber-400 text-[#061816]'
+                              : 'bg-white/10 text-white/80 hover:bg-white/20'
+                          }`}
+                        >
+                          {pos}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-white/65 mr-1">Fit:</span>
+                      {(['cover', 'contain'] as const).map((fit) => (
+                        <button
+                          key={fit}
+                          type="button"
+                          onClick={() => setEditCoverFit(fit)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                            editCoverFit === fit
+                              ? 'bg-emerald-400 text-[#061816]'
+                              : 'bg-white/10 text-white/80 hover:bg-white/20'
+                          }`}
+                        >
+                          {fit === 'cover' ? 'Fill Frame' : 'Show Full'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      value={editCoverUrl.startsWith('data:') ? '' : editCoverUrl}
+                      onChange={(e) => setEditCoverUrl(e.target.value)}
+                      placeholder={
+                        editCoverUrl.startsWith('data:')
+                          ? 'Custom uploaded thumbnail active (paste URL to replace)'
+                          : 'Paste https:// cover image URL (optional)'
+                      }
+                      className="flex-1 px-3 py-2 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                    />
+                    <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/12 hover:bg-white/20 text-xs font-bold text-white cursor-pointer shrink-0">
+                      <ImagePlus className="w-3.5 h-3.5 text-[#00F5D4]" />
+                      Upload Cover
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => void handlePickEditCoverFile(e)}
+                      />
+                    </label>
+                    {editCoverUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setEditCoverUrl('')}
+                        className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-amber-300 cursor-pointer shrink-0"
+                      >
+                        Default
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Metadata Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                    Title *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={100}
+                    value={editTitle}
+                    onChange={(e) => setEditTitle(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                    Genre
+                  </label>
+                  <select
+                    value={editGenre}
+                    onChange={(e) => setEditGenre(e.target.value as FreshAirRiddimGenre)}
+                    className="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  >
+                    {RIDDIM_GENRES.map((g) => (
+                      <option key={g} value={g} className="bg-[#05231E] text-white">
+                        {g}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                      BPM
+                    </label>
+                    <input
+                      type="number"
+                      min={50}
+                      max={220}
+                      value={editBpm}
+                      onChange={(e) => setEditBpm(Number(e.target.value) || 105)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm font-mono-num text-white focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                      Key
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={24}
+                      value={editKey}
+                      onChange={(e) => setEditKey(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                    Description / Studio Notes
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={600}
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    placeholder="Add riddim notes, credits, stems info, or artist call..."
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+
+                {!(editingRiddim.isChunked || isChunkedRiddimUrl(editingRiddim.mediaUrl)) ? (
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1">
+                      Media Stream Link (fix broken URL if needed)
+                    </label>
+                    <input
+                      type="text"
+                      value={editMediaUrl.startsWith('data:') ? '' : editMediaUrl}
+                      onChange={(e) => setEditMediaUrl(e.target.value)}
+                      placeholder={
+                        editMediaUrl.startsWith('data:')
+                          ? 'Embedded audio/video stored directly (paste https:// URL to replace)'
+                          : 'https://... direct MP3, WAV, or MP4 URL'
+                      }
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/45 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-emerald-400"
+                    />
+                  </div>
+                ) : (
+                  <div className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-400/30 text-[11px] text-emerald-100">
+                    Cloud-chunked studio master ({editingRiddim.chunkCount || 1} segments) is stored safely. Metadata, thumbnail, and framing updates keep your audio/video intact.
+                  </div>
+                )}
+              </div>
+
+              {editError && (
+                <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-400/50 text-xs font-semibold text-rose-100">
+                  {editError}
+                </div>
+              )}
+
+              {/* Footer Actions: Delete (Left) + Cancel & Save (Right) */}
+              <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                {onDeleteRiddim ? (
+                  !confirmDeleteInEditor ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteInEditor(true)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      Delete Upload
+                    </button>
+                  ) : (
+                    <div className="inline-flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={deletingId === editingRiddim.id}
+                        onClick={() => void handleConfirmSingleDelete(editingRiddim.id)}
+                        className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer disabled:opacity-60"
+                      >
+                        {deletingId === editingRiddim.id ? 'Deleting...' : 'Confirm Delete'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteInEditor(false)}
+                        className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )
+                ) : (
+                  <span />
+                )}
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingRiddim(null)}
+                    className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingEdit}
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-[#041816] text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-60"
+                  >
+                    <Check className="w-3.5 h-3.5" />
+                    {isSavingEdit ? 'Saving...' : 'Save Adjustments'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }

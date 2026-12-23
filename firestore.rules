@@ -273,9 +273,9 @@ service cloud.firestore {
       ]) &&
       data.keys().hasOnly([
         'producerName', 'title', 'genre', 'bpm', 'musicalKey', 'mediaUrl',
-        'mediaKind', 'coverUrl', 'description', 'playsCount', 'createdByUid',
-        'visibility', 'isChunked', 'chunkCount', 'mediaMimeType', 'mediaFileSize',
-        'createdAt', 'updatedAt'
+        'mediaKind', 'coverUrl', 'coverPosition', 'coverFit', 'description',
+        'playsCount', 'createdByUid', 'visibility', 'isChunked', 'chunkCount',
+        'mediaMimeType', 'mediaFileSize', 'createdAt', 'updatedAt'
       ]) &&
       data.producerName is string && data.producerName.size() >= 1 && data.producerName.size() <= 60 &&
       data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
@@ -285,6 +285,8 @@ service cloud.firestore {
       data.mediaUrl is string && data.mediaUrl.size() >= 1 && data.mediaUrl.size() <= 680000 &&
       data.mediaKind in ['audio', 'video'] &&
       data.coverUrl is string && data.coverUrl.size() <= 70000 &&
+      (!('coverPosition' in data) || data.coverPosition in ['top', 'center', 'bottom']) &&
+      (!('coverFit' in data) || data.coverFit in ['cover', 'contain']) &&
       data.description is string && data.description.size() <= 600 &&
       data.playsCount is number && data.playsCount >= 0 && data.playsCount <= 10000000 &&
       isValidId(data.createdByUid) &&
@@ -968,7 +970,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time;
       allow update: if isValidId(riddimId) && isValidFreshAirRiddim(incoming()) && (
         (
-          isAuthorizedDjFreshAir() &&
+          (isAuthorizedDjFreshAir() || isAdmin()) &&
           incoming().createdByUid == existing().createdByUid &&
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time
