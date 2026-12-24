@@ -74,6 +74,10 @@ import { JungoDungoTrapycalBlowup } from './components/JungoDungoTrapycalBlowup'
 import { PrapKingAndCrewBlowup } from './components/PrapKingAndCrewBlowup';
 import { DizzleJaMemoriesEvents } from './components/DizzleJaMemoriesEvents';
 import { DAngelKorraObidiBlowup } from './components/DAngelKorraObidiBlowup';
+import { GazaTheSunBlowup } from './components/GazaTheSunBlowup';
+import { DownsoundFootaMarvinBlowup } from './components/DownsoundFootaMarvinBlowup';
+import { DjKhaledJamaicaBlowup } from './components/DjKhaledJamaicaBlowup';
+import { StingAndHolidayEventsBlowup } from './components/StingAndHolidayEventsBlowup';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
@@ -2754,6 +2758,122 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimGazaBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'gaza-the-sun-blowup',
+      'Everything Gaza · The Sun Album Blow-Up Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Everything Gaza Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Everything Gaza Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Vybz Kartel's "The Sun" & Gaza VEVO showcase. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimDownsoundMarvinBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'downsound-foota-marvin-blowup',
+      'DownSound, Skatta, Foota Hype & Marvin Talk Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Culture & Civic Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'DownSound, Foota Hype & Marvin (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the Reggae Sumfest & Jamaica civic commentary spotlight. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimKhaledJamaicaBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'dj-khaled-jamaica-blowup',
+      'DJ Khaled × Jamaica Connections Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `We The Best × JA Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'DJ Khaled × Jamaica Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the DJ Khaled × Jamaica legends spotlight. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimStingHolidayBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'sting-holiday-events-2026',
+      'Sting Highlights & Holiday Events Guide Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Holiday Events Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Sting & Holiday Events Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the 2026–2027 Holiday Season Events & Sting Highlights guide. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   const handleClaimRoyalBlessingBonus = () => {
     try {
       fieldSoundEngine.playDiscoveryChime();
@@ -4615,6 +4735,50 @@ function TerraPulseApp() {
               }}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimDualBonus={handleClaimJungoTrapycalBonus}
+              onToast={showToast}
+            />
+
+            {/* EVERYTHING GAZA — VYBZ KARTEL "THE SUN" (DEC 2026), LIKKLE VYBZ & LIKKLE ADDI */}
+            <GazaTheSunBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimGazaBonus={handleClaimGazaBonus}
+              onToast={showToast}
+            />
+
+            {/* DOWNSOUND (JOE BOGDANOVICH & SKATTA), FOOTA HYPE & MARVIN "LIKKLE FYAH" EDGAR */}
+            <DownsoundFootaMarvinBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimBonus={handleClaimDownsoundMarvinBonus}
+              onToast={showToast}
+            />
+
+            {/* DJ KHALED & HIS JAMAICAN CONNECTIONS — WE THE BEST × JAMAICA */}
+            <DjKhaledJamaicaBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimBonus={handleClaimKhaledJamaicaBonus}
+              onToast={showToast}
+            />
+
+            {/* STING HIGHLIGHTS & UPCOMING JAMAICA HOLIDAY SEASON EVENTS 2026–2027 */}
+            <StingAndHolidayEventsBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimBonus={handleClaimStingHolidayBonus}
               onToast={showToast}
             />
 

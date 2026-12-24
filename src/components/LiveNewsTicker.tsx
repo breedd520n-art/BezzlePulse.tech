@@ -18,6 +18,30 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-sting-holiday-events-2026',
+    category: 'Jamaica',
+    text: 'STING & HOLIDAY EVENTS 2026–2027: Boxing Day Sting archive clashes + 16 island-wide events — Hills Fest, White Diamonds Negril, Retrology, Skinz, Euphoria NYE, Geejam Forward!, Frenchmen Climax, Xodus WET, Chug It, Accompong Maroon Fest & Rebel Salute!',
+    time: 'HOLIDAY GUIDE',
+  },
+  {
+    id: 'n-dj-khaled-jamaica-blowup',
+    category: 'Culture',
+    text: 'WE THE BEST × JAMAICA: DJ Khaled’s island legacy — "You Remind Me" (2025 · Vybz Kartel, Buju Banton, Bounty Killer, Mavado, RoryStoneLove), "TSKMN" (ft. Skillibeng, Capleton & Sizzla), "Where You Come From" & "Holy Mountain" live on BezzlePulse!',
+    time: 'WE THE BEST',
+  },
+  {
+    id: 'n-downsound-foota-marvin',
+    category: 'Jamaica',
+    text: 'CULTURE & CIVIC TALK: DownSound Entertainment (Joe Bogdanovich & Skatta Burrell · Reggae Sumfest), Foota Hype commentary (Onstage TV) & multi-perspective coverage of Marvin "Likkle Fyah" Edgar (Citizen Rights Jamaica / Taylad) live on BezzlePulse.',
+    time: 'JA TALK',
+  },
+  {
+    id: 'n-gaza-the-sun-blowup',
+    category: 'Culture',
+    text: 'EVERYTHING GAZA BLOW-UP: VYBZ KARTEL drops "THE SUN" (Dec 18, 2026 · 16 tracks) featuring "EVERY SEASON" w/ LIKKLE VYBZ (26K+ reel likes!), "TRIP TO THE MOON" w/ LIKKLE ADDI, plus 8 official Gaza VEVO videos live on BezzlePulse!',
+    time: 'GAZA LIVE',
+  },
+  {
     id: 'n-dangel-korra-obidi-hwt',
     category: 'Culture',
     text: 'VIRAL HALF WAY TREE BLOW-UP: D’ANGEL (Michelle Downer) & KORRA OBIDI shut down the Half Way Tree Transport Centre with a Quick African Dance Class — 207K+ Facebook likes & 2026 traffic-stop video live on BezzlePulse!',
