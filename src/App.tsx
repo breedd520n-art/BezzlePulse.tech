@@ -69,6 +69,7 @@ import {
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { BezzlePulseBrandNewFlowPromo } from './components/BezzlePulseBrandNewFlowPromo';
+import { IOctaneBlowupSpotlight } from './components/IOctaneBlowupSpotlight';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
@@ -2604,6 +2605,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimIOctaneBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'real-i-octane-blowup',
+      'Real I-Octane (@realioctane) Worldwide Blow-Up Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `I-Octane Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Real I-Octane Blow-Up Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the I-Octane (@realioctane · Conquer The Globe) spotlight. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   const handleClaimRoyalBlessingBonus = () => {
     try {
       fieldSoundEngine.playDiscoveryChime();
@@ -4443,6 +4473,17 @@ function TerraPulseApp() {
               onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimPromoBonus={handleClaimBrandNewFlowBonus}
+              onToast={showToast}
+            />
+
+            {/* REAL I-OCTANE (@REALIOCTANE) WORLDWIDE BLOW-UP — CONQUER THE GLOBE */}
+            <IOctaneBlowupSpotlight
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimIOctaneBonus={handleClaimIOctaneBonus}
               onToast={showToast}
             />
 

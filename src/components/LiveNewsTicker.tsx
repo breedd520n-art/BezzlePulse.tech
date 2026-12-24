@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-real-i-octane-blowup',
+    category: 'Culture',
+    text: 'REAL I-OCTANE (@realioctane) WORLDWIDE BLOW-UP: Conquer The Globe boss from Sandy Bay, Clarendon — stream #1 Apple Music debut "God & I" (2025) & watch "Lose A Friend", "My Life", "Puff It", "L.O.V.E. Y.O.U." & "Buss A Blank" live on BezzlePulse!',
+    time: 'BLOW-UP',
+  },
+  {
     id: 'n-bezzlepulse-brand-new-flow-money-tree-promo',
     category: 'Culture',
     text: 'NEW PROMO VIDEOS LIVE: Watch & download BOTH vertical HD BezzlePulse reels soundtracked by Dizzle JA & Bish Meezy — "Brand New Flow" & "Money Tree" right on the front page & Viral Videos Hub!',
