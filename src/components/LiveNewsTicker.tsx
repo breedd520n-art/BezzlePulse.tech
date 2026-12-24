@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-shaatyaad-footwear-blowup',
+    category: 'Culture',
+    text: 'SHAATYAAD FOOTWEAR BLOW-UP: All 12 handcrafted Jamaican crochet shoes by Clarendon artisan Shaat Yaad — Yaad Step High-Tops & Low-Tops, Fire Roots, Rebel Camo & Roots Burlap ($150–$200) live on front page & Fashion Hub!',
+    time: 'HANDMADE JA',
+  },
+  {
     id: 'n-world-orbit-ai-blowup',
     category: 'World',
     text: 'ORBITAL AI & WORLD WIRE: Moving AI supercomputers to space (SpaceX Starmind, NVIDIA Kyber Galaxy, Starcloud & Google Suncatcher) with 24/7 solar & vacuum cooling — plus Elon Musk, Tesla/SpaceX, TSMC/Intel/AMD chips & live global weather!',

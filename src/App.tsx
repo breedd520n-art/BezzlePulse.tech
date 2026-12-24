@@ -72,6 +72,7 @@ import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
 import { WorldOrbitTechBlowup } from './components/WorldOrbitTechBlowup';
+import { ShaatyaadFootwearBlowup } from './components/ShaatyaadFootwearBlowup';
 import { BrandLogo } from './components/BrandLogo';
 import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
 import { CreatorDashboardView } from './components/CreatorDashboardView';
@@ -2660,6 +2661,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimShaatyaadBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'shaatyaad-footwear-blowup',
+      'Shaatyaad Handmade Jamaican Crochet Shoes Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Shaatyaad Craft Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Shaatyaad Footwear Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Shaatyaad Handmade Jamaican Crochet Shoes (Clarendon, JA). Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   // Global Scroll-to-Earn listener across ALL pages/tabs (cooldown-protected for quota safety)
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -4418,6 +4448,17 @@ function TerraPulseApp() {
               }}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimGlobalTechBonus={handleClaimWorldOrbitBonus}
+              onToast={showToast}
+            />
+
+            {/* SHAATYAAD — HANDMADE JAMAICAN CROCHET SHOES BLOW-UP */}
+            <ShaatyaadFootwearBlowup
+              onOpenFashionHub={() => {
+                setActiveTab('fashion');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimShaatyaadBonus={handleClaimShaatyaadBonus}
               onToast={showToast}
             />
 

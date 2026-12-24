@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
+import { SHAATYAAD_SHOES_CATALOG } from './ShaatyaadFootwearBlowup';
 import type { FashionBrandCategory, FashionPiece } from '../types';
 
 interface FashionHubProps {
@@ -43,7 +44,23 @@ const BENABLE_LISTS = [
   { label: 'Trading Brokers & Apps (28 Official Sponsors)', url: 'https://benable.com/NerdRus/trading-brokers-and-apps-18' },
 ];
 
+const SHAATYAAD_FASHION_PIECES: FashionPiece[] = SHAATYAAD_SHOES_CATALOG.map((shoe, idx) => ({
+  id: `shaatyaad-${shoe.id}`,
+  brandName: 'Shaatyaad · Made in Jamaica',
+  pieceTitle: shoe.name,
+  category: 'Local Jamaican Streetwear',
+  priceUsd: shoe.priceNum,
+  imageUrl: shoe.imageUrl,
+  creatorName: 'Shaat Yaad (Clarendon, JA)',
+  creatorHandle: '@shaatyaad',
+  description: shoe.description,
+  shopUrl: shoe.productUrl,
+  visibility: 'public',
+  createdAtMs: Date.now() - 60000 * (idx + 1),
+}));
+
 const INITIAL_FASHION_CATALOG: FashionPiece[] = [
+  ...SHAATYAAD_FASHION_PIECES,
   {
     id: 'amaze-bishmeezy-vivid-blue-hoodie',
     brandName: 'Bezzle Bezzle Ent · Amaze',
