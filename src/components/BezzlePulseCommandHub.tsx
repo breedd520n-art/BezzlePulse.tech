@@ -5,9 +5,10 @@ import {
   Check,
   ChevronRight,
   Copy,
-  Crown,
+   Crown,
   Download,
   Flame,
+  Heart,
   Link2,
   LogIn,
   Menu,
@@ -73,6 +74,7 @@ interface BezzlePulseCommandHubProps {
   onOpenNotifications?: () => void;
   isSignedIn: boolean;
   onOpenTvFamilyModal?: () => void;
+  onOpenGuanabanaSpotlight?: () => void;
   onToast: (msg: string) => void;
 }
 
@@ -229,6 +231,7 @@ export function BezzlePulseCommandHub({
   onOpenNotifications,
   isSignedIn,
   onOpenTvFamilyModal,
+  onOpenGuanabanaSpotlight,
   onToast,
 }: BezzlePulseCommandHubProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -985,6 +988,17 @@ export function BezzlePulseCommandHub({
                 >
                   <Star className="w-3.5 h-3.5 text-[#f5c542] fill-[#f5c542]" />
                   <span>⭐ TV Family Icon</span>
+                </button>
+              )}
+              {onOpenGuanabanaSpotlight && (
+                <button
+                  type="button"
+                  onClick={onOpenGuanabanaSpotlight}
+                  className="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-400/60 text-xs font-black transition-all active:scale-95 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  title="View Los Remedios del Abuelo Guanabana Leaf, Cinnamon & Cloves Infusion"
+                >
+                  <Heart className="w-3.5 h-3.5 text-emerald-300 fill-emerald-300" />
+                  <span>🌿 Guanábana Remedy</span>
                 </button>
               )}
               <button

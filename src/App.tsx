@@ -148,6 +148,8 @@ import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboar
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
 import { GrowthPullInModal } from './components/GrowthPullInModal';
+import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
+import { GuanabanaRemedyModal } from './components/GuanabanaRemedyModal';
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
 import { TvRecommendationFamilyModal } from './components/TvRecommendationFamilyModal';
 import { StartupSplashScreen } from './components/StartupSplashScreen';
@@ -991,6 +993,7 @@ function TerraPulseApp() {
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
   const [isTvFamilyModalOpen, setIsTvFamilyModalOpen] = useState(false);
   const [isGrowthPullOpen, setIsGrowthPullOpen] = useState(false);
+  const [isGuanabanaModalOpen, setIsGuanabanaModalOpen] = useState(false);
   const [referredByCode, setReferredByCode] = useState<string | null>(() => {
     try {
       return localStorage.getItem('orizenRef') || localStorage.getItem('bezzlepulse_referred_by');
@@ -4785,6 +4788,7 @@ function TerraPulseApp() {
               onOpenNotifications={() => setIsNotificationsOpen(true)}
               isSignedIn={Boolean(activeUser)}
               onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onOpenGuanabanaSpotlight={() => setIsGuanabanaModalOpen(true)}
               onToast={showToast}
             />
 
@@ -4804,6 +4808,9 @@ function TerraPulseApp() {
               onOpenGrowthPullIn={() => setIsGrowthPullOpen(true)}
               onToast={showToast}
             />
+
+            {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — BREEDD520N@GMAIL.COM */}
+            <GoogleDriveBackupHub onToast={showToast} />
 
             {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
             <BishmeezySuperstarBlowup
@@ -7504,6 +7511,12 @@ function TerraPulseApp() {
           handleInstallApp();
         }}
         onOpenGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+        onToast={showToast}
+      />
+
+      <GuanabanaRemedyModal
+        isOpen={isGuanabanaModalOpen}
+        onClose={() => setIsGuanabanaModalOpen(false)}
         onToast={showToast}
       />
 
