@@ -264,6 +264,12 @@ const RSS_FEED_SPECS: Array<{
     fallbackImage: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
   },
   {
+    url: 'https://jamaica.loopnews.com/rss.xml',
+    source: 'Loop Jamaica',
+    category: 'Jamaica & Diaspora',
+    fallbackImage: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1000&q=80',
+  },
+  {
     url: 'https://feeds.bbci.co.uk/news/world/latin_america/rss.xml',
     source: 'BBC Americas & Caribbean',
     category: 'World & Markets',
@@ -508,13 +514,50 @@ export function registerRealtimeRoutes(app: express.Express): void {
     }
   });
 
-  app.get('/api/realtime/news', async (_req, res) => {
+  app.get('/api/realtime/news', async (req, res) => {
     try {
-      const news = await fetchLiveNewsRss(false);
+      const force = req.query.force === '1' || req.query.force === 'true';
+      const news = await fetchLiveNewsRss(force);
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ ok: true, items: news });
+      res.json({ ok: true, items: news, fetchedAtIso: new Date().toISOString() });
     } catch {
-      res.status(502).json({ ok: false, items: cachedNews });
+      res.status(502).json({ ok: false, items: cachedNews, fetchedAtIso: new Date().toISOString() });
+    }
+  });
+
+  app.get('/api/realtime/whn', async (req, res) => {
+    try {
+      const force = req.query.force === '1' || req.query.force === 'true';
+      const news = await fetchLiveNewsRss(force);
+      const classified = news.map((item) => {
+        const text = `${item.title} ${item.summary} ${item.source}`.toLowerCase();
+        let whnCat: 'news' | 'accident' | 'event' | 'upcoming' | 'diaspora' = 'news';
+        if (/(accident|crash|fire|shooting|killed|police|hurricane|flood|storm|collision|emergency)/.test(text)) {
+          whnCat = 'accident';
+        } else if (/(upcoming|tickets|scheduled|coming up|lineup|save the date|2027)/.test(text)) {
+          whnCat = 'upcoming';
+        } else if (/(event|concert|festival|party|sumfest|carnival|stage show|live music)/.test(text)) {
+          whnCat = 'event';
+        } else if (/(diaspora|miami|new york|london|toronto|brooklyn|uk|caribbean)/.test(text)) {
+          whnCat = 'diaspora';
+        }
+        return {
+          ...item,
+          whnCat,
+        };
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({
+        ok: true,
+        fetchedAtIso: new Date().toISOString(),
+        items: classified,
+      });
+    } catch {
+      res.status(502).json({
+        ok: false,
+        fetchedAtIso: new Date().toISOString(),
+        items: cachedNews.map((item) => ({ ...item, whnCat: 'news' as const })),
+      });
     }
   });
 

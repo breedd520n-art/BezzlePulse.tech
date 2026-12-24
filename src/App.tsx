@@ -146,6 +146,8 @@ import {
 } from './components/ShareAndPulseHub';
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
+import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
+import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
 import { TvRecommendationFamilyModal } from './components/TvRecommendationFamilyModal';
 import { StartupSplashScreen } from './components/StartupSplashScreen';
@@ -988,6 +990,14 @@ function TerraPulseApp() {
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
   const [isTvFamilyModalOpen, setIsTvFamilyModalOpen] = useState(false);
+  const [isGrowthPullOpen, setIsGrowthPullOpen] = useState(false);
+  const [referredByCode, setReferredByCode] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('orizenRef') || localStorage.getItem('bezzlepulse_referred_by');
+    } catch {
+      return null;
+    }
+  });
   const [toastText, setToastText] = useState<string | null>(null);
   const [recentRoyalty, setRecentRoyalty] = useState<{
     amount: number;
@@ -1198,9 +1208,17 @@ function TerraPulseApp() {
       const perm = await Notification.requestPermission();
       setBrowserNotifPermission(perm);
       if (perm === 'granted') {
-        showToast('Device notifications enabled for BezzlePulse alerts!');
+        try {
+          new Notification("Orize'n Global — What's Happening Right Now", {
+            body: 'BezzlePulse live. Music, movies, events, earn now.',
+            icon: '/favicon-192.png',
+          });
+        } catch {
+          // ignore Notification constructor error in restricted frames
+        }
+        showToast('Pop-ups ON! Device notifications enabled for Orize’n Global & BezzlePulse.');
       } else {
-        showToast('In-app notifications remain active in your top bar.');
+        showToast('Tap Allow in your browser prompt to receive live alerts.');
       }
     } catch {
       showToast('In-app notifications remain active in your top bar.');
@@ -1218,13 +1236,69 @@ function TerraPulseApp() {
     };
   }, []);
 
+  // Growth Pull-In Engine: once per 24h after >= 10s dwell + user interaction OR desktop exit intent
+  useEffect(() => {
+    const DAY_MS = 86_400_000;
+    const isCooldownActive = () => {
+      try {
+        const last = Number(localStorage.getItem('pullSeen') || '0');
+        return Number.isFinite(last) && last > 0 && Date.now() - last < DAY_MS;
+      } catch {
+        return false;
+      }
+    };
+
+    if (isCooldownActive()) return;
+
+    let interacted = false;
+    let dwellReached = false;
+    let triggered = false;
+
+    const tryOpen = () => {
+      if (triggered || isCooldownActive()) return;
+      if (!dwellReached || !interacted) return;
+      triggered = true;
+      setIsGrowthPullOpen(true);
+    };
+
+    const onInteract = () => {
+      interacted = true;
+      tryOpen();
+    };
+
+    const dwellTimer = window.setTimeout(() => {
+      dwellReached = true;
+      tryOpen();
+    }, 10_500);
+
+    const onExitIntent = (e: MouseEvent) => {
+      if (triggered || isCooldownActive()) return;
+      if (!e.relatedTarget && e.clientY < 10) {
+        triggered = true;
+        setIsGrowthPullOpen(true);
+      }
+    };
+
+    window.addEventListener('scroll', onInteract, { passive: true, once: true });
+    window.addEventListener('pointerdown', onInteract, { passive: true, once: true });
+    document.addEventListener('mouseout', onExitIntent);
+
+    return () => {
+      window.clearTimeout(dwellTimer);
+      window.removeEventListener('scroll', onInteract);
+      window.removeEventListener('pointerdown', onInteract);
+      document.removeEventListener('mouseout', onExitIntent);
+    };
+  }, []);
 
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const ref = params.get('ref');
       if (ref) {
+        localStorage.setItem('orizenRef', ref);
         localStorage.setItem('bezzlepulse_referred_by', ref);
+        setReferredByCode(ref);
         if (!localStorage.getItem('bezzlepulse_ref_credited_v1')) {
           localStorage.setItem('bezzlepulse_ref_credited_v1', ref);
           setLocalState((prev) => ({
@@ -2871,6 +2945,29 @@ function TerraPulseApp() {
         category: 'earnings',
         targetTab: 'payouts',
       });
+    });
+  };
+
+  const handleSmartTrackerLiveEarn = (
+    ptsDelta: number,
+    bpDelta: number,
+    label: string,
+  ) => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore audio context error
+    }
+    trackUserAnalytics('ad_action', 'smarttracker-v8-live-whn', label, bpDelta);
+    const usdDelta = Number((bpDelta * 0.001).toFixed(3));
+    void applyRewardDelta({
+      deltaXp: bpDelta,
+      deltaBalanceUsd: usdDelta,
+      deltaEarnedUsd: usdDelta,
+    }).then(({ nextXp }) => {
+      showToast(
+        `${label}: +${ptsDelta} PTS & +${bpDelta} BP · Total: ${nextXp.toLocaleString()} BP`,
+      );
     });
   };
 
@@ -4688,6 +4785,23 @@ function TerraPulseApp() {
               onOpenNotifications={() => setIsNotificationsOpen(true)}
               isSignedIn={Boolean(activeUser)}
               onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onToast={showToast}
+            />
+
+            {/* SMARTTRACKER V8 · BEZZLEPULSE · WHAT'S HAPPENING RIGHT NOW LIVE CONSOLE */}
+            <WhatsHappeningRightNowHub
+              bpPoints={effectiveXp}
+              wallet={wallet}
+              onAwardPoints={handleSmartTrackerLiveEarn}
+              onOpenWallet={() => setIsWalletModalOpen(true)}
+              onJumpToOgRadio={handleJumpToOgRadio}
+              onOpenChatCall={() => {
+                setSocialInitialSubTab('chats');
+                setActiveTab('social');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenGrowthPullIn={() => setIsGrowthPullOpen(true)}
               onToast={showToast}
             />
 
@@ -7346,6 +7460,50 @@ function TerraPulseApp() {
         isOpen={isTvFamilyModalOpen}
         onClose={() => setIsTvFamilyModalOpen(false)}
         onInstallApp={() => void handleInstallApp()}
+        onToast={showToast}
+      />
+
+      <GrowthPullInModal
+        isOpen={isGrowthPullOpen}
+        referredBy={referredByCode}
+        browserPermission={browserNotifPermission}
+        onClose={() => {
+          try {
+            localStorage.setItem('pullSeen', String(Date.now()));
+          } catch {
+            // ignore
+          }
+          setIsGrowthPullOpen(false);
+        }}
+        onJoinAndEarn={() => {
+          try {
+            localStorage.setItem('pullSeen', String(Date.now()));
+          } catch {
+            // ignore
+          }
+          setIsGrowthPullOpen(false);
+          handleSmartTrackerLiveEarn(15, 15, "Orize'n Global Welcome Activation");
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onAllowPush={async () => {
+          await handleRequestBrowserNotifications();
+          try {
+            localStorage.setItem('pullSeen', String(Date.now()));
+          } catch {
+            // ignore
+          }
+          setIsGrowthPullOpen(false);
+        }}
+        onInstallApp={() => {
+          try {
+            localStorage.setItem('pullSeen', String(Date.now()));
+          } catch {
+            // ignore
+          }
+          setIsGrowthPullOpen(false);
+          handleInstallApp();
+        }}
+        onOpenGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
         onToast={showToast}
       />
 

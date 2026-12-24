@@ -310,6 +310,19 @@ export function SmartTrackerV8Hub({
                 )}
                 <span>{copiedKey === 'primary-url' ? 'Link Copied' : 'Copy Partner Link'}</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById('whatsHappeningNow')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/45 text-rose-200 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Radio className="w-3.5 h-3.5 text-rose-300" />
+                <span>What&apos;s Happening Right Now</span>
+              </button>
             </div>
           </div>
 
