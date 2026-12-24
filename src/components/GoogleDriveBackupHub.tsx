@@ -5,9 +5,11 @@ import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 interface GoogleDriveBackupHubProps {
   onToast: (msg: string) => void;
+  targetEmail?: string;
 }
 
-export function GoogleDriveBackupHub({ onToast }: GoogleDriveBackupHubProps) {
+export function GoogleDriveBackupHub({ onToast, targetEmail = 'breedd520n@gmail.com' }: GoogleDriveBackupHubProps) {
+  const activeEmail = targetEmail.trim() || 'breedd520n@gmail.com';
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [isSignedInDrive, setIsSignedInDrive] = useState(false);
@@ -60,13 +62,13 @@ export function GoogleDriveBackupHub({ onToast }: GoogleDriveBackupHubProps) {
         appName: "Orize'n Global · BezzlePulse · SmartTracker v8",
         timestamp: new Date().toISOString(),
         founder: "Bishmeezy Bezzle Bezzle",
-        userEmail: "breedd520n@gmail.com",
+        userEmail: activeEmail,
         localState: JSON.parse(localStorage.getItem('terrapulse_explorer_state_v1') || '{}'),
         transportBookings: JSON.parse(localStorage.getItem('terrapulse_transport_bookings_v1') || '[]'),
         payoutRequests: JSON.parse(localStorage.getItem('bezzlepulse_local_payouts_v1') || '[]'),
         smartTrackerCodes: JSON.parse(localStorage.getItem('bezzlepulse_smart_tracker_v8_codes_v1') || '[]'),
         isrcEntries: JSON.parse(localStorage.getItem('bezzlepulse_isrc_saved_entries_v1') || '[]'),
-        notes: "Automated full project & state backup generated from AI Studio workspace for breedd520n@gmail.com."
+        notes: `Automated full project & state backup generated from AI Studio workspace for ${activeEmail}.`
       };
 
       const fileMetadata = {
@@ -78,7 +80,7 @@ export function GoogleDriveBackupHub({ onToast }: GoogleDriveBackupHubProps) {
       form.append('metadata', new Blob([JSON.stringify(fileMetadata)], { type: 'application/json' }));
       form.append('file', new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' }));
 
-      setBackupStatus('Uploading to Google Drive (breedd520n@gmail.com)...');
+      setBackupStatus(`Uploading to Google Drive (${activeEmail})...`);
 
       const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
         method: 'POST',
@@ -94,7 +96,7 @@ export function GoogleDriveBackupHub({ onToast }: GoogleDriveBackupHubProps) {
       const data = await res.json();
       setLastFileId(data.id || null);
       setBackupStatus('Backup completed successfully!');
-      onToast('Successfully backed up project snapshot to Google Drive (breedd520n@gmail.com)!');
+      onToast(`Successfully backed up project snapshot to Google Drive (${activeEmail})!`);
     } catch (err: any) {
       setBackupStatus(`Backup error: ${err?.message || 'Failed'}`);
       onToast(`Backup failed: ${err?.message || 'Failed'}`);
@@ -112,7 +114,7 @@ export function GoogleDriveBackupHub({ onToast }: GoogleDriveBackupHubProps) {
             <span>Google Drive Automated Backup</span>
           </div>
           <h2 id="drive-backup-heading" className="font-display text-2xl sm:text-3xl font-black text-white">
-            Drive Cloud Sync · breedd520n@gmail.com
+            Drive Cloud Sync · {activeEmail}
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl">
             Securely back up your complete project states, user history, settings, and media snapshots directly to your Google Drive account.

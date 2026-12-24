@@ -164,7 +164,7 @@ export function WalletModal({
               <p className="text-xs text-[#526562]">Google Account (Firebase)</p>
               <p className="text-sm font-semibold text-[#0B2523] mt-0.5 truncate">
                 {isSignedIn
-                  ? userEmail === 'uglyhead777@gmail.com'
+                  ? userEmail === 'uglyhead777@gmail.com' || userEmail === 'breedd520n@gmail.com'
                     ? 'Joel Oakley (Verified Founder)'
                     : userName || userEmail || 'Verified Account'
                   : 'Sign in with your Google account'}
@@ -314,7 +314,7 @@ export function WalletModal({
               Send Pulsing Logo + Link
             </button>
             <a
-              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse — Jamaica live feeds, TV & movies, music, and instant Web3 rewards: https://bezzlepulse.tech/?ref=BezzlePulse')}`}
+              href={`https://api.whatsapp.com/send?text=${encodeURIComponent('Check out BezzlePulse — Jamaica live feeds, TV & movies, music, and community rewards: https://bezzlepulse.tech/?ref=BezzlePulse')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-2.5 py-1 bg-emerald-600 text-white rounded-md hover:bg-emerald-700 font-medium"

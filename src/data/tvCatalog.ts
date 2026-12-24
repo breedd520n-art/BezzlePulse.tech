@@ -73,6 +73,45 @@ const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
  */
 export const TV_CATALOG: TvVideoItem[] = [
   // ========================
+  // SILENT NATION JA x DREAM-SOUND MEDIA PREMIERE
+  // ========================
+  {
+    id: 'tv-silent-nation-most-wanted',
+    title: 'Silent Nation JA - Most Wanted 🔥 Technical, Kiprich, QQ, Razor B, Delomar n More',
+    channelId: 'dream-sound-media',
+    channelName: 'Dream-Sound Media · Silent Nation JA',
+    channelInitials: 'SN',
+    channelAccent: 'from-amber-500 to-red-600',
+    verified: true,
+    baseSubscribers: 285000,
+    category: 'music_video',
+    description:
+      'Official premiere of Silent Nation JA - Most Wanted featuring dancehall icons Technical, Kiprich, QQ, Razor B, Delomar and more! High-energy riddim project blowing up on BezzlePulse TV.',
+    tags: [
+      'SilentNationJA',
+      'MostWanted',
+      'Dancehall',
+      'Kiprich',
+      'QQ',
+      'RazorB',
+      'Technical',
+      'Delomar',
+      'DreamSoundMedia',
+    ],
+    youtubeId: 'S2j24mPvULc',
+    posterUrl: 'https://i.ytimg.com/vi/S2j24mPvULc/maxresdefault.jpg',
+    durationLabel: '12:45',
+    viewsCount: 1420000,
+    viewsLabel: '1.42M',
+    publishedLabel: 'Fresh Drop',
+    baseLikes: 94000,
+    baseShares: 32000,
+    rewardXp: 50,
+    rewardUsd: 0.25,
+    externalUrl: 'https://www.youtube.com/watch?v=S2j24mPvULc',
+    isFullFeature: true,
+  },
+  // ========================
   // BISHMEEZY x BEZZLE BEZZLE ENT SUPERSTAR PREMIERES
   // ========================
   {

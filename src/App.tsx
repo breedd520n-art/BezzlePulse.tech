@@ -125,6 +125,7 @@ import { KingSwagahBillboard } from './components/KingSwagahBillboard';
 import { MixtapeIconsBillboard } from './components/MixtapeIconsBillboard';
 import { MutabarukaYoungMutaBillboard } from './components/MutabarukaYoungMutaBillboard';
 import { BigFourViralBillboard } from './components/BigFourViralBillboard';
+import { SilentNationMostWantedBillboard } from './components/SilentNationMostWantedBillboard';
 import { DanceCrewsViralBillboard } from './components/DanceCrewsViralBillboard';
 import { DjShawn13Billboard } from './components/DjShawn13Billboard';
 import { ViralAutoRadarBillboard } from './components/ViralAutoRadarBillboard';
@@ -239,6 +240,11 @@ const LOCAL_PAYOUTS_KEY = 'bezzlepulse_local_payouts_v1';
 const DEFAULT_ADSENSE_PUBLISHER_ID = 'ca-pub-8228982942202142';
 const DEFAULT_ADSENSE_SLOT_ID = '9989744382';
 const FOUNDER_EMAIL = 'uglyhead777@gmail.com';
+const FOUNDER_EMAILS = new Set(['uglyhead777@gmail.com', 'breedd520n@gmail.com']);
+export const isFounderEmail = (email?: string | null): boolean => {
+  if (!email) return false;
+  return FOUNDER_EMAILS.has(email.trim().toLowerCase());
+};
 const FIRESTORE_ALLOWED_CHAINS = new Set<string>([
   'Base',
   'Polygon',
@@ -973,8 +979,9 @@ function TerraPulseApp() {
       const emailLower = (parsed?.email || '').trim().toLowerCase();
       if (
         !emailLower ||
-        emailLower === FOUNDER_EMAIL ||
-        parsed?.uid === 'joel-oakley-uglyhead777'
+        isFounderEmail(emailLower) ||
+        parsed?.uid === 'joel-oakley-uglyhead777' ||
+        parsed?.uid === 'joel-oakley-breedd520n'
       ) {
         localStorage.removeItem('bezzlepulse_relayed_user');
         return null;
@@ -1902,8 +1909,7 @@ function TerraPulseApp() {
   useEffect(() => {
     const uid = firebaseUser?.uid;
     const isFounderAdmin = Boolean(
-      firebaseUser?.emailVerified &&
-        firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
+      firebaseUser?.emailVerified && isFounderEmail(firebaseUser.email),
     );
     if (!authReady || !uid) return;
 
@@ -2177,8 +2183,7 @@ function TerraPulseApp() {
     : localState.preferredChain;
 
   const isFounderVerified = Boolean(
-    firebaseUser?.emailVerified &&
-      firebaseUser.email?.toLowerCase() === FOUNDER_EMAIL,
+    firebaseUser?.emailVerified && isFounderEmail(firebaseUser.email),
   );
   const userScopedPayouts = firebaseUser
     ? payoutRequests.filter((p) => p.userId === firebaseUser.uid)
@@ -3951,8 +3956,8 @@ function TerraPulseApp() {
     try {
       const credential = await signInWithPopup(auth, googleProvider);
       const signedEmail = credential.user.email?.toLowerCase();
-      if (signedEmail === FOUNDER_EMAIL && credential.user.emailVerified) {
-        showToast(`Signed in as ${FOUNDER_EMAIL} · Verified Founder`);
+      if (isFounderEmail(signedEmail) && credential.user.emailVerified) {
+        showToast(`Signed in as ${signedEmail} · Verified Founder`);
       } else {
         showToast(
           `Signed in with Google${credential.user.email ? ` as ${credential.user.email}` : ''}. Progress synced.`,
@@ -4005,8 +4010,8 @@ function TerraPulseApp() {
     if (!cleanEmail || !cleanEmail.includes('@')) {
       throw new Error('Please enter a valid email address.');
     }
-    if (cleanEmail === FOUNDER_EMAIL) {
-      throw new Error('Founder account (uglyhead777@gmail.com) must sign in via verified Sign In with Google.');
+    if (isFounderEmail(cleanEmail)) {
+      throw new Error(`Founder account (${cleanEmail}) must sign in via verified Sign In with Google.`);
     }
     const rawName = name?.trim() || cleanEmail.split('@')[0];
     const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
@@ -4812,9 +4817,12 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
-            {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — PRIVATE FOR FOUNDER (uglyhead777@gmail.com) */}
-            {firebaseUser?.email?.toLowerCase() === FOUNDER_EMAIL && (
-              <GoogleDriveBackupHub onToast={showToast} />
+            {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — PRIVATE FOR FOUNDER (uglyhead777@gmail.com / breedd520n@gmail.com) */}
+            {isFounderEmail(firebaseUser?.email) && (
+              <GoogleDriveBackupHub
+                onToast={showToast}
+                targetEmail={firebaseUser?.email || 'breedd520n@gmail.com'}
+              />
             )}
 
             {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
@@ -5621,6 +5629,20 @@ function TerraPulseApp() {
                   block: 'start',
                 })
               }
+              tracks={tracks}
+              activeTrackId={activeTrack?.id || null}
+              isTrackPlaying={isTrackPlaying}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* SILENT NATION JA — MOST WANTED (FEAT. TECHNICAL, KIPRICH, QQ, RAZOR B, DELOMAR) BLOW UP SPOTLIGHT */}
+            <SilentNationMostWantedBillboard
+              onToast={showToast}
+              onPlayTrack={(t) => void handleToggleTrack(t)}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenTv={(cat, vid) => handleOpenTv(cat || 'music_video', vid || 'tv-silent-nation-most-wanted')}
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
               isTrackPlaying={isTrackPlaying}

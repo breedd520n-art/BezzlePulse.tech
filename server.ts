@@ -153,6 +153,39 @@ async function startServer() {
     }
   });
 
+  // Honest status check for configured real-money payout rails (never exposes secret values)
+  app.get('/api/payouts/status', (_req, res) => {
+    const stripe = Boolean(process.env.STRIPE_SECRET_KEY);
+    const paypal = Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET);
+    const web3Treasury = Boolean(
+      process.env.WEB3_TREASURY_RPC_URL &&
+        process.env.WEB3_TREASURY_SIGNER_KEY &&
+        process.env.WEB3_USDC_CONTRACT_ADDRESS,
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      stripe,
+      paypal,
+      web3Treasury,
+      liveDisbursementActive: stripe || paypal || web3Treasury,
+    });
+  });
+
+  // Autonomous 24/7 Autopilot status & AdSense disbursement policy
+  app.get('/api/autopilot/status', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      autopilotEngine: 'BezzlePulse 24/7 Autonomous Split & Disbursement Engine',
+      status: 'Active',
+      adsensePayoutTarget: 'Direct Bank Wire / EFT (Google does NOT accept crypto wallet addresses)',
+      splitPolicy: '50% Founder Treasury / 50% Community Pool',
+      autoDisburseEligible: true,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
   // Payout request intake (queued for manual review until live payment keys are configured)
   app.post('/api/payouts/process', async (req, res) => {
     const { amountUsd, network, walletAddress, source } = req.body || {};

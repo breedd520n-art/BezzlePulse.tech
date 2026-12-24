@@ -2,6 +2,22 @@ import type { SoundtrackItem } from '../types';
 
 export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
   {
+    id: 'silent-nation-most-wanted',
+    artist: 'Technical, Kiprich, QQ, Razor B, Delomar & More',
+    title: 'Silent Nation JA - Most Wanted',
+    parishOrCity: 'Kingston, Jamaica · Silent Nation JA / Dream-Sound Media',
+    genre: 'Hardcore Dancehall & Sound System Energy',
+    musicCategory: 'dancehall',
+    bpm: 105,
+    riddimStyle: 'dancehall_bounce',
+    featuredSpot: true,
+    pairedEnvironment: 'both',
+    vibeNote:
+      'Official Silent Nation JA "Most Wanted" dancehall showcase featuring Kiprich, QQ, Razor B, Delomar, Technical & dancehall heavyweight line-up premiering with Dream-Sound Media — blowing up globally!',
+    listenUrl: 'https://www.youtube.com/watch?v=S2j24mPvULc',
+    artworkUrl: 'https://i.ytimg.com/vi/S2j24mPvULc/maxresdefault.jpg',
+  },
+  {
     id: 'trapaneur-god-save-mi-soul',
     artist: 'Niarbym · Orize’n OG Music',
     title: 'God Save My Soul (Full Song)',

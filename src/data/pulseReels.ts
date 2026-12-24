@@ -7,6 +7,31 @@ import type { PulseReelItem } from '../types';
  */
 export const PULSE_REELS_CATALOG: PulseReelItem[] = [
   {
+    id: 'pulse-silent-nation-most-wanted',
+    title: 'Silent Nation JA - Most Wanted 🔥 Technical, Kiprich, QQ, Razor B, Delomar',
+    authorName: 'Silent Nation JA x Dream-Sound Media',
+    authorHandle: 'silentnationja',
+    authorAvatarUrl: 'https://i.ytimg.com/vi/S2j24mPvULc/maxresdefault.jpg',
+    verified: true,
+    youtubeId: 'S2j24mPvULc',
+    posterUrl: 'https://i.ytimg.com/vi/S2j24mPvULc/maxresdefault.jpg',
+    caption:
+      '⚡ MOST WANTED RIDDIM OUT NOW! Silent Nation JA unites Technical, Kiprich, QQ, Razor B, Delomar and more in this explosive Dancehall showcase blowing up globally!',
+    hashtags: ['#SilentNationJA', '#MostWanted', '#Dancehall', '#Kiprich', '#QQ', '#RazorB', '#DreamSoundMedia', '#BezzlePulse'],
+    soundTrackTitle: 'Most Wanted (Silent Nation JA Megamix)',
+    soundTrackArtist: 'Technical, Kiprich, QQ, Razor B, Delomar',
+    soundTrackId: 'silent-nation-most-wanted',
+    likesCount: 295000,
+    commentsCount: 11800,
+    sharesCount: 38900,
+    viewsCount: 2950000,
+    viewsLabel: '2.95M',
+    recommendationReason: 'Viral Dancehall Showcase · Silent Nation JA',
+    pairedCategory: 'dancehall',
+    rewardUsd: 0.15,
+    rewardXp: 30,
+  },
+  {
     id: 'pulse-mutabaruka-dis-poem',
     title: 'Mutabaruka — "Dis Poem" (Legendary Dub Poetry Performance)',
     authorName: 'Mutabaruka',

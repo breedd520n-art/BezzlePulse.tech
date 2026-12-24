@@ -298,7 +298,7 @@ export function JamaicanSoundDeck({
             Songs Playing Payouts Tracker
           </h2>
           <p className="text-xs sm:text-sm text-[#E3DAC9] max-w-xl leading-relaxed">
-            Every song stream from Sean Paul, Vybz Kartel, Shenseea, Koffee, Popcaan, and independent Jamaican artists credits <strong className="text-white">+$0.05 USDC</strong> and <strong className="text-white">+10 XP</strong> automatically to your wallet balance.
+            Every song stream from Sean Paul, Vybz Kartel, Shenseea, Koffee, Popcaan, and independent Jamaican artists logs <strong className="text-white">+0.05 reward credit</strong> and <strong className="text-white">+10 XP</strong> in your in-app ledger. Real cash/USDC payouts require manual review and configured live payment rails.
           </p>
         </div>
 
@@ -338,7 +338,7 @@ export function JamaicanSoundDeck({
               Jamaica &amp; Diaspora Sound System · Sean Paul, Vybz Kartel, Koffee &amp; More
             </h1>
             <p className="text-sm text-[#526562] leading-relaxed">
-              Soundtrack your live events, parties, and island vacations with verified Dancehall and Reggae classics alongside independent releases. Playing songs credits real-time Web3 rewards (+$0.05 USDC per stream).
+              Soundtrack your live events, parties, and island vacations with Dancehall and Reggae classics alongside independent releases. Playing songs logs in-app reward credits (+0.05 credit per stream; subject to manual review for payout).
             </p>
           </div>
 
@@ -487,8 +487,8 @@ export function JamaicanSoundDeck({
                     />
                     <span className="truncate text-[11px] font-semibold">
                       {isTrackPlaying
-                        ? 'Web3 Royalty Paid: +$0.05 USDC Credited'
-                        : 'Play song to earn +$0.05 USDC & +10 XP'}
+                        ? 'In-App Reward Logged: +0.05 Credit'
+                        : 'Play song to log +0.05 credit & +10 XP'}
                     </span>
                   </div>
                   <span className="shrink-0 font-mono-num font-bold text-[#F59E0B] text-xs">

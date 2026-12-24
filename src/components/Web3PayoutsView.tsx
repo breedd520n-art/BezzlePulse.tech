@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -86,6 +86,34 @@ export function Web3PayoutsView({
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null,
   );
+  const [railStatus, setRailStatus] = useState<{
+    stripe: boolean;
+    paypal: boolean;
+    web3Treasury: boolean;
+    liveDisbursementActive: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/payouts/status', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data?.ok) {
+          setRailStatus({
+            stripe: Boolean(data.stripe),
+            paypal: Boolean(data.paypal),
+            web3Treasury: Boolean(data.web3Treasury),
+            liveDisbursementActive: Boolean(data.liveDisbursementActive),
+          });
+        }
+      })
+      .catch(() => {
+        // leave null; banner stays honest that live rails are not verified
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const queuedClaimsUsd = payoutRequests
     .filter((p) => p.status !== 'Settled')
@@ -209,8 +237,34 @@ export function Web3PayoutsView({
               Payouts & Balance Hub
             </h1>
             <p className="text-sm text-[#526562] leading-relaxed">
-              Withdraw earnings instantly via Web3 L2s, BEP-20, TRC-20, Solana, Bitcoin, Stripe, PayPal, Cash App, Venmo, Wise, Zelle, or Jamaican Banks. Or keep your balance active to book island shuttles and VIP event passes!
+              Submit payout requests for your earned in-app reward credits via Web3 L2s, Stripe, PayPal, Cash App, Venmo, Wise, Zelle, or Jamaican mobile/bank options. Automated cash or on-chain USDC transfers require connected live server payment credentials; until then, requests are queued for manual owner review.
             </p>
+            <div
+              className={`mt-3 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+                railStatus?.liveDisbursementActive
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  : 'bg-amber-50 border-amber-200 text-amber-900'
+              }`}
+            >
+              {railStatus?.liveDisbursementActive ? (
+                <span>
+                  <strong>Live Payout Rail Connected:</strong>{' '}
+                  {[
+                    railStatus.stripe ? 'Stripe' : null,
+                    railStatus.paypal ? 'PayPal' : null,
+                    railStatus.web3Treasury ? 'Web3 Treasury' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}{' '}
+                  configured on server.
+                </span>
+              ) : (
+                <span>
+                  <strong>Manual Review Mode (Real Money Not Auto-Connected Yet):</strong>{' '}
+                  Balances shown here are in-app reward credits. Connect live Stripe, PayPal, or funded Web3 treasury keys in server secrets to enable real-money disbursements.
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -263,7 +317,9 @@ export function Web3PayoutsView({
             <p className="text-base sm:text-lg font-semibold text-[#0B2523] mt-1 truncate">
               {preferredChain}
             </p>
-            <p className="text-[10px] text-[#526562] mt-0.5">Zero network fees</p>
+            <p className="text-[10px] text-[#526562] mt-0.5">
+              {railStatus?.liveDisbursementActive ? 'Standard rail fees apply' : 'Queued for manual review'}
+            </p>
           </div>
         </div>
       </div>

@@ -31,6 +31,7 @@ import type {
   UserProfile,
 } from '../types';
 
+import { FounderRevenueRailsPanel } from './FounderRevenueRailsPanel';
 import { FounderUsersEarningsManager } from './FounderUsersEarningsManager';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
@@ -198,6 +199,17 @@ export function CreatorDashboardView({
           </div>
         </div>
       </div>
+
+      {/* Private Founder-Only Monetization, Data & Royalty Rails Console */}
+      <FounderRevenueRailsPanel
+        ownerAdsenseShareUsd={ownerAdsenseShareUsd}
+        communityPoolUsd={communityPoolUsd}
+        totalBookingRevenue={totalBookingRevenue}
+        payoutRequests={payoutRequests}
+        onTopUpCommunityPool={onTopUpCommunityPool}
+        onSettlePayout={onSettlePayout}
+        onToast={onToast}
+      />
 
       {/* Worldwide Live Domains & Global Ad Campaign Syndication */}
       <div className="panel-watermark bg-white border-2 border-[#0F766E]/30 rounded-3xl p-6 sm:p-8 shadow-[0_4px_24px_-6px_rgba(15,118,110,0.12)] space-y-6">
@@ -828,7 +840,7 @@ export function CreatorDashboardView({
         <div className="panel-watermark bg-white border border-[#E3DAC9] rounded-3xl p-6 sm:p-8 shadow-[0_4px_20px_-6px_rgba(11,37,35,0.08)] space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-[#0B2523]">Sound System Catalog ({tracks.length} Songs)</h3>
-            <span className="text-xs font-semibold text-[#D97706] bg-[#D97706]/10 px-3 py-1 rounded-full">+$0.05 USDC Royalty</span>
+            <span className="text-xs font-semibold text-[#D97706] bg-[#D97706]/10 px-3 py-1 rounded-full">0.05 Credit / Stream</span>
           </div>
 
           <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">

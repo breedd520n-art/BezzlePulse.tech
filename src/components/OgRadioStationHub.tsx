@@ -408,9 +408,10 @@ export function OgRadioStationHub({
           <p className="text-sm text-emerald-100/85 leading-relaxed">
             Official 24/7 Orize’n Global station broadcasting right on your page. Press{' '}
             <strong className="text-amber-300">Tune In Live</strong> or pick any track below to
-            stream verified Kingston masters and automatically earn real{' '}
-            <strong className="text-emerald-300">+$0.05 USDC + 10 XP</strong> royalties into your
-            BezzlePulse wallet every time you play and every 30 seconds of airtime.
+            stream Kingston masters and log{' '}
+            <strong className="text-emerald-300">+0.05 in-app credit + 10 XP</strong> in your
+            BezzlePulse ledger on play and every 30 seconds of airtime (real-money disbursement
+            requires owner review &amp; live payout setup).
           </p>
         </div>
 
@@ -455,8 +456,8 @@ export function OgRadioStationHub({
               <span className="text-white/75 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-amber-400" />
                 {isOgRadioOnAir
-                  ? `Next +$0.05 USDC payout in ${radioCountdownSec}s`
-                  : 'Press Play to activate 30s royalty drip'}
+                  ? `Next +0.05 credit in ${radioCountdownSec}s`
+                  : 'Press Play to activate 30s reward counter'}
               </span>
               <span className="font-mono text-amber-300 font-bold">
                 {isOgRadioOnAir ? 'ACTIVE' : 'STANDBY'}

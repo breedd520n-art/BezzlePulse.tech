@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { OrizenGlobalLogo } from './OrizenGlobalLogo';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { StreamingMoneyArchitectureExplainer } from './StreamingMoneyArchitectureExplainer';
 
 interface QualityCertificateViewProps {
   onToast: (msg: string) => void;
@@ -229,6 +230,12 @@ export function QualityCertificateView({
           </div>
         </div>
       </div>
+
+      {/* FULL STREAMING & INTERNET MONEY BLUEPRINT */}
+      <StreamingMoneyArchitectureExplainer
+        onGoToAdsense={onOpenAdsense}
+        onGoToPayouts={onOpenPayouts}
+      />
     </div>
   );
 }
