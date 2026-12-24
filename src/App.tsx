@@ -150,6 +150,7 @@ import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHu
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
 import { GuanabanaRemedyModal } from './components/GuanabanaRemedyModal';
+import { BezzlePulseCommunityBulletinHub } from './components/BezzlePulseCommunityBulletinHub';
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
 import { TvRecommendationFamilyModal } from './components/TvRecommendationFamilyModal';
 import { StartupSplashScreen } from './components/StartupSplashScreen';
@@ -646,6 +647,8 @@ function TerraPulseApp() {
       viral: 'Most Viral Videos',
       news: 'News & Sports Live Feed',
       certificate: 'Quality & Monetization Certificate',
+      community: 'BezzlePulse Community',
+      bulletin: 'BezzlePulse Bulletin',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -6750,6 +6753,30 @@ function TerraPulseApp() {
           </>
         )}
 
+        {activeTab === 'community' && (
+          <BezzlePulseCommunityBulletinHub
+            onToast={showToast}
+            onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+            onOpenChatCall={() => {
+              setSocialInitialSubTab('chats');
+              setActiveTab('social');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
+        {activeTab === 'bulletin' && (
+          <BezzlePulseCommunityBulletinHub
+            onToast={showToast}
+            onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+            onOpenChatCall={() => {
+              setSocialInitialSubTab('chats');
+              setActiveTab('social');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
         {activeTab === 'freshair' && (
           <DjFreshAirHub
             onNavigateTab={(tab) => {
@@ -7242,6 +7269,8 @@ function TerraPulseApp() {
                 viral: 'Most Viral Videos',
                 news: 'News & Sports Live Feed',
                 certificate: 'Certificate of Quality & Monetization',
+                community: 'Community & WhatsApp Hub',
+                bulletin: 'Community Bulletin Board',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}

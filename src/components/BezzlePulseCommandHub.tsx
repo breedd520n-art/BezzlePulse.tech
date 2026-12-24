@@ -113,6 +113,8 @@ const QUICK_TABS: Array<{ id: NavTab | 'radio'; label: string }> = [
   { id: 'fashion', label: 'Fashion' },
   { id: 'tv', label: 'TV' },
   { id: 'radio', label: 'Radio' },
+  { id: 'community', label: 'Community' },
+  { id: 'bulletin', label: 'Bulletin' },
 ];
 
 const TV_RADIO_COVER_URL =

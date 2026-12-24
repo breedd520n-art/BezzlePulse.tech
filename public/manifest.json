@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "BezzlePulse — Tropical Events & Sound System",
+  "name": "BezzlePulse",
   "short_name": "BezzlePulse",
-  "description": "Tropical live event feeds, Jamaican Sound System streaming royalties, BezzlePulse TV, and island vacation guides.",
+  "description": "Music, radio, TV and community. Created by Bishmeezy Bezzle Bezzle.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "categories": ["entertainment", "music", "tv", "video", "news"],
-  "background_color": "#071A18",
-  "theme_color": "#0B2523",
+  "background_color": "#070707",
+  "theme_color": "#070707",
   "icons": [
     {
       "src": "/favicon-48.png?v=20261224",
@@ -79,10 +79,17 @@
       "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
     },
     {
-      "name": "Holiday Special 2026",
-      "short_name": "Holiday 2X",
-      "description": "2X Scroll & Earn, Bishmeezy Superstar Blow-Up, and Ad Pop-Ups",
-      "url": "/?tab=scenes",
+      "name": "Community",
+      "short_name": "Community",
+      "description": "Join BezzlePulse community, shoutouts, and promotions",
+      "url": "/?tab=community",
+      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+    },
+    {
+      "name": "Bulletin",
+      "short_name": "Bulletin",
+      "description": "View approved bulletins or submit one for owner approval",
+      "url": "/?tab=bulletin",
       "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
     }
   ]

@@ -16,7 +16,9 @@ export type NavTab =
   | 'fashion'
   | 'viral'
   | 'news'
-  | 'certificate';
+  | 'certificate'
+  | 'community'
+  | 'bulletin';
 
 export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
 
