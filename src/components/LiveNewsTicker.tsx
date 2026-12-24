@@ -18,6 +18,30 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-dangel-korra-obidi-hwt',
+    category: 'Culture',
+    text: 'VIRAL HALF WAY TREE BLOW-UP: D’ANGEL (Michelle Downer) & KORRA OBIDI shut down the Half Way Tree Transport Centre with a Quick African Dance Class — 207K+ Facebook likes & 2026 traffic-stop video live on BezzlePulse!',
+    time: '207K VIRAL',
+  },
+  {
+    id: 'n-dizzle-ja-memories-events',
+    category: 'Culture',
+    text: 'DIZZLE JA · MEMORIES & EVENTS: From Yallahs & Morant Bay High (St. Thomas) to La-Fam Entertainment JA, #1 iTunes Reggae, cancer recovery story & LA event series (Public Park Pop-Up Tour, Pool Party Sundayz, My Time Now Fest) — live updates at dizzlejamusic.com/events!',
+    time: 'LA-FAM LIVE',
+  },
+  {
+    id: 'n-prapking-crew-blowup',
+    category: 'Culture',
+    text: '6-ARTIST CREW BLOW-UP: PRAP KING (PrapKingVEVO) headlines alongside HOWIE D, MONEY PALLET, SHORT GHAD, VYBRANT & TRIPLE D LAVA DON — watch official videos, Spin Time, Di Endz, Street Safety, Reason, Holding On & Believe in Yourself EP live!',
+    time: 'CREW BLOW-UP',
+  },
+  {
+    id: 'n-jungo-dungo-trapycal-blowup',
+    category: 'Culture',
+    text: 'DOUBLE BLOW-UP LIVE: TRAPYCAL (@trapycalvevo2043) × I-OCTANE & DEANO DEANN — "GLORY" (2026) + Trapycal Money Tree Remix & JUNGO DUNGO BOSS (@jungobossofficial8110 · Dizzle JA / 300 Crew) now blowing up on BezzlePulse!',
+    time: 'FOUND & LIVE',
+  },
+  {
     id: 'n-real-i-octane-blowup',
     category: 'Culture',
     text: 'REAL I-OCTANE (@realioctane) WORLDWIDE BLOW-UP: Conquer The Globe boss from Sandy Bay, Clarendon — stream #1 Apple Music debut "God & I" (2025) & watch "Lose A Friend", "My Life", "Puff It", "L.O.V.E. Y.O.U." & "Buss A Blank" live on BezzlePulse!',

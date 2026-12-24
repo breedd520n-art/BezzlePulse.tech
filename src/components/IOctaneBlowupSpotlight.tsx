@@ -35,6 +35,12 @@ interface VerifiedVideo {
 
 const VERIFIED_VIDEOS: VerifiedVideo[] = [
   {
+    id: 'lSGMHhiwbz8',
+    title: 'Glory (ft. Trapycal)',
+    subtitle: 'Official Audio · TrapycalVEVO & Deano Deann',
+    year: '2026',
+  },
+  {
     id: 'CDK3k9nS92w',
     title: 'Lose A Friend',
     subtitle: 'Official Video · Classic Anthem',

@@ -381,8 +381,8 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     labelName: 'PrapKingVEVO / Drizzy Beatz & LiveWyah',
     origin: 'St. Thomas & Kingston, Jamaica',
     badgeText: 'Dancehall Deejay',
-    heroImage: ytHd('WEEYOodYGuQ'),
-    heroAlt: 'Prap King Believe In Your Self official music video frame',
+    heroImage: '/assets/aistudio/prapking_noother_jacket.jpg',
+    heroAlt: 'Prap King in dark jacket — Macky XI Records No Other headline portrait',
     tagline:
       'Relentless Jamaican dancehall energy uniting PrapKingVEVO singles, "Spin Time" with Money Pallet, and Obadan studio sessions.',
     bio: 'Prap King delivers unapologetic Jamaican dancehall fire across riddim singles, street-dance jugglings, and crew anthems. Key releases include "Believe In Your Self", "Nuh Response" (Villa Riddim), "Summer Time Again", "Spin Time" with Money Pallet & Flash Point, "Early Morning Duppy", "Homicide", and "Kick Ova" alongside Dizzle JA.',
@@ -404,8 +404,13 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     socialLinks: [
       {
         label: 'YouTube PrapKingVEVO',
-        url: 'https://www.youtube.com/results?search_query=PrapKingVEVO',
+        url: 'https://www.youtube.com/@prapkingvevo5612',
         kind: 'youtube',
+      },
+      {
+        label: 'Apple Music · Prap King',
+        url: 'https://music.apple.com/us/artist/prap-king/1554433333?uo=4',
+        kind: 'web',
       },
       {
         label: 'Instagram #PrapKing',

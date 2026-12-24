@@ -70,6 +70,10 @@ import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight'
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { BezzlePulseBrandNewFlowPromo } from './components/BezzlePulseBrandNewFlowPromo';
 import { IOctaneBlowupSpotlight } from './components/IOctaneBlowupSpotlight';
+import { JungoDungoTrapycalBlowup } from './components/JungoDungoTrapycalBlowup';
+import { PrapKingAndCrewBlowup } from './components/PrapKingAndCrewBlowup';
+import { DizzleJaMemoriesEvents } from './components/DizzleJaMemoriesEvents';
+import { DAngelKorraObidiBlowup } from './components/DAngelKorraObidiBlowup';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
@@ -2634,6 +2638,122 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimJungoTrapycalBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'jungo-dungo-trapycal-blowup',
+      'Jungo Dungo & Trapycal × I-Octane Dual Blow-Up Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Jungo Dungo & Trapycal Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Jungo Dungo & Trapycal Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the Jungo Dungo Boss & Trapycal × I-Octane ("GLORY") blow-up. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimCrewBlowupBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'prapking-crew-blowup',
+      'Prap King & Crew 6-Artist Blow-Up Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Prap King & Crew Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Prap King & Crew Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from Prap King, Howie D, Money Pallet, Short Ghad, Vybrant & Triple D Lava Don. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimDizzleMemoriesBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'dizzle-ja-memories-events',
+      'Dizzle JA Memories & Events Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Dizzle JA La-Fam Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Dizzle JA Memories & Events (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the Dizzle JA (La-Fam Entertainment JA) showcase. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
+  const handleClaimDAngelKorraBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'dangel-korra-obidi-hwt',
+      'D’Angel × Korra Obidi Half Way Tree Blow-Up Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `HWT Viral Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'D’Angel × Korra Obidi Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD from the Half Way Tree Transport Centre viral crossover. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   const handleClaimRoyalBlessingBonus = () => {
     try {
       fieldSoundEngine.playDiscoveryChime();
@@ -4484,6 +4604,44 @@ function TerraPulseApp() {
               }}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimIOctaneBonus={handleClaimIOctaneBonus}
+              onToast={showToast}
+            />
+
+            {/* JUNGO DUNGO BOSS & TRAPYCAL × I-OCTANE ("GLORY") DOUBLE BLOW-UP */}
+            <JungoDungoTrapycalBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimDualBonus={handleClaimJungoTrapycalBonus}
+              onToast={showToast}
+            />
+
+            {/* D'ANGEL × KORRA OBIDI — HALF WAY TREE TRANSPORT CENTRE VIRAL BLOW-UP */}
+            <DAngelKorraObidiBlowup
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimBonus={handleClaimDAngelKorraBonus}
+              onToast={showToast}
+            />
+
+            {/* PRAP KING HEADLINE & HOWIE D, MONEY PALLET, SHORT GHAD, VYBRANT & TRIPLE D BLOW-UP */}
+            <PrapKingAndCrewBlowup
+              onOpenArtistPlatform={openArtistPlatform}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimCrewBonus={handleClaimCrewBlowupBonus}
+              onToast={showToast}
+            />
+
+            {/* DIZZLE JA — MEMORIES, LA-FAM ENTERTAINMENT JA & LIVE TOUR EVENTS */}
+            <DizzleJaMemoriesEvents
+              onOpenArtistPlatform={openArtistPlatform}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimDizzleBonus={handleClaimDizzleMemoriesBonus}
               onToast={showToast}
             />
 
