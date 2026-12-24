@@ -4809,8 +4809,10 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
-            {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — BREEDD520N@GMAIL.COM */}
-            <GoogleDriveBackupHub onToast={showToast} />
+            {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — PRIVATE FOR FOUNDER (uglyhead777@gmail.com) */}
+            {firebaseUser?.email?.toLowerCase() === FOUNDER_EMAIL && (
+              <GoogleDriveBackupHub onToast={showToast} />
+            )}
 
             {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
             <BishmeezySuperstarBlowup
