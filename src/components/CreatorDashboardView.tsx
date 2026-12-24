@@ -55,6 +55,7 @@ interface CreatorDashboardViewProps {
   onOpenConnect: () => void;
   onSettlePayout?: (payoutId: string, verifiedTxHash?: string) => Promise<void>;
   onTopUpCommunityPool?: (amountUsd: number) => void;
+  onAddTrack?: (track: SoundtrackItem) => void;
   onDeleteTrack?: (trackId: string) => void;
   onPublishVideoFeed?: (scene: LiveScene) => void;
   onDeleteVideoFeed?: (sceneId: string) => void;
@@ -81,6 +82,7 @@ export function CreatorDashboardView({
   onOpenConnect,
   onSettlePayout,
   onTopUpCommunityPool,
+  onAddTrack,
   onDeleteTrack,
   onPublishVideoFeed,
   onDeleteVideoFeed,
@@ -221,6 +223,7 @@ export function CreatorDashboardView({
       <FounderClearinghouseConsole
         onToast={onToast}
         onSyncCommunityPoolTopUp={onTopUpCommunityPool}
+        onPublishTrackToSite={onAddTrack}
       />
 
       {/* Worldwide Live Domains & Global Ad Campaign Syndication */}

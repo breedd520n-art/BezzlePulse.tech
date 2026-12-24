@@ -697,6 +697,63 @@ function TerraPulseApp() {
   const [activeTrack, setActiveTrack] = useState<SoundtrackItem | null>(
     JAMAICAN_SOUNDTRACKS[0],
   );
+
+  // Sync tracks auto-distributed by the 24/7 server-side autopilot pipeline
+  useEffect(() => {
+    let active = true;
+    fetch('/api/distribution/catalog', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data?.ok || !Array.isArray(data.liveWorks)) return;
+        const autoTracks: SoundtrackItem[] = data.liveWorks
+          .filter((w: { id?: string }) => typeof w.id === 'string' && w.id.startsWith('work-sub-'))
+          .map(
+            (w: {
+              id: string;
+              title: string;
+              artist: string;
+              genre?: string;
+              isrc?: string;
+              audioUrl?: string;
+              artworkUrl?: string;
+            }) => {
+              const genreLower = (w.genre || 'Dancehall').toLowerCase();
+              return {
+                id: w.id,
+                artist: w.artist,
+                title: w.title,
+                parishOrCity: 'BezzlePulse Autopilot · $0 Distribution',
+                genre: w.genre || 'Dancehall',
+                musicCategory: genreLower.includes('reggae') ? 'reggae' : 'dancehall',
+                bpm: 98,
+                riddimStyle: genreLower.includes('reggae')
+                  ? 'one_drop_roots'
+                  : 'dancehall_bounce',
+                featuredSpot: true,
+                pairedEnvironment: 'both',
+                vibeNote: `Auto-distributed by BezzlePulse · ISRC: ${w.isrc || 'Assigned'}`,
+                listenUrl:
+                  w.audioUrl || `https://bezzlepulse.tech/?track=${encodeURIComponent(w.title)}`,
+                customAudioUrl: w.audioUrl || undefined,
+                artworkUrl: w.artworkUrl || undefined,
+              };
+            },
+          );
+        if (autoTracks.length > 0) {
+          setTracks((prev) => {
+            const seen = new Set(prev.map((t) => t.id));
+            const fresh = autoTracks.filter((t) => !seen.has(t.id));
+            return fresh.length > 0 ? [...fresh, ...prev] : prev;
+          });
+        }
+      })
+      .catch(() => {
+        // offline fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [isTrackPlaying, setIsTrackPlaying] = useState(false);
   const [isTrackLoading, setIsTrackLoading] = useState(false);
   const [trackProgress, setTrackProgress] = useState({
@@ -7134,6 +7191,9 @@ function TerraPulseApp() {
             rewardBalanceUsd={effectiveRewardBalance}
             totalEarnedUsd={effectiveTotalEarned}
             onGoToPayouts={() => setActiveTab('payouts')}
+            isSignedIn={Boolean(activeUser)}
+            onOpenConnect={() => setIsWalletModalOpen(true)}
+            onToast={showToast}
           />
         )}
 
@@ -7166,6 +7226,7 @@ function TerraPulseApp() {
                 });
                 showToast(`Added +$${amt.toFixed(2)} to your recorded Community Pool.`);
               }}
+              onAddTrack={handleAddCustomTrack}
               onDeleteTrack={handleDeleteTrack}
               onPublishVideoFeed={handlePublishVideoFeed}
               onDeleteVideoFeed={(id) => void handleDeleteVideoFeed(id)}

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { RiddimStyle, SceneEnvironment, SoundtrackItem } from '../types';
 import { SocialActionBar } from './SocialActionBar';
+import { DistributionSuperHub } from './DistributionSuperHub';
 
 interface JamaicanSoundDeckProps {
   tracks: SoundtrackItem[];
@@ -38,6 +39,9 @@ interface JamaicanSoundDeckProps {
   rewardBalanceUsd?: number;
   totalEarnedUsd?: number;
   onGoToPayouts?: () => void;
+  isSignedIn?: boolean;
+  onOpenConnect?: () => void;
+  onToast?: (msg: string) => void;
 }
 
 type DeckFilter = 'all' | 'spotlight' | 'dancehall' | 'reggae';
@@ -115,6 +119,9 @@ export function JamaicanSoundDeck({
   rewardBalanceUsd = 0,
   totalEarnedUsd = 0,
   onGoToPayouts,
+  isSignedIn = false,
+  onOpenConnect,
+  onToast,
 }: JamaicanSoundDeckProps) {
   const [filter, setFilter] = useState<DeckFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -1010,6 +1017,14 @@ export function JamaicanSoundDeck({
           </div>
         </div>
       </div>
+
+      {/* Zero-Budget Self-Service Distribution & Partner Co-Op Hub */}
+      <DistributionSuperHub
+        isSignedIn={Boolean(isSignedIn)}
+        onOpenConnect={onOpenConnect || (() => undefined)}
+        onPublishTrackToSite={onAddCustomTrack}
+        onToast={onToast}
+      />
     </section>
   );
 }

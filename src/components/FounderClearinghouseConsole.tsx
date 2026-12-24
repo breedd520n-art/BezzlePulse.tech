@@ -4,15 +4,19 @@ import {
   CheckCircle2,
   Database,
   Download,
+  ExternalLink,
   FileSpreadsheet,
+  KeyRound,
   Lock,
   Music,
   Plus,
+  Radio,
   RefreshCw,
   ShieldCheck,
   Upload,
 } from 'lucide-react';
 import { auth } from '../firebase';
+import type { SoundtrackItem } from '../types';
 
 interface SubsystemStatus {
   id: string;
@@ -40,12 +44,26 @@ interface RightsCatalogWork {
   isrc: string;
   iswc: string;
   upc: string;
+  genre?: string;
+  releaseDate?: string;
+  audioUrl?: string;
+  artworkUrl?: string;
   proAffiliation: 'JACAP' | 'ASCAP' | 'BMI' | 'PRS' | 'Unregistered';
   soundExchangeRegistered: boolean;
   mlcRegistered: boolean;
   youtubeContentIdActive: boolean;
   dspStreamsRecorded: number;
   grossRoyaltiesCents: number;
+}
+
+interface CodeAllocationConfig {
+  isrcCountryCode: string;
+  isrcRegistrantCode: string;
+  isrcYear: string;
+  isrcNextSeq: number;
+  registrantVerified: boolean;
+  gs1CompanyPrefix: string;
+  upcNextSeq: number;
 }
 
 interface LedgerEntry {
@@ -66,6 +84,15 @@ interface LedgerEntry {
   entryHash: string;
 }
 
+interface AutopilotDaemonStats {
+  enabled: boolean;
+  startedAtIso: string;
+  lastCycleIso: string;
+  cyclesCompleted: number;
+  releasesAutoPublished: number;
+  lastActionSummary: string;
+}
+
 interface ClearinghouseApiPayload {
   ok: boolean;
   integrity: { valid: boolean; checkedEntries: number; brokenAtSeq?: number };
@@ -73,6 +100,8 @@ interface ClearinghouseApiPayload {
   unclaimedAudit: UnclaimedAuditItem[];
   state: {
     founderPaypalEmail?: string;
+    codeConfig?: CodeAllocationConfig;
+    autopilot?: AutopilotDaemonStats;
     totalGrossInflowCents: number;
     founderTreasuryCents: number;
     communityPoolAvailableCents: number;
@@ -88,6 +117,7 @@ interface ClearinghouseApiPayload {
 interface FounderClearinghouseConsoleProps {
   onToast?: (msg: string) => void;
   onSyncCommunityPoolTopUp?: (amountUsd: number) => void;
+  onPublishTrackToSite?: (track: SoundtrackItem) => void;
 }
 
 const fmtUsd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -95,6 +125,7 @@ const fmtUsd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 export function FounderClearinghouseConsole({
   onToast,
   onSyncCommunityPoolTopUp,
+  onPublishTrackToSite,
 }: FounderClearinghouseConsoleProps) {
   const [tab, setTab] = useState<'systems' | 'ingest' | 'rights' | 'ledger'>('systems');
   const [data, setData] = useState<ClearinghouseApiPayload | null>(null);
@@ -115,13 +146,26 @@ export function FounderClearinghouseConsole({
   const [csvSystem, setCsvSystem] = useState('dsp_pro_rata');
   const [csvText, setCsvText] = useState('');
 
-  // Add work form state
+  // Add work & distribution studio form state
   const [workTitle, setWorkTitle] = useState('');
   const [workArtist, setWorkArtist] = useState('');
   const [workIsrc, setWorkIsrc] = useState('');
   const [workIswc, setWorkIswc] = useState('');
+  const [workUpc, setWorkUpc] = useState('');
+  const [workGenre, setWorkGenre] = useState('Dancehall');
+  const [workBpm, setWorkBpm] = useState('98');
+  const [workAudioUrl, setWorkAudioUrl] = useState('');
+  const [workArtworkUrl, setWorkArtworkUrl] = useState('');
+  const [publishOnSite, setPublishOnSite] = useState(true);
   const [workPro, setWorkPro] = useState<RightsCatalogWork['proAffiliation']>('JACAP');
   const [paypalEmailInput, setPaypalEmailInput] = useState('bottletorch@yahoo.com');
+
+  // Official ISRC / GS1 code prefix configuration
+  const [cfgCountry, setCfgCountry] = useState('JM');
+  const [cfgRegistrant, setCfgRegistrant] = useState('BZE');
+  const [cfgYear, setCfgYear] = useState(new Date().getFullYear().toString().slice(-2));
+  const [cfgGs1, setCfgGs1] = useState('');
+  const [cfgVerified, setCfgVerified] = useState(false);
 
   const getFounderToken = useCallback(async (): Promise<string | null> => {
     const user = auth.currentUser;
@@ -153,6 +197,13 @@ export function FounderClearinghouseConsole({
       setData(json);
       if (json.state?.founderPaypalEmail) {
         setPaypalEmailInput(json.state.founderPaypalEmail);
+      }
+      if (json.state?.codeConfig) {
+        setCfgCountry(json.state.codeConfig.isrcCountryCode || 'JM');
+        setCfgRegistrant(json.state.codeConfig.isrcRegistrantCode || 'BZE');
+        setCfgYear(json.state.codeConfig.isrcYear || '26');
+        setCfgGs1(json.state.codeConfig.gs1CompanyPrefix || '');
+        setCfgVerified(Boolean(json.state.codeConfig.registrantVerified));
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to reach clearinghouse backend.');
@@ -256,6 +307,193 @@ export function FounderClearinghouseConsole({
     reader.readAsText(file);
   };
 
+  const publishWorkToOnSiteCatalog = (params: {
+    id?: string;
+    title: string;
+    artist: string;
+    genre?: string;
+    bpm?: number;
+    isrc?: string;
+    audioUrl?: string;
+    artworkUrl?: string;
+  }) => {
+    if (!onPublishTrackToSite) return;
+    const genreLower = (params.genre || 'Dancehall').toLowerCase();
+    const listenLink =
+      params.audioUrl?.trim() ||
+      `https://bezzlepulse.tech/?track=${encodeURIComponent(params.title)}`;
+    onPublishTrackToSite({
+      id: params.id || `site-release-${Date.now().toString(36)}`,
+      artist: params.artist,
+      title: params.title,
+      parishOrCity: 'Saint Thomas · BEZZLE BEZZLE ENT.',
+      genre: params.genre || 'Dancehall',
+      musicCategory: genreLower.includes('reggae') ? 'reggae' : 'dancehall',
+      bpm: Number.isFinite(params.bpm) && (params.bpm || 0) > 40 ? Number(params.bpm) : 98,
+      riddimStyle: genreLower.includes('reggae') ? 'one_drop_roots' : 'dancehall_bounce',
+      featuredSpot: true,
+      pairedEnvironment: 'both',
+      vibeNote: `Official BEZZLE BEZZLE ENT. release${params.isrc ? ` · ISRC: ${params.isrc}` : ''}`,
+      listenUrl: listenLink,
+      customAudioUrl: params.audioUrl?.trim() || undefined,
+      artworkUrl: params.artworkUrl?.trim() || undefined,
+    });
+  };
+
+  const handleSaveCodeConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = await getFounderToken();
+    if (!token) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/founder/clearinghouse/code-config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          isrcCountryCode: cfgCountry,
+          isrcRegistrantCode: cfgRegistrant,
+          isrcYear: cfgYear,
+          gs1CompanyPrefix: cfgGs1,
+          registrantVerified: cfgVerified,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Failed to save code prefix');
+      onToast?.(
+        `Saved code generator prefix: ${json.codeConfig.isrcCountryCode}-${json.codeConfig.isrcRegistrantCode}-${json.codeConfig.isrcYear}-XXXXX`,
+      );
+      await fetchState();
+    } catch (err) {
+      onToast?.(err instanceof Error ? err.message : 'Unable to save prefix');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleGenerateNextCodes = async (targetWorkId?: string) => {
+    const token = await getFounderToken();
+    if (!token) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/founder/clearinghouse/generate-codes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          workId: targetWorkId,
+          includeUpc: Boolean(cfgGs1.trim()),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Unable to generate code');
+      if (!targetWorkId) {
+        setWorkIsrc(json.isrc);
+        if (json.upc) setWorkUpc(json.upc);
+      }
+      onToast?.(
+        `Generated ISRC ${json.isrcFormatted}${json.upc ? ` + GS1 UPC ${json.upc}` : ''}`,
+      );
+      await fetchState();
+    } catch (err) {
+      onToast?.(err instanceof Error ? err.message : 'Code generation failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDownloadReleasePack = (work: RightsCatalogWork, format: 'csv' | 'json') => {
+    const label = 'BEZZLE BEZZLE ENT.';
+    const paypal = data?.state?.founderPaypalEmail || paypalEmailInput || 'bottletorch@yahoo.com';
+    const releasePayload = {
+      schema: 'DDEX-ERN-Metadata-Draft-v1',
+      label,
+      payoutPayPalEmail: paypal,
+      title: work.title,
+      primaryArtist: work.artist,
+      isrc: work.isrc || 'ASSIGN_VIA_DISTRIBUTOR_OR_IFPI',
+      upc: work.upc || 'ASSIGN_FREE_VIA_DISTRIBUTOR',
+      iswc: work.iswc || 'PENDING_FROM_PRO',
+      proAffiliation: work.proAffiliation,
+      genre: work.genre || 'Dancehall',
+      releaseDate: work.releaseDate || new Date().toISOString().slice(0, 10),
+      audioSourceUrl: work.audioUrl || '',
+      artworkUrl: work.artworkUrl || '',
+      registrations: {
+        soundExchange: work.soundExchangeRegistered,
+        theMlc: work.mlcRegistered,
+        youtubeContentId: work.youtubeContentIdActive,
+      },
+      distributionDestinations: [
+        'BezzlePulse (Live On-Site)',
+        'DistroKid / TuneCore -> Spotify, Apple Music, TikTok, Instagram',
+        'JACAP / ASCAP / BMI',
+        'SoundExchange',
+        'The MLC',
+      ],
+    };
+
+    let content = '';
+    let mime = 'application/json;charset=utf-8';
+    let ext = 'json';
+    if (format === 'csv') {
+      const esc = (v: unknown) => {
+        const raw = String(v ?? '');
+        const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+        return `"${safe.replace(/"/g, '""')}"`;
+      };
+      const headers = [
+        'Title',
+        'PrimaryArtist',
+        'Label',
+        'ISRC',
+        'UPC',
+        'ISWC',
+        'PRO',
+        'Genre',
+        'ReleaseDate',
+        'AudioURL',
+        'ArtworkURL',
+        'PayoutPayPalEmail',
+      ].join(',');
+      const row = [
+        esc(releasePayload.title),
+        esc(releasePayload.primaryArtist),
+        esc(releasePayload.label),
+        esc(releasePayload.isrc),
+        esc(releasePayload.upc),
+        esc(releasePayload.iswc),
+        esc(releasePayload.proAffiliation),
+        esc(releasePayload.genre),
+        esc(releasePayload.releaseDate),
+        esc(releasePayload.audioSourceUrl),
+        esc(releasePayload.artworkUrl),
+        esc(releasePayload.payoutPayPalEmail),
+      ].join(',');
+      content = `${headers}\n${row}`;
+      mime = 'text/csv;charset=utf-8';
+      ext = 'csv';
+    } else {
+      content = JSON.stringify(releasePayload, null, 2);
+    }
+
+    const slug = work.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'release';
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${slug}_release_pack.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    onToast?.(`Exported ${format.toUpperCase()} Distributor Release Pack for "${work.title}".`);
+  };
+
   const handleAddOrUpdateWork = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = await getFounderToken();
@@ -273,17 +511,41 @@ export function FounderClearinghouseConsole({
           artist: workArtist,
           isrc: workIsrc,
           iswc: workIswc,
+          upc: workUpc,
+          genre: workGenre,
+          audioUrl: workAudioUrl,
+          artworkUrl: workArtworkUrl,
           proAffiliation: workPro,
           youtubeContentIdActive: true,
         }),
       });
       const json = await res.json();
       if (!res.ok || !json.ok) throw new Error(json.error || 'Failed to save work');
+
+      if (publishOnSite && onPublishTrackToSite) {
+        publishWorkToOnSiteCatalog({
+          title: workTitle,
+          artist: workArtist,
+          genre: workGenre,
+          bpm: Number(workBpm),
+          isrc: workIsrc,
+          audioUrl: workAudioUrl,
+          artworkUrl: workArtworkUrl,
+        });
+      }
+
       setWorkTitle('');
       setWorkArtist('');
       setWorkIsrc('');
       setWorkIswc('');
-      onToast?.('Saved musical work & ISRC/ISWC rights record to clearinghouse.');
+      setWorkUpc('');
+      setWorkAudioUrl('');
+      setWorkArtworkUrl('');
+      onToast?.(
+        publishOnSite
+          ? 'Saved codes & distributed live to BezzlePulse Sound System!'
+          : 'Saved musical work & ISRC/UPC rights record to clearinghouse.',
+      );
       await fetchState();
     } catch (err) {
       onToast?.(err instanceof Error ? err.message : 'Unable to save work');
@@ -461,6 +723,86 @@ export function FounderClearinghouseConsole({
         </div>
       )}
 
+      {/* Server-Side 24/7 Autonomous Autopilot Daemon */}
+      {data?.state?.autopilot && (
+        <div className="rounded-2xl bg-emerald-950/35 border border-emerald-400/35 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-bold text-emerald-300">
+                {data.state.autopilot.enabled
+                  ? '24/7 Server Autopilot Active'
+                  : 'Server Autopilot Paused'}
+              </span>
+              <span aria-hidden="true" className="text-white/40">·</span>
+              <span className="font-mono text-white/80">
+                {data.state.autopilot.cyclesCompleted} server cycles
+              </span>
+              <span aria-hidden="true" className="text-white/40">·</span>
+              <span className="font-mono text-white/80">
+                {data.state.autopilot.releasesAutoPublished} auto-published
+              </span>
+            </div>
+            <p className="text-xs text-white/75">
+              {data.state.autopilot.lastActionSummary} (Last check:{' '}
+              {new Date(data.state.autopilot.lastCycleIso).toLocaleTimeString()}) — runs continuously on the backend even when your browser is closed.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={async () => {
+                const token = await getFounderToken();
+                if (!token) return;
+                setSubmitting(true);
+                try {
+                  await fetch('/api/founder/clearinghouse/autopilot', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ runNow: true }),
+                  });
+                  onToast?.('Executed 24/7 Autopilot Cycle on server.');
+                  await fetchState();
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+              className="px-3 py-1.5 rounded-xl bg-emerald-400 text-black text-xs font-black cursor-pointer"
+            >
+              Run Cycle Now
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={async () => {
+                const token = await getFounderToken();
+                if (!token) return;
+                setSubmitting(true);
+                try {
+                  await fetch('/api/founder/clearinghouse/autopilot', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ enabled: !data.state.autopilot?.enabled }),
+                  });
+                  await fetchState();
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/15 cursor-pointer"
+            >
+              {data.state.autopilot.enabled ? 'Pause Server Agent' : 'Enable Server Agent'}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* PayPal Business & Payout Rail Configuration (bottletorch@yahoo.com) */}
       <div className="rounded-2xl bg-sky-950/35 border border-sky-400/35 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
@@ -504,7 +846,7 @@ export function FounderClearinghouseConsole({
         {[
           { id: 'systems' as const, label: '10 Cloned Systems Matrix' },
           { id: 'ingest' as const, label: 'Record Inflow & CSV Statement Import' },
-          { id: 'rights' as const, label: 'ISRC / ISWC & Black-Box Scanner' },
+          { id: 'rights' as const, label: 'Distribute & Codes Studio' },
           { id: 'ledger' as const, label: 'SHA-256 Double-Entry Ledger' },
         ].map((item) => (
           <button
@@ -734,9 +1076,268 @@ export function FounderClearinghouseConsole({
         </div>
       )}
 
-      {/* TAB 3: ISRC / ISWC & Black-Box Scanner */}
+      {/* TAB 3: Self-Distribution & ISRC/UPC Code Studio */}
       {tab === 'rights' && (
-        <div className="space-y-4">
+        <div className="space-y-5">
+          {/* Honest Breakdown: On-Site vs Global DSPs & Official Code Ownership */}
+          <div className="rounded-2xl bg-gradient-to-br from-emerald-950/60 via-black/60 to-amber-950/40 border border-emerald-400/35 p-4 sm:p-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <Radio className="w-4 h-4 text-emerald-400" />
+                In-Site Distribution &amp; Official Code Generator Rules
+              </h3>
+              <span
+                className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                  cfgVerified
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                    : 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
+                }`}
+              >
+                {cfgVerified
+                  ? `Official Prefix Verified (${cfgCountry}-${cfgRegistrant})`
+                  : `Draft Label Prefix (${cfgCountry}-${cfgRegistrant})`}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[11px] text-white/80 leading-relaxed">
+              <div className="rounded-xl bg-black/45 border border-white/10 p-3">
+                <span className="font-bold text-emerald-300 block mb-0.5">
+                  1. Distribute Directly on BezzlePulse
+                </span>
+                Publish songs live into your own Radio / Sound System catalog below. Every stream builds AdSense + direct PayPal support to <strong>bottletorch@yahoo.com</strong> immediately.
+              </div>
+              <div className="rounded-xl bg-black/45 border border-white/10 p-3">
+                <span className="font-bold text-amber-300 block mb-0.5">
+                  2. Create Codes Here (ISRC &amp; GS1 UPC)
+                </span>
+                Once you register your 3-character Registrant Code with{' '}
+                <a
+                  href="https://www.riaa.com/resources-learning/isrc/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline text-amber-200"
+                >
+                  RIAA / IFPI / JAMMS
+                </a>
+                , this generator assigns sequential non-colliding ISRCs forever (plus GS1 check-digit UPCs if you own a GS1 prefix). <strong>ISWCs</strong> always come from your PRO (JACAP / ASCAP / BMI).
+              </div>
+              <div className="rounded-xl bg-black/45 border border-white/10 p-3">
+                <span className="font-bold text-sky-300 block mb-0.5">
+                  3. Apple Music / Spotify / TikTok Delivery
+                </span>
+                Apple &amp; Spotify do not accept uploads directly from independent sites—they require an approved DDEX aggregator (DistroKid, TuneCore, Symphonic). Export each track&apos;s <strong>Release CSV / DDEX JSON</strong> below for fast upload (or let DistroKid assign free ISRCs/UPCs).
+              </div>
+            </div>
+          </div>
+
+          {/* Code Prefix Configurator + Publish Release Form */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            {/* Prefix Settings */}
+            <form
+              onSubmit={handleSaveCodeConfig}
+              className="rounded-2xl bg-black/45 border border-white/12 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                  <KeyRound className="w-4 h-4 text-amber-400" />
+                  Label Code Prefix Settings
+                </h4>
+                <span className="text-[10px] font-mono text-emerald-300">
+                  Next: #{String(data?.state?.codeConfig?.isrcNextSeq ?? 20).padStart(5, '0')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="text-[10px] text-white/60 block mb-1">Country (2)</label>
+                  <input
+                    type="text"
+                    maxLength={2}
+                    required
+                    value={cfgCountry}
+                    onChange={(e) => setCfgCountry(e.target.value.toUpperCase())}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-white/60 block mb-1">Registrant (3)</label>
+                  <input
+                    type="text"
+                    maxLength={3}
+                    required
+                    value={cfgRegistrant}
+                    onChange={(e) => setCfgRegistrant(e.target.value.toUpperCase())}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-white/60 block mb-1">Year (2)</label>
+                  <input
+                    type="text"
+                    maxLength={2}
+                    required
+                    value={cfgYear}
+                    onChange={(e) => setCfgYear(e.target.value)}
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono font-bold"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] text-white/60 block mb-1">
+                  GS1 Company Prefix (6–9 digits, optional for UPCs)
+                </label>
+                <input
+                  type="text"
+                  maxLength={9}
+                  value={cfgGs1}
+                  onChange={(e) => setCfgGs1(e.target.value.replace(/\D/g, ''))}
+                  placeholder="Leave blank if distributor assigns UPC"
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-white text-black text-xs font-mono"
+                />
+              </div>
+
+              <label className="flex items-start gap-2 text-[11px] text-white/80 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={cfgVerified}
+                  onChange={(e) => setCfgVerified(e.target.checked)}
+                  className="mt-0.5 accent-emerald-400"
+                />
+                <span>
+                  I registered this 3-character Registrant Code with JAMMS / IFPI / RIAA.
+                </span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/15 cursor-pointer"
+              >
+                Save Prefix Settings
+              </button>
+            </form>
+
+            {/* New Release + Code Generation + On-Site Distribution */}
+            <form
+              onSubmit={handleAddOrUpdateWork}
+              className="lg:col-span-2 rounded-2xl bg-black/45 border border-white/12 p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
+                  <Plus className="w-4 h-4 text-emerald-400" />
+                  Create Release, Assign Codes &amp; Distribute on Site
+                </h4>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleGenerateNextCodes()}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-black text-[11px] font-black hover:brightness-105 cursor-pointer"
+                >
+                  <KeyRound className="w-3 h-3" />
+                  Generate Next ISRC{cfgGs1 ? ' + UPC' : ''}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  type="text"
+                  required
+                  value={workTitle}
+                  onChange={(e) => setWorkTitle(e.target.value)}
+                  placeholder="Song / Riddim Title *"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium"
+                />
+                <input
+                  type="text"
+                  required
+                  value={workArtist}
+                  onChange={(e) => setWorkArtist(e.target.value)}
+                  placeholder="Artist / Producer *"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={workGenre}
+                    onChange={(e) => setWorkGenre(e.target.value)}
+                    placeholder="Genre"
+                    className="px-2.5 py-2 rounded-xl bg-white text-black text-xs font-medium"
+                  />
+                  <input
+                    type="number"
+                    min={50}
+                    max={200}
+                    value={workBpm}
+                    onChange={(e) => setWorkBpm(e.target.value)}
+                    placeholder="BPM"
+                    className="px-2.5 py-2 rounded-xl bg-white text-black text-xs font-mono"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={workIsrc}
+                  onChange={(e) => setWorkIsrc(e.target.value.toUpperCase())}
+                  placeholder="ISRC (click Generate above)"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-mono"
+                />
+                <input
+                  type="text"
+                  value={workUpc}
+                  onChange={(e) => setWorkUpc(e.target.value)}
+                  placeholder="UPC (optional / distributor)"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-mono"
+                />
+                <select
+                  value={workPro}
+                  onChange={(e) => setWorkPro(e.target.value as RightsCatalogWork['proAffiliation'])}
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-semibold"
+                >
+                  <option value="JACAP">PRO: JACAP (Jamaica)</option>
+                  <option value="ASCAP">PRO: ASCAP</option>
+                  <option value="BMI">PRO: BMI</option>
+                  <option value="PRS">PRO: PRS (UK)</option>
+                  <option value="Unregistered">PRO: Unregistered</option>
+                </select>
+                <input
+                  type="url"
+                  value={workAudioUrl}
+                  onChange={(e) => setWorkAudioUrl(e.target.value)}
+                  placeholder="Direct MP3/M4A Audio URL (for on-site player)"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium sm:col-span-2"
+                />
+                <input
+                  type="url"
+                  value={workArtworkUrl}
+                  onChange={(e) => setWorkArtworkUrl(e.target.value)}
+                  placeholder="Cover Art URL (optional)"
+                  className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium"
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                <label className="flex items-center gap-2 text-xs text-emerald-200 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={publishOnSite}
+                    onChange={(e) => setPublishOnSite(e.target.checked)}
+                    className="accent-emerald-400"
+                  />
+                  Publish live to BezzlePulse Sound System right now
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-400 text-black text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-50"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Save Release &amp; Distribute on Site
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* Catalog Works & Per-Release Distributor Pack Export */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {(data?.state.works || []).map((work) => {
               const audit = data?.unclaimedAudit.find((a) => a.workId === work.id);
@@ -764,14 +1365,24 @@ export function FounderClearinghouseConsole({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 text-[10px] font-mono bg-white/5 p-2 rounded-xl border border-white/10">
+                  <div className="grid grid-cols-4 gap-2 text-[10px] font-mono bg-white/5 p-2 rounded-xl border border-white/10">
                     <div>
                       <span className="text-white/50 block">ISRC</span>
-                      <span className="text-white font-bold">{work.isrc || 'Missing'}</span>
+                      <span className="text-white font-bold break-all">
+                        {work.isrc || 'Missing'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-white/50 block">UPC</span>
+                      <span className="text-white font-bold break-all">
+                        {work.upc || 'Distributor'}
+                      </span>
                     </div>
                     <div>
                       <span className="text-white/50 block">ISWC</span>
-                      <span className="text-white font-bold">{work.iswc || 'Missing'}</span>
+                      <span className="text-white font-bold break-all">
+                        {work.iswc || 'From PRO'}
+                      </span>
                     </div>
                     <div>
                       <span className="text-white/50 block">PRO</span>
@@ -779,40 +1390,107 @@ export function FounderClearinghouseConsole({
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       onClick={() => void handleToggleWorkFlag(work, 'soundExchangeRegistered')}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
                         work.soundExchangeRegistered
                           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
                           : 'bg-white/5 text-white/65 border-white/15 hover:text-white'
                       }`}
                     >
-                      SoundExchange: {work.soundExchangeRegistered ? 'Registered ✓' : 'Mark Registered'}
+                      SoundExchange: {work.soundExchangeRegistered ? '✓' : 'Mark'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleToggleWorkFlag(work, 'mlcRegistered')}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
                         work.mlcRegistered
                           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
                           : 'bg-white/5 text-white/65 border-white/15 hover:text-white'
                       }`}
                     >
-                      The MLC: {work.mlcRegistered ? 'Registered ✓' : 'Mark Registered'}
+                      The MLC: {work.mlcRegistered ? '✓' : 'Mark'}
                     </button>
                     <button
                       type="button"
                       onClick={() => void handleToggleWorkFlag(work, 'youtubeContentIdActive')}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
+                      className={`px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer border ${
                         work.youtubeContentIdActive
                           ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
                           : 'bg-white/5 text-white/65 border-white/15 hover:text-white'
                       }`}
                     >
-                      Content ID: {work.youtubeContentIdActive ? 'Active ✓' : 'Enable'}
+                      Content ID: {work.youtubeContentIdActive ? '✓' : 'Enable'}
                     </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10">
+                    {!work.isrc && (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => void handleGenerateNextCodes(work.id)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 text-black text-[10px] font-black cursor-pointer"
+                      >
+                        <KeyRound className="w-3 h-3" />
+                        Assign ISRC
+                      </button>
+                    )}
+                    {onPublishTrackToSite && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          publishWorkToOnSiteCatalog({
+                            id: work.id,
+                            title: work.title,
+                            artist: work.artist,
+                            genre: work.genre,
+                            isrc: work.isrc,
+                            audioUrl: work.audioUrl,
+                            artworkUrl: work.artworkUrl,
+                          });
+                          onToast?.(`Published "${work.title}" live to BezzlePulse Sound System.`);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 hover:bg-emerald-500/30 text-[10px] font-bold cursor-pointer"
+                      >
+                        <Radio className="w-3 h-3" />
+                        Push to Site
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadReleasePack(work, 'csv')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      Release CSV
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadReleasePack(work, 'json')}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold cursor-pointer"
+                    >
+                      <Download className="w-3 h-3" />
+                      DDEX JSON
+                    </button>
+                    <a
+                      href={`/api/distribution/ddex/${work.id}.xml`}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-200 border border-sky-400/30 hover:bg-sky-500/30 text-[10px] font-bold"
+                    >
+                      <Download className="w-3 h-3" />
+                      DDEX XML
+                    </a>
+                    <a
+                      href="https://distrokid.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:underline ml-auto"
+                    >
+                      DistroKid
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </a>
                   </div>
 
                   {audit && audit.missingRegistrations.length > 0 && (
@@ -825,54 +1503,6 @@ export function FounderClearinghouseConsole({
               );
             })}
           </div>
-
-          <form
-            onSubmit={handleAddOrUpdateWork}
-            className="rounded-2xl bg-black/45 border border-white/12 p-4 grid grid-cols-1 sm:grid-cols-6 gap-2.5"
-          >
-            <input
-              type="text"
-              required
-              value={workTitle}
-              onChange={(e) => setWorkTitle(e.target.value)}
-              placeholder="Song / Riddim Title"
-              className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium sm:col-span-2"
-            />
-            <input
-              type="text"
-              required
-              value={workArtist}
-              onChange={(e) => setWorkArtist(e.target.value)}
-              placeholder="Artist / Producer"
-              className="px-3 py-2 rounded-xl bg-white text-black text-xs font-medium"
-            />
-            <input
-              type="text"
-              value={workIsrc}
-              onChange={(e) => setWorkIsrc(e.target.value)}
-              placeholder="ISRC (optional)"
-              className="px-3 py-2 rounded-xl bg-white text-black text-xs font-mono"
-            />
-            <select
-              value={workPro}
-              onChange={(e) => setWorkPro(e.target.value as RightsCatalogWork['proAffiliation'])}
-              className="px-3 py-2 rounded-xl bg-white text-black text-xs font-semibold"
-            >
-              <option value="JACAP">JACAP</option>
-              <option value="ASCAP">ASCAP</option>
-              <option value="BMI">BMI</option>
-              <option value="PRS">PRS</option>
-              <option value="Unregistered">Unregistered</option>
-            </select>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-amber-400 text-black text-xs font-black cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Work
-            </button>
-          </form>
         </div>
       )}
 

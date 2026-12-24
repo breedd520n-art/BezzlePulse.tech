@@ -37,6 +37,10 @@ export interface RightsCatalogWork {
   isrc: string;
   iswc: string;
   upc: string;
+  genre?: string;
+  releaseDate?: string;
+  audioUrl?: string;
+  artworkUrl?: string;
   proAffiliation: 'JACAP' | 'ASCAP' | 'BMI' | 'PRS' | 'Unregistered';
   soundExchangeRegistered: boolean;
   mlcRegistered: boolean;
@@ -45,6 +49,53 @@ export interface RightsCatalogWork {
   grossRoyaltiesCents: number;
   splits: SplitParticipant[];
   updatedAtIso: string;
+}
+
+export interface CodeAllocationConfig {
+  isrcCountryCode: string;
+  isrcRegistrantCode: string;
+  isrcYear: string;
+  isrcNextSeq: number;
+  registrantVerified: boolean;
+  gs1CompanyPrefix: string;
+  upcNextSeq: number;
+}
+
+export interface ArtistDistributionSubmission {
+  id: string;
+  submitterUid: string;
+  submitterEmail: string;
+  title: string;
+  artist: string;
+  featuredArtists?: string;
+  genre: string;
+  bpm: number;
+  proAffiliation: RightsCatalogWork['proAffiliation'];
+  audioUrl: string;
+  artworkUrl?: string;
+  payoutHandle: string;
+  collaboratorName?: string;
+  collaboratorSplitPct: number;
+  communityPoolSplitPct: number;
+  zeroBudgetCoopEnabled: boolean;
+  status: 'Queued' | 'Live on Site · Awaiting DSP' | 'Partner Claimed' | 'Distributed Globally';
+  assignedWorkId?: string;
+  assignedIsrc?: string;
+  claimedByUid?: string;
+  claimedByLabel?: string;
+  partnerSplitPct?: number;
+  externalDspUrl?: string;
+  submittedAtIso: string;
+  processedAtIso?: string;
+}
+
+export interface AutopilotDaemonStats {
+  enabled: boolean;
+  startedAtIso: string;
+  lastCycleIso: string;
+  cyclesCompleted: number;
+  releasesAutoPublished: number;
+  lastActionSummary: string;
 }
 
 export interface ClearinghouseLedgerEntry {
@@ -72,6 +123,8 @@ export interface ClearinghouseState {
   version: number;
   founderEmail: string;
   founderPaypalEmail: string;
+  codeConfig: CodeAllocationConfig;
+  autopilot: AutopilotDaemonStats;
   totalGrossInflowCents: number;
   founderTreasuryCents: number;
   communityPoolAvailableCents: number;
@@ -79,6 +132,7 @@ export interface ClearinghouseState {
   writerPayableCents: number;
   publisherPayableCents: number;
   works: RightsCatalogWork[];
+  submissions: ArtistDistributionSubmission[];
   ledger: ClearinghouseLedgerEntry[];
   processedIdempotencyKeys: string[];
   lastCycleAtIso: string;
@@ -104,7 +158,9 @@ function loadFirebaseWebApiKey(): string {
   return process.env.FIREBASE_WEB_API_KEY || '';
 }
 
-async function verifyFounderBearerToken(authHeader?: string): Promise<VerifiedFounderUser | null> {
+async function verifySignedInBearerToken(
+  authHeader?: string,
+): Promise<VerifiedFounderUser | null> {
   if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
   const idToken = authHeader.slice(7).trim();
   if (!idToken || idToken.length > 4096) return null;
@@ -137,13 +193,49 @@ async function verifyFounderBearerToken(authHeader?: string): Promise<VerifiedFo
       }>;
     };
     const u = data.users?.[0];
-    if (!u || !u.localId || !u.email || !u.emailVerified) return null;
+    if (!u || !u.localId || !u.email) return null;
     const normalizedEmail = u.email.trim().toLowerCase();
-    if (!FOUNDER_EMAILS.has(normalizedEmail)) return null;
 
     const verified: VerifiedFounderUser = { uid: u.localId, email: normalizedEmail };
     tokenVerifyCache.set(tokenHash, { user: verified, expiresAt: Date.now() + 60_000 });
     return verified;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyFounderBearerToken(authHeader?: string): Promise<VerifiedFounderUser | null> {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken || idToken.length > 4096) return null;
+
+  const apiKey = loadFirebaseWebApiKey();
+  if (!apiKey) return null;
+
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      users?: Array<{
+        localId?: string;
+        email?: string;
+        emailVerified?: boolean;
+      }>;
+    };
+    const u = data.users?.[0];
+    if (!u || !u.localId || !u.email || !u.emailVerified) return null;
+    const normalizedEmail = u.email.trim().toLowerCase();
+    if (!FOUNDER_EMAILS.has(normalizedEmail)) return null;
+
+    return { uid: u.localId, email: normalizedEmail };
   } catch {
     return null;
   }
@@ -272,6 +364,23 @@ function createInitialState(): ClearinghouseState {
     version: 1,
     founderEmail: 'uglyhead777@gmail.com',
     founderPaypalEmail: 'bottletorch@yahoo.com',
+    codeConfig: {
+      isrcCountryCode: 'JM',
+      isrcRegistrantCode: 'BZE',
+      isrcYear: new Date().getFullYear().toString().slice(-2),
+      isrcNextSeq: 20,
+      registrantVerified: false,
+      gs1CompanyPrefix: '',
+      upcNextSeq: 1,
+    },
+    autopilot: {
+      enabled: true,
+      startedAtIso: nowIso,
+      lastCycleIso: nowIso,
+      cyclesCompleted: 1,
+      releasesAutoPublished: 0,
+      lastActionSummary: '24/7 Server Autopilot Daemon Initialized',
+    },
     totalGrossInflowCents: 0,
     founderTreasuryCents: 0,
     communityPoolAvailableCents: 0,
@@ -279,6 +388,7 @@ function createInitialState(): ClearinghouseState {
     writerPayableCents: 0,
     publisherPayableCents: 0,
     works: initialWorks,
+    submissions: [],
     ledger: [
       {
         ...genesisBase,
@@ -297,6 +407,42 @@ function ensureSafeDataPath(target: string): void {
   }
 }
 
+function computeUpcCheckDigit(first11Digits: string): string {
+  let oddSum = 0;
+  let evenSum = 0;
+  for (let i = 0; i < 11; i++) {
+    const digit = Number(first11Digits[i]);
+    if (i % 2 === 0) oddSum += digit;
+    else evenSum += digit;
+  }
+  const total = oddSum * 3 + evenSum;
+  const check = (10 - (total % 10)) % 10;
+  return String(check);
+}
+
+function defaultCodeConfig(): CodeAllocationConfig {
+  return {
+    isrcCountryCode: 'JM',
+    isrcRegistrantCode: 'BZE',
+    isrcYear: new Date().getFullYear().toString().slice(-2),
+    isrcNextSeq: 20,
+    registrantVerified: false,
+    gs1CompanyPrefix: '',
+    upcNextSeq: 1,
+  };
+}
+
+function defaultAutopilotStats(nowIso = new Date().toISOString()): AutopilotDaemonStats {
+  return {
+    enabled: true,
+    startedAtIso: nowIso,
+    lastCycleIso: nowIso,
+    cyclesCompleted: 1,
+    releasesAutoPublished: 0,
+    lastActionSummary: '24/7 Server Autopilot Online',
+  };
+}
+
 function loadState(): ClearinghouseState {
   try {
     ensureSafeDataPath(LEDGER_FILE);
@@ -307,6 +453,15 @@ function loadState(): ClearinghouseState {
         return {
           ...parsed,
           founderPaypalEmail: parsed.founderPaypalEmail || 'bottletorch@yahoo.com',
+          codeConfig: {
+            ...defaultCodeConfig(),
+            ...(parsed.codeConfig || {}),
+          },
+          autopilot: {
+            ...defaultAutopilotStats(parsed.lastCycleAtIso),
+            ...(parsed.autopilot || {}),
+          },
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
         };
       }
     }
@@ -532,7 +687,256 @@ function appendClearinghouseEntry(
   return { duplicate: false, entry: fullEntry };
 }
 
+function escapeXml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildDdexErn43Xml(work: RightsCatalogWork): string {
+  const createdIso = new Date().toISOString();
+  const releaseDate = work.releaseDate || createdIso.slice(0, 10);
+  const year = releaseDate.slice(0, 4) || String(new Date().getFullYear());
+  const isrcClean = (work.isrc || 'PENDING_ISRC').replace(/-/g, '').toUpperCase();
+  const upcClean = (work.upc || 'ASSIGN_VIA_DISTRIBUTOR').trim();
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<ern:NewReleaseMessage xmlns:ern="http://ddex.net/xml/ern/43" MessageSchemaVersionId="ern/43" LanguageAndScriptCode="en">
+  <MessageHeader>
+    <MessageThreadId>bp-${escapeXml(work.id)}</MessageThreadId>
+    <MessageId>ern43-${escapeXml(work.id)}-${Date.now()}</MessageId>
+    <MessageSender>
+      <PartyId>PADPIDA2026BEZZLE01</PartyId>
+      <PartyName><FullName>BEZZLE BEZZLE ENT. / BezzlePulse</FullName></PartyName>
+    </MessageSender>
+    <MessageRecipient>
+      <PartyName><FullName>DDEX Global DSP &amp; PRO Partner</FullName></PartyName>
+    </MessageRecipient>
+    <MessageCreatedDateTime>${escapeXml(createdIso)}</MessageCreatedDateTime>
+    <MessageControlType>LiveMessage</MessageControlType>
+  </MessageHeader>
+  <PartyList>
+    <Party>
+      <PartyReference>P_LABEL</PartyReference>
+      <PartyName><FullName>BEZZLE BEZZLE ENT.</FullName></PartyName>
+    </Party>
+    <Party>
+      <PartyReference>P_ARTIST</PartyReference>
+      <PartyName><FullName>${escapeXml(work.artist)}</FullName></PartyName>
+    </Party>
+  </PartyList>
+  <ResourceList>
+    <SoundRecording>
+      <ResourceReference>A1</ResourceReference>
+      <Type>MusicalWorkSoundRecording</Type>
+      <ResourceId>
+        <ISRC>${escapeXml(isrcClean)}</ISRC>
+        ${work.iswc ? `<ProprietaryId Namespace="ISWC">${escapeXml(work.iswc)}</ProprietaryId>` : ''}
+      </ResourceId>
+      <DisplayTitleText>${escapeXml(work.title)}</DisplayTitleText>
+      <DisplayArtistName>${escapeXml(work.artist)}</DisplayArtistName>
+      <LabelName>BEZZLE BEZZLE ENT.</LabelName>
+      <Genre><GenreText>${escapeXml(work.genre || 'Dancehall')}</GenreText></Genre>
+      <PLine><Year>${escapeXml(year)}</Year><PLineText>(P) ${escapeXml(year)} BEZZLE BEZZLE ENT.</PLineText></PLine>
+    </SoundRecording>
+  </ResourceList>
+  <ReleaseList>
+    <Release>
+      <ReleaseReference>R0</ReleaseReference>
+      <ReleaseType>Single</ReleaseType>
+      <ReleaseId>
+        <ICPN>${escapeXml(upcClean)}</ICPN>
+        <CatalogNumber>${escapeXml(work.id)}</CatalogNumber>
+      </ReleaseId>
+      <DisplayTitleText>${escapeXml(work.title)}</DisplayTitleText>
+      <DisplayArtistName>${escapeXml(work.artist)}</DisplayArtistName>
+      <ReleaseLabelReference>P_LABEL</ReleaseLabelReference>
+      <OriginalReleaseDate>${escapeXml(releaseDate)}</OriginalReleaseDate>
+      <ResourceGroup>
+        <ResourceGroupContentItem>
+          <SequenceNumber>1</SequenceNumber>
+          <ReleaseResourceReference>A1</ReleaseResourceReference>
+        </ResourceGroupContentItem>
+      </ResourceGroup>
+    </Release>
+  </ReleaseList>
+  <DealList>
+    <ReleaseDeal>
+      <DealReleaseReference>R0</DealReleaseReference>
+      <Deal>
+        <DealTerms>
+          <TerritoryCode>Worldwide</TerritoryCode>
+          <CommercialModelType>SubscriptionModel</CommercialModelType>
+          <CommercialModelType>AdvertisementSupportedModel</CommercialModelType>
+          <UseType>OnDemandStream</UseType>
+          <UseType>NonInteractiveStream</UseType>
+          <ValidityPeriod><StartDate>${escapeXml(releaseDate)}</StartDate></ValidityPeriod>
+        </DealTerms>
+      </Deal>
+    </ReleaseDeal>
+  </DealList>
+</ern:NewReleaseMessage>
+`;
+}
+
+function allocateNextIsrcInternal(state: ClearinghouseState): string {
+  const cfg = state.codeConfig;
+  const prefix = `${cfg.isrcCountryCode}${cfg.isrcRegistrantCode}${cfg.isrcYear}`;
+  let seq = Math.max(1, cfg.isrcNextSeq);
+  const existingSet = new Set(state.works.map((w) => w.isrc.replace(/-/g, '').toUpperCase()));
+  let candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+  while (existingSet.has(candidate) && seq < 99999) {
+    seq += 1;
+    candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+  }
+  cfg.isrcNextSeq = seq + 1;
+  return candidate;
+}
+
+function runAutopilotCycle(trigger: string): {
+  processedReleases: number;
+  state: ClearinghouseState;
+} {
+  const state = loadState();
+  const nowIso = new Date().toISOString();
+  let processedReleases = 0;
+
+  if (state.autopilot.enabled) {
+    const queued = state.submissions.filter((s) => s.status === 'Queued');
+    for (const sub of queued) {
+      const assignedIsrc = sub.assignedIsrc || allocateNextIsrcInternal(state);
+      const workId = `work-sub-${sub.id}`;
+
+      const poolBps = Math.min(5000, Math.max(1000, Math.round(sub.communityPoolSplitPct * 100)));
+      const collabBps = Math.min(
+        8000 - poolBps,
+        Math.max(0, Math.round(sub.collaboratorSplitPct * 100)),
+      );
+      const artistBps = 10000 - poolBps - collabBps;
+
+      const splits: SplitParticipant[] = [
+        {
+          role: 'Featured Artist',
+          name: sub.artist,
+          basisPoints: artistBps,
+          payoutHandle: sub.payoutHandle,
+        },
+        ...(collabBps > 0
+          ? [
+              {
+                role: 'Producer' as const,
+                name: sub.collaboratorName || 'Collaborator',
+                basisPoints: collabBps,
+              },
+            ]
+          : []),
+        {
+          role: 'Community Pool',
+          name: 'BezzlePulse Autopilot Pool',
+          basisPoints: poolBps,
+        },
+      ];
+
+      if (!state.works.some((w) => w.id === workId)) {
+        state.works.unshift({
+          id: workId,
+          title: sub.title,
+          artist: sub.featuredArtists ? `${sub.artist} feat. ${sub.featuredArtists}` : sub.artist,
+          isrc: assignedIsrc,
+          iswc: '',
+          upc: '',
+          genre: sub.genre || 'Dancehall',
+          releaseDate: nowIso.slice(0, 10),
+          audioUrl: sub.audioUrl,
+          artworkUrl: sub.artworkUrl,
+          proAffiliation: sub.proAffiliation || 'JACAP',
+          soundExchangeRegistered: false,
+          mlcRegistered: false,
+          youtubeContentIdActive: true,
+          dspStreamsRecorded: 0,
+          grossRoyaltiesCents: 0,
+          splits,
+          updatedAtIso: nowIso,
+        });
+      }
+
+      sub.status = 'Live on Site · Awaiting DSP';
+      sub.assignedWorkId = workId;
+      sub.assignedIsrc = assignedIsrc;
+      sub.processedAtIso = nowIso;
+      processedReleases += 1;
+      state.autopilot.releasesAutoPublished += 1;
+
+      appendClearinghouseEntry(state, {
+        idempotencyKey: `autopilot_pub_${sub.id}`,
+        system: 'double_entry_autopilot',
+        eventType: 'WATERFALL_SPLIT',
+        description: `Autopilot published "${sub.title}" by ${sub.artist} (${assignedIsrc}) live to site & DDEX queue`,
+        workId,
+        grossCents: 0,
+        platformFeeCents: 0,
+        founderCreditCents: 0,
+        communityPoolDeltaCents: 0,
+        writerRoyaltyCents: 0,
+        publisherRoyaltyCents: 0,
+        railStatus: 'Ledger Reconciled',
+      });
+    }
+  }
+
+  state.autopilot.lastCycleIso = nowIso;
+  state.autopilot.cyclesCompleted += 1;
+  if (processedReleases > 0) {
+    state.autopilot.lastActionSummary = `Auto-published ${processedReleases} release(s) (${trigger})`;
+  } else {
+    state.autopilot.lastActionSummary = `Queue clear · ${state.works.length} live work(s) monitored (${trigger})`;
+  }
+
+  // Persist when new releases processed or every 5th heartbeat cycle to keep disk clean
+  if (processedReleases > 0 || state.autopilot.cyclesCompleted % 5 === 0) {
+    saveState(state);
+  }
+
+  return { processedReleases, state };
+}
+
+let autopilotIntervalStarted = false;
+
 export function registerClearinghouseRoutes(app: express.Express): void {
+  // Start 24/7 autonomous server-side daemon once
+  if (!autopilotIntervalStarted) {
+    autopilotIntervalStarted = true;
+    runAutopilotCycle('boot');
+    const timer = setInterval(() => {
+      try {
+        runAutopilotCycle('scheduled-24x7');
+      } catch {
+        // keep daemon alive
+      }
+    }, 45_000);
+    timer.unref?.();
+  }
+
+  const requireSignedIn = async (
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    const verified = await verifySignedInBearerToken(req.headers.authorization);
+    if (!verified) {
+      res.status(401).json({
+        ok: false,
+        error: 'Sign in with your Google or email account to submit or claim releases.',
+      });
+      return;
+    }
+    (req as express.Request & { user?: VerifiedFounderUser }).user = verified;
+    next();
+  };
+
   const requireFounder = async (
     req: express.Request,
     res: express.Response,
@@ -549,6 +953,258 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     (req as express.Request & { founder?: VerifiedFounderUser }).founder = verified;
     next();
   };
+
+  // PUBLIC / COMMUNITY DISTRIBUTION SUPER-HUB ENDPOINTS (No private financial totals exposed)
+  app.get('/api/distribution/catalog', (_req, res) => {
+    const state = loadState();
+    const liveWorks = state.works.map((w) => ({
+      id: w.id,
+      title: w.title,
+      artist: w.artist,
+      isrc: w.isrc,
+      upc: w.upc,
+      genre: w.genre || 'Dancehall',
+      releaseDate: w.releaseDate || w.updatedAtIso.slice(0, 10),
+      audioUrl: w.audioUrl || '',
+      artworkUrl: w.artworkUrl || '',
+      proAffiliation: w.proAffiliation,
+    }));
+
+    const coopQueue = state.submissions.map((s) => ({
+      id: s.id,
+      title: s.title,
+      artist: s.artist,
+      featuredArtists: s.featuredArtists,
+      genre: s.genre,
+      bpm: s.bpm,
+      proAffiliation: s.proAffiliation,
+      audioUrl: s.audioUrl,
+      artworkUrl: s.artworkUrl,
+      collaboratorName: s.collaboratorName,
+      collaboratorSplitPct: s.collaboratorSplitPct,
+      communityPoolSplitPct: s.communityPoolSplitPct,
+      zeroBudgetCoopEnabled: s.zeroBudgetCoopEnabled,
+      status: s.status,
+      assignedWorkId: s.assignedWorkId,
+      assignedIsrc: s.assignedIsrc,
+      claimedByLabel: s.claimedByLabel,
+      partnerSplitPct: s.partnerSplitPct,
+      externalDspUrl: s.externalDspUrl,
+      submittedAtIso: s.submittedAtIso,
+      processedAtIso: s.processedAtIso,
+    }));
+
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      autopilot: state.autopilot,
+      liveWorks,
+      coopQueue,
+    });
+  });
+
+  app.get('/api/distribution/ddex/:workId.xml', (req, res) => {
+    const workId = String(req.params.workId || '').trim();
+    const state = loadState();
+    const work = state.works.find((w) => w.id === workId);
+    if (!work) {
+      res.status(404).json({ ok: false, error: 'Catalog work not found.' });
+      return;
+    }
+    const xml = buildDdexErn43Xml(work);
+    const safeSlug = work.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) || 'release';
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="ddex_ern43_${safeSlug}.xml"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(xml);
+  });
+
+  app.post('/api/distribution/submit', requireSignedIn, (req, res) => {
+    const user = (req as express.Request & { user: VerifiedFounderUser }).user;
+    const body = (req.body || {}) as {
+      title?: string;
+      artist?: string;
+      featuredArtists?: string;
+      genre?: string;
+      bpm?: number | string;
+      proAffiliation?: RightsCatalogWork['proAffiliation'];
+      audioUrl?: string;
+      artworkUrl?: string;
+      payoutHandle?: string;
+      collaboratorName?: string;
+      collaboratorSplitPct?: number | string;
+      communityPoolSplitPct?: number | string;
+      zeroBudgetCoopEnabled?: boolean;
+    };
+
+    const title = String(body.title || '').trim().slice(0, 120);
+    const artist = String(body.artist || '').trim().slice(0, 120);
+    const payoutHandle = String(body.payoutHandle || user.email).trim().slice(0, 140);
+
+    if (!title || !artist) {
+      res.status(400).json({ ok: false, error: 'Song title and artist name are required.' });
+      return;
+    }
+
+    const safeHttpUrl = (val?: string) => {
+      const trimmed = String(val || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? trimmed.slice(0, 400) : '';
+      } catch {
+        return '';
+      }
+    };
+
+    const audioUrl = safeHttpUrl(body.audioUrl);
+    if (body.audioUrl && !audioUrl) {
+      res.status(400).json({ ok: false, error: 'Audio URL must start with https:// or http://.' });
+      return;
+    }
+
+    const artworkUrl = safeHttpUrl(body.artworkUrl);
+    const collabPct = Math.min(50, Math.max(0, Math.round(Number(body.collaboratorSplitPct || 0))));
+    const poolPct = Math.min(50, Math.max(10, Math.round(Number(body.communityPoolSplitPct || 30))));
+    const bpmNum = Math.min(200, Math.max(55, Math.round(Number(body.bpm || 98))));
+
+    const state = loadState();
+    const submissionId = `sub_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
+    const newSub: ArtistDistributionSubmission = {
+      id: submissionId,
+      submitterUid: user.uid,
+      submitterEmail: user.email,
+      title,
+      artist,
+      featuredArtists: String(body.featuredArtists || '').trim().slice(0, 120) || undefined,
+      genre: String(body.genre || 'Dancehall').trim().slice(0, 50),
+      bpm: bpmNum,
+      proAffiliation: body.proAffiliation || 'JACAP',
+      audioUrl,
+      artworkUrl: artworkUrl || undefined,
+      payoutHandle,
+      collaboratorName: String(body.collaboratorName || '').trim().slice(0, 80) || undefined,
+      collaboratorSplitPct: collabPct,
+      communityPoolSplitPct: poolPct,
+      zeroBudgetCoopEnabled: body.zeroBudgetCoopEnabled !== false,
+      status: 'Queued',
+      submittedAtIso: new Date().toISOString(),
+    };
+
+    state.submissions.unshift(newSub);
+    saveState(state);
+
+    // Run autopilot immediately so artist gets live site distribution + codes + DDEX right away
+    const cycle = runAutopilotCycle('artist-submit');
+    const updatedSub = cycle.state.submissions.find((s) => s.id === submissionId) || newSub;
+    const createdWork = cycle.state.works.find((w) => w.id === updatedSub.assignedWorkId);
+
+    res.json({
+      ok: true,
+      submission: updatedSub,
+      work: createdWork,
+      autopilot: cycle.state.autopilot,
+    });
+  });
+
+  app.post('/api/distribution/claim-partner', requireSignedIn, (req, res) => {
+    const user = (req as express.Request & { user: VerifiedFounderUser }).user;
+    const body = (req.body || {}) as {
+      submissionId?: string;
+      partnerLabel?: string;
+      partnerSplitPct?: number | string;
+    };
+
+    const subId = String(body.submissionId || '').trim();
+    const state = loadState();
+    const sub = state.submissions.find((s) => s.id === subId);
+    if (!sub) {
+      res.status(404).json({ ok: false, error: 'Release submission not found.' });
+      return;
+    }
+    if (!sub.zeroBudgetCoopEnabled) {
+      res.status(409).json({ ok: false, error: 'Partner Co-Op is disabled for this release.' });
+      return;
+    }
+    if (sub.status !== 'Live on Site · Awaiting DSP') {
+      res.status(409).json({ ok: false, error: 'This release has already been claimed or distributed.' });
+      return;
+    }
+
+    const splitPct = Math.min(30, Math.max(5, Math.round(Number(body.partnerSplitPct || 15))));
+    const alias =
+      String(body.partnerLabel || '').trim().slice(0, 50) ||
+      user.email.split('@')[0].slice(0, 24);
+
+    sub.status = 'Partner Claimed';
+    sub.claimedByUid = user.uid;
+    sub.claimedByLabel = alias;
+    sub.partnerSplitPct = splitPct;
+    saveState(state);
+
+    res.json({
+      ok: true,
+      submission: sub,
+      ddexXmlUrl: sub.assignedWorkId ? `/api/distribution/ddex/${sub.assignedWorkId}.xml` : undefined,
+    });
+  });
+
+  app.post('/api/distribution/partner-complete', requireSignedIn, (req, res) => {
+    const user = (req as express.Request & { user: VerifiedFounderUser }).user;
+    const body = (req.body || {}) as {
+      submissionId?: string;
+      externalDspUrl?: string;
+    };
+
+    const subId = String(body.submissionId || '').trim();
+    const dspUrl = String(body.externalDspUrl || '').trim();
+    try {
+      const parsed = new URL(dspUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        throw new Error('Invalid protocol');
+      }
+    } catch {
+      res.status(400).json({ ok: false, error: 'Enter a valid https:// Spotify, Apple Music, RouteNote, or YouTube release URL.' });
+      return;
+    }
+
+    const state = loadState();
+    const sub = state.submissions.find((s) => s.id === subId);
+    if (!sub) {
+      res.status(404).json({ ok: false, error: 'Release submission not found.' });
+      return;
+    }
+
+    const isFounder = FOUNDER_EMAILS.has(user.email);
+    if (!isFounder && sub.claimedByUid !== user.uid) {
+      res.status(403).json({ ok: false, error: 'Only the claiming partner or founder can mark this live.' });
+      return;
+    }
+
+    sub.status = 'Distributed Globally';
+    sub.externalDspUrl = dspUrl.slice(0, 300);
+    saveState(state);
+
+    res.json({ ok: true, submission: sub });
+  });
+
+  app.post('/api/founder/clearinghouse/autopilot', requireFounder, (req, res) => {
+    const body = (req.body || {}) as {
+      enabled?: boolean;
+      runNow?: boolean;
+    };
+    const state = loadState();
+    if (typeof body.enabled === 'boolean') {
+      state.autopilot.enabled = body.enabled;
+      saveState(state);
+    }
+    const result = body.runNow ? runAutopilotCycle('founder-trigger') : { processedReleases: 0, state: loadState() };
+    res.json({
+      ok: true,
+      processedReleases: result.processedReleases,
+      autopilot: result.state.autopilot,
+    });
+  });
 
   app.get('/api/founder/clearinghouse/state', requireFounder, (_req, res) => {
     const state = loadState();
@@ -974,6 +1630,117 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     });
   });
 
+  // Configure official ISRC Registrant Prefix & optional GS1 Company Prefix for UPCs
+  app.post('/api/founder/clearinghouse/code-config', requireFounder, (req, res) => {
+    const body = (req.body || {}) as {
+      isrcCountryCode?: string;
+      isrcRegistrantCode?: string;
+      isrcYear?: string;
+      registrantVerified?: boolean;
+      gs1CompanyPrefix?: string;
+    };
+
+    const country = String(body.isrcCountryCode || 'JM').trim().toUpperCase();
+    const registrant = String(body.isrcRegistrantCode || '').trim().toUpperCase();
+    const year = String(body.isrcYear || new Date().getFullYear().toString().slice(-2)).trim();
+    const gs1 = String(body.gs1CompanyPrefix || '').trim();
+
+    if (!/^[A-Z]{2}$/.test(country)) {
+      res.status(400).json({ ok: false, error: 'Country code must be 2 letters (e.g. JM or US).' });
+      return;
+    }
+    if (!/^[A-Z0-9]{3}$/.test(registrant)) {
+      res.status(400).json({
+        ok: false,
+        error: 'ISRC Registrant code must be exactly 3 letters/digits (e.g. BZE).',
+      });
+      return;
+    }
+    if (!/^\d{2}$/.test(year)) {
+      res.status(400).json({ ok: false, error: 'Year must be 2 digits (e.g. 26).' });
+      return;
+    }
+    if (gs1 && !/^\d{6,9}$/.test(gs1)) {
+      res.status(400).json({
+        ok: false,
+        error: 'GS1 Company Prefix must be 6 to 9 digits (leave blank if distributor assigns UPCs).',
+      });
+      return;
+    }
+
+    const state = loadState();
+    state.codeConfig = {
+      ...state.codeConfig,
+      isrcCountryCode: country,
+      isrcRegistrantCode: registrant,
+      isrcYear: year,
+      registrantVerified: Boolean(body.registrantVerified),
+      gs1CompanyPrefix: gs1,
+    };
+    saveState(state);
+    res.json({ ok: true, codeConfig: state.codeConfig });
+  });
+
+  // Atomically generate the next non-colliding ISO 3901 ISRC (and optional GS1 UPC-A)
+  app.post('/api/founder/clearinghouse/generate-codes', requireFounder, (req, res) => {
+    const body = (req.body || {}) as {
+      workId?: string;
+      includeUpc?: boolean;
+    };
+
+    const state = loadState();
+    const cfg = state.codeConfig;
+
+    // Advance counter past any already-used sequence in existing catalog works
+    const prefix = `${cfg.isrcCountryCode}${cfg.isrcRegistrantCode}${cfg.isrcYear}`;
+    let seq = Math.max(1, cfg.isrcNextSeq);
+    const existingSet = new Set(state.works.map((w) => w.isrc.replace(/-/g, '').toUpperCase()));
+    let candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+    while (existingSet.has(candidate) && seq < 99999) {
+      seq += 1;
+      candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+    }
+    if (seq > 99999) {
+      res.status(409).json({ ok: false, error: 'Sequence exhausted for this year prefix.' });
+      return;
+    }
+
+    cfg.isrcNextSeq = seq + 1;
+    const isrcFormatted = `${cfg.isrcCountryCode}-${cfg.isrcRegistrantCode}-${cfg.isrcYear}-${String(seq).padStart(5, '0')}`;
+
+    let generatedUpc = '';
+    if (body.includeUpc && /^\d{6,9}$/.test(cfg.gs1CompanyPrefix)) {
+      const itemLen = 11 - cfg.gs1CompanyPrefix.length;
+      const itemPart = String(cfg.upcNextSeq).padStart(itemLen, '0').slice(-itemLen);
+      const first11 = `${cfg.gs1CompanyPrefix}${itemPart}`;
+      generatedUpc = `${first11}${computeUpcCheckDigit(first11)}`;
+      cfg.upcNextSeq += 1;
+    }
+
+    if (body.workId) {
+      const idx = state.works.findIndex((w) => w.id === body.workId);
+      if (idx >= 0) {
+        state.works[idx] = {
+          ...state.works[idx],
+          isrc: candidate,
+          ...(generatedUpc ? { upc: generatedUpc } : {}),
+          updatedAtIso: new Date().toISOString(),
+        };
+      }
+    }
+
+    saveState(state);
+    res.json({
+      ok: true,
+      isrc: candidate,
+      isrcFormatted,
+      upc: generatedUpc || undefined,
+      registrantVerified: cfg.registrantVerified,
+      codeConfig: state.codeConfig,
+      works: state.works,
+    });
+  });
+
   // Update ISRC / ISWC / PRO / SoundExchange / MLC registrations for a catalog work
   app.post('/api/founder/clearinghouse/works', requireFounder, (req, res) => {
     const body = (req.body || {}) as {
@@ -983,6 +1750,10 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       isrc?: string;
       iswc?: string;
       upc?: string;
+      genre?: string;
+      releaseDate?: string;
+      audioUrl?: string;
+      artworkUrl?: string;
       proAffiliation?: RightsCatalogWork['proAffiliation'];
       soundExchangeRegistered?: boolean;
       mlcRegistered?: boolean;
@@ -996,6 +1767,17 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       return;
     }
 
+    const safeHttpUrl = (val?: string) => {
+      const trimmed = String(val || '').trim();
+      if (!trimmed) return '';
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? trimmed.slice(0, 400) : '';
+      } catch {
+        return trimmed.startsWith('/') ? trimmed.slice(0, 400) : '';
+      }
+    };
+
     const state = loadState();
     const nowIso = new Date().toISOString();
     const existingIdx = body.id ? state.works.findIndex((w) => w.id === body.id) : -1;
@@ -1006,9 +1788,17 @@ export function registerClearinghouseRoutes(app: express.Express): void {
         ...current,
         title: title.slice(0, 140),
         artist: artist.slice(0, 140),
-        isrc: String(body.isrc ?? current.isrc).trim().toUpperCase().slice(0, 24),
+        isrc: String(body.isrc ?? current.isrc).replace(/-/g, '').trim().toUpperCase().slice(0, 24),
         iswc: String(body.iswc ?? current.iswc).trim().toUpperCase().slice(0, 24),
         upc: String(body.upc ?? current.upc).trim().slice(0, 24),
+        genre: body.genre !== undefined ? String(body.genre).trim().slice(0, 60) : current.genre,
+        releaseDate:
+          body.releaseDate !== undefined
+            ? String(body.releaseDate).trim().slice(0, 20)
+            : current.releaseDate,
+        audioUrl: body.audioUrl !== undefined ? safeHttpUrl(body.audioUrl) : current.audioUrl,
+        artworkUrl:
+          body.artworkUrl !== undefined ? safeHttpUrl(body.artworkUrl) : current.artworkUrl,
         proAffiliation: body.proAffiliation || current.proAffiliation,
         soundExchangeRegistered:
           typeof body.soundExchangeRegistered === 'boolean'
@@ -1027,9 +1817,13 @@ export function registerClearinghouseRoutes(app: express.Express): void {
         id: `work-${Date.now().toString(36)}`,
         title: title.slice(0, 140),
         artist: artist.slice(0, 140),
-        isrc: String(body.isrc || '').trim().toUpperCase().slice(0, 24),
+        isrc: String(body.isrc || '').replace(/-/g, '').trim().toUpperCase().slice(0, 24),
         iswc: String(body.iswc || '').trim().toUpperCase().slice(0, 24),
         upc: String(body.upc || '').trim().slice(0, 24),
+        genre: String(body.genre || 'Dancehall').trim().slice(0, 60),
+        releaseDate: String(body.releaseDate || nowIso.slice(0, 10)).trim().slice(0, 20),
+        audioUrl: safeHttpUrl(body.audioUrl),
+        artworkUrl: safeHttpUrl(body.artworkUrl),
         proAffiliation: body.proAffiliation || 'JACAP',
         soundExchangeRegistered: Boolean(body.soundExchangeRegistered),
         mlcRegistered: Boolean(body.mlcRegistered),
