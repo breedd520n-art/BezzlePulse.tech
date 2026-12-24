@@ -859,7 +859,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     vibeNote:
       'Sharp collaborative cut from Dizzle JA & Bishmeezy for late-night sound-system rotations.',
     listenUrl:
-      'https://www.youtube.com/results?search_query=Dizzle+JA+Bish+Meezy+Money+Tree',
+      'https://music.apple.com/us/album/money-tree/1518682893?i=1518682895&uo=4',
   },
   {
     id: 'bishmeezy-brand-new-flow',
@@ -875,7 +875,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     vibeNote:
       'Fresh collaboration featuring Bishmeezy built for high-energy Jamaica & Diaspora sets.',
     listenUrl:
-      'https://www.youtube.com/results?search_query=Dizzle+JA+Bish+Meezy+Brand+New+Flow',
+      'https://music.apple.com/us/album/brand-new-flow-feat-bish-meezy/1093870385?i=1093870507&uo=4',
   },
   {
     id: 'money-pallet-usain-bolt-money',

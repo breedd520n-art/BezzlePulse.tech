@@ -1395,6 +1395,11 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     searchQuery: 'King Swagah official music video KingSwagahVEVO',
     socialLinks: [
       {
+        label: 'WhatsApp: ((( MUSIC FOR LIFE ))) Group',
+        url: 'https://chat.whatsapp.com/Fr0TLrJnL8W5yqVKr8TjN4?s=cl&p=a&iam=2',
+        kind: 'web',
+      },
+      {
         label: 'kingswagahmusic.com',
         url: 'https://www.kingswagahmusic.com/',
         kind: 'web',

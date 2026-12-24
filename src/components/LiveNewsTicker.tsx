@@ -18,6 +18,18 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-bezzlepulse-brand-new-flow-money-tree-promo',
+    category: 'Culture',
+    text: 'NEW PROMO VIDEOS LIVE: Watch & download BOTH vertical HD BezzlePulse reels soundtracked by Dizzle JA & Bish Meezy — "Brand New Flow" & "Money Tree" right on the front page & Viral Videos Hub!',
+    time: 'NEW REELS',
+  },
+  {
+    id: 'n-king-swagah-music-for-life-whatsapp',
+    category: 'Culture',
+    text: 'KING SWAGAH ENTERTAINMENT (((( MUSIC FOR LIFE )))): Calling all talented artists & creators! Join & share the official WhatsApp team family group right inside the King Swagah Spotlight!',
+    time: 'JOIN FAMILY',
+  },
+  {
     id: 'n-shaatyaad-footwear-blowup',
     category: 'Culture',
     text: 'SHAATYAAD & RASTA CROCHET CLUB (TIK TOK LIVE 3PM–5PM): All 12 handcrafted Jamaican crochet shoes by Clarendon artisan Shaat Yaad — Yaad Step High-Tops & Low-Tops, Fire Roots, Rebel Camo & Roots Burlap ($150–$200) live on front page & Fashion Hub!',

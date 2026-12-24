@@ -68,6 +68,7 @@ import {
 } from './components/ArtistPlatformsHub';
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
+import { BezzlePulseBrandNewFlowPromo } from './components/BezzlePulseBrandNewFlowPromo';
 import { SurpriseLiveDjBlowup } from './components/SurpriseLiveDjBlowup';
 import { FyahFlamesSelassieBlowup } from './components/FyahFlamesSelassieBlowup';
 import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotlight';
@@ -2574,6 +2575,35 @@ function TerraPulseApp() {
     });
   };
 
+  const handleClaimBrandNewFlowBonus = () => {
+    try {
+      fieldSoundEngine.playDiscoveryChime();
+    } catch {
+      // ignore
+    }
+    trackUserAnalytics(
+      'ad_action',
+      'bezzlepulse-brand-new-flow-promo',
+      'Brand New Flow & Money Tree Promo Video Bonus',
+      30,
+    );
+    void applyRewardDelta({
+      deltaXp: 30,
+      deltaBalanceUsd: 0.04,
+      deltaEarnedUsd: 0.04,
+    }).then(({ nextXp, nextBalance }) => {
+      showToast(
+        `Promo Video Bonus! +30 BP & +$0.04 USD · Total: ${nextXp.toLocaleString()} BP`,
+      );
+      pushNotification({
+        title: 'Brand New Flow & Money Tree Bonus (+30 BP)',
+        body: `Credited +30 BP & +$0.04 USD for watching the Dizzle JA & Bish Meezy promo reels. Balance: $${nextBalance.toFixed(2)} USD.`,
+        category: 'earnings',
+        targetTab: 'payouts',
+      });
+    });
+  };
+
   const handleClaimRoyalBlessingBonus = () => {
     try {
       fieldSoundEngine.playDiscoveryChime();
@@ -4401,6 +4431,18 @@ function TerraPulseApp() {
               onOpenAdPopup={() => setIsAdPopupOpen(true)}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onClaimSuperstarBonus={handleClaimSuperstarBonus}
+              onToast={showToast}
+            />
+
+            {/* BEZZLEPULSE PROMO VIDEOS: BRAND NEW FLOW & MONEY TREE (DIZZLE JA & BISH MEEZY) */}
+            <BezzlePulseBrandNewFlowPromo
+              onOpenViralHub={() => {
+                setActiveTab('viral');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onClaimPromoBonus={handleClaimBrandNewFlowBonus}
               onToast={showToast}
             />
 

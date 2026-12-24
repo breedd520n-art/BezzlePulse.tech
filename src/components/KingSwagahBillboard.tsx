@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import {
+  Check,
+  Copy,
   Disc3,
   ExternalLink,
   Flame,
   Globe,
   Instagram,
+  MessageCircle,
   Pause,
   Play,
+  Share2,
   ShoppingBag,
   Sparkles,
   X,
@@ -15,7 +19,11 @@ import {
 import { HighResYtImage } from './HighResYtImage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
+import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import type { SoundtrackItem } from '../types';
+
+const KING_SWAGAH_WHATSAPP_INVITE =
+  'https://chat.whatsapp.com/Fr0TLrJnL8W5yqVKr8TjN4?s=cl&p=a&iam=2';
 
 interface KingSwagahBillboardProps {
   onToast?: (msg: string) => void;
@@ -80,6 +88,32 @@ export function KingSwagahBillboard({
     null,
   );
   const [heroImgFailed, setHeroImgFailed] = useState(false);
+  const [inviteCopied, setInviteCopied] = useState(false);
+
+  const handleCopyInvite = async () => {
+    try {
+      await navigator.clipboard?.writeText(
+        `KING SWAGAH ENTERTAINMENT (((( MUSIC FOR LIFE )))) — Join our WhatsApp family for talented artists & creators: ${KING_SWAGAH_WHATSAPP_INVITE}`,
+      );
+      setInviteCopied(true);
+      onToast?.('Copied King Swagah WhatsApp group invite link!');
+      window.setTimeout(() => setInviteCopied(false), 2400);
+    } catch {
+      onToast?.(KING_SWAGAH_WHATSAPP_INVITE);
+    }
+  };
+
+  const handleShareInvite = async () => {
+    const result = await sharePulsingLogoLink(
+      KING_SWAGAH_WHATSAPP_INVITE,
+      'KING SWAGAH ENTERTAINMENT (((( MUSIC FOR LIFE )))) — Awesome team family! Calling all talented people out there to join the WhatsApp group:',
+    );
+    onToast?.(
+      result === 'shared'
+        ? 'Shared King Swagah Entertainment WhatsApp invite!'
+        : 'Invite link copied to share!',
+    );
+  };
 
   const swagahTracks = tracks.filter(
     (t) =>
@@ -303,6 +337,50 @@ export function KingSwagahBillboard({
                 <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
                 Full Artist Hub
               </button>
+            </div>
+
+            {/* King Swagah Entertainment — ((( MUSIC FOR LIFE ))) WhatsApp Group Invite */}
+            <div className="rounded-2xl border border-emerald-400/55 bg-gradient-to-r from-[#062e1e] via-[#0b3d28] to-[#0a231b] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1 min-w-0">
+                <p className="text-[11px] font-black uppercase tracking-[0.14em] text-emerald-300 flex items-center gap-1.5">
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  King Swagah Entertainment · ((( Music For Life )))
+                </p>
+                <p className="text-xs text-emerald-50/90 leading-snug">
+                  Calling all talented artists, producers &amp; creators out there — join the awesome team family on WhatsApp and help share this invite!
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href={KING_SWAGAH_WHATSAPP_INVITE}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    onTrackAnalytics?.('king_swagah_whatsapp_join', 'Joined Music For Life WhatsApp', 1)
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#1ebe5a] text-[#052312] text-xs font-black shadow-md whitespace-nowrap"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 fill-current" />
+                  Join WhatsApp
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => void handleShareInvite()}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] text-xs font-black cursor-pointer whitespace-nowrap"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  Share Invite
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyInvite()}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  {inviteCopied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+                  {inviteCopied ? 'Copied!' : 'Copy'}
+                </button>
+              </div>
             </div>
 
             {/* Official Links & Universal Share Bar */}
