@@ -8,11 +8,13 @@ import { searchLiveVideos } from './api/video/search.ts';
 import { lookupMusicPreviewCached } from './api/music/preview.ts';
 import shareMetaHandler from './api/share-meta.ts';
 import { registerRealtimeRoutes } from './api/realtime.ts';
+import { registerClearinghouseRoutes } from './api/clearinghouse.ts';
 
 async function startServer() {
   const app = express();
-  app.use(express.json());
+  app.use(express.json({ limit: '1mb' }));
   registerRealtimeRoutes(app);
+  registerClearinghouseRoutes(app);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });

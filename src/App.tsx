@@ -4293,6 +4293,7 @@ function TerraPulseApp() {
       showToast('Only the verified founder can mark payouts disbursed.');
       return;
     }
+    const targetPayout = payoutRequests.find((p) => p.id === payoutId);
     const manualRef = `manual_${Date.now()}`;
     if (firebaseUser) {
       const payoutPath = `payoutRequests/${payoutId}`;
@@ -4303,6 +4304,28 @@ function TerraPulseApp() {
           updatedAt: serverTimestamp(),
         });
         showToast(`Payout marked settled (${formatShortAddress(manualRef)} — manual disbursement).`);
+
+        // Also record into private server-side double-entry clearinghouse if token available
+        try {
+          const idToken = await firebaseUser.getIdToken();
+          if (idToken && targetPayout) {
+            await fetch('/api/founder/clearinghouse/settle', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${idToken}`,
+              },
+              body: JSON.stringify({
+                payoutId,
+                amountUsd: targetPayout.amountUsd,
+                recipient: targetPayout.walletAddress,
+                network: targetPayout.network,
+              }),
+            });
+          }
+        } catch {
+          // Non-blocking audit sync
+        }
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, payoutPath);
       }

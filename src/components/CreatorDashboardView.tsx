@@ -32,6 +32,7 @@ import type {
 } from '../types';
 
 import { FounderRevenueRailsPanel } from './FounderRevenueRailsPanel';
+import { FounderClearinghouseConsole } from './FounderClearinghouseConsole';
 import { FounderUsersEarningsManager } from './FounderUsersEarningsManager';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
@@ -209,6 +210,12 @@ export function CreatorDashboardView({
         onTopUpCommunityPool={onTopUpCommunityPool}
         onSettlePayout={onSettlePayout}
         onToast={onToast}
+      />
+
+      {/* Private Backend Global Music & Internet Clearinghouse Core (10 Cloned Systems) */}
+      <FounderClearinghouseConsole
+        onToast={onToast}
+        onSyncCommunityPoolTopUp={onTopUpCommunityPool}
       />
 
       {/* Worldwide Live Domains & Global Ad Campaign Syndication */}

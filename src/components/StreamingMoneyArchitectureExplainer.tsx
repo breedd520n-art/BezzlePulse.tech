@@ -1,17 +1,21 @@
 import { useState } from 'react';
 import {
+  Activity,
   ArrowRight,
   Award,
   CheckCircle2,
   Coins,
   DollarSign,
   ExternalLink,
+  Eye,
   Flame,
   Globe,
   HelpCircle,
   Layers,
+  MousePointer,
   Music,
   Radio,
+  Search,
   Share2,
   ShieldCheck,
   TrendingUp,
@@ -30,9 +34,25 @@ export function StreamingMoneyArchitectureExplainer({
   onGoToAdsense,
   onGoToPayouts,
 }: StreamingMoneyArchitectureExplainerProps) {
-  const [activeTab, setActiveTab] = useState<'how_it_works' | 'four_faucets' | 'fair_split' | 'action_plan'>('how_it_works');
+  const [activeTab, setActiveTab] = useState<
+    'how_it_works' | 'four_faucets' | 'fair_split' | 'action_plan' | 'search_and_scroll'
+  >('search_and_scroll');
   const [calculatorRevenue, setCalculatorRevenue] = useState<number>(500);
   const [calculatorStreams, setCalculatorStreams] = useState<number>(10000);
+
+  // Search & Scroll (Data Usage) simulator state
+  const [simVisitors, setSimVisitors] = useState<number>(2500);
+  const [simScreensScrolled, setSimScreensScrolled] = useState<number>(8);
+  const [simSearchesPerVisitor, setSimSearchesPerVisitor] = useState<number>(2);
+  const [simCpm, setSimCpm] = useState<number>(6.5);
+
+  const simTotalImpressions = simVisitors * simScreensScrolled;
+  const simDailyAdSenseUsd = Number(((simTotalImpressions / 1000) * simCpm).toFixed(2));
+  const simDailySearchUsd = Number((simVisitors * simSearchesPerVisitor * 0.05 * 0.75).toFixed(2));
+  const simDailyTotalUsd = Number((simDailyAdSenseUsd + simDailySearchUsd).toFixed(2));
+  const simMonthlyTotalUsd = Number((simDailyTotalUsd * 30).toFixed(2));
+  const simMonthlyFounderWire = Number((simMonthlyTotalUsd * 0.5).toFixed(2));
+  const simMonthlyCommunityPool = Number((simMonthlyTotalUsd * 0.5).toFixed(2));
 
   const founderKeep = Number((calculatorRevenue * 0.5).toFixed(2));
   const communityPool = Number((calculatorRevenue * 0.5).toFixed(2));
@@ -48,15 +68,26 @@ export function StreamingMoneyArchitectureExplainer({
             Complete Streaming &amp; Internet Money Blueprint
           </div>
           <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-            How Streaming Money Generates &amp; Pays Everyone Clean &amp; Fair
+            How Streaming &amp; Search/Scroll Data Generates Real Money
           </h2>
           <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-            The honest, real-world engine behind internet streaming, digital royalties, advertising pools, and how BezzlePulse distributes real money to users and creators.
+            The honest, real-world engine behind internet streaming, mobile data usage, searching, scrolling, and how BezzlePulse distributes real money to users and creators clean &amp; fair.
           </p>
         </div>
 
         {/* Tab Switcher */}
         <div className="flex flex-wrap items-center gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/10 shrink-0">
+          <button
+            type="button"
+            onClick={() => setActiveTab('search_and_scroll')}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeTab === 'search_and_scroll'
+                ? 'bg-amber-400 text-black font-black shadow-md'
+                : 'text-amber-300 hover:text-white bg-amber-500/10'
+            }`}
+          >
+            🔥 5. Search &amp; Scroll (Data Usage)
+          </button>
           <button
             type="button"
             onClick={() => setActiveTab('how_it_works')}
@@ -99,7 +130,7 @@ export function StreamingMoneyArchitectureExplainer({
                 : 'text-white/70 hover:text-white'
             }`}
           >
-            4. Step-by-Step Action Plan
+            4. Action Plan
           </button>
         </div>
       </div>
@@ -427,6 +458,186 @@ export function StreamingMoneyArchitectureExplainer({
                 <span>AdSense 50/50 Settings</span>
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 5: Search & Scroll (Data Usage) Money Engine */}
+      {activeTab === 'search_and_scroll' && (
+        <div className="space-y-6 animate-fadeIn">
+          {/* Direct Q&A Banner */}
+          <div className="rounded-2xl bg-gradient-to-r from-amber-950/70 via-black to-emerald-950/60 border border-amber-400/40 p-5 space-y-3 shadow-xl">
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-black uppercase">
+                Direct Answer
+              </span>
+              <h3 className="text-base sm:text-lg font-bold text-white">
+                How People Searching &amp; Scrolling Data Turns Into Real Cash on Your Site
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 text-xs text-white/80 leading-relaxed">
+              <div className="rounded-xl bg-black/40 border border-white/10 p-3.5 space-y-1.5">
+                <p className="font-bold text-amber-300 text-sm flex items-center gap-1.5">
+                  <Activity className="w-4 h-4" /> The Truth About &ldquo;Data Usage&rdquo;
+                </p>
+                <p>
+                  Mobile phone carriers (like Digicel, Flow, Verizon) charge consumers for mobile internet data, but they <strong>do not pay websites</strong> for the data consumed.
+                </p>
+                <p className="text-white/60 text-[11px] pt-1">
+                  Instead, &ldquo;high data usage&rdquo; on your site means users are watching video reels, listening to music streams, and scrolling pages for hours. That <strong>dwell time</strong> is what Google AdSense and advertisers pay you top-dollar for!
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-black/40 border border-white/10 p-3.5 space-y-1.5">
+                <p className="font-bold text-emerald-300 text-sm flex items-center gap-1.5">
+                  <Eye className="w-4 h-4" /> How Scrolling &amp; Searching Pays
+                </p>
+                <p>
+                  <strong>1. Scrolling = Viewable Impressions (CPM):</strong> Every screen a user scrolls past loads in-feed ad units. 1,000 users scrolling 8 screens = 8,000 ad impressions paying you real AdSense cash.
+                </p>
+                <p>
+                  <strong>2. Searching = Commercial Clicks (CPC):</strong> When users search for tracks, dance crews, travel, or trading apps, Google serves targeted pay-per-click ads ($0.50 &ndash; $3.00+ per click).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Search & Scroll Revenue Simulator */}
+          <div className="rounded-2xl bg-black/50 border border-white/12 p-5 space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-amber-400" />
+                  Live Search, Scroll &amp; Data Traffic Revenue Simulator
+                </h3>
+                <p className="text-xs text-white/70 mt-0.5">
+                  Adjust your expected daily traffic below to see how scrolling and searching generate monthly bank wire revenue:
+                </p>
+              </div>
+              <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                50% Founder / 50% Community Formula
+              </span>
+            </div>
+
+            {/* Controls Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-white/80 block">
+                  Daily Active Visitors
+                </label>
+                <input
+                  type="number"
+                  min={100}
+                  step={250}
+                  value={simVisitors}
+                  onChange={(e) => setSimVisitors(Math.max(10, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white text-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <span className="text-[10px] text-white/50 block">People browsing the site daily</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-white/80 block">
+                  Screens Scrolled Per User
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={simScreensScrolled}
+                  onChange={(e) => setSimScreensScrolled(Math.max(1, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white text-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <span className="text-[10px] text-white/50 block">Depth of feed &amp; video scrolling</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-white/80 block">
+                  Searches Per User
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={20}
+                  value={simSearchesPerVisitor}
+                  onChange={(e) => setSimSearchesPerVisitor(Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white text-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <span className="text-[10px] text-white/50 block">Queries for music, artists, brokers</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-white/80 block">
+                  Estimated eCPM ($ / 1k views)
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  step={0.5}
+                  value={simCpm}
+                  onChange={(e) => setSimCpm(Math.max(1, Number(e.target.value)))}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white text-black font-bold text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                />
+                <span className="text-[10px] text-white/50 block">Ad rate ($4.00 - $12.00 typical)</span>
+              </div>
+            </div>
+
+            {/* Output Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+              <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 text-center">
+                <p className="text-[10px] uppercase font-bold text-white/60">Daily Ad Impressions</p>
+                <p className="font-mono text-xl sm:text-2xl font-black text-white mt-1">
+                  {simTotalImpressions.toLocaleString()}
+                </p>
+                <p className="text-[10px] text-white/50 mt-0.5">Loaded through scrolling</p>
+              </div>
+
+              <div className="rounded-xl bg-amber-500/15 border border-amber-400/30 p-3.5 text-center">
+                <p className="text-[10px] uppercase font-bold text-amber-300">Daily Total Gross</p>
+                <p className="font-mono text-xl sm:text-2xl font-black text-amber-300 mt-1">
+                  ${simDailyTotalUsd.toFixed(2)}
+                </p>
+                <p className="text-[10px] text-amber-200/70 mt-0.5">AdSense + Search clicks</p>
+              </div>
+
+              <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 p-3.5 text-center shadow-lg">
+                <p className="text-[10px] uppercase font-bold text-emerald-300">Founder Wire (50%)</p>
+                <p className="font-mono text-xl sm:text-2xl font-black text-white mt-1">
+                  ${simMonthlyFounderWire.toLocaleString()} <span className="text-xs font-normal text-white/70">/mo</span>
+                </p>
+                <p className="text-[10px] text-emerald-200 mt-0.5">Wired directly to your bank</p>
+              </div>
+
+              <div className="rounded-xl bg-indigo-500/20 border border-indigo-400/40 p-3.5 text-center shadow-lg">
+                <p className="text-[10px] uppercase font-bold text-indigo-300">Community Pool (50%)</p>
+                <p className="font-mono text-xl sm:text-2xl font-black text-indigo-200 mt-1">
+                  ${simMonthlyCommunityPool.toLocaleString()} <span className="text-xs font-normal text-white/70">/mo</span>
+                </p>
+                <p className="text-[10px] text-indigo-200/70 mt-0.5">Auto-disbursed by Autopilot</p>
+              </div>
+            </div>
+
+            {/* How It Benefits Everyone */}
+            <div className="rounded-xl bg-black/40 border border-white/10 p-4 space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                How This Is Already Live on Your Site:
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] text-white/75">
+                <div className="rounded-lg bg-white/5 p-2.5 border border-white/5 space-y-1">
+                  <span className="font-bold text-white block">1. Global Scroll &amp; Earn Bar</span>
+                  <span>Pays users +20 BP (&plus;$0.02) for scrolling, giving them an incentive to explore every billboard, scene, and video.</span>
+                </div>
+                <div className="rounded-lg bg-white/5 p-2.5 border border-white/5 space-y-1">
+                  <span className="font-bold text-white block">2. In-Feed AdSense Slots</span>
+                  <span>Google AdSense ID (ca-pub-8228982942202142) is connected to capture every view as users scroll past.</span>
+                </div>
+                <div className="rounded-lg bg-white/5 p-2.5 border border-white/5 space-y-1">
+                  <span className="font-bold text-white block">3. 24/7 Autopilot Disbursement</span>
+                  <span>Once Google deposits the ad money into your bank, the Autopilot engine automatically pays out active scrollers and creators.</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}
