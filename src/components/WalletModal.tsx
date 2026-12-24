@@ -5,10 +5,10 @@ import { BrandLogo } from './BrandLogo';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
 import {
   connectInjectedWallet,
-  createVerifiedDemoWallet,
   formatShortAddress,
   hasInjectedWallet,
   isValidEvmAddress,
+  linkPayoutAddress,
 } from '../utils/web3';
 
 interface WalletModalProps {
@@ -103,13 +103,13 @@ export function WalletModal({
     e.preventDefault();
     setError(null);
     const trimmed = customAddress.trim();
-    if (trimmed && !isValidEvmAddress(trimmed)) {
-      setError('Enter a valid 42-character EVM address starting with 0x.');
+    if (!trimmed || !isValidEvmAddress(trimmed)) {
+      setError('Enter your real 42-character EVM address starting with 0x.');
       return;
     }
     setBusy(true);
     try {
-      const conn = createVerifiedDemoWallet(trimmed || undefined);
+      const conn = linkPayoutAddress(trimmed);
       await onWalletConnected(conn);
       setCustomAddress('');
     } catch (err) {
@@ -365,7 +365,7 @@ export function WalletModal({
               <div className="flex items-center justify-between text-xs text-[#0F766E] font-medium">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4" />
-                  {wallet.isDemoWallet ? 'Linked EVM Address' : 'Browser Wallet Connected'}
+                  {wallet.isDemoWallet ? 'Linked Payout Address (Watch-Only)' : 'Browser Wallet Connected'}
                 </span>
                 <span>{wallet.networkName}</span>
               </div>
@@ -373,7 +373,9 @@ export function WalletModal({
                 {formatShortAddress(wallet.address)}
               </p>
               <p className="font-mono-num text-xs text-[#526562]">
-                Balance: {wallet.nativeBalanceEth} ETH
+                {wallet.isDemoWallet
+                  ? 'Balance: Read-only link (connect browser wallet to verify on-chain balance)'
+                  : `Balance: ${wallet.nativeBalanceEth} ETH`}
               </p>
             </div>
           ) : (
@@ -392,14 +394,14 @@ export function WalletModal({
 
               <form onSubmit={handleBindAddress} className="space-y-2 pt-2 border-t border-[#EFE9DC]">
                 <label className="block text-xs text-[#526562]">
-                  Or link any 0x EVM payout address (leave blank to generate a test address)
+                  Or link your real 0x EVM payout address
                 </label>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={customAddress}
                     onChange={(e) => setCustomAddress(e.target.value)}
-                    placeholder="0x742d... (optional)"
+                    placeholder="0x... (42-character EVM address)"
                     className="flex-1 px-3 py-2 text-xs font-mono-num bg-[#FAF7F0] border border-[#E3DAC9] rounded-lg text-[#0B2523] focus:outline-none focus:border-[#0F766E]"
                   />
                   <button

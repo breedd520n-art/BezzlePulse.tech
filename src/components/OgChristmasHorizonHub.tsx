@@ -94,9 +94,9 @@ export function OgChristmasHorizonHub({
   onOpenAdPopup,
   onOpenNotifications,
 }: OgChristmasHorizonHubProps) {
-  const [isBlastingAlgorithm, setIsBlastingAlgorithm] = useState<boolean>(false);
-  const [blastProgress, setBlastProgress] = useState<number>(0);
-  const [blastStats, setBlastStats] = useState<{
+  const [isBlastingAlgorithm] = useState<boolean>(false);
+  const [blastProgress] = useState<number>(0);
+  const [blastStats] = useState<{
     regions: number;
     impressions: number;
     velocity: string;
@@ -112,34 +112,27 @@ export function OgChristmasHorizonHub({
 
   const displayTracks = holidayTracks.length > 0 ? holidayTracks : ORIZEN_CHRISTMAS_TRACKS;
 
-  const handleGlobalAlgorithmBlast = () => {
+  const handleGlobalAlgorithmBlast = async () => {
     if (onTriggerGlobalBlast) {
       onTriggerGlobalBlast();
       return;
     }
-    if (isBlastingAlgorithm) return;
-    setIsBlastingAlgorithm(true);
-    setBlastProgress(12);
-    setBlastStats(null);
-    onToast?.('🚀 Initializing Global Algorithm Blast across Orize’n Global & BezzlePulse...');
-
-    let current = 12;
-    const interval = setInterval(() => {
-      current += Math.floor(Math.random() * 22) + 15;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(interval);
-        setIsBlastingAlgorithm(false);
-        setBlastStats({
-          regions: 194,
-          impressions: 4850000,
-          velocity: '99.98% Viral Resonance',
+    const shareUrl =
+      typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.tech';
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'OG Christmas 2026 · Orize’n Global & BezzlePulse',
+          url: shareUrl,
         });
-        onToast?.('🌟 SUCCESS! Global Algorithm Blast successfully reached 4.85M screens worldwide!');
-        onTrackAnalytics?.('global_algorithm_blast', 'Global Algorithm Blast · Orize’n Global', 4850000);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
       }
-      setBlastProgress(current);
-    }, 380);
+      onToast?.('Ready to share! Link shared or copied to your clipboard.');
+      onTrackAnalytics?.('global_algorithm_blast', 'Shared Orize’n Global link', 1);
+    } catch {
+      onToast?.('Share cancelled.');
+    }
   };
 
   return (

@@ -498,8 +498,12 @@ export function ShareAndPostModal({
         setErrorMsg('Wallet signature was cancelled. Confirm in your wallet to publish your Paid Pulse.');
         return null;
       }
-    } else if (wallet.isDemoWallet) {
-      walletTag = `Demo Wallet ${formatShortAddress(wallet.address)}`;
+    } else {
+      setErrorMsg(
+        'Watch-only payout addresses cannot sign Web3 payments. Connect a browser wallet (MetaMask / EIP-1193) or choose Free Pulse.',
+      );
+      onOpenConnectWallet();
+      return null;
     }
 
     return {

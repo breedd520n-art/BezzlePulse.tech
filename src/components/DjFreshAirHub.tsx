@@ -974,7 +974,7 @@ export function DjFreshAirHub({
               </button>
 
               <a
-                href="https://wa.me/18765550199?text=Hello%20DJ%20Fresh%20Air%20and%20Bezzle%20Bezzle%20Ent,%20I%20am%20interested%20in%20Owna%20Gun%20Riddim%20demo%20or%20dubplate%20booking"
+                href="https://wa.me/?text=Hello%20DJ%20Fresh%20Air%20and%20Bezzle%20Bezzle%20Ent,%20I%20am%20interested%20in%20Owna%20Gun%20Riddim%20demo%20or%20dubplate%20booking"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600/85 hover:bg-emerald-600 text-white font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"

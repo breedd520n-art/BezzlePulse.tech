@@ -128,7 +128,7 @@ export function Web3PayoutsView({
       if (!destinationAddress || destinationAddress.replace(/[^0-9]/g, '').length < 7) {
         setFeedback({
           type: 'err',
-          text: `Please enter a valid 10-digit Jamaican mobile number (e.g., 876-555-0199) for ${preferredChain}.`,
+          text: `Please enter a valid 10-digit Jamaican mobile number for ${preferredChain}.`,
         });
         return;
       }
@@ -487,7 +487,7 @@ export function Web3PayoutsView({
                   onChange={(e) => setManualAddress(e.target.value)}
                   placeholder={
                     CARIBBEAN_NETWORKS.includes(preferredChain)
-                      ? 'e.g. 876-555-0199'
+                      ? 'Enter 10-digit mobile number'
                       : isCrypto
                       ? preferredChain === 'BEP-20 (BNB Chain)'
                         ? '0x... (BNB Smart Chain address)'

@@ -1181,7 +1181,7 @@ export function OwnaGunTalentSearchPlatform({
                     required
                     value={contactPhone}
                     onChange={(e) => setContactPhone(e.target.value)}
-                    placeholder="+1 (876) 555-0199"
+                    placeholder="+1 (876) ..."
                     className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 focus:border-[#00F5D4] text-white outline-none"
                   />
                 </div>

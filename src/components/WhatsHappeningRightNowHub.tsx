@@ -197,7 +197,6 @@ export function WhatsHappeningRightNowHub({
           Math.round(6 + Math.abs(Math.sin(now / 220 + i * 0.65)) * 42),
         ),
       );
-      setBpm(92 + Math.floor(Math.random() * 18));
     }, 700);
 
     return () => window.clearInterval(timer);

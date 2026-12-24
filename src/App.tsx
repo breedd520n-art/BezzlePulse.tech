@@ -231,7 +231,7 @@ import {
 } from './utils/feedUpdater';
 import { deleteMp4Feed, loadAllMp4Feeds } from './utils/mediaStorage';
 import { fieldSoundEngine } from './utils/soundscape';
-import { formatShortAddress, generateSimulatedTxHash } from './utils/web3';
+import { formatShortAddress } from './utils/web3';
 
 const LOCAL_STORAGE_KEY = 'terrapulse_explorer_state_v1';
 const LOCAL_BOOKINGS_KEY = 'terrapulse_transport_bookings_v1';
@@ -300,7 +300,7 @@ const INITIAL_SEEDED_AUDITIONS: ArtistAudition[] = [
     slotNumber: 1,
     artistName: 'Demar "Jah Banton" Miller',
     stageName: 'Jah Banton',
-    contactPhone: '+1 (876) 555-0891',
+    contactPhone: 'Contact via app',
     location: 'Kingston & St. Andrew, Jamaica',
     vocalStyle: 'Hardcore Dancehall',
     trackTitle: 'Lock Di City (Owna Gun Freestyle)',
@@ -317,7 +317,7 @@ const INITIAL_SEEDED_AUDITIONS: ArtistAudition[] = [
     slotNumber: 4,
     artistName: 'Tavaris "Trap Don" Sterling',
     stageName: 'Trap Don JA',
-    contactPhone: '+1 (876) 555-0322',
+    contactPhone: 'Contact via app',
     location: 'St. Thomas, Jamaica (Bezzle Ent Home)',
     vocalStyle: 'Trap Dancehall',
     trackTitle: 'Eastern Highway Anthem',
@@ -1786,7 +1786,7 @@ function TerraPulseApp() {
               address: data.walletAddress,
               chainIdHex: '0x2105',
               networkName: data.preferredChain || 'Base',
-              nativeBalanceEth: '0.4280',
+              nativeBalanceEth: '—',
               isDemoWallet: true,
             });
           }
@@ -4288,16 +4288,16 @@ function TerraPulseApp() {
       showToast('Only the verified founder can mark payouts disbursed.');
       return;
     }
-    const txHash = generateSimulatedTxHash();
+    const manualRef = `manual_${Date.now()}`;
     if (firebaseUser) {
       const payoutPath = `payoutRequests/${payoutId}`;
       try {
         await updateDoc(doc(db, 'payoutRequests', payoutId), {
           status: 'Settled',
-          txHash,
+          txHash: manualRef,
           updatedAt: serverTimestamp(),
         });
-        showToast(`Payout receipt settled: ${formatShortAddress(txHash)}`);
+        showToast(`Payout marked settled (${formatShortAddress(manualRef)} — manual disbursement).`);
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, payoutPath);
       }

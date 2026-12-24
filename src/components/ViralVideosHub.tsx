@@ -985,9 +985,17 @@ export function ViralVideosHub({
               title: raw.title || 'Trending Exciting Viral Drop',
               creatorName: raw.channelName || 'Viral Radar',
               channelName: raw.channelName || 'YouTube Trending',
-              viewsCount: Math.floor(Math.random() * 900000) + 250000,
-              sharesCount: Math.floor(Math.random() * 45000) + 12000,
-              velocityLabel: `AUTO-DISCOVERED · ${feed.label}`,
+              viewsCount: (() => {
+                const rawLabel = (raw.viewsLabel || '').toUpperCase().replace(/,/g, '');
+                const m = rawLabel.match(/(\d+(?:\.\d+)?)\s*([KMB])?/);
+                if (!m) return 0;
+                const num = Number(m[1]);
+                if (!Number.isFinite(num)) return 0;
+                const mult = m[2] === 'B' ? 1e9 : m[2] === 'M' ? 1e6 : m[2] === 'K' ? 1e3 : 1;
+                return Math.round(num * mult);
+              })(),
+              sharesCount: 0,
+              velocityLabel: raw.viewsLabel ? `LIVE · ${raw.viewsLabel}` : `AUTO-DISCOVERED · ${feed.label}`,
               durationLabel: raw.durationLabel || 'HD',
               youtubeId: raw.videoId,
               posterUrl:

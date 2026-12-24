@@ -162,7 +162,7 @@ export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripP
                       </span>
                     </div>
                     <div className="absolute bottom-2.5 left-2.5 pointer-events-none">
-                      <OrizenGlobalLogo size="xs" href="" />
+                      <OrizenGlobalLogo size="xs" />
                     </div>
                   </>
                 )}

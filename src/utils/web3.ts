@@ -19,7 +19,10 @@ const NETWORK_TO_CHAIN_ID: Partial<Record<Web3Network, string>> = {
 };
 
 export function hasInjectedWallet(): boolean {
-  return typeof window !== 'undefined' && Boolean((window as unknown as { ethereum?: EthereumProvider }).ethereum);
+  return (
+    typeof window !== 'undefined' &&
+    Boolean((window as unknown as { ethereum?: EthereumProvider }).ethereum)
+  );
 }
 
 export function formatShortAddress(address: string): string {
@@ -41,7 +44,9 @@ export function isValidEvmAddress(address: string): boolean {
 export async function connectInjectedWallet(): Promise<WalletConnection> {
   const eth = (window as unknown as { ethereum?: EthereumProvider }).ethereum;
   if (!eth) {
-    throw new Error('No browser Web3 wallet detected. Connect a demo wallet or enter an EVM address.');
+    throw new Error(
+      'No browser Web3 wallet detected. Install MetaMask or enter your real 0x payout address below.',
+    );
   }
 
   const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
@@ -51,10 +56,11 @@ export async function connectInjectedWallet(): Promise<WalletConnection> {
 
   const address = accounts[0];
   const chainIdHex = ((await eth.request({ method: 'eth_chainId' })) as string) || '0x2105';
-  const balanceHex = ((await eth.request({
-    method: 'eth_getBalance',
-    params: [address, 'latest'],
-  })) as string) || '0x0';
+  const balanceHex =
+    ((await eth.request({
+      method: 'eth_getBalance',
+      params: [address, 'latest'],
+    })) as string) || '0x0';
 
   const wei = BigInt(balanceHex);
   const ethValue = Number(wei) / 1e18;
@@ -85,37 +91,23 @@ export async function switchInjectedNetwork(network: Web3Network): Promise<void>
   const eth = (window as unknown as { ethereum?: EthereumProvider }).ethereum;
   if (!eth) return;
   const targetChainId = NETWORK_TO_CHAIN_ID[network];
+  if (!targetChainId) return;
   await eth.request({
     method: 'wallet_switchEthereumChain',
     params: [{ chainId: targetChainId }],
   });
 }
 
-export function createVerifiedDemoWallet(seedAddress?: string): WalletConnection {
-  const validProvided = seedAddress && isValidEvmAddress(seedAddress);
-  let address = validProvided ? seedAddress.trim() : '';
-  if (!address) {
-    const hexChars = '0123456789abcdef';
-    let generated = '0x';
-    for (let i = 0; i < 40; i++) {
-      generated += hexChars[Math.floor(Math.random() * hexChars.length)];
-    }
-    address = generated;
+export function linkPayoutAddress(address: string): WalletConnection {
+  const trimmed = address.trim();
+  if (!isValidEvmAddress(trimmed)) {
+    throw new Error('Please enter a valid 42-character EVM address starting with 0x.');
   }
   return {
-    address,
+    address: trimmed,
     chainIdHex: '0x2105',
     networkName: 'Base',
-    nativeBalanceEth: '0.4280',
+    nativeBalanceEth: '—',
     isDemoWallet: true,
   };
-}
-
-export function generateSimulatedTxHash(): string {
-  const hexChars = '0123456789abcdef';
-  let hash = '0x';
-  for (let i = 0; i < 64; i++) {
-    hash += hexChars[Math.floor(Math.random() * hexChars.length)];
-  }
-  return hash;
 }
