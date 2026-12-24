@@ -22,6 +22,7 @@ import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { UniversalShareBar } from './UniversalShareBar';
 import { SHAATYAAD_SHOES_CATALOG } from './ShaatyaadFootwearBlowup';
 import type { FashionBrandCategory, FashionPiece } from '../types';
+import { buildPayPalCheckoutUrl } from '../utils/paypalEmailRail';
 
 interface FashionHubProps {
   pieces: FashionPiece[];
@@ -775,17 +776,24 @@ export function FashionHub({
                         <ExternalLink className="w-3 h-3 text-teal-200 shrink-0" />
                       </a>
                     ) : (
-                      <button
-                        type="button"
+                      <a
+                        href={buildPayPalCheckoutUrl({
+                          itemName: `${piece.brandName} — ${piece.pieceTitle}`,
+                          amountUsd: piece.priceUsd,
+                          customRef: piece.id,
+                        })}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         onClick={() => {
-                          onToast?.(`Added "${piece.pieceTitle}" by ${piece.brandName} to your cart!`);
-                          onTrackAnalytics?.('fashion_cart_add', piece.pieceTitle, piece.priceUsd);
+                          onToast?.(`Opening PayPal checkout for "${piece.pieceTitle}" ($${piece.priceUsd.toFixed(2)})`);
+                          onTrackAnalytics?.('fashion_paypal_checkout', piece.pieceTitle, piece.priceUsd);
                         }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                       >
-                        <ShoppingBag className="w-3.5 h-3.5 text-teal-300 shrink-0" />
-                        <span>Order Piece</span>
-                      </button>
+                        <ShoppingBag className="w-3.5 h-3.5 text-white shrink-0" />
+                        <span>Pay via PayPal</span>
+                        <ExternalLink className="w-3 h-3 text-sky-100 shrink-0" />
+                      </a>
                     )}
                   </div>
 

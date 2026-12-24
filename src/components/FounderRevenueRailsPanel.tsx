@@ -410,13 +410,9 @@ export function FounderRevenueRailsPanel({
             </p>
           </div>
           <div className="rounded-xl bg-black/50 border border-white/10 px-3 py-2.5">
-            <p className="text-[10px] uppercase text-white/60">PayPal</p>
-            <p
-              className={`text-xs font-black mt-0.5 ${
-                railStatus?.paypal ? 'text-emerald-400' : 'text-amber-300'
-              }`}
-            >
-              {railStatus?.paypal ? 'Live' : 'Not Set'}
+            <p className="text-[10px] uppercase text-white/60">PayPal (Email)</p>
+            <p className="text-xs font-black mt-0.5 text-emerald-400">
+              {railStatus?.paypal ? 'Live API' : 'Email Active'}
             </p>
           </div>
           <div className="rounded-xl bg-black/50 border border-white/10 px-3 py-2.5">

@@ -36,6 +36,11 @@ import { FounderClearinghouseConsole } from './FounderClearinghouseConsole';
 import { FounderUsersEarningsManager } from './FounderUsersEarningsManager';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
 import { sharePulsingLogoLink } from '../utils/shareWithPulseLogo';
+import {
+  FOUNDER_PAYPAL_EMAIL,
+  buildPayPalPayoutsCsv,
+  buildPayPalSendMoneyUrl,
+} from '../utils/paypalEmailRail';
 
 interface CreatorDashboardViewProps {
   userProfile: UserProfile | null;
@@ -670,9 +675,35 @@ export function CreatorDashboardView({
 
         {/* Requests Table / Cards */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-[#0B2523]">Explorer Payout Requests & Mobile Top-ups</h4>
-            <span className="text-[11px] text-[#526562]">Review and settle real user payouts</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 className="text-sm font-bold text-[#0B2523]">Explorer Payout Requests & Mobile Top-ups</h4>
+              <span className="text-[11px] text-[#526562]">
+                Pay via your PayPal email (<strong>{FOUNDER_PAYPAL_EMAIL}</strong>) — no API keys needed
+              </span>
+            </div>
+            {payoutRequests.some((p) => p.status !== 'Settled') && (
+              <button
+                type="button"
+                onClick={() => {
+                  const csv = buildPayPalPayoutsCsv(payoutRequests);
+                  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = 'bezzlepulse_paypal_payouts_batch.csv';
+                  document.body.appendChild(a);
+                  a.click();
+                  document.body.removeChild(a);
+                  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+                  onToast?.('Downloaded PayPal Email/Phone Payout Batch CSV.');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Export PayPal Email CSV
+              </button>
+            )}
           </div>
 
           {payoutRequests.length === 0 ? (
@@ -729,14 +760,28 @@ export function CreatorDashboardView({
                     )}
                   </div>
 
-                  {req.status !== 'Settled' && onSettlePayout && (
-                    <button
-                      type="button"
-                      onClick={() => void onSettlePayout(req.id)}
-                      className="px-3.5 py-1.5 text-xs font-semibold bg-[#0F766E] text-white rounded-lg hover:bg-[#0D625B] transition-colors cursor-pointer shrink-0"
-                    >
-                      Mark Disbursed
-                    </button>
+                  {req.status !== 'Settled' && (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={buildPayPalSendMoneyUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => handleCopy(req.walletAddress, `payout-${req.id}`)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white rounded-lg transition-colors"
+                      >
+                        Pay via PayPal
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                      {onSettlePayout && (
+                        <button
+                          type="button"
+                          onClick={() => void onSettlePayout(req.id)}
+                          className="px-3.5 py-1.5 text-xs font-semibold bg-[#0F766E] text-white rounded-lg hover:bg-[#0D625B] transition-colors cursor-pointer shrink-0"
+                        >
+                          Mark Disbursed
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
               ))}

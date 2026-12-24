@@ -72,6 +72,7 @@ interface ClearinghouseApiPayload {
   systems: SubsystemStatus[];
   unclaimedAudit: UnclaimedAuditItem[];
   state: {
+    founderPaypalEmail?: string;
     totalGrossInflowCents: number;
     founderTreasuryCents: number;
     communityPoolAvailableCents: number;
@@ -120,6 +121,7 @@ export function FounderClearinghouseConsole({
   const [workIsrc, setWorkIsrc] = useState('');
   const [workIswc, setWorkIswc] = useState('');
   const [workPro, setWorkPro] = useState<RightsCatalogWork['proAffiliation']>('JACAP');
+  const [paypalEmailInput, setPaypalEmailInput] = useState('bottletorch@yahoo.com');
 
   const getFounderToken = useCallback(async (): Promise<string | null> => {
     const user = auth.currentUser;
@@ -149,6 +151,9 @@ export function FounderClearinghouseConsole({
         throw new Error(json.error || `HTTP ${res.status}`);
       }
       setData(json);
+      if (json.state?.founderPaypalEmail) {
+        setPaypalEmailInput(json.state.founderPaypalEmail);
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to reach clearinghouse backend.');
     } finally {
@@ -338,6 +343,31 @@ export function FounderClearinghouseConsole({
     }
   };
 
+  const handleSavePaypalEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = await getFounderToken();
+    if (!token) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/founder/clearinghouse/paypal-config', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ paypalEmail: paypalEmailInput }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Failed to update PayPal email');
+      onToast?.(`Saved founder PayPal payout rail: ${json.founderPaypalEmail}`);
+      await fetchState();
+    } catch (err) {
+      onToast?.(err instanceof Error ? err.message : 'Unable to save PayPal email');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section
       aria-label="Private Founder Clearinghouse & Global Royalty Engine"
@@ -430,6 +460,44 @@ export function FounderClearinghouseConsole({
           </div>
         </div>
       )}
+
+      {/* PayPal Business & Payout Rail Configuration (bottletorch@yahoo.com) */}
+      <div className="rounded-2xl bg-sky-950/35 border border-sky-400/35 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-black uppercase">
+              PayPal Email Active · Zero Keys Needed
+            </span>
+            <span className="text-xs font-mono text-white font-bold">
+              {data?.state?.founderPaypalEmail || paypalEmailInput}
+            </span>
+          </div>
+          <p className="text-xs text-white/80 leading-relaxed">
+            <strong>Ready right now using only your PayPal email:</strong> Receive merch, booking, sponsor, and music distributor payouts straight to <strong>{data?.state?.founderPaypalEmail || paypalEmailInput}</strong>, and pay users via 1-click PayPal Send Money links or Batch Email CSV.
+          </p>
+          <p className="text-[11px] text-amber-300">
+            <strong>Google AdSense Notice:</strong> AdSense does <strong>NOT</strong> pay to PayPal emails—it still requires a direct Bank Account (EFT / Wire).
+          </p>
+        </div>
+
+        <form onSubmit={handleSavePaypalEmail} className="flex items-center gap-2 shrink-0">
+          <input
+            type="email"
+            required
+            value={paypalEmailInput}
+            onChange={(e) => setPaypalEmailInput(e.target.value)}
+            placeholder="PayPal account email"
+            className="px-3 py-2 rounded-xl bg-white text-black text-xs font-bold w-56"
+          />
+          <button
+            type="submit"
+            disabled={submitting}
+            className="px-3.5 py-2 rounded-xl bg-sky-400 text-black text-xs font-black hover:brightness-105 cursor-pointer disabled:opacity-50"
+          >
+            Save PayPal
+          </button>
+        </form>
+      </div>
 
       {/* Navigation Subtabs */}
       <div className="flex flex-wrap gap-2 bg-black/40 p-1.5 rounded-2xl border border-white/10">
