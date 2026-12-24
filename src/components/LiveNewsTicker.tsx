@@ -20,7 +20,7 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-shaatyaad-footwear-blowup',
     category: 'Culture',
-    text: 'SHAATYAAD FOOTWEAR BLOW-UP: All 12 handcrafted Jamaican crochet shoes by Clarendon artisan Shaat Yaad — Yaad Step High-Tops & Low-Tops, Fire Roots, Rebel Camo & Roots Burlap ($150–$200) live on front page & Fashion Hub!',
+    text: 'SHAATYAAD & RASTA CROCHET CLUB (TIK TOK LIVE 3PM–5PM): All 12 handcrafted Jamaican crochet shoes by Clarendon artisan Shaat Yaad — Yaad Step High-Tops & Low-Tops, Fire Roots, Rebel Camo & Roots Burlap ($150–$200) live on front page & Fashion Hub!',
     time: 'HANDMADE JA',
   },
   {

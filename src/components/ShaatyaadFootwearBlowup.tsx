@@ -5,6 +5,7 @@ import {
   Flame,
   Footprints,
   MapPin,
+  Play,
   Share2,
   ShoppingBag,
   Sparkles,
@@ -16,6 +17,9 @@ import { TropicalLeafCorners } from './TropicalLeafCorners';
 const SHAATYAAD_STORE_URL = 'https://shaatyaad.bigcartel.com/products';
 const SHAATYAAD_ABOUT_URL = 'https://shaatyaad.bigcartel.com/about';
 const SHAATYAAD_CONTACT_URL = 'https://shaatyaad.bigcartel.com/contact';
+const SHAATYAAD_FB_REEL_URL = 'https://www.facebook.com/share/r/18eQJHHN3d/';
+const SHAATYAAD_FB_PROFILE_URL = 'https://www.facebook.com/profile.php?id=100002147133869';
+const RASTA_CROCHET_CLUB_FLYER = '/assets/aistudio/FB_IMG_1798109433250_74dbacb2.jpg';
 
 export interface ShaatyaadShoe {
   id: string;
@@ -229,7 +233,7 @@ export function ShaatyaadFootwearBlowup({
     const url = `${window.location.origin}/?spotlight=shaatyaad-footwear`;
     const result = await sharePulsingLogoLink(
       url,
-      `SHAATYAAD CUSTOM FOOTWEAR (Clarendon, Jamaica) — Shop all 12 handmade crochet shoes ("Yaad Step" High-Tops & Low-Tops, Fire Roots, Rebel Camo, Roots Burlap): ${SHAATYAAD_STORE_URL}`,
+      `SHAATYAAD CUSTOM FOOTWEAR (Clarendon, Jamaica) — Watch the Facebook Reel (${SHAATYAAD_FB_REEL_URL}) & shop all 12 handmade crochet shoes: ${SHAATYAAD_STORE_URL}`,
     );
     onToast(
       result === 'shared'
@@ -297,6 +301,89 @@ export function ShaatyaadFootwearBlowup({
               <Flame className="w-4 h-4 fill-[#071c14]" />
               Blast Shaatyaad Worldwide
             </button>
+          </div>
+        </div>
+
+        {/* Featured Facebook Reel Callout */}
+        <div className="rounded-2xl border border-blue-400/45 bg-gradient-to-r from-[#0d1f3a] via-[#13294b] to-[#0a1d24] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5 min-w-0">
+            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-sky-300 flex items-center gap-1.5">
+              <Play className="w-3.5 h-3.5 fill-sky-300" />
+              Official Facebook Reel &amp; Profile
+            </p>
+            <p className="text-xs text-slate-200 leading-snug">
+              Tap below to watch the featured Shaatyaad Reel and connect directly on Facebook (opens Facebook directly).
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href={SHAATYAAD_FB_REEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-black shadow-md"
+            >
+              <Play className="w-3.5 h-3.5 fill-white" />
+              Watch Facebook Reel
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+            <a
+              href={SHAATYAAD_FB_PROFILE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold"
+            >
+              Facebook Page
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+        </div>
+
+        {/* Rasta Crochet Club · TikTok Live 3PM - 5PM Flyer Showcase */}
+        <div className="rounded-2xl border border-[#f5c542]/50 bg-gradient-to-br from-[#0e2618] via-[#1c1607] to-[#260b0b] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-5 relative rounded-2xl overflow-hidden bg-black border border-[#f5c542]/45 aspect-[3/4] max-h-[420px] mx-auto w-full">
+            <img
+              src={RASTA_CROCHET_CLUB_FLYER}
+              alt="Rasta Crochet Club — TikTok Live 3PM - 5PM"
+              className="w-full h-full object-contain bg-black"
+            />
+          </div>
+          <div className="md:col-span-7 space-y-3.5">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em]">
+              <span className="px-2.5 py-1 rounded-lg bg-[#f5c542] text-[#071c14]">
+                RASTA CROCHET CLUB
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-rose-600 text-white">
+                TIK TOK LIVE · 3PM – 5PM
+              </span>
+            </div>
+            <h3 className="font-display text-2xl sm:text-3xl font-black text-white leading-tight">
+              Rasta Crochet Club — <span className="text-[#f5c542]">Handmade In Session</span>
+            </h3>
+            <p className="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+              Step inside the live yard workshop with <strong className="text-white">Rasta Crochet Club &amp; Shaatyaad</strong> — crocheting authentic red, gold &amp; green tams and custom handmade <strong className="text-emerald-300">Yaad Step</strong> shoes live from <strong className="text-[#f5c542]">3PM – 5PM on TikTok Live</strong>.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <a
+                href={SHAATYAAD_FB_REEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white text-xs font-black"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                Watch Facebook Reel
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={SHAATYAAD_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#f5c542] to-[#f59e0b] text-[#071c14] text-xs font-black"
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                Shop Handmade Shoes
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         </div>
 
