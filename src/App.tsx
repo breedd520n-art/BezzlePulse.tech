@@ -30,8 +30,11 @@ import {
   BookOpen,
   Bus,
   Car,
+  Check,
+  Copy,
   Crown,
   Disc3,
+  ExternalLink,
   Film,
   Flame,
   Gamepad2,
@@ -43,6 +46,7 @@ import {
   Music2,
   Pause,
   Phone,
+  Pin,
   Play,
   Radio,
   RefreshCw,
@@ -153,6 +157,7 @@ import {
 } from './components/ShareAndPulseHub';
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
+import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup';
 import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
@@ -472,6 +477,31 @@ function TerraPulseApp() {
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab')?.trim().toLowerCase() as NavTab | undefined;
+      const validTabs: NavTab[] = [
+        'scenes',
+        'distribution',
+        'scrollfeed',
+        'spvzotrapaneur',
+        'freshair',
+        'artists',
+        'shorts',
+        'tv',
+        'social',
+        'shuttles',
+        'quests',
+        'soundtrack',
+        'arcade',
+        'payouts',
+        'fashion',
+        'viral',
+        'news',
+        'certificate',
+        'community',
+        'bulletin',
+        'referrals',
+      ];
+      if (tabParam && validTabs.includes(tabParam)) return tabParam;
       if (normalizeArtistParam(params.get('artist'))) return 'artists';
       return params.get('video') ? 'tv' : 'scenes';
     } catch {
@@ -5058,6 +5088,87 @@ function TerraPulseApp() {
         onOpenNotifications={() => setIsNotificationsOpen(true)}
       />
 
+      {/* PINNED GLOBAL PARTNER BANNER — Smart Tracker V8 visible on EVERY tab */}
+      <div className="relative z-10 bg-gradient-to-r from-[#041815] via-[#072622] to-[#111909] border-b border-amber-400/40 text-white px-3 sm:px-6 py-2.5">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg"
+              alt="Smart Tracker V8 Shield Emblem"
+              referrerPolicy="no-referrer"
+              className="w-10 h-10 rounded-xl object-cover border border-amber-400/60 shrink-0 bg-black"
+            />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
+                <Pin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>Pinned Global Partner · Smart Tracker V8</span>
+                <span aria-hidden="true" className="text-white/30">·</span>
+                <span className="font-mono text-emerald-300">REF: ST-PLGRPB-JOX2</span>
+              </div>
+              <p className="text-xs text-emerald-50/85 truncate">
+                Live market signals, passive partner income, funding pathways &amp; GPS fleet protection —{' '}
+                <span className="font-mono text-amber-200">smarttrackerv8.com/?tab=tracker</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href="https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackUserAnalytics('ad_action', 'pinned_smart_tracker_v8_open', 'Opened Pinned Smart Tracker V8 Link', 1);
+                showToast('Opening Smart Tracker V8 Tracker (Ref: ST-PLGRPB-JOX2)...');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-[#041815] text-xs font-black whitespace-nowrap shadow-sm"
+            >
+              <span>Open Smart Tracker V8</span>
+              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard?.writeText('https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2').catch(() => {});
+                showToast('Copied Smart Tracker V8 link (Ref: ST-PLGRPB-JOX2)!');
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Copy Link</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('scenes');
+                window.setTimeout(() => {
+                  document
+                    .getElementById('smart-tracker-v8-billboard')
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <span>Hub Details</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('referrals');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
+            >
+              <Gift className="w-3.5 h-3.5" />
+              <span>Referrals</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* Universal Campaign Banner for Owna Gun Riddim Talent Search (shown above content on secondary tabs so it never sits above Stardom Spotlight on Live Feeds) */}
       {activeTab !== 'scenes' && activeTab !== 'freshair' && (
         <TalentSearchBanner
@@ -5241,6 +5352,35 @@ function TerraPulseApp() {
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onOpenGrowthPullIn={() => setIsGrowthPullOpen(true)}
               onToast={showToast}
+            />
+
+            {/* PINNED SMART TRACKER V8 PARTNER & TRACKING HUB */}
+            <SmartTrackerV8Hub
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* LIVE2LEAD JAMAICA VIDEO DISCOVERY, SPVZO & TRAPANEUR WICKED AND BAD & L.I.V / FYAHFLAMEZ QR FLYERS */}
+            <Live2LeadAndFlyersBlowup
+              onToast={showToast}
+              onNavigateTab={(tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenWatchLive2LeadTv={(youtubeId) => {
+                const matchId =
+                  youtubeId === 'wyKMCnHyyWY'
+                    ? 'tv-live2lead-trailblazers-maxwell'
+                    : 'tv-live2lead-jamaica-official';
+                handleOpenTv('documentaries', matchId);
+              }}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
             />
 
             {/* GOOGLE DRIVE AUTOMATED BACKUP HUB — PRIVATE FOR FOUNDER (uglyhead777@gmail.com / breedd520n@gmail.com) */}
@@ -7178,14 +7318,6 @@ function TerraPulseApp() {
             </div>
 
             <TradingBrokersSponsorsHub
-              onToast={showToast}
-              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
-              onTrackAnalytics={(targetId, label, val) =>
-                trackUserAnalytics('ad_action', targetId, label, val)
-              }
-            />
-
-            <SmartTrackerV8Hub
               onToast={showToast}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onTrackAnalytics={(targetId, label, val) =>

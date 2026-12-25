@@ -33,15 +33,41 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
-    author: 'Smart Tracker V8 × Orize’n Global · Official Sponsor',
+    author: 'Smart Tracker V8 × Orize’n Global · Pinned Partner',
     handle: '@smarttrackerv8',
     verified: true,
     location: 'Kingston, JA · Worldwide',
     avatarInitials: 'V8',
     avatarAccent: 'from-[#F59E0B] to-[#0F766E]',
     message:
-      '🚀📡 SMART TRACKER V8 BLOW-UP: Live market signals, funding pathways, passive income & GPS fleet protection on smarttrackerv8.com — official partner ref ST-PLGRPB-JOX2 via @NerdRus Benable! Open Smart Tracker V8 right on BezzlePulse.',
-    imageUrl: 'https://assets.benable.com/rec_object_photos/86771846/full_size/713f779f053c4e125353.jpeg',
+      'PINNED GLOBAL PARTNER · SMART TRACKER V8: Live market signals, funding pathways & GPS fleet protection on smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2 — tap the pinned Smart Tracker V8 banner right at the top of BezzlePulse!',
+    imageUrl: '/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'Live2Lead Jamaica · Maxwell Leadership',
+    handle: '@live2leadjamaica',
+    verified: true,
+    location: 'Kingston & Resort Series, JA',
+    avatarInitials: 'L2',
+    avatarAccent: 'from-[#0284C7] to-[#10B981]',
+    message:
+      'LIVE2LEAD JAMAICA VIDEO FOUND & BLOWING UP: Watch verified Live2Lead Jamaica & John Maxwell Laws of Leadership highlights alongside the resort poolside feature right on BezzlePulse TV, Reels & Official Feed!',
+    imageUrl: '/assets/aistudio/Screenshot_20261224-065147_68b4a82b.png',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'Spvzo & Trapaneur · Prod. DJ Fresh Air',
+    handle: '@spvzo.trapaneur',
+    verified: true,
+    location: 'Jamaica · Worldwide',
+    avatarInitials: 'ST',
+    avatarAccent: 'from-[#FF2D55] to-[#F59E0B]',
+    message:
+      'WICKED AND BAD (Dem Know Wi Sick) OUT NOW! Stream Spvzo & Trapaneur produced by DJ Fresh Air + grab the "L.I.V" Role Out & Fyahflamez BezzlePulse QR Passes!',
+    imageUrl: '/assets/aistudio/IMG-20261225-WA0085_305e28bc.jpg',
     isOfficial: true,
   },
   {

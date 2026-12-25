@@ -32,11 +32,10 @@ interface PartnerCodeEntry {
 
 const SMART_TRACKER_STORAGE_KEY = 'bezzlepulse_smart_tracker_v8_codes_v1';
 const PRIMARY_REF_CODE = 'ST-PLGRPB-JOX2';
-const PRIMARY_PARTNER_URL = `https://smarttrackerv8.com/?tab=partners&ref=${PRIMARY_REF_CODE}`;
+const PRIMARY_PARTNER_URL = `https://smarttrackerv8.com/?tab=tracker&ref=${PRIMARY_REF_CODE}`;
 const BENABLE_DETAIL_URL =
   'https://benable.com/NerdRus/trading-brokers-and-apps-18/details?detail_id=26207258';
-const SMART_TRACKER_ARTWORK =
-  'https://assets.benable.com/rec_object_photos/86771846/full_size/713f779f053c4e125353.jpeg';
+const SMART_TRACKER_ARTWORK = '/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg';
 
 const DEFAULT_CODES: PartnerCodeEntry[] = [
   {
@@ -245,11 +244,11 @@ export function SmartTrackerV8Hub({
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 items-center border-b border-white/12 pb-6">
           <div className="space-y-3.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5 text-xs text-emerald-200/90">
-              <OrizenGlobalLogo size="xs" jointLabel="Official Partner" />
+              <OrizenGlobalLogo size="xs" jointLabel="Pinned Global Partner" />
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span>smarttrackerv8.com</span>
+              <span>smarttrackerv8.com/?tab=tracker</span>
               <span aria-hidden="true" className="text-white/30">·</span>
-              <span className="text-amber-300 font-medium">@NerdRus Benable</span>
+              <span className="text-amber-300 font-semibold">@NerdRus Benable</span>
             </div>
 
             <h2
@@ -466,7 +465,7 @@ export function SmartTrackerV8Hub({
 
           <div className="divide-y divide-white/10 rounded-xl border border-white/10 overflow-hidden bg-[#041512]/80">
             {codes.map((entry) => {
-              const entryUrl = `https://smarttrackerv8.com/?tab=partners&ref=${encodeURIComponent(entry.code)}`;
+              const entryUrl = `https://smarttrackerv8.com/?tab=tracker&ref=${encodeURIComponent(entry.code)}`;
               return (
                 <div
                   key={entry.id}

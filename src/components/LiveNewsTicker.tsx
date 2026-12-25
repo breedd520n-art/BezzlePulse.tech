@@ -134,8 +134,14 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-smart-tracker-v8-blowup',
     category: 'Markets',
-    text: 'SMART TRACKER V8 SPOTLIGHT: Official BezzlePulse × Orize’n Global partner smarttrackerv8.com (Ref: ST-PLGRPB-JOX2) — live market signals, passive income, funding & fleet tracking hub live now!',
-    time: 'PARTNER',
+    text: 'PINNED · SMART TRACKER V8: Open smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2 (Ref: ST-PLGRPB-JOX2) pinned globally across BezzlePulse — live market signals, passive income, funding & fleet tracking!',
+    time: 'PINNED V8',
+  },
+  {
+    id: 'n-live2lead-jamaica-blowup',
+    category: 'Culture',
+    text: 'LIVE2LEAD JAMAICA VIDEO FOUND & BLOWING UP: Watch verified Live2LeadJamaica & John Maxwell Laws of Leadership highlights + Spvzo & Trapaneur "Wicked And Bad" + L.I.V & Fyahflamez QR Passes!',
+    time: 'BLOW-UP',
   },
   {
     id: 'n-mutabaruka-young-muta',

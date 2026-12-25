@@ -30,9 +30,26 @@ export function SpvzoTrapaneurBillboard({
   onNavigateTab,
   onOpenDistribution,
 }: SpvzoTrapaneurBillboardProps) {
-  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+  const [activeVideoIdx, setActiveVideoIdx] = useState<0 | 1>(0);
 
-  const videoLocalPath = '/assets/aistudio/VID-20261225-WA0113_2fdd09be.mp4';
+  const SPVZO_VIDEOS = [
+    {
+      id: 'wicked-and-bad-av',
+      title: 'WICKED AND BAD (Dem Know Wi Sick) — Official Audio Visual',
+      label: 'Wicked And Bad (Audio Visual)',
+      src: '/assets/aistudio/VID-20261225-WA0119_1__9097abfb.mp4',
+      downloadName: 'Spvzo_Trapaneur_Wicked_And_Bad_AudioVisual.mp4',
+    },
+    {
+      id: 'wicked-and-bad-drop',
+      title: 'WICKED AND BAD — Christmas Premiere Visual',
+      label: 'Christmas Drop Visual',
+      src: '/assets/aistudio/VID-20261225-WA0113_2fdd09be.mp4',
+      downloadName: 'Spvzo_Trapaneur_Wicked_And_Bad.mp4',
+    },
+  ] as const;
+
+  const activeVideo = SPVZO_VIDEOS[activeVideoIdx];
 
   return (
     <div className="space-y-8 animate-in fade-in duration-300 max-w-5xl mx-auto py-6 px-3 sm:px-6">
@@ -41,15 +58,15 @@ export function SpvzoTrapaneurBillboard({
         <TropicalLeafCorners variant="dark" size="lg" edges />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#ff2d55]/20 border border-[#ff2d55]/40 text-[#ff2d55] text-xs font-black uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 text-[#ff2d55] text-xs font-black uppercase tracking-wider">
               <Flame className="w-4 h-4 text-[#ff2d55] fill-[#ff2d55]" />
-              Christmas Release · 25 December 2026
+              <span>Christmas Release · 25 December 2026 · Prod. By DJ Fresh Air</span>
             </div>
             <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-white uppercase">
               SPVZO x TRAPANEUR <span className="text-[#ff2d55]">WICKED AND BAD</span>
             </h1>
             <p className="text-xs sm:text-sm text-gray-300 max-w-2xl leading-relaxed">
-              Produced by DJ Fresh Air. Official Christmas anthem blowing up globally on OG Radio and BezzlePulse Viral Billboards.
+              &ldquo;Dem Know Wi Sick&rdquo; OUT NOW! Produced by DJ Fresh Air — official Christmas anthem blowing up globally on OG Radio and BezzlePulse Viral Billboards.
             </p>
           </div>
 
@@ -76,13 +93,30 @@ export function SpvzoTrapaneurBillboard({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* Left: Video Showcase */}
         <div className="lg:col-span-6 rounded-3xl bg-black border-2 border-[#ff2d55]/60 overflow-hidden shadow-2xl relative group">
+          <div className="p-3 bg-[#120408] border-b border-white/10 flex flex-wrap items-center gap-2">
+            {SPVZO_VIDEOS.map((vid, idx) => (
+              <button
+                key={vid.id}
+                type="button"
+                onClick={() => setActiveVideoIdx(idx as 0 | 1)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                  activeVideoIdx === idx
+                    ? 'bg-[#ff2d55] text-white'
+                    : 'bg-white/10 text-gray-300 hover:text-white'
+                }`}
+              >
+                {vid.label}
+              </button>
+            ))}
+          </div>
           <div className="aspect-[9/16] w-full relative bg-[#070707] flex items-center justify-center">
             <video
-              src={videoLocalPath}
+              key={activeVideo.src}
+              src={activeVideo.src}
               controls
-              autoPlay
               playsInline
-              className="w-full h-full object-cover"
+              preload="metadata"
+              className="w-full h-full object-contain bg-black"
             />
           </div>
         </div>
@@ -94,7 +128,7 @@ export function SpvzoTrapaneurBillboard({
               BEZZLEPULSE EXCLUSIVE PREMIERE
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-white">
-              WICKED AND BAD
+              {activeVideo.title}
             </h2>
             <p className="text-xs text-gray-400">
               Starring <b className="text-white">SPVZO</b> &amp; <b className="text-white">TRAPANEUR</b>. Produced by <b className="text-amber-400">DJ Fresh Air</b>.
@@ -122,7 +156,7 @@ export function SpvzoTrapaneurBillboard({
                 rel="noopener noreferrer"
                 className="font-mono text-teal-300 hover:underline flex items-center gap-1"
               >
-                <span>ogcircle.space/people/spvzo</span>
+                <span>bezzlepulse.tech/?tab=freshair</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -130,8 +164,8 @@ export function SpvzoTrapaneurBillboard({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a
-              href={videoLocalPath}
-              download="Spvzo_Trapaneur_Wicked_And_Bad.mp4"
+              href={activeVideo.src}
+              download={activeVideo.downloadName}
               className="py-3 px-4 rounded-2xl bg-[#ff2d55] hover:bg-[#e0264b] text-white font-black text-xs uppercase tracking-wider text-center transition-all shadow-md flex items-center justify-center gap-2"
             >
               <Download className="w-4 h-4" />
@@ -140,7 +174,7 @@ export function SpvzoTrapaneurBillboard({
             <button
               type="button"
               onClick={() => {
-                onToast('🚀 Blasting Spvzo x Trapaneur Wicked And Bad worldwide across BezzlePulse network!', 'success');
+                onToast('Blasting Spvzo x Trapaneur Wicked And Bad worldwide across BezzlePulse network!', 'success');
               }}
               className="py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs uppercase tracking-wider text-center transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
             >

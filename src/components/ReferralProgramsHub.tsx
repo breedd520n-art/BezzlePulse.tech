@@ -3,6 +3,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  ExternalLink,
   Gift,
   Globe,
   Link2,
@@ -95,7 +96,7 @@ export function ReferralProgramsHub({
   onNavigateTab,
   onToast,
 }: ReferralProgramsHubProps) {
-  const [copiedKey, setCopiedKey] = useState<'link' | 'code' | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [customCodeInput, setCustomCodeInput] = useState(referralCode);
   const [isEditingCode, setIsEditingCode] = useState(false);
   const [isSavingCode, setIsSavingCode] = useState(false);
@@ -114,7 +115,10 @@ export function ReferralProgramsHub({
     typeof window !== 'undefined' && window.location.origin
       ? window.location.origin
       : 'https://bezzlepulse.tech';
-  const inviteUrl = `${shareOrigin}/?ref=${encodeURIComponent(referralCode)}`;
+  const inviteUrl = `${shareOrigin}/?tab=referrals&ref=${encodeURIComponent(referralCode)}`;
+  const distroInviteUrl = `${shareOrigin}/?tab=distribution&ref=${encodeURIComponent(referralCode)}`;
+  const shuttlesInviteUrl = `${shareOrigin}/?tab=shuttles&ref=${encodeURIComponent(referralCode)}`;
+  const smartTrackerPartnerUrl = 'https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2';
 
   const totalReferrals = referrals.length;
   const rewardedCount = useMemo(
@@ -151,14 +155,14 @@ export function ReferralProgramsHub({
     });
   }, [referrals, statusFilter, searchQuery]);
 
-  const handleCopy = async (text: string, type: 'link' | 'code') => {
+  const handleCopy = async (text: string, type: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(type);
       onToast(
-        type === 'link'
-          ? 'Referral invite link copied to clipboard.'
-          : `Referral code ${text} copied.`,
+        type === 'code'
+          ? `Referral code ${text} copied.`
+          : 'Referral invite link copied to clipboard.',
         'success',
       );
       window.setTimeout(() => setCopiedKey(null), 1800);
@@ -551,18 +555,18 @@ export function ReferralProgramsHub({
         </div>
       </div>
 
-      {/* Three Active Referral Programs */}
+      {/* Four Active Referral Programs */}
       <div className="space-y-3">
         <div>
           <h2 className="font-display text-xl sm:text-2xl font-bold text-[#0B2523]">
             Active Referral Programs
           </h2>
           <p className="text-xs sm:text-sm text-[#526562]">
-            Choose any track below — every program links straight into your payout balance.
+            Choose any track below — every program generates a persistent link wired straight into your payout balance and partner rewards.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           <article className="rounded-2xl bg-white border border-[#E3DAC9] p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs text-[#526562]">
@@ -578,13 +582,22 @@ export function ReferralProgramsHub({
                 Bring fans to Live Feeds, OG Radio, and Social Video Calls. Verified signups credit your USD balance and raise your tier multiplier automatically.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => void handleSocialShare('whatsapp')}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
-            >
-              Share Explorer Link
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => void handleSocialShare('whatsapp')}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#0B2523] hover:bg-[#0F766E] text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                Share Explorer Link
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopy(inviteUrl, 'prog-explorer')}
+                className="w-full py-2 px-3 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#E3DAC9] text-[#0B2523] text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                {copiedKey === 'prog-explorer' ? 'Explorer Link Copied' : 'Copy Explorer Invite URL'}
+              </button>
+            </div>
           </article>
 
           <article className="rounded-2xl bg-white border border-[#E3DAC9] p-5 flex flex-col justify-between gap-4 shadow-sm">
@@ -599,16 +612,25 @@ export function ReferralProgramsHub({
                 <span>Artist 90/10 &amp; 85/15 Affiliate</span>
               </h3>
               <p className="text-xs sm:text-sm text-[#526562] leading-relaxed">
-                Refer independent musicians and producers to distribute with BezzlePulse. Artists keep 85%–95% of royalties with zero large upfront fees.
+                Refer independent musicians and producers to distribute with BezzlePulse across 14+ global platforms. Artists keep 85%–95% of royalties.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('distribution')}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#D4CBB8] text-[#0B2523] text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
-            >
-              Open Distribution Hub
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('distribution')}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#D4CBB8] text-[#0B2523] text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                Open Distribution Hub
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopy(distroInviteUrl, 'prog-distro')}
+                className="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-950 text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                {copiedKey === 'prog-distro' ? 'Distro Link Copied' : 'Copy 90/10 Artist Invite URL'}
+              </button>
+            </div>
           </article>
 
           <article className="rounded-2xl bg-white border border-[#E3DAC9] p-5 flex flex-col justify-between gap-4 shadow-sm">
@@ -626,13 +648,63 @@ export function ReferralProgramsHub({
                 Share festival corridors, airport shuttles, and DJ Fresh Air showcases with diaspora travelers using your persistent affiliate tag.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('shuttles')}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#D4CBB8] text-[#0B2523] text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
-            >
-              Explore Island Shuttles
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => onNavigateTab('shuttles')}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#D4CBB8] text-[#0B2523] text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                Explore Island Shuttles
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopy(shuttlesInviteUrl, 'prog-shuttles')}
+                className="w-full py-2 px-3 rounded-xl bg-[#FAF7F0] hover:bg-[#EFE8DA] border border-[#E3DAC9] text-[#0B2523] text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                {copiedKey === 'prog-shuttles' ? 'Shuttle Link Copied' : 'Copy Shuttles Affiliate URL'}
+              </button>
+            </div>
+          </article>
+
+          <article className="rounded-2xl bg-[#041815] text-white border border-amber-400/50 p-5 flex flex-col justify-between gap-4 shadow-md">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs text-amber-300">
+                <span>04. Pinned Partner</span>
+                <span className="font-mono font-bold text-emerald-300">ST-PLGRPB-JOX2</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <img
+                  src="/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg"
+                  alt="Smart Tracker V8 Shield Emblem"
+                  referrerPolicy="no-referrer"
+                  className="w-11 h-11 rounded-xl object-cover border border-emerald-400/40 shrink-0 bg-black"
+                />
+                <h3 className="font-display text-lg font-bold text-white leading-tight">
+                  Smart Tracker V8 Partner
+                </h3>
+              </div>
+              <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+                Track live markets, signals, funding &amp; GPS fleet security through Smart Tracker V8 using the pinned partner tag.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <a
+                href={smartTrackerPartnerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-[#041815] text-xs font-black whitespace-nowrap transition-all flex items-center justify-center gap-1.5"
+              >
+                <span>Open Smart Tracker V8</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => void handleCopy(smartTrackerPartnerUrl, 'prog-st-v8')}
+                className="w-full py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 text-[11px] font-semibold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                {copiedKey === 'prog-st-v8' ? 'Tracker Link Copied' : 'Copy Tracker Partner URL'}
+              </button>
+            </div>
           </article>
         </div>
       </div>

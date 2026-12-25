@@ -17,9 +17,11 @@ import { TropicalLeafCorners } from './TropicalLeafCorners';
 const FYAH_FLAMES_WHITE_ROBE = '/assets/aistudio/IMG-20261223-WA0039_67787c8f.jpg';
 const FYAH_FLAMES_LIV_RED = '/assets/aistudio/IMG-20261223-WA0038_4ea5ffd2.jpg';
 const FYAH_FLAMES_POOL = '/assets/aistudio/IMG-20261223-WA0037_a838b983.jpg';
+const FYAH_FLAMES_QR_PASS = '/assets/aistudio/IMG-20261224-WA0108_b343a47c.jpg';
+const LIV_ROLE_OUT_QR_PASS = '/assets/aistudio/IMG-20261225-WA0085_305e28bc.jpg';
 const KING_SELASSIE_SCREENSHOT = '/assets/aistudio/Screenshot_20261003-103129_cae9af6c.png';
 const LIV_YOUTUBE_SEARCH_URL =
-  'https://www.youtube.com/results?search_query=Richardo+Reynolds+Fyahflamez+Bugle+L.I.V+Rastafari';
+  'https://bezzlepulse.tech/?artist=orizon-global';
 
 interface TributePhoto {
   id: string;
@@ -33,11 +35,29 @@ interface TributePhoto {
 
 const TRIBUTE_PHOTOS: TributePhoto[] = [
   {
+    id: 'fyah-flames-qr-pass',
+    src: FYAH_FLAMES_QR_PASS,
+    title: 'FYAHFLAMEZ — Official BezzlePulse QR Pass',
+    subtitle: 'Bezzle Bezzle ENT. · Jamaica & Diaspora Hub',
+    tag: 'QR PASS · FYAHFLAMEZ',
+    caption:
+      'Official Fyahflamez QR Pass for Bezzle Bezzle ENT. — scan with any phone camera or visit bezzlepulse.tech/?artist=orizon-global.',
+  },
+  {
+    id: 'liv-role-out-qr-pass',
+    src: LIV_ROLE_OUT_QR_PASS,
+    title: '"L.I.V" Role Out...!!!! L.I.V — Sound On',
+    subtitle: 'BezzlePulse QR Pass · Orize’n Global',
+    tag: 'QR FLYER · "L.I.V" ROLE OUT',
+    caption:
+      'Yuh a Pulse? If na Pulse Yuh — official "L.I.V" Role Out flyer connecting Bezzle Bezzle ENT. & Orize’n Global across Jamaica and the diaspora.',
+  },
+  {
     id: 'fyah-flames-prayer',
     src: FYAH_FLAMES_WHITE_ROBE,
     title: 'Richardo Reynolds aka Fyahflamez (Bugle)',
     subtitle: 'Holy Emmanuel I · Bobo Shanti Order & Light',
-    tag: 'PORTRAIT #1 · THE CALLING',
+    tag: 'PORTRAIT #3 · THE CALLING',
     caption:
       'Clothed in white before the Most High — humble, gentle, and steadfast in love, reminding the world we are all star children of this universe.',
   },
@@ -56,7 +76,7 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
     src: FYAH_FLAMES_LIV_RED,
     title: '"L.I.V" — Red Robes, Africa & Strength',
     subtitle: 'Fyahflamez × Brotherhood · Sound On',
-    tag: 'VISUAL #3 · "L.I.V" EDITION',
+    tag: 'VISUAL #5 · "L.I.V" EDITION',
     caption:
       'Crowned in royal crimson with the map of Mother Africa over the heart — standing strong in purpose, loyalty, and Rastafari righteousness.',
   },
@@ -65,7 +85,7 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
     src: FYAH_FLAMES_POOL,
     title: 'Royal Gold, Green & Red — Island Peace',
     subtitle: 'Richardo Reynolds aka Fyahflamez',
-    tag: 'VISUAL #4 · STAR CHILDREN',
+    tag: 'VISUAL #6 · STAR CHILDREN',
     caption:
       'Living a life worthy of the calling under tropical skies — patience, elevation, and universal love across Jamaica, Ghana, and the diaspora.',
   },

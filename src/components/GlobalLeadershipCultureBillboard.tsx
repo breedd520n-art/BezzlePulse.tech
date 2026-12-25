@@ -31,7 +31,7 @@ interface LeaderVideo {
 }
 
 interface LeaderProfile {
-  id: 'holness' | 'grange' | 'traore';
+  id: 'holness' | 'grange' | 'traore' | 'live2lead';
   name: string;
   shortTitle: string;
   office: string;
@@ -174,6 +174,43 @@ const LEADER_PROFILES: LeaderProfile[] = [
       },
     ],
   },
+  {
+    id: 'live2lead',
+    name: 'Live2Lead Jamaica Summit',
+    shortTitle: 'Live2Lead Jamaica',
+    office: 'John Maxwell Leadership Simulcast · Kingston & Resort Series',
+    nation: 'Jamaica · Worldwide Simulcast',
+    headline: 'Developing World-Class Leaders Across Jamaica & the Diaspora',
+    summary:
+      'Connecting Jamaican executives, entrepreneurs, creatives, and community builders with Maxwell Leadership laws of growth — spotlighting verified Live2Lead Jamaica video reels and keynote highlights.',
+    keyPillars: [
+      { label: 'Maxwell Principles', value: 'Laws of Leadership · Growth & Legacy Building' },
+      { label: 'Jamaica Network', value: 'Island Business Leaders · Resort & Executive Summits' },
+      { label: 'Verified Media', value: 'Live2LeadJamaica Official Channel & TrailBlazers TV' },
+    ],
+    accentClass: 'text-sky-300',
+    tvCatalogId: 'tv-live2lead-jamaica-official',
+    videos: [
+      {
+        videoId: '-yumDfmNf-Q',
+        title: 'Live2Lead Jamaica — Official Event Video',
+        channelName: 'Live2LeadJamaica 🇯🇲',
+        durationLabel: 'Official Reel',
+      },
+      {
+        videoId: 'wyKMCnHyyWY',
+        title: 'Laws of Leadership · Live2Lead John Maxwell Inspiring Leaders',
+        channelName: 'The TrailBlazers with Tamara McKayle TV',
+        durationLabel: 'Leadership Highlight',
+      },
+      {
+        videoId: 'eXN20DLUkCA',
+        title: 'Why Most Leaders Fail (And How to Avoid It) · Dr. Stephen Crawford & Erica McKenzie',
+        channelName: 'Live2Lead TV',
+        durationLabel: 'Keynote Session',
+      },
+    ],
+  },
 ];
 
 export function GlobalLeadershipCultureBillboard({
@@ -274,8 +311,8 @@ export function GlobalLeadershipCultureBillboard({
             </div>
           </header>
 
-          {/* 3-Leader Selector Tabs */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {/* 4-Leader / Summit Selector Tabs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {LEADER_PROFILES.map((leader) => {
               const active = leader.id === activeLeader.id;
               return (

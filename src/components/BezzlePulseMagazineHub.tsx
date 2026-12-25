@@ -1311,7 +1311,7 @@ export function BezzlePulseMagazineHub({
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-2">
               <a
-                href="https://smarttrackerv8.com/?tab=partners&ref=ST-PLGRPB-JOX2"
+                href="https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-[#051C14] transition-colors whitespace-nowrap"

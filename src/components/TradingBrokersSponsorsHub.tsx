@@ -84,11 +84,10 @@ export const BENABLE_TRADING_SPONSORS: BenableSponsorItem[] = [
     note: 'Earn passive income while tracking live markets, getting signals & getting funded.',
     refCode: 'ST-PLGRPB-JOX2',
     sponsorUrl:
-      'https://smarttrackerv8.com/?tab=partners&ref=ST-PLGRPB-JOX2',
+      'https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2',
     benableDetailUrl:
       'https://benable.com/NerdRus/trading-brokers-and-apps-18/details?detail_id=26207258',
-    imageUrl:
-      'https://assets.benable.com/rec_object_photos/86771846/full_size/713f779f053c4e125353.jpeg',
+    imageUrl: '/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg',
     featured: true,
   },
   {
