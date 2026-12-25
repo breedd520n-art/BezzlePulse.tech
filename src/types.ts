@@ -2,6 +2,7 @@ export type NavTab =
   | 'scenes'
   | 'distribution'
   | 'scrollfeed'
+  | 'spvzotrapaneur'
   | 'freshair'
   | 'artists'
   | 'shorts'

@@ -133,6 +133,7 @@ import { DanceCrewsViralBillboard } from './components/DanceCrewsViralBillboard'
 import { DjShawn13Billboard } from './components/DjShawn13Billboard';
 import { ViralAutoRadarBillboard } from './components/ViralAutoRadarBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
+import { SpvzoTrapaneurBillboard } from './components/SpvzoTrapaneurBillboard';
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseDocumentaryHeadline } from './components/PulseDocumentaryHeadline';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
@@ -641,6 +642,7 @@ function TerraPulseApp() {
       scenes: 'Live Feeds',
       distribution: '85/15 Music Distribution',
       scrollfeed: 'Live Scroll Feed',
+      spvzotrapaneur: 'Spvzo x Trapaneur Wicked And Bad',
       freshair: 'DJ Fresh Air Studio',
       artists: 'Dedicated Artist Pages',
       shorts: 'PulseReels',
@@ -4737,6 +4739,7 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: '⭐ Official Feed' },
+            { id: 'spvzotrapaneur', label: '🔥 Spvzo x Trapaneur' },
             { id: 'distribution', label: '💓 85/15 Distro' },
             { id: 'scrollfeed', label: '📱 Scroll Feed' },
             { id: 'freshair', label: 'Fresh Air 🔥' },
@@ -6873,6 +6876,20 @@ function TerraPulseApp() {
           />
         )}
 
+        {activeTab === 'spvzotrapaneur' && (
+          <SpvzoTrapaneurBillboard
+            onToast={showToast}
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenDistribution={() => {
+              setActiveTab('distribution');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+
         {activeTab === 'scrollfeed' && (
           <BezzlePulseScrollFeed
             onNavigateTab={(tab) => {
@@ -7388,6 +7405,7 @@ function TerraPulseApp() {
                 scenes: 'Live Island Feeds & Events',
                 distribution: '85/15 Music Distribution Hub',
                 scrollfeed: 'Live Vertical Scroll Feed',
+                spvzotrapaneur: 'SPVZO x TRAPANEUR — WICKED AND BAD',
                 freshair: 'DJ Fresh Air Studio',
                 artists: 'Dedicated Artist Pages',
                 shorts: 'PulseReels',
@@ -7757,7 +7775,7 @@ function TerraPulseApp() {
       <button
         type="button"
         onClick={() => setIsGlobalBlastModalOpen(true)}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
+        className="fixed bottom-[max(4.2rem,calc(env(safe-area-inset-bottom)+3.8rem))] right-3 sm:right-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
         title="Touch to blast the whole entire page worldwide in the algorithm"
       >
         <Zap className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
@@ -7768,7 +7786,7 @@ function TerraPulseApp() {
       {/* Floating Smart TV Remote & Quick Scroll Dock */}
       <aside
         aria-label="Smart TV Quick Scroll Navigator"
-        className="fixed bottom-[max(4.75rem,calc(env(safe-area-inset-bottom)+4.5rem))] right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 pointer-events-auto select-none"
+        className="fixed bottom-[max(7.8rem,calc(env(safe-area-inset-bottom)+7.2rem))] right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 pointer-events-auto select-none"
       >
         <div className="flex flex-wrap items-center justify-end gap-1.5 p-1 rounded-2xl bg-[#071c14] border border-[#f5c542]/70 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
           <button

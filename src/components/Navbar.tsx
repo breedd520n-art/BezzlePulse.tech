@@ -26,6 +26,7 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
   { id: 'scenes', label: 'Official Feed', highlight: true },
+  { id: 'spvzotrapaneur', label: '🔥 Spvzo x Trapaneur', highlight: true },
   { id: 'distribution', label: '💓 85/15 Distribution', highlight: true },
   { id: 'scrollfeed', label: '📱 Live Scroll Feed', highlight: true },
   { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
