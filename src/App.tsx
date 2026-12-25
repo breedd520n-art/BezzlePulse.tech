@@ -7837,6 +7837,17 @@ function TerraPulseApp() {
         </div>
       </aside>
 
+      <div className="fixed bottom-3 right-3 sm:right-5 z-40 pointer-events-auto">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title="Jump directly back to the top of the page (1-Click)"
+          className="px-3 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-[#0F766E] text-[#04140e] font-black text-xs shadow-xl border border-amber-300 cursor-pointer transition-transform hover:scale-105 flex items-center gap-1.5"
+        >
+          <span>⬆️ Top</span>
+        </button>
+      </div>
+
       <GemiPulseAgentAssistant
         onToast={showToast}
         onOpenDistribution={() => setActiveTab('distribution')}

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Bot, MessageCircle, Mic, Send, Sparkles, Volume2, X, Zap } from 'lucide-react';
+import { Bot, MessageCircle, Send, Sparkles, X, Zap } from 'lucide-react';
 
 interface ChatMessage {
   id: string;
@@ -13,6 +13,8 @@ interface GemiPulseAgentAssistantProps {
   onOpenDistribution: () => void;
   onOpenScrollFeed: () => void;
 }
+
+const GEMIPULSE_AVATAR = '/src/assets/images/gemipulse_girl_cartoon_1798205203699.jpg';
 
 export function GemiPulseAgentAssistant({
   onToast,
@@ -54,7 +56,6 @@ export function GemiPulseAgentAssistant({
     setInputText('');
     setIsTyping(true);
 
-    // AI Agent intelligent public response simulator
     window.setTimeout(() => {
       let replyText = "I'm GemiPulse! I'm here 24/7 keeping BezzlePulse running on autopilot. Check out our 85/15 music distribution or tap the scroll feed to watch live!";
       const lower = visitorText.toLowerCase();
@@ -83,33 +84,41 @@ export function GemiPulseAgentAssistant({
 
   return (
     <>
-      {/* Floating Agent Badge & Button */}
-      <div className="fixed bottom-20 right-4 sm:right-6 z-40 flex flex-col items-end gap-2 pointer-events-auto">
+      {/* Floating Agent Cartoon Selfie Avatar Button */}
+      <div className="fixed bottom-28 right-3 sm:right-5 z-30 flex flex-col items-end gap-2 pointer-events-auto">
         {!isOpen && (
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-[0_0_30px_rgba(255,45,85,0.6)] border-2 border-amber-300 cursor-pointer transition-transform hover:scale-105"
-            title="Chat live with GemiPulse — Your AI Agent & Public Host"
+            className="group relative flex items-center gap-2.5 p-1.5 sm:px-3 sm:py-2 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs shadow-[0_0_30px_rgba(255,45,85,0.6)] border-2 border-amber-300 cursor-pointer transition-transform hover:scale-105"
+            title="Chat live with GemiPulse — Your AI Agent"
           >
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400" />
-            <Bot className="w-5 h-5 text-amber-200 shrink-0" />
-            <span className="tracking-wide">💬 GemiPulse AI Agent (Live)</span>
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-white shadow-md shrink-0">
+              <img
+                src={GEMIPULSE_AVATAR}
+                alt="GemiPulse AI Agent"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <span className="hidden sm:inline tracking-wide font-black">GemiPulse AI</span>
           </button>
         )}
       </div>
 
       {/* Live Agent Chat Modal */}
       {isOpen && (
-        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[400px] max-h-[85vh] rounded-3xl bg-[#0b2523] border-2 border-emerald-400/60 shadow-[0_10px_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-white animate-in slide-in-from-bottom-5 duration-300">
+        <div className="fixed bottom-24 right-3 sm:right-5 z-50 w-[92vw] sm:w-[400px] max-h-[85vh] rounded-3xl bg-[#0b2523] border-2 border-emerald-400/60 shadow-[0_10px_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-white animate-in slide-in-from-bottom-5 duration-300">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-[#071916] via-[#0b2523] to-[#071916] border-b border-emerald-500/30">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#ff2d55] to-amber-400 p-0.5 flex items-center justify-center shadow-md">
-                <div className="w-full h-full rounded-[10px] bg-[#0b2523] flex items-center justify-center">
-                  <Bot className="w-5 h-5 text-amber-300" />
-                </div>
+              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-amber-300 shadow-md shrink-0">
+                <img
+                  src={GEMIPULSE_AVATAR}
+                  alt="GemiPulse AI Agent"
+                  className="w-full h-full object-cover"
+                />
               </div>
               <div>
                 <h3 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
@@ -152,7 +161,12 @@ export function GemiPulseAgentAssistant({
                   key={msg.id}
                   className={`flex flex-col ${isAgent ? 'items-start' : 'items-end'}`}
                 >
-                  <div className="flex items-center gap-1 text-[10px] text-emerald-300/80 mb-1 px-1">
+                  <div className="flex items-center gap-1.5 text-[10px] text-emerald-300/80 mb-1 px-1">
+                    {isAgent && (
+                      <div className="w-4 h-4 rounded-full overflow-hidden border border-amber-300 shrink-0">
+                        <img src={GEMIPULSE_AVATAR} alt="Gemi" className="w-full h-full object-cover" />
+                      </div>
+                    )}
                     <span>{isAgent ? 'GemiPulse AI' : 'You'}</span>
                     <span>·</span>
                     <span>{msg.timestamp}</span>
