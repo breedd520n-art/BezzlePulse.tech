@@ -22,6 +22,7 @@ import {
 import type { RiddimStyle, SceneEnvironment, SoundtrackItem } from '../types';
 import { SocialActionBar } from './SocialActionBar';
 import { DistributionSuperHub } from './DistributionSuperHub';
+import { resolveFreshAirSongCover } from '../utils/freshAirArtwork';
 
 interface JamaicanSoundDeckProps {
   tracks: SoundtrackItem[];
@@ -360,9 +361,11 @@ export function JamaicanSoundDeck({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {tracks.slice(0, 3).map((t) => {
                 const spotlightArt = t.artworkUrl
-                  ? t.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
-                    ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
-                    : t.artworkUrl
+                  ? resolveFreshAirSongCover({
+                      id: t.id.replace(/^freshair-drop-/, ''),
+                      title: t.title,
+                      coverUrl: t.artworkUrl,
+                    }).src
                   : '';
                 return (
                   <button
@@ -396,9 +399,11 @@ export function JamaicanSoundDeck({
                 {activeTrack.artworkUrl ? (
                   <img
                     src={
-                      activeTrack.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
-                        ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
-                        : activeTrack.artworkUrl
+                      resolveFreshAirSongCover({
+                        id: activeTrack.id.replace(/^freshair-drop-/, ''),
+                        title: activeTrack.title,
+                        coverUrl: activeTrack.artworkUrl,
+                      }).src
                     }
                     alt={`${activeTrack.artist} — ${activeTrack.title} cover art`}
                     referrerPolicy="no-referrer"
@@ -809,9 +814,11 @@ export function JamaicanSoundDeck({
                       <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#071A18] border border-[#E3DAC9] shrink-0">
                         <img
                           src={
-                            track.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
-                              ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
-                              : track.artworkUrl
+                            resolveFreshAirSongCover({
+                              id: track.id.replace(/^freshair-drop-/, ''),
+                              title: track.title,
+                              coverUrl: track.artworkUrl,
+                            }).src
                           }
                           alt={`${track.artist} — ${track.title} cover art`}
                           referrerPolicy="no-referrer"

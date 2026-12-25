@@ -49,6 +49,11 @@ import {
   verifyChunkedRiddimExists,
 } from '../utils/riddimChunkStorage';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import {
+  isFreshAirLogoUrl,
+  isTruncatedDataImageUrl,
+  resolveFreshAirSongCover,
+} from '../utils/freshAirArtwork';
 
 export interface CreateFreshAirRiddimPayload {
   title: string;
@@ -159,18 +164,6 @@ function isSafeHttpsOrDataMedia(url: string): boolean {
 }
 
 const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg';
-const SPVZO_FALLBACK_COVER = '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
-
-function isFreshAirLogoUrl(url?: string): boolean {
-  return Boolean(url && url.includes('IMG-20261220-WA0008_50e2814d'));
-}
-
-function getRiddimFallbackCover(title?: string): string {
-  if (title && /\bsp[av]z+o\b/i.test(title)) {
-    return SPVZO_FALLBACK_COVER;
-  }
-  return DEFAULT_FRESH_AIR_COVER;
-}
 
 function getCoverAlignClass(
   position: 'top' | 'center' | 'bottom' = 'center',
@@ -692,7 +685,11 @@ export function DjFreshAirHub({
     setEditMediaUrl(
       item.isChunked || isChunkedRiddimUrl(item.mediaUrl) ? '' : item.mediaUrl,
     );
-    setEditCoverUrl(isFreshAirLogoUrl(item.coverUrl) ? '' : item.coverUrl || '');
+    setEditCoverUrl(
+      isFreshAirLogoUrl(item.coverUrl) || isTruncatedDataImageUrl(item.coverUrl)
+        ? resolveFreshAirSongCover({ id: item.id, title: item.title }).src
+        : item.coverUrl || '',
+    );
     setEditCoverPosition(item.coverPosition || 'center');
     setEditCoverFit(item.coverFit || 'contain');
     setEditError(null);
@@ -1956,16 +1953,14 @@ export function DjFreshAirHub({
                   const isWorking = health?.status === 'working' && !isBroken;
                   const isChecking = health?.status === 'checking';
                   const canManage = isAuthorizedDjFreshAir || isFounderVerified;
-                  const hasCustomCover = Boolean(
-                    item.coverUrl &&
-                      !isFreshAirLogoUrl(item.coverUrl) &&
-                      isSafeHttpsOrDataMedia(item.coverUrl),
-                  );
-                  const fallbackCover = getRiddimFallbackCover(item.title);
-                  const effectiveCover =
-                    !brokenCoverIds[item.id] && hasCustomCover
-                      ? item.coverUrl
-                      : fallbackCover;
+                  const resolvedCover = resolveFreshAirSongCover({
+                    id: item.id,
+                    title: item.title,
+                    coverUrl: item.coverUrl,
+                    isBroken: Boolean(brokenCoverIds[item.id]),
+                  });
+                  const hasCustomCover = resolvedCover.hasCustomOrRecovered;
+                  const effectiveCover = resolvedCover.src;
                   const coverClass = getCoverAlignClass(
                     item.coverPosition || 'center',
                     'contain',
@@ -2310,9 +2305,11 @@ export function DjFreshAirHub({
                 <div className="relative aspect-video w-full overflow-hidden bg-[#03120f]">
                   <img
                     src={
-                      editCoverUrl && !isFreshAirLogoUrl(editCoverUrl) && isSafeHttpsOrDataMedia(editCoverUrl)
-                        ? editCoverUrl
-                        : DEFAULT_FRESH_AIR_COVER
+                      resolveFreshAirSongCover({
+                        id: editingRiddim.id,
+                        title: editingRiddim.title,
+                        coverUrl: editCoverUrl,
+                      }).src
                     }
                     alt="Cover art adjustment preview"
                     onError={(e) => {

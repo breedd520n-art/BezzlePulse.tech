@@ -38,19 +38,9 @@ import {
 import type { FreshAirRiddimUpload, NavTab, WalletConnection } from '../types';
 import { BezzleMascotScrollHero } from './BezzleMascotScrollHero';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
+import { resolveFreshAirSongCover } from '../utils/freshAirArtwork';
 
 const DEFAULT_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg';
-const SPVZO_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
-
-function resolveFreshAirCoverArt(coverUrl?: string, title?: string): string {
-  if (!coverUrl || coverUrl.includes('IMG-20261220-WA0008_50e2814d')) {
-    if (title && /\bsp[av]z+o\b/i.test(title)) {
-      return SPVZO_FRESH_AIR_THUMB;
-    }
-    return DEFAULT_FRESH_AIR_THUMB;
-  }
-  return coverUrl;
-}
 
 function getThumbAlignClass(
   position: 'top' | 'center' | 'bottom' = 'center',
@@ -1676,7 +1666,13 @@ export function BezzlePulseCommandHub({
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-black border-b border-white/10">
                     <img
-                      src={resolveFreshAirCoverArt(riddim.coverUrl, riddim.title)}
+                      src={
+                        resolveFreshAirSongCover({
+                          id: riddim.id,
+                          title: riddim.title,
+                          coverUrl: riddim.coverUrl,
+                        }).src
+                      }
                       alt={riddim.title}
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_THUMB;
