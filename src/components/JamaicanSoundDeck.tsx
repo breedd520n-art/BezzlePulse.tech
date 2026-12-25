@@ -358,18 +358,35 @@ export function JamaicanSoundDeck({
               <span className="text-xs text-[#E3DAC9]">Sean Paul, Vybz Kartel, Bragga Phelps, Marshanz &amp; more</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {tracks.slice(0, 3).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => onToggleTrack(t)}
-                  className="text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer space-y-1"
-                >
-                  <p className="text-xs font-bold text-[#F59E0B] truncate">{t.artist}</p>
-                  <p className="text-xs font-semibold text-white truncate">{t.title}</p>
-                  <p className="text-[11px] text-[#9AC0BA]">{t.bpm} BPM · {t.genre}</p>
-                </button>
-              ))}
+              {tracks.slice(0, 3).map((t) => {
+                const spotlightArt = t.artworkUrl
+                  ? t.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
+                    ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
+                    : t.artworkUrl
+                  : '';
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onToggleTrack(t)}
+                    className="text-left p-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer flex items-center gap-3 min-w-0"
+                  >
+                    {spotlightArt && (
+                      <img
+                        src={spotlightArt}
+                        alt={`${t.artist} — ${t.title} cover art`}
+                        referrerPolicy="no-referrer"
+                        className="w-11 h-11 rounded-lg object-cover border border-white/15 shrink-0"
+                      />
+                    )}
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs font-bold text-[#F59E0B] truncate">{t.artist}</p>
+                      <p className="text-xs font-semibold text-white truncate">{t.title}</p>
+                      <p className="text-[11px] text-[#9AC0BA]">{t.bpm} BPM · {t.genre}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -378,8 +395,12 @@ export function JamaicanSoundDeck({
               <div className="flex items-center gap-3">
                 {activeTrack.artworkUrl ? (
                   <img
-                    src={activeTrack.artworkUrl}
-                    alt={`${activeTrack.artist} — ${activeTrack.title}`}
+                    src={
+                      activeTrack.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
+                        ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
+                        : activeTrack.artworkUrl
+                    }
+                    alt={`${activeTrack.artist} — ${activeTrack.title} cover art`}
                     referrerPolicy="no-referrer"
                     className="w-11 h-11 rounded-lg object-cover border border-[#1C4944] shrink-0"
                   />
@@ -783,26 +804,42 @@ export function JamaicanSoundDeck({
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#526562]">
-                      <span className="font-semibold text-[#0B2523]">
-                        {track.artist}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{track.parishOrCity}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{track.genre}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono-num">{track.bpm} BPM</span>
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    {track.artworkUrl && (
+                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-[#071A18] border border-[#E3DAC9] shrink-0">
+                        <img
+                          src={
+                            track.artworkUrl.includes('IMG-20261220-WA0008_50e2814d')
+                              ? '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg'
+                              : track.artworkUrl
+                          }
+                          alt={`${track.artist} — ${track.title} cover art`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    )}
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#526562]">
+                        <span className="font-semibold text-[#0B2523]">
+                          {track.artist}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{track.parishOrCity}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{track.genre}</span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono-num">{track.bpm} BPM</span>
+                      </div>
+
+                      <h2 className="font-display text-lg font-semibold text-[#0B2523]">
+                        {track.title}
+                      </h2>
+
+                      <p className="text-xs text-[#526562] leading-relaxed max-w-xl">
+                        {track.vibeNote}
+                      </p>
                     </div>
-
-                    <h2 className="font-display text-lg font-semibold text-[#0B2523]">
-                      {track.title}
-                    </h2>
-
-                    <p className="text-xs text-[#526562] leading-relaxed max-w-xl">
-                      {track.vibeNote}
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">

@@ -116,7 +116,7 @@ const FRESH_AIR_RELEASES = [
     year: '2025',
     genre: 'Sound Clash Dubplates',
     bpm: 102,
-    coverUrl: '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg',
+    coverUrl: ownaGunCampaignBanner,
     credits: 'DJ Fresh Air Studio Kingston',
     status: 'Official Sound System Release',
     description: 'Exclusive dubplate cuts voiced for Jamaican sound systems, clashing sounds, and road selectors worldwide.',
@@ -158,7 +158,11 @@ function isSafeHttpsOrDataMedia(url: string): boolean {
   }
 }
 
-const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
+const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg';
+
+function isFreshAirLogoUrl(url?: string): boolean {
+  return Boolean(url && url.includes('IMG-20261220-WA0008_50e2814d'));
+}
 
 function getCoverAlignClass(
   position: 'top' | 'center' | 'bottom' = 'center',
@@ -870,25 +874,15 @@ export function DjFreshAirHub({
             </div>
           </div>
 
-          {/* Right: DJ Fresh Air Official Logo, Bio & Clean Actions */}
+          {/* Right: DJ Fresh Air Bio & Clean Actions (cover arts unobstructed on left) */}
           <div className="lg:col-span-7 space-y-5 text-left">
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-black border border-sky-400/60 shadow-[0_0_24px_rgba(56,189,248,0.28)] shrink-0">
-                <img
-                  src="/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg"
-                  alt="DJ Fresh Air Official Logo"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain p-1.5"
-                />
-              </div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-sky-300">
-                  Official Producer · Kingston &amp; St. Thomas, Jamaica
-                </p>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.04]">
-                  DJ Fresh Air
-                </h1>
-              </div>
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-sky-300">
+                Official Producer · Kingston &amp; St. Thomas, Jamaica
+              </p>
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.04]">
+                DJ Fresh Air
+              </h1>
             </div>
 
             <p className="text-sm sm:text-base text-[#DCEAE6] leading-relaxed max-w-xl">
@@ -1193,17 +1187,17 @@ export function DjFreshAirHub({
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
                     }}
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-contain bg-[#031411]"
                   />
-                  <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-black/80 text-amber-300 backdrop-blur-xs border border-amber-300/35">
-                    {rel.year}
-                  </span>
                 </div>
 
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
-                    {rel.genre} · {rel.bpm} BPM
-                  </span>
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-[#0F766E]">
+                    <span>
+                      {rel.genre} · {rel.bpm} BPM
+                    </span>
+                    <span className="text-[#0B2523] font-mono-num">{rel.year}</span>
+                  </div>
                   <h4 className="font-display text-lg font-bold text-[#0B2523] leading-snug line-clamp-2">
                     {rel.title}
                   </h4>
@@ -1639,31 +1633,35 @@ export function DjFreshAirHub({
                     <div className="rounded-xl overflow-hidden bg-[#031411] border border-white/15">
                       <div className="relative aspect-video w-full overflow-hidden">
                         <img
-                          src={riddimCoverUrl || DEFAULT_FRESH_AIR_COVER}
-                          alt="Upload thumbnail preview"
+                          src={
+                            riddimCoverUrl && !isFreshAirLogoUrl(riddimCoverUrl)
+                              ? riddimCoverUrl
+                              : DEFAULT_FRESH_AIR_COVER
+                          }
+                          alt="Upload cover art preview"
                           onError={(e) => {
                             (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
                           }}
                           className={`w-full h-full ${getCoverAlignClass(riddimCoverPosition, riddimCoverFit)}`}
                         />
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 px-2.5 py-1.5 bg-gradient-to-t from-black/85 to-transparent flex items-center justify-between text-[10px]">
-                          <span className="font-bold text-emerald-200 truncate">
-                            {isCapturingThumb
-                              ? 'Grabbing video frame...'
-                              : riddimCoverUrl
-                                ? 'Custom / Auto Cover'
-                                : 'Default Fresh Air Cover'}
-                          </span>
-                          {riddimCoverUrl && (
-                            <button
-                              type="button"
-                              onClick={() => setRiddimCoverUrl('')}
-                              className="pointer-events-auto text-amber-300 hover:underline font-bold cursor-pointer shrink-0 ml-2"
-                            >
-                              Reset
-                            </button>
-                          )}
-                        </div>
+                      </div>
+                      <div className="px-2.5 py-1.5 bg-black/70 border-t border-white/10 flex items-center justify-between text-[10px]">
+                        <span className="font-bold text-emerald-200 truncate">
+                          {isCapturingThumb
+                            ? 'Grabbing video frame...'
+                            : riddimCoverUrl
+                              ? 'Custom / Auto Cover Art'
+                              : 'Owna Gun Cover Art'}
+                        </span>
+                        {riddimCoverUrl && (
+                          <button
+                            type="button"
+                            onClick={() => setRiddimCoverUrl('')}
+                            className="text-amber-300 hover:underline font-bold cursor-pointer shrink-0 ml-2"
+                          >
+                            Reset
+                          </button>
+                        )}
                       </div>
 
                       <div className="px-2.5 py-2 bg-black/55 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[10px]">
@@ -1937,10 +1935,16 @@ export function DjFreshAirHub({
                   const isChecking = health?.status === 'checking';
                   const canManage = isAuthorizedDjFreshAir || isFounderVerified;
                   const effectiveCover =
-                    !brokenCoverIds[item.id] && item.coverUrl && isSafeHttpsOrDataMedia(item.coverUrl)
+                    !brokenCoverIds[item.id] &&
+                    item.coverUrl &&
+                    !isFreshAirLogoUrl(item.coverUrl) &&
+                    isSafeHttpsOrDataMedia(item.coverUrl)
                       ? item.coverUrl
                       : DEFAULT_FRESH_AIR_COVER;
-                  const coverClass = getCoverAlignClass(item.coverPosition, item.coverFit);
+                  const coverClass = getCoverAlignClass(
+                    item.coverPosition || 'center',
+                    item.coverFit || 'contain',
+                  );
 
                   return (
                     <article
@@ -1951,53 +1955,58 @@ export function DjFreshAirHub({
                           : 'border-white/12 hover:border-emerald-400/50'
                       }`}
                     >
-                      {/* Horizontal Compact Card: Small Square Thumbnail + Info Side-by-Side */}
-                      <div className="p-3.5 flex items-start gap-3.5">
-                        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-[#03120f] border border-white/15 shrink-0">
-                          {item.mediaKind === 'video' && playableUrl ? (
-                            <video
-                              src={playableUrl}
-                              poster={effectiveCover}
-                              controls
-                              playsInline
-                              autoPlay={isChunked}
-                              preload="metadata"
-                              className={`w-full h-full bg-black ${coverClass}`}
-                            />
-                          ) : (
-                            <img
-                              src={effectiveCover}
-                              alt={item.title}
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenCoverIds((prev) => ({ ...prev, [item.id]: true }))
-                              }
-                              className={`w-full h-full ${coverClass}`}
-                            />
-                          )}
-                          {isChecking && (
-                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-amber-400 text-[#0a1f14] text-[9px] font-black">
-                              <RefreshCw className="w-2.5 h-2.5 animate-spin" />
-                            </span>
-                          )}
-                          {isBroken && (
-                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-black">
-                              <AlertTriangle className="w-2.5 h-2.5" />
-                            </span>
-                          )}
-                          {isWorking && (
-                            <span className="absolute top-1 right-1 px-1.5 py-0.5 rounded bg-emerald-400 text-[#041816] text-[9px] font-black">
-                              <CheckCircle2 className="w-2.5 h-2.5" />
-                            </span>
-                          )}
-                        </div>
+                      {/* Full-Visibility Song Cover Art Stage (No Logo Overlay) */}
+                      <div className="relative aspect-video w-full overflow-hidden bg-[#03120f] border-b border-white/10">
+                        {item.mediaKind === 'video' && playableUrl ? (
+                          <video
+                            src={playableUrl}
+                            poster={effectiveCover}
+                            controls
+                            playsInline
+                            autoPlay={isChunked}
+                            preload="metadata"
+                            className={`w-full h-full bg-black ${coverClass}`}
+                          />
+                        ) : (
+                          <img
+                            src={effectiveCover}
+                            alt={`${item.title} cover art`}
+                            referrerPolicy="no-referrer"
+                            onError={() =>
+                              setBrokenCoverIds((prev) => ({ ...prev, [item.id]: true }))
+                            }
+                            className={`w-full h-full ${coverClass}`}
+                          />
+                        )}
+                      </div>
 
+                      <div className="p-3.5 space-y-2">
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
-                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">
-                                {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">
+                                <span>
+                                  {item.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {item.genre} · {item.bpm} BPM
+                                </span>
+                                {isChecking && (
+                                  <span className="inline-flex items-center gap-1 text-amber-300">
+                                    <RefreshCw className="w-2.5 h-2.5 animate-spin" />
+                                    Checking
+                                  </span>
+                                )}
+                                {isBroken && (
+                                  <span className="inline-flex items-center gap-1 text-rose-300">
+                                    <AlertTriangle className="w-2.5 h-2.5" />
+                                    Broken
+                                  </span>
+                                )}
+                                {isWorking && (
+                                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                                    <CheckCircle2 className="w-2.5 h-2.5" />
+                                    Ready
+                                  </span>
+                                )}
+                              </div>
                               <h4 className="text-sm sm:text-base font-extrabold text-white leading-snug line-clamp-1">
                                 {item.title}
                               </h4>
@@ -2018,7 +2027,7 @@ export function DjFreshAirHub({
                           </div>
 
                           {item.description && (
-                            <p className="text-xs text-emerald-100/75 leading-relaxed line-clamp-1">
+                            <p className="text-xs text-emerald-100/75 leading-relaxed line-clamp-2">
                               {item.description}
                             </p>
                           )}
@@ -2266,19 +2275,16 @@ export function DjFreshAirHub({
                 <div className="relative aspect-video w-full overflow-hidden bg-[#03120f]">
                   <img
                     src={
-                      editCoverUrl && isSafeHttpsOrDataMedia(editCoverUrl)
+                      editCoverUrl && !isFreshAirLogoUrl(editCoverUrl) && isSafeHttpsOrDataMedia(editCoverUrl)
                         ? editCoverUrl
                         : DEFAULT_FRESH_AIR_COVER
                     }
-                    alt="Thumbnail adjustment preview"
+                    alt="Cover art adjustment preview"
                     onError={(e) => {
                       (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_COVER;
                     }}
                     className={`w-full h-full ${getCoverAlignClass(editCoverPosition, editCoverFit)}`}
                   />
-                  <div className="pointer-events-none absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/75 border border-white/15 text-[10px] font-bold text-emerald-200">
-                    Live Card Preview · 16:9
-                  </div>
                 </div>
 
                 <div className="p-3.5 bg-[#041411] border-t border-white/10 space-y-3">

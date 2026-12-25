@@ -39,7 +39,14 @@ import type { FreshAirRiddimUpload, NavTab, WalletConnection } from '../types';
 import { BezzleMascotScrollHero } from './BezzleMascotScrollHero';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 
-const DEFAULT_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg';
+const DEFAULT_FRESH_AIR_THUMB = '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg';
+
+function resolveFreshAirCoverArt(coverUrl?: string): string {
+  if (!coverUrl || coverUrl.includes('IMG-20261220-WA0008_50e2814d')) {
+    return DEFAULT_FRESH_AIR_THUMB;
+  }
+  return coverUrl;
+}
 
 function getThumbAlignClass(
   position: 'top' | 'center' | 'bottom' = 'center',
@@ -1636,13 +1643,13 @@ export function BezzlePulseCommandHub({
                   <img
                     src="/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg"
                     alt="Owna Gun Riddim — DJ Fresh Air"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-contain bg-[#03120f] group-hover:scale-105 transition-transform duration-500"
                   />
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 border border-[#f5c542]/40 text-[10px] font-black text-[#f5c542]">
-                    FEATURED · 105 BPM
-                  </span>
                 </div>
                 <div className="p-3 space-y-0.5 mt-auto">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#f5c542]">
+                    Featured · 105 BPM
+                  </p>
                   <p className="text-xs font-extrabold text-white line-clamp-1">
                     Owna Gun Riddim (10-Artist Collab)
                   </p>
@@ -1652,7 +1659,7 @@ export function BezzlePulseCommandHub({
                 </div>
               </button>
 
-              {/* Live Uploaded Riddims (Aligned 16:9 Thumbnails) */}
+              {/* Live Uploaded Riddims (Unobstructed Cover Art) */}
               {freshAirRiddims.slice(0, 5).map((riddim) => (
                 <button
                   key={riddim.id}
@@ -1665,21 +1672,21 @@ export function BezzlePulseCommandHub({
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-black border-b border-white/10">
                     <img
-                      src={riddim.coverUrl || DEFAULT_FRESH_AIR_THUMB}
+                      src={resolveFreshAirCoverArt(riddim.coverUrl)}
                       alt={riddim.title}
                       onError={(e) => {
                         (e.currentTarget as HTMLImageElement).src = DEFAULT_FRESH_AIR_THUMB;
                       }}
                       className={`w-full h-full ${getThumbAlignClass(
                         riddim.coverPosition,
-                        riddim.coverFit,
+                        riddim.coverFit || 'contain',
                       )} group-hover:scale-105 transition-transform duration-500`}
                     />
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/80 border border-white/15 text-[10px] font-bold text-emerald-200">
-                      {riddim.mediaKind === 'video' ? 'VIDEO' : 'AUDIO'} · {riddim.bpm} BPM
-                    </span>
                   </div>
                   <div className="p-3 space-y-0.5 mt-auto">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
+                      {riddim.mediaKind === 'video' ? 'Video' : 'Audio'} · {riddim.bpm} BPM
+                    </p>
                     <p className="text-xs font-extrabold text-white line-clamp-1">
                       {riddim.title}
                     </p>

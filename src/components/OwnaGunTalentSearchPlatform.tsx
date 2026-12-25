@@ -387,15 +387,6 @@ export function OwnaGunTalentSearchPlatform({
                   <p className="text-xs text-amber-300 mt-1">DJ Fresh Air · Bezzle Bezzle Ent</p>
                 </div>
               )}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/85 via-black/35 to-transparent flex items-center justify-between opacity-95 group-hover:opacity-100 transition-opacity">
-                <span className="text-xs font-medium text-amber-200">
-                  Official Campaign Poster JPEG
-                </span>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-white">
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  Full View
-                </span>
-              </div>
             </button>
 
             <div className="w-full max-w-[440px] flex items-center justify-between gap-3 px-1">
@@ -406,53 +397,40 @@ export function OwnaGunTalentSearchPlatform({
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" />
-                Save Poster JPEG
+                Save Cover JPEG
               </a>
-              <span className="text-xs text-white/65 tabular-nums whitespace-nowrap">
-                10 Open Spots · 105 BPM
-              </span>
+              <button
+                type="button"
+                onClick={() => setIsPosterZoomOpen(true)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-white/80 hover:text-white cursor-pointer whitespace-nowrap"
+              >
+                <Maximize2 className="w-3.5 h-3.5" />
+                Full View · 10 Spots
+              </button>
             </div>
           </div>
 
           {/* RIGHT: EDITORIAL PROMOTION HEADLINE, DJ FRESH AIR LOCKUP & PRIMARY ACTIONS */}
           <div className="lg:col-span-7 space-y-6">
-            {/* Producer Lockup */}
-            <div className="flex flex-wrap items-center gap-4">
+            {/* Producer Lockup (Logo Removed) */}
+            <div className="space-y-1 min-w-0">
+              <p className="text-xs font-medium text-amber-300">
+                Worldwide Talent Search · Jamaica &amp; Diaspora
+              </p>
+              <p className="text-sm sm:text-base font-semibold text-white">
+                DJ Fresh Air <span className="text-white/45 font-normal">×</span> Bezzle Bezzle Ent
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   onNavigateTab('freshair');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                title="Open DJ Fresh Air dedicated page"
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-black border border-sky-400/60 shadow-[0_0_24px_rgba(56,189,248,0.28)] cursor-pointer transition-transform duration-200 hover:scale-105 shrink-0"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
               >
-                <img
-                  src="/assets/aistudio/IMG-20261220-WA0008_50e2814d.jpg"
-                  alt="DJ Fresh Air Official Logo"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain p-1.5"
-                />
+                Open DJ Fresh Air Page
+                <ChevronRight className="w-3.5 h-3.5" />
               </button>
-              <div className="space-y-1 min-w-0">
-                <p className="text-xs font-medium text-amber-300">
-                  Worldwide Talent Search · Jamaica &amp; Diaspora
-                </p>
-                <p className="text-sm sm:text-base font-semibold text-white">
-                  DJ Fresh Air <span className="text-white/45 font-normal">×</span> Bezzle Bezzle Ent
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onNavigateTab('freshair');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200 underline underline-offset-4 cursor-pointer whitespace-nowrap"
-                >
-                  Open DJ Fresh Air Page
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
             </div>
 
             {/* Dominant Display Headline */}
