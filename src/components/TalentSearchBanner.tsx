@@ -181,6 +181,19 @@ export function TalentSearchBanner({
               <span>Upload Demo (10 Spots)</span>
             </button>
 
+            {/* 85/15 Music Distribution Quick Button */}
+            <button
+              type="button"
+              onClick={() => {
+                onNavigateTab('distribution');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white font-extrabold text-xs shadow-[0_0_18px_rgba(255,45,85,0.4)] cursor-pointer transition-all active:scale-95"
+              title="Free Music Distribution (85% Artist / 15% Distribution)"
+            >
+              <span>💓 85/15 Distro</span>
+            </button>
+
             {/* Dedicated DJ Fresh Air Tab Link */}
             <button
               type="button"

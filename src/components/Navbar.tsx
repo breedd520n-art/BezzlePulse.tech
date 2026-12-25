@@ -26,6 +26,8 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
   { id: 'scenes', label: 'Official Feed', highlight: true },
+  { id: 'distribution', label: '💓 85/15 Distribution', highlight: true },
+  { id: 'scrollfeed', label: '📱 Live Scroll Feed', highlight: true },
   { id: 'freshair', label: 'DJ Fresh Air', highlight: true },
   { id: 'artists', label: 'Artists' },
   { id: 'fashion', label: 'Fashion Hub', highlight: true },
@@ -187,6 +189,18 @@ export function Navbar({
 
         {/* Right Controls */}
         <div className="shrink-0 flex items-center gap-1 sm:gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onSelectTab('distribution');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            title="Upload Music Free (85% Artist / 15% Distribution)"
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white rounded-xl text-[11px] sm:text-xs font-black shadow-[0_0_18px_rgba(255,45,85,0.45)] cursor-pointer whitespace-nowrap active:scale-98 transition-all"
+          >
+            <span>💓 85/15 Distro</span>
+          </button>
+
           {onOpenSharePost && (
             <button
               type="button"

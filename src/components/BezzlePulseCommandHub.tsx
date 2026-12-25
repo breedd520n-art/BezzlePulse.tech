@@ -108,6 +108,8 @@ const VERIFIED_ISRC_RECORDS: VerifiedIsrcRecord[] = [
 
 const QUICK_TABS: Array<{ id: NavTab | 'radio'; label: string }> = [
   { id: 'scenes', label: 'Official Feed' },
+  { id: 'distribution', label: '💓 85/15 Distro' },
+  { id: 'scrollfeed', label: '📱 Scroll Feed' },
   { id: 'freshair', label: 'Fresh Air' },
   { id: 'artists', label: 'Artists' },
   { id: 'fashion', label: 'Fashion' },
@@ -731,6 +733,8 @@ export function BezzlePulseCommandHub({
   ];
 
   const extraHubLinks: Array<{ label: string; tab: NavTab }> = [
+    { label: '💓 85/15 Distribution', tab: 'distribution' },
+    { label: '📱 Live Scroll Feed', tab: 'scrollfeed' },
     { label: 'Viral Hub', tab: 'viral' },
     { label: 'Arcade', tab: 'arcade' },
     { label: 'Shorts', tab: 'shorts' },

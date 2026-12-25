@@ -920,6 +920,18 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     timer.unref?.();
   }
 
+  const optionalSignedIn = async (
+    req: express.Request,
+    _res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    const verified = await verifySignedInBearerToken(req.headers.authorization);
+    if (verified) {
+      (req as express.Request & { user?: VerifiedFounderUser }).user = verified;
+    }
+    next();
+  };
+
   const requireSignedIn = async (
     req: express.Request,
     res: express.Response,
@@ -1019,11 +1031,15 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.send(xml);
   });
 
-  app.post('/api/distribution/submit', requireSignedIn, (req, res) => {
-    const user = (req as express.Request & { user: VerifiedFounderUser }).user;
+  app.post('/api/distribution/submit', optionalSignedIn, (req, res) => {
+    const verifiedUser = (req as express.Request & { user?: VerifiedFounderUser }).user;
     const body = (req.body || {}) as {
       title?: string;
       artist?: string;
+      realName?: string;
+      email?: string;
+      country?: string;
+      whatsapp?: string;
       featuredArtists?: string;
       genre?: string;
       bpm?: number | string;
@@ -1034,17 +1050,25 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       collaboratorName?: string;
       collaboratorSplitPct?: number | string;
       communityPoolSplitPct?: number | string;
+      distPercent?: number | string;
+      artistPercent?: number | string;
       zeroBudgetCoopEnabled?: boolean;
     };
 
     const title = String(body.title || '').trim().slice(0, 120);
     const artist = String(body.artist || '').trim().slice(0, 120);
-    const payoutHandle = String(body.payoutHandle || user.email).trim().slice(0, 140);
+    const emailCandidate = String(body.email || body.payoutHandle || verifiedUser?.email || '').trim().toLowerCase();
+    const payoutHandle = String(body.payoutHandle || emailCandidate || 'community@bezzlepulse.tech').trim().slice(0, 140);
 
     if (!title || !artist) {
       res.status(400).json({ ok: false, error: 'Song title and artist name are required.' });
       return;
     }
+
+    const submitterUid = verifiedUser
+      ? verifiedUser.uid
+      : `artist_${crypto.createHash('sha256').update(emailCandidate || `${artist}_${Date.now()}`).digest('hex').slice(0, 16)}`;
+    const submitterEmail = verifiedUser ? verifiedUser.email : (emailCandidate || 'community@bezzlepulse.tech');
 
     const safeHttpUrl = (val?: string) => {
       const trimmed = String(val || '').trim();
@@ -1065,15 +1089,17 @@ export function registerClearinghouseRoutes(app: express.Express): void {
 
     const artworkUrl = safeHttpUrl(body.artworkUrl);
     const collabPct = Math.min(50, Math.max(0, Math.round(Number(body.collaboratorSplitPct || 0))));
-    const poolPct = Math.min(50, Math.max(10, Math.round(Number(body.communityPoolSplitPct || 30))));
+    // Support 85/15 distribution split if specified by distPercent/artistPercent
+    const defaultPoolPct = body.distPercent ? Number(body.distPercent) : (body.artistPercent ? 100 - Number(body.artistPercent) : 15);
+    const poolPct = Math.min(50, Math.max(10, Math.round(Number(body.communityPoolSplitPct || defaultPoolPct))));
     const bpmNum = Math.min(200, Math.max(55, Math.round(Number(body.bpm || 98))));
 
     const state = loadState();
     const submissionId = `sub_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
     const newSub: ArtistDistributionSubmission = {
       id: submissionId,
-      submitterUid: user.uid,
-      submitterEmail: user.email,
+      submitterUid,
+      submitterEmail,
       title,
       artist,
       featuredArtists: String(body.featuredArtists || '').trim().slice(0, 120) || undefined,

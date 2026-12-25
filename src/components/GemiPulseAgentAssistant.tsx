@@ -1,0 +1,229 @@
+import { useState, useRef, useEffect } from 'react';
+import { Bot, MessageCircle, Mic, Send, Sparkles, Volume2, X, Zap } from 'lucide-react';
+
+interface ChatMessage {
+  id: string;
+  sender: 'gemipulse' | 'visitor';
+  text: string;
+  timestamp: string;
+}
+
+interface GemiPulseAgentAssistantProps {
+  onToast: (msg: string, type?: 'success' | 'info' | 'error') => void;
+  onOpenDistribution: () => void;
+  onOpenScrollFeed: () => void;
+}
+
+export function GemiPulseAgentAssistant({
+  onToast,
+  onOpenDistribution,
+  onOpenScrollFeed,
+}: GemiPulseAgentAssistantProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
+    {
+      id: 'msg-1',
+      sender: 'gemipulse',
+      text: "👋 Hey everyone! I'm GemiPulse — your live AI agent & host here on BezzlePulse. Want to submit music for free with our 85/15 split, stream OG Radio, or explore the live feeds? Ask me anything!",
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    },
+  ]);
+  const [inputText, setInputText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isOpen]);
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputText.trim()) return;
+
+    const visitorText = inputText.trim();
+    const userMsg: ChatMessage = {
+      id: `vis_${Date.now()}`,
+      sender: 'visitor',
+      text: visitorText,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText('');
+    setIsTyping(true);
+
+    // AI Agent intelligent public response simulator
+    window.setTimeout(() => {
+      let replyText = "I'm GemiPulse! I'm here 24/7 keeping BezzlePulse running on autopilot. Check out our 85/15 music distribution or tap the scroll feed to watch live!";
+      const lower = visitorText.toLowerCase();
+
+      if (lower.includes('distribut') || lower.includes('upload') || lower.includes('split') || lower.includes('music')) {
+        replyText = "🎵 Our 85/15 Music Distribution is 100% free for artists! You keep 85% of royalties directly to your payout handle, while 15% supports the community distribution pool and servers. Tap the '💓 85/15 Distro' button above to upload instantly!";
+      } else if (lower.includes('radio') || lower.includes('play') || lower.includes('sound')) {
+        replyText = "📻 OG Radio is streaming 24/7 right here on BezzlePulse! Tap 'OG Radio' in the top navigation bar for 1-click instant playback.";
+      } else if (lower.includes('shuttle') || lower.includes('drive') || lower.includes('ride')) {
+        replyText = "🚖 Looking for transport? Check out our Island Shuttles & inDrive ride booking tabs in the menu to book airport transfers and party runs securely!";
+      } else if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) {
+        replyText = "Hey there! Welcome to BezzlePulse. What can GemiPulse help you discover or distribute today? ✨";
+      }
+
+      const botMsg: ChatMessage = {
+        id: `gem_${Date.now()}`,
+        sender: 'gemipulse',
+        text: replyText,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setMessages((prev) => [...prev, botMsg]);
+      setIsTyping(false);
+    }, 800);
+  };
+
+  return (
+    <>
+      {/* Floating Agent Badge & Button */}
+      <div className="fixed bottom-20 right-4 sm:right-6 z-40 flex flex-col items-end gap-2 pointer-events-auto">
+        {!isOpen && (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="group relative flex items-center gap-2.5 px-4 py-3 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs sm:text-sm shadow-[0_0_30px_rgba(255,45,85,0.6)] border-2 border-amber-300 cursor-pointer transition-transform hover:scale-105"
+            title="Chat live with GemiPulse — Your AI Agent & Public Host"
+          >
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping" />
+            <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400" />
+            <Bot className="w-5 h-5 text-amber-200 shrink-0" />
+            <span className="tracking-wide">💬 GemiPulse AI Agent (Live)</span>
+          </button>
+        )}
+      </div>
+
+      {/* Live Agent Chat Modal */}
+      {isOpen && (
+        <div className="fixed bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[400px] max-h-[85vh] rounded-3xl bg-[#0b2523] border-2 border-emerald-400/60 shadow-[0_10px_50px_rgba(0,0,0,0.8)] flex flex-col overflow-hidden text-white animate-in slide-in-from-bottom-5 duration-300">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3.5 bg-gradient-to-r from-[#071916] via-[#0b2523] to-[#071916] border-b border-emerald-500/30">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#ff2d55] to-amber-400 p-0.5 flex items-center justify-center shadow-md">
+                <div className="w-full h-full rounded-[10px] bg-[#0b2523] flex items-center justify-center">
+                  <Bot className="w-5 h-5 text-amber-300" />
+                </div>
+              </div>
+              <div>
+                <h3 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5">
+                  <span>GemiPulse AI Agent</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                </h3>
+                <p className="text-[10px] text-emerald-300">Public AI Host · Online 24/7</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenDistribution();
+                  setIsOpen(false);
+                }}
+                className="px-2.5 py-1 rounded-xl bg-[#ff2d55]/20 hover:bg-[#ff2d55]/30 text-[#ff2d55] text-[11px] font-bold border border-[#ff2d55]/40 transition-colors"
+                title="Open 85/15 Music Distribution"
+              >
+                💓 Distro
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 hover:text-white transition-colors cursor-pointer"
+                aria-label="Close Agent Chat"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Chat Message Scroll Area */}
+          <div className="flex-1 p-4 overflow-y-auto space-y-3 max-h-[360px] min-h-[260px] bg-[#04140e]">
+            {messages.map((msg) => {
+              const isAgent = msg.sender === 'gemipulse';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${isAgent ? 'items-start' : 'items-end'}`}
+                >
+                  <div className="flex items-center gap-1 text-[10px] text-emerald-300/80 mb-1 px-1">
+                    <span>{isAgent ? 'GemiPulse AI' : 'You'}</span>
+                    <span>·</span>
+                    <span>{msg.timestamp}</span>
+                  </div>
+                  <div
+                    className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm leading-relaxed shadow-sm ${
+                      isAgent
+                        ? 'bg-[#0f3530] border border-emerald-500/30 text-white rounded-tl-sm'
+                        : 'bg-gradient-to-r from-[#ff2d55] to-rose-600 text-white rounded-tr-sm font-medium'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                </div>
+              );
+            })}
+            {isTyping && (
+              <div className="flex items-center gap-2 text-emerald-300 text-xs italic px-2 py-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.2s]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-bounce [animation-delay:0.4s]" />
+                <span>GemiPulse is typing...</span>
+              </div>
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Quick Prompts Bar */}
+          <div className="px-3 py-2 bg-[#061c18] border-t border-emerald-500/25 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+            <button
+              type="button"
+              onClick={() => setInputText('How do I upload music for free?')}
+              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-200 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              🎵 Free Music Upload
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputText('Tell me about the 85/15 split')}
+              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-200 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              💰 85/15 Split
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputText('How does OG Radio work?')}
+              className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-emerald-200 whitespace-nowrap cursor-pointer transition-colors"
+            >
+              📻 OG Radio
+            </button>
+          </div>
+
+          {/* Input Form */}
+          <form onSubmit={handleSend} className="p-3 bg-[#071a17] border-t border-emerald-500/30 flex items-center gap-2">
+            <input
+              type="text"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+              placeholder="Ask GemiPulse anything..."
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#041210] border border-emerald-500/30 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400"
+            />
+            <button
+              type="submit"
+              className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-[#0F766E] hover:brightness-110 text-white cursor-pointer shadow-md transition-transform active:scale-95 shrink-0"
+              aria-label="Send message"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}

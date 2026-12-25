@@ -98,6 +98,9 @@ import { FashionHub } from './components/FashionHub';
 import { ViralVideosHub } from './components/ViralVideosHub';
 import { NewsAndSportsHub } from './components/NewsAndSportsHub';
 import { QualityCertificateView } from './components/QualityCertificateView';
+import { DistributionHub } from './components/DistributionHub';
+import { BezzlePulseScrollFeed } from './components/BezzlePulseScrollFeed';
+import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { AdPopupModal } from './components/AdPopupModal';
@@ -636,6 +639,8 @@ function TerraPulseApp() {
     lastTrackedTabRef.current = activeTab;
     const labelMap: Record<NavTab, string> = {
       scenes: 'Live Feeds',
+      distribution: '85/15 Music Distribution',
+      scrollfeed: 'Live Scroll Feed',
       freshair: 'DJ Fresh Air Studio',
       artists: 'Dedicated Artist Pages',
       shorts: 'PulseReels',
@@ -4732,6 +4737,8 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: '⭐ Official Feed' },
+            { id: 'distribution', label: '💓 85/15 Distro' },
+            { id: 'scrollfeed', label: '📱 Scroll Feed' },
             { id: 'freshair', label: 'Fresh Air 🔥' },
             { id: 'artists', label: 'Artists' },
             { id: 'fashion', label: 'Fashion Hub' },
@@ -6855,6 +6862,27 @@ function TerraPulseApp() {
           </>
         )}
 
+        {activeTab === 'distribution' && (
+          <DistributionHub
+            userEmail={activeUser?.email || ''}
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'scrollfeed' && (
+          <BezzlePulseScrollFeed
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onToast={showToast}
+          />
+        )}
+
         {activeTab === 'community' && (
           <BezzlePulseCommunityBulletinHub
             onToast={showToast}
@@ -7358,6 +7386,8 @@ function TerraPulseApp() {
             title={`BezzlePulse — ${
               {
                 scenes: 'Live Island Feeds & Events',
+                distribution: '85/15 Music Distribution Hub',
+                scrollfeed: 'Live Vertical Scroll Feed',
                 freshair: 'DJ Fresh Air Studio',
                 artists: 'Dedicated Artist Pages',
                 shorts: 'PulseReels',
@@ -7806,6 +7836,12 @@ function TerraPulseApp() {
           </button>
         </div>
       </aside>
+
+      <GemiPulseAgentAssistant
+        onToast={showToast}
+        onOpenDistribution={() => setActiveTab('distribution')}
+        onOpenScrollFeed={() => setActiveTab('scrollfeed')}
+      />
 
       {toastText && (
         <div

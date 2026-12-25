@@ -3,6 +3,7 @@
   "appId": "1:980252319974:web:eb4bb4a55007a7cef89b27",
   "apiKey": "AIzaSyDHMVy8VA21UJbyymFse84GK8nB8oE58Q0",
   "authDomain": "adroit-philosophy-ppjks.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-e06c5f16-e981-4c99-8968-83d7878be98e",
   "storageBucket": "adroit-philosophy-ppjks.firebasestorage.app",
   "messagingSenderId": "980252319974",
   "measurementId": "",
