@@ -227,20 +227,33 @@ export function DistributionHub({
             Free upload for the community. Transparent 85/15 split.
           </p>
 
-          {/* 85 / 15 Split Display */}
+          {/* 90 / 10 Split Display & Yard Kings Banner */}
+          <div className="my-4 p-4 rounded-2xl bg-[#000] border-2 border-amber-400 text-center shadow-xl">
+            <h2 className="text-amber-400 font-black text-base sm:text-lg tracking-wider">🔥 BEZZLEPULSE DISTRIBUTION 🔥</h2>
+            <p className="text-xs text-gray-300 mt-1 font-bold">Official Split</p>
+            <h1 className="text-2xl sm:text-3xl font-black text-[#00ff66] my-2">Artist 90% / Distribution 10%</h1>
+            <p className="text-xs text-gray-300">No big upfront fee. Small, fair, industry rate.</p>
+            <p className="text-xs text-gray-300">Artist keep most a dem money. Distribution fee cover upload, platforms, an collection.</p>
+            <div className="flex flex-wrap items-center justify-center gap-4 mt-3 pt-3 border-t border-amber-400/30 text-xs">
+              <span className="text-gray-300">Promo Package: <b className="text-amber-400">85% / 15%</b></span>
+              <span className="text-gray-300">Yearly Fee Package: <b className="text-amber-400">95% / 5%</b></span>
+            </div>
+            <h3 className="text-amber-400 font-bold text-xs tracking-widest mt-3">ONE META PULSE. YARD KINGS. 🇯🇲</h3>
+          </div>
+
           <div className="grid grid-cols-2 gap-3 sm:gap-6 max-w-md mx-auto mt-6">
-            <div className="p-4 rounded-2xl bg-[#ff2d55] text-white text-center shadow-lg transform transition hover:scale-102">
-              <span className="text-xs font-black tracking-widest uppercase block opacity-90">
+            <div className="p-4 rounded-2xl bg-[#00ff66] text-black text-center shadow-lg transform transition hover:scale-102">
+              <span className="text-xs font-black tracking-widest uppercase block opacity-95">
                 ARTIST SHARE
               </span>
-              <b className="text-3xl sm:text-4xl font-mono block mt-1">85%</b>
+              <b className="text-3xl sm:text-4xl font-mono block mt-1">90%</b>
               <span className="text-[10px] opacity-90 block mt-1">Direct to your payout handle</span>
             </div>
             <div className="p-4 rounded-2xl bg-[#f5c542] text-black text-center shadow-lg transform transition hover:scale-102">
               <span className="text-xs font-black tracking-widest uppercase block opacity-90">
                 DISTRIBUTION
               </span>
-              <b className="text-3xl sm:text-4xl font-mono block mt-1">15%</b>
+              <b className="text-3xl sm:text-4xl font-mono block mt-1">10%</b>
               <span className="text-[10px] opacity-80 block mt-1">Servers, DDEX &amp; Community Pool</span>
             </div>
           </div>
