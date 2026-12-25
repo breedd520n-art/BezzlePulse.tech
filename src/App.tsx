@@ -158,6 +158,8 @@ import {
 import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboard';
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup';
+import { ActiveDancersBlowup } from './components/ActiveDancersBlowup';
+import { BraggaPhelpsRecordsBlowup } from './components/BraggaPhelpsRecordsBlowup';
 import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
@@ -5378,6 +5380,32 @@ function TerraPulseApp() {
                     : 'tv-live2lead-jamaica-official';
                 handleOpenTv('documentaries', matchId);
               }}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* ACTIVE DANCERS (LIONEL, GARY & CHRISTOPHER ESTY) — "CRUSH DEM" #FULLYACTIVE BLOW-UP */}
+            <ActiveDancersBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenWatchTv={(videoCatalogId) => handleOpenTv('dancehall_reggae', videoCatalogId)}
+              onOpenDanceCrews={() => {
+                document
+                  .getElementById('dance-crews-viral-billboard')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* BRAGGA PHELPS RECORDS — ALL 34 VERIFIED ARTISTS & RIDDIMS BLOW-UP */}
+            <BraggaPhelpsRecordsBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenWatchTv={(videoCatalogId) => handleOpenTv('dancehall_reggae', videoCatalogId)}
+              onOpenArtistPlatform={(artistId) => openArtistPlatform(artistId)}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }

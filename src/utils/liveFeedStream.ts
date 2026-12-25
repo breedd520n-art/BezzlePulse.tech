@@ -33,6 +33,32 @@ export interface LiveFeedPost {
 const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'shares' | 'comments'>[] = [
   {
     kind: 'announcement',
+    author: 'Bragga Phelps Records · Full 34-Artist Blow-Up',
+    handle: '@BraggaPhelpsTv',
+    verified: true,
+    location: 'Kingston, JA · Worldwide',
+    avatarInitials: 'BP',
+    avatarAccent: 'from-[#F59E0B] to-[#DC2626]',
+    message:
+      'BLOWING UP ALL 34 ARTISTS ON BRAGGA PHELPS RECORDS: Bish Meezy ("Silhouette"), Prap King ("Murda Way"), Money Pallet ("Spanish Gyal"), Ashwell ("Pablo"), Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako, Knibbz Mobsta, ShaqStar, Bully Frass & more across Rich Faze, Rich Badness, Compass & Soul Reepa riddims!',
+    imageUrl: 'https://i.ytimg.com/vi/QIjx2awQcR8/hqdefault.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
+    author: 'Active Dancers · Lionel, Gary & Christopher Esty',
+    handle: '@lionelesty',
+    verified: true,
+    location: 'Gibbs Hill, St. Mary, JA → NY',
+    avatarInitials: 'AD',
+    avatarAccent: 'from-[#16A34A] via-[#FACC15] to-[#DC2626]',
+    message:
+      'FOUND THEM & BLOWN UP! The three all-white Rasta brothers from your reel are Jamaica’s Active Dancers (Lionel, Gary & Christopher Esty) performing "CRUSH DEM" (#FullyActive · 42K Likes · 1.9K Shares). Watch all 6 HD videos on BezzlePulse!',
+    imageUrl: '/assets/aistudio/IMG-20261225-WA0131_de369dd6.jpg',
+    isOfficial: true,
+  },
+  {
+    kind: 'announcement',
     author: 'Smart Tracker V8 × Orize’n Global · Pinned Partner',
     handle: '@smarttrackerv8',
     verified: true,

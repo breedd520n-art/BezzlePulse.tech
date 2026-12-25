@@ -43,6 +43,39 @@ interface DanceCrewBillboardCard {
 
 const DANCE_CREW_BILLBOARD_CARDS: DanceCrewBillboardCard[] = [
   {
+    id: 'active-dancers-esty',
+    name: 'Active Dancers — Lionel, Gary & Christopher Esty',
+    akaLabel: '"The Viral Dancing Rastas" · #FullyActive · #CRUSHDEM',
+    origin: 'Gibbs Hill, St. Mary, Jamaica → New York & Paris',
+    leadVideoId: '7MxSSzpMSUo',
+    leadVideoTitle: 'CRUSH DEM is the name of the Routine #FullyActive Energy',
+    channelName: 'Active Dancers',
+    summary:
+      'Found & blown up! The three Esty brothers — Lionel Esty, Gary Esty & Christopher Esty — rocking crisp all-white synchronized Rasta routines from Passa Passa to New York, Paris & viral reels worldwide.',
+    instagramUrl: 'https://www.instagram.com/explore/tags/activedancers/',
+    facebookUrl: 'https://www.facebook.com/search/top?q=Lionel%20Esty%20Active%20Dancers',
+    extraVideos: [
+      {
+        videoId: 'donbIJkq4hM',
+        title: 'Entertainment is what we do #FullyActive fun time again',
+        channelName: 'Active Dancers',
+      },
+      {
+        videoId: 'COUkVrif39E',
+        title: 'Active Dancers || The Viral Dancing Rastas — Toast',
+        channelName: 'JAHNEIL',
+      },
+      {
+        videoId: 'Y7bErTvd3E8',
+        title: 'Sizzla, David Rodigan, Active Dancers — Onstage In NY',
+        channelName: 'Onstage TV',
+      },
+    ],
+    accentBorder: 'border-amber-400/65',
+    accentText: 'text-amber-300',
+    ctaBg: 'bg-amber-400 hover:bg-amber-300 text-[#1A0E02]',
+  },
+  {
     id: 'skully-skankaz',
     name: 'Skully · Donn Skankaz Workshop Tour',
     akaLabel: '@skully_donnskankaz · Granada, Spain (Dec 19) · Europe Tour',

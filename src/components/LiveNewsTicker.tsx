@@ -144,6 +144,18 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
     time: 'BLOW-UP',
   },
   {
+    id: 'n-active-dancers-blowup',
+    category: 'Culture',
+    text: 'FOUND & BLOWN UP — ACTIVE DANCERS (Lionel, Gary & Christopher Esty): The Viral Dancing Rastas from Gibbs Hill, St. Mary, Jamaica performing "CRUSH DEM" (#FullyActive · 42K Likes) live now on BezzlePulse!',
+    time: 'VIRAL TRIO',
+  },
+  {
+    id: 'n-bragga-phelps-records-roster',
+    category: 'Culture',
+    text: 'BRAGGA PHELPS RECORDS FULL ROSTER BLOW-UP (34 ARTISTS): Bish Meezy, Prap King, Money Pallet, Ashwell, Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako, Knibbz Mobsta, ShaqStar & more live now!',
+    time: '34 ARTISTS',
+  },
+  {
     id: 'n-mutabaruka-young-muta',
     category: 'Culture',
     text: "MUSICAL LINEAGE BLOW-UP: Legendary dub poet MUTABARUKA ('Dis Poem' · Cutting Edge) & grandson YOUNG MUTA ('Omnipresent' · 'Thank You Jah' · 'Feelings') featured with full story, videos & OG Radio rotation!",
