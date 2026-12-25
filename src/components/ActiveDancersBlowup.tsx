@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   Download,
   ExternalLink,
@@ -7,7 +7,10 @@ import {
   Instagram,
   MapPin,
   Maximize2,
+  Pause,
   Play,
+  RefreshCw,
+  SkipForward,
   Sparkles,
   Tv,
   Users,
@@ -104,10 +107,86 @@ export function ActiveDancersBlowup({
   onOpenDanceCrews,
   onTrackAnalytics,
 }: ActiveDancersBlowupProps) {
+  const [videos, setVideos] = useState<ActiveDancersVideo[]>(ACTIVE_DANCERS_VIDEOS);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [isSyncing, setIsSyncing] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
-  const activeVideo = ACTIVE_DANCERS_VIDEOS[activeIdx] || ACTIVE_DANCERS_VIDEOS[0];
+  const activeVideo = videos[activeIdx] || videos[0];
+
+  const syncLiveActiveDancers = useCallback(
+    async (manual = false) => {
+      setIsSyncing(true);
+      try {
+        const res = await fetch(
+          '/api/video/search?q=Active%20Dancers%20FullyActive%20Lionel%20Esty&mode=dancehall',
+        );
+        if (!res.ok) throw new Error('search failed');
+        const data = (await res.json()) as {
+          items?: Array<{ videoId?: string; title?: string; channelName?: string }>;
+        };
+        const matches = (data.items || []).filter((item) => {
+          const text = `${item.title || ''} ${item.channelName || ''}`.toLowerCase();
+          return (
+            Boolean(item.videoId) &&
+            /\b(active\s+dancers|lionel\s+esty|fullyactive|crush\s+dem|viral\s+dancing\s+rastas)\b/i.test(
+              text,
+            )
+          );
+        });
+        let added = 0;
+        if (matches.length > 0) {
+          setVideos((prev) => {
+            const seen = new Set(prev.map((v) => v.youtubeId));
+            const extra: ActiveDancersVideo[] = [];
+            for (const m of matches) {
+              const id = String(m.videoId || '').trim();
+              if (!id || seen.has(id)) continue;
+              seen.add(id);
+              extra.push({
+                youtubeId: id,
+                tvCatalogId: 'tv-active-dancers-crush-dem',
+                title: String(m.title || 'Active Dancers Live Routine').trim(),
+                channelName: String(m.channelName || 'Active Dancers').trim(),
+                tag: 'LIVE AUTO-FOUND',
+              });
+            }
+            added = extra.length;
+            return extra.length > 0 ? [...prev, ...extra] : prev;
+          });
+        }
+        if (manual) {
+          onToast(
+            added > 0
+              ? `Found +${added} more Active Dancers clip${added === 1 ? '' : 's'}!`
+              : 'Active Dancers feed synced with verified clips.',
+            added > 0 ? 'success' : 'info',
+          );
+        }
+      } catch {
+        if (manual) {
+          onToast('Active Dancers spotlight synced.', 'info');
+        }
+      } finally {
+        setIsSyncing(false);
+      }
+    },
+    [onToast],
+  );
+
+  useEffect(() => {
+    void syncLiveActiveDancers(false);
+  }, [syncLiveActiveDancers]);
+
+  useEffect(() => {
+    if (!autoRotate || isLightboxOpen || videos.length <= 1) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveIdx((prev) => (prev + 1) % videos.length);
+    }, 12_000);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, isLightboxOpen, videos.length]);
 
   useEffect(() => {
     if (!isLightboxOpen) return;
@@ -119,13 +198,14 @@ export function ActiveDancersBlowup({
   }, [isLightboxOpen]);
 
   const handleBlowUp = () => {
+    setAutoRotate(true);
     onTrackAnalytics?.(
       'blowup_active_dancers_esty_brothers',
       'Blow Up Active Dancers (Lionel, Gary & Christopher Esty) — CRUSH DEM #FullyActive Worldwide',
       1,
     );
     onToast(
-      'Blasting Active Dancers — Lionel, Gary & Christopher Esty ("CRUSH DEM" #FullyActive) worldwide!',
+      'Auto-rotating & blasting Active Dancers — Lionel, Gary & Christopher Esty ("CRUSH DEM" #FullyActive) worldwide!',
       'success',
     );
     onTriggerGlobalBlast?.();
@@ -168,7 +248,46 @@ export function ActiveDancersBlowup({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAutoRotate((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer whitespace-nowrap transition-colors ${
+                autoRotate
+                  ? 'bg-emerald-400/20 border-emerald-400 text-emerald-200 hover:bg-emerald-400/30'
+                  : 'bg-white/10 border-white/20 text-white/80 hover:bg-white/20'
+              }`}
+            >
+              {autoRotate ? (
+                <Pause className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+              )}
+              <span>{autoRotate ? 'Auto-Cycle: ON' : 'Resume Auto'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveIdx((prev) => (prev + 1) % videos.length)}
+              className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              aria-label="Next Active Dancers video"
+            >
+              <SkipForward className="w-3.5 h-3.5 text-amber-300" />
+              <span>Next</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void syncLiveActiveDancers(true)}
+              disabled={isSyncing}
+              className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-emerald-300 ${isSyncing ? 'animate-spin' : ''}`}
+              />
+              <span>{isSyncing ? 'Syncing…' : 'Sync'}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleBlowUp}
@@ -282,13 +401,16 @@ export function ActiveDancersBlowup({
 
             {/* Verified Video Switcher Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {ACTIVE_DANCERS_VIDEOS.map((vid, idx) => {
+              {videos.map((vid, idx) => {
                 const selected = idx === activeIdx;
                 return (
                   <button
                     key={vid.youtubeId}
                     type="button"
-                    onClick={() => setActiveIdx(idx)}
+                    onClick={() => {
+                      setAutoRotate(false);
+                      setActiveIdx(idx);
+                    }}
                     className={`rounded-xl p-2 border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
                       selected
                         ? 'bg-amber-400/20 border-amber-400 text-white'

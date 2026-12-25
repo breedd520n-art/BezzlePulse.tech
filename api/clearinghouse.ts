@@ -2231,3 +2231,27 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.send([header, ...rows].join('\n'));
   });
 }
+
+export function getPublicFeedWorksSnapshot(): Array<{
+  id: string;
+  title: string;
+  artist: string;
+  isrc: string;
+  genre: string;
+  updatedAtIso: string;
+}> {
+  try {
+    const state = loadState();
+    return (state.works || []).slice(0, 40).map((w) => ({
+      id: w.id,
+      title: w.title,
+      artist: w.artist,
+      isrc: w.isrc,
+      genre: w.genre || 'Dancehall',
+      updatedAtIso: w.updatedAtIso || new Date().toISOString(),
+    }));
+  } catch {
+    return [];
+  }
+}
+

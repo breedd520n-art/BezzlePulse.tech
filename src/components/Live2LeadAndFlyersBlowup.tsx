@@ -5,8 +5,10 @@ import {
   Film,
   Flame,
   Maximize2,
+  Pause,
   Play,
   QrCode,
+  SkipForward,
   Sparkles,
   Tv,
   X,
@@ -103,8 +105,11 @@ export function Live2LeadAndFlyersBlowup({
   onOpenWatchLive2LeadTv,
   onTrackAnalytics,
 }: Live2LeadAndFlyersBlowupProps) {
+  const [live2LeadVideos, setLive2LeadVideos] =
+    useState<Live2LeadVideoOption[]>(LIVE2LEAD_VIDEOS);
   const [live2LeadMode, setLive2LeadMode] = useState<'video' | 'screenshot'>('video');
   const [activeL2LIdx, setActiveL2LIdx] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(true);
   const [spvzoTrackIdx, setSpvzoTrackIdx] = useState<0 | 1>(0);
   const [lightboxMedia, setLightboxMedia] = useState<{
     src: string;
@@ -113,8 +118,69 @@ export function Live2LeadAndFlyersBlowup({
     qrUrl?: string;
   } | null>(null);
 
-  const activeL2LVideo = LIVE2LEAD_VIDEOS[activeL2LIdx] || LIVE2LEAD_VIDEOS[0];
+  const activeL2LVideo = live2LeadVideos[activeL2LIdx] || live2LeadVideos[0];
   const activeSpvzoSrc = spvzoTrackIdx === 0 ? SPVZO_WICKED_VIDEO_NEW : SPVZO_WICKED_VIDEO_ALT;
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/video/search?q=Live2Lead%20Jamaica&mode=all')
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            items?: Array<{
+              videoId?: string;
+              title?: string;
+              channelName?: string;
+              durationLabel?: string;
+            }>;
+          } | null,
+        ) => {
+          if (!active || !Array.isArray(data?.items)) return;
+          const matches = data.items.filter((item) => {
+            const text = `${item.title || ''} ${item.channelName || ''}`.toLowerCase();
+            return (
+              Boolean(item.videoId) &&
+              /\b(live2lead|john\s+maxwell|maxwell\s+leadership)\b/i.test(text)
+            );
+          });
+          if (matches.length === 0) return;
+          setLive2LeadVideos((prev) => {
+            const seen = new Set(prev.map((v) => v.youtubeId));
+            const fresh: Live2LeadVideoOption[] = [];
+            for (const m of matches) {
+              const id = String(m.videoId || '').trim();
+              if (!id || seen.has(id)) continue;
+              seen.add(id);
+              fresh.push({
+                youtubeId: id,
+                title: String(m.title || 'Live2Lead Highlight').trim(),
+                channelName: String(m.channelName || 'Live2Lead').trim(),
+                durationLabel: m.durationLabel || 'Live Sync',
+              });
+            }
+            return fresh.length > 0 ? [...prev, ...fresh.slice(0, 3)] : prev;
+          });
+        },
+      )
+      .catch(() => {
+        // offline fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!autoRotate || live2LeadMode !== 'video' || lightboxMedia || live2LeadVideos.length <= 1) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActiveL2LIdx((prev) => (prev + 1) % live2LeadVideos.length);
+    }, 14_000);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, live2LeadMode, lightboxMedia, live2LeadVideos.length]);
 
   useEffect(() => {
     if (!lightboxMedia) return;
@@ -126,13 +192,14 @@ export function Live2LeadAndFlyersBlowup({
   }, [lightboxMedia]);
 
   const handleBlowUpAll = () => {
+    setAutoRotate(true);
     onTrackAnalytics?.(
       'blowup_live2lead_spvzo_flyers',
       'Blow Up Live2Lead Jamaica, Spvzo Wicked And Bad & BezzlePulse Flyers Worldwide',
       1,
     );
     onToast(
-      'Blasting Live2Lead Jamaica, Spvzo x Trapaneur "Wicked And Bad", L.I.V & Fyahflamez flyers worldwide!',
+      'Auto-rotating & blasting Live2Lead Jamaica, Spvzo x Trapaneur "Wicked And Bad", L.I.V & Fyahflamez flyers worldwide!',
       'success',
     );
     onTriggerGlobalBlast?.();
@@ -206,31 +273,60 @@ export function Live2LeadAndFlyersBlowup({
                 </h3>
               </div>
 
-              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#071B18] border border-white/15">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setLive2LeadMode('video')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
-                    live2LeadMode === 'video'
-                      ? 'bg-emerald-400 text-[#041814]'
-                      : 'text-white/75 hover:text-white'
+                  onClick={() => setAutoRotate((v) => !v)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold cursor-pointer whitespace-nowrap ${
+                    autoRotate
+                      ? 'bg-emerald-400/20 border-emerald-400 text-emerald-200'
+                      : 'bg-white/10 border-white/15 text-white/75'
                   }`}
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Play Video</span>
+                  {autoRotate ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
+                  <span>{autoRotate ? 'Auto: ON' : 'Paused'}</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLive2LeadMode('screenshot')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
-                    live2LeadMode === 'screenshot'
-                      ? 'bg-amber-400 text-[#041814]'
-                      : 'text-white/75 hover:text-white'
-                  }`}
+                  onClick={() => {
+                    setLive2LeadMode('video');
+                    setActiveL2LIdx((prev) => (prev + 1) % live2LeadVideos.length);
+                  }}
+                  aria-label="Next Live2Lead video"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-bold cursor-pointer"
                 >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Screenshot</span>
+                  <SkipForward className="w-3 h-3 text-amber-300" />
                 </button>
+
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#071B18] border border-white/15">
+                  <button
+                    type="button"
+                    onClick={() => setLive2LeadMode('video')}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                      live2LeadMode === 'video'
+                        ? 'bg-emerald-400 text-[#041814]'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Play Video</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAutoRotate(false);
+                      setLive2LeadMode('screenshot');
+                    }}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                      live2LeadMode === 'screenshot'
+                        ? 'bg-amber-400 text-[#041814]'
+                        : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Screenshot</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -272,13 +368,14 @@ export function Live2LeadAndFlyersBlowup({
 
             {/* 3 Verified Live2Lead Videos Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {LIVE2LEAD_VIDEOS.map((vid, idx) => {
+              {live2LeadVideos.map((vid, idx) => {
                 const isSelected = idx === activeL2LIdx && live2LeadMode === 'video';
                 return (
                   <button
                     key={vid.youtubeId}
                     type="button"
                     onClick={() => {
+                      setAutoRotate(false);
                       setActiveL2LIdx(idx);
                       setLive2LeadMode('video');
                     }}

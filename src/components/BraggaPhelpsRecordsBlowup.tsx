@@ -1,12 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Disc3,
   ExternalLink,
   Flame,
   Music2,
+  Pause,
   Play,
   Radio,
+  RefreshCw,
   Search,
+  SkipForward,
   Sparkles,
   Tv,
   Users,
@@ -374,6 +377,46 @@ interface BraggaPhelpsRecordsBlowupProps {
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
 }
 
+function isAuthenticBraggaRelease(title: string, channelName: string): boolean {
+  const haystack = `${title} ${channelName}`.toLowerCase();
+  if (
+    /\b(michael\s+phelps|olympic|swim(?:ming|mer)?|pool|gold\s+medal|backstroke|butterfly\s+stroke|ncaa|aquatics)\b/i.test(
+      haystack,
+    )
+  ) {
+    return false;
+  }
+  return /\b(bragga|braggaphelps|rich\s+faze|rich\s+badness|compass\s+riddim|soul\s+reepa|enemy\s+zone|house\s+a\s+riffle|story\s+tella|kill\s+shot|bish\s+meezy|prap\s+king|money\s+pallet|ashwell|chronic\s+law|jahvillani|bully\s+frass|jed-i|7lawd|mad\s+dawg|dre\s+reality|alex\s+mobsta|ranico|penny\s+don|eminoxx|chriso|shabako|knibbz|shaqstar|shaekaneil|hysin|baddaboy|rsvn|zino|sas\s+elgringo|tafari|wilwa|trance|d['’]element|jonze|adini|travalaunch|gilo|1fresh)\b/i.test(
+    haystack,
+  );
+}
+
+function parseAutoDiscoveredArtist(
+  videoId: string,
+  title: string,
+  channelName: string,
+): BraggaArtistEntry {
+  const cleanTitle = title.replace(/\s+/g, ' ').trim();
+  const dashParts = cleanTitle.split(/\s+[—–-]\s+/);
+  const guessArtist =
+    dashParts.length > 1 && dashParts[0].length <= 40
+      ? dashParts[0].trim()
+      : channelName.replace(/\s*-\s*Topic$/i, '').trim() || 'Bragga Phelps Roster';
+  const guessTrack =
+    dashParts.length > 1 ? dashParts.slice(1).join(' - ').trim() : cleanTitle;
+  const riddimMatch = cleanTitle.match(/([a-z0-9' ]+\s+riddim)/i);
+
+  return {
+    id: `auto-bp-${videoId}`,
+    name: guessArtist,
+    track: guessTrack || cleanTitle,
+    riddim: riddimMatch ? riddimMatch[1].trim() : 'Bragga Phelps Records · Live Auto-Sync',
+    youtubeId: videoId,
+    channelName: channelName || 'BraggaPhelpsTv',
+    category: 'core',
+  };
+}
+
 export function BraggaPhelpsRecordsBlowup({
   onToast,
   onTriggerGlobalBlast,
@@ -381,8 +424,12 @@ export function BraggaPhelpsRecordsBlowup({
   onOpenArtistPlatform,
   onTrackAnalytics,
 }: BraggaPhelpsRecordsBlowupProps) {
+  const [artists, setArtists] = useState<BraggaArtistEntry[]>(BRAGGA_ARTISTS);
   const [filter, setFilter] = useState<RosterFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [syncState, setSyncState] = useState<'idle' | 'syncing' | 'synced'>('idle');
+  const [autoFoundCount, setAutoFoundCount] = useState(0);
   const [activeVideo, setActiveVideo] = useState<{
     youtubeId: string;
     title: string;
@@ -398,9 +445,85 @@ export function BraggaPhelpsRecordsBlowup({
     tvCatalogId: 'tv-bp-chronic-law-nah-kill',
   });
 
+  const syncLiveBraggaReleases = useCallback(
+    async (manualTrigger = false) => {
+      setSyncState('syncing');
+      try {
+        const queries = [
+          '/api/video/search?q=Bragga%20Phelps%20Records%20dancehall&mode=dancehall',
+          '/api/video/search?q=BraggaPhelpsTv%20riddim&mode=music',
+        ];
+        const settled = await Promise.allSettled(
+          queries.map((url) =>
+            fetch(url).then((res) => (res.ok ? res.json() : null)),
+          ),
+        );
+
+        const discovered: BraggaArtistEntry[] = [];
+        for (const res of settled) {
+          if (res.status !== 'fulfilled' || !Array.isArray(res.value?.items)) continue;
+          for (const item of res.value.items as Array<{
+            videoId?: string;
+            title?: string;
+            channelName?: string;
+          }>) {
+            const vid = String(item.videoId || '').trim();
+            const title = String(item.title || '').trim();
+            const channel = String(item.channelName || '').trim();
+            if (!vid || !title) continue;
+            if (!isAuthenticBraggaRelease(title, channel)) continue;
+            discovered.push(parseAutoDiscoveredArtist(vid, title, channel));
+          }
+        }
+
+        if (discovered.length > 0) {
+          let addedCount = 0;
+          setArtists((prev) => {
+            const knownIds = new Set([
+              ...prev.map((a) => a.youtubeId),
+              ...FEATURED_RIDDIMS.map((r) => r.youtubeId),
+            ]);
+            const fresh = discovered.filter((d) => {
+              if (knownIds.has(d.youtubeId)) return false;
+              knownIds.add(d.youtubeId);
+              return true;
+            });
+            addedCount = fresh.length;
+            return fresh.length > 0 ? [...prev, ...fresh] : prev;
+          });
+          if (addedCount > 0) {
+            setAutoFoundCount((n) => n + addedCount);
+            if (manualTrigger) {
+              onToast(
+                `Auto-discovered +${addedCount} new Bragga Phelps Records track${addedCount === 1 ? '' : 's'}!`,
+                'success',
+              );
+            }
+          } else if (manualTrigger) {
+            onToast('Bragga Phelps Records catalog is fully synced live.', 'info');
+          }
+        } else if (manualTrigger) {
+          onToast('Bragga Phelps Records roster is up to date.', 'info');
+        }
+        setSyncState('synced');
+      } catch {
+        setSyncState('synced');
+        if (manualTrigger) {
+          onToast('Live YouTube sync finished with verified roster.', 'info');
+        }
+      }
+    },
+    [onToast],
+  );
+
+  // Automatically sync live YouTube releases on mount
+  useEffect(() => {
+    void syncLiveBraggaReleases(false);
+  }, [syncLiveBraggaReleases]);
+
   const filteredArtists = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return BRAGGA_ARTISTS.filter((artist) => {
+    return artists.filter((artist) => {
       if (filter !== 'all' && artist.category !== filter) return false;
       if (!q) return true;
       return (
@@ -409,9 +532,41 @@ export function BraggaPhelpsRecordsBlowup({
         artist.riddim.toLowerCase().includes(q)
       );
     });
-  }, [filter, searchQuery]);
+  }, [artists, filter, searchQuery]);
+
+  const advanceSpotlight = useCallback(
+    (manual = false) => {
+      const pool = filteredArtists.length > 0 ? filteredArtists : artists;
+      if (pool.length === 0) return;
+      const curIdx = pool.findIndex((a) => a.youtubeId === activeVideo.youtubeId);
+      const next = pool[(curIdx + 1) % pool.length];
+      setActiveVideo({
+        youtubeId: next.youtubeId,
+        title: `${next.name} — ${next.track}`,
+        subtitle: next.riddim,
+        channelName: next.channelName,
+        artistPlatformId: next.artistPlatformId,
+        tvCatalogId: next.tvCatalogId,
+      });
+      if (manual) {
+        onToast(`Spotlight switched to ${next.name} — ${next.track}`, 'info');
+      }
+    },
+    [activeVideo.youtubeId, artists, filteredArtists, onToast],
+  );
+
+  // Automatic sequential artist spotlight rotation every 12s
+  useEffect(() => {
+    if (!autoRotate) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      advanceSpotlight(false);
+    }, 12_000);
+    return () => window.clearInterval(timer);
+  }, [autoRotate, advanceSpotlight]);
 
   const handleSelectArtist = (artist: BraggaArtistEntry) => {
+    setAutoRotate(false);
     setActiveVideo({
       youtubeId: artist.youtubeId,
       title: `${artist.name} — ${artist.track}`,
@@ -426,13 +581,14 @@ export function BraggaPhelpsRecordsBlowup({
   };
 
   const handleBlowUpLabel = () => {
+    setAutoRotate(true);
     onTrackAnalytics?.(
       'blowup_bragga_phelps_records_all_artists',
-      'Blow Up Bragga Phelps Records & Full 34-Artist Roster Worldwide',
-      BRAGGA_ARTISTS.length,
+      `Blow Up Bragga Phelps Records & Full ${artists.length}-Artist Roster Worldwide`,
+      artists.length,
     );
     onToast(
-      `Blasting Bragga Phelps Records & all ${BRAGGA_ARTISTS.length} verified artists worldwide across BezzlePulse!`,
+      `Auto-rotating & blasting Bragga Phelps Records and all ${artists.length} verified artists worldwide across BezzlePulse!`,
       'success',
     );
     onTriggerGlobalBlast?.();
@@ -454,7 +610,10 @@ export function BraggaPhelpsRecordsBlowup({
               <span aria-hidden="true" className="text-white/35">·</span>
               <span className="text-emerald-300">Leon &ldquo;Bragga Phelps&rdquo; Henriques</span>
               <span aria-hidden="true" className="text-white/35">·</span>
-              <span className="text-rose-300">{BRAGGA_ARTISTS.length} Verified Artists</span>
+              <span className="text-rose-300">
+                {artists.length} Verified Artists
+                {autoFoundCount > 0 ? ` (+${autoFoundCount} Live Auto-Found)` : ''}
+              </span>
             </div>
 
             <h2
@@ -465,18 +624,57 @@ export function BraggaPhelpsRecordsBlowup({
             </h2>
 
             <p className="text-sm sm:text-base text-emerald-50/85 leading-relaxed">
-              Full verified roster from Jamaica&apos;s powerhouse dancehall label <strong className="text-white">Bragga Phelps Records (@BraggaPhelpsTv)</strong> — uniting BezzlePulse stars <strong className="text-amber-300">Bish Meezy, Prap King, Money Pallet &amp; Ashwell</strong> with <strong className="text-white">Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako, Knibbz Mobsta, ShaqStar, Bully Frass</strong> and the full Compass, Soul Reepa, Rich Badness &amp; Rich Faze catalog.
+              Full verified roster from Jamaica&apos;s powerhouse dancehall label <strong className="text-white">Bragga Phelps Records (@BraggaPhelpsTv)</strong> — auto-discovering new releases and rotating <strong className="text-amber-300">Bish Meezy, Prap King, Money Pallet &amp; Ashwell</strong> alongside <strong className="text-white">Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako, Knibbz Mobsta, ShaqStar, Bully Frass</strong> and the full Compass, Soul Reepa, Rich Badness &amp; Rich Faze catalog.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setAutoRotate((v) => !v)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border text-xs font-extrabold cursor-pointer whitespace-nowrap transition-colors ${
+                autoRotate
+                  ? 'bg-emerald-400/20 border-emerald-400 text-emerald-200 hover:bg-emerald-400/30'
+                  : 'bg-white/10 border-white/20 text-white/80 hover:bg-white/20'
+              }`}
+            >
+              {autoRotate ? (
+                <Pause className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+              )}
+              <span>{autoRotate ? 'Auto-Cycle: ON' : 'Resume Auto'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => advanceSpotlight(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-colors"
+              aria-label="Next Bragga Phelps artist"
+            >
+              <SkipForward className="w-3.5 h-3.5 text-amber-300" />
+              <span>Next</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void syncLiveBraggaReleases(true)}
+              disabled={syncState === 'syncing'}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-colors disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 text-emerald-300 ${syncState === 'syncing' ? 'animate-spin' : ''}`}
+              />
+              <span>{syncState === 'syncing' ? 'Syncing…' : 'Auto-Sync'}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleBlowUpLabel}
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 hover:brightness-110 text-[#140702] text-xs sm:text-sm font-black shadow-lg cursor-pointer whitespace-nowrap transition-all"
             >
               <Zap className="w-4 h-4 fill-current shrink-0" />
-              <span>Blow Up All {BRAGGA_ARTISTS.length} Artists</span>
+              <span>Blow Up All {artists.length} Artists</span>
             </button>
             <a
               href="https://www.youtube.com/@BraggaPhelpsTv"
@@ -575,14 +773,15 @@ export function BraggaPhelpsRecordsBlowup({
                     <button
                       key={riddim.youtubeId}
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        setAutoRotate(false);
                         setActiveVideo({
                           youtubeId: riddim.youtubeId,
                           title: `Bragga Phelps — ${riddim.name}`,
                           subtitle: riddim.label,
                           channelName: 'Bragga Phelps Records',
-                        })
-                      }
+                        });
+                      }}
                       className={`w-full rounded-xl p-2.5 border text-left transition-all cursor-pointer flex items-center gap-3 ${
                         isActive
                           ? 'bg-amber-400/20 border-amber-400 text-white'
@@ -629,7 +828,7 @@ export function BraggaPhelpsRecordsBlowup({
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: 'all', label: `All Artists (${BRAGGA_ARTISTS.length})` },
+                { id: 'all', label: `All Artists (${artists.length})` },
                 { id: 'bezzle', label: 'BezzlePulse Stars' },
                 { id: 'heavyweights', label: 'Heavyweights' },
                 { id: 'core', label: 'Core Roster' },
@@ -717,13 +916,13 @@ export function BraggaPhelpsRecordsBlowup({
           <div className="text-xs text-emerald-100/85 flex items-center gap-2">
             <Flame className="w-4 h-4 text-amber-300 shrink-0" />
             <span>
-              Share <strong className="text-white">Bragga Phelps Records — All {BRAGGA_ARTISTS.length} Artists &amp; Riddims</strong> worldwide
+              Share <strong className="text-white">Bragga Phelps Records — All {artists.length} Artists &amp; Riddims</strong> worldwide
             </span>
           </div>
           <UniversalShareBar
             title="Bragga Phelps Records — Full Verified Artist Roster & Riddims"
             url="https://www.youtube.com/@BraggaPhelpsTv"
-            text={`Blowing up Bragga Phelps Records (Leon "Bragga Phelps" Henriques) — Bish Meezy, Prap King, Money Pallet, Ashwell, Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako & ${BRAGGA_ARTISTS.length} total artists!`}
+            text={`Blowing up Bragga Phelps Records (Leon "Bragga Phelps" Henriques) — Bish Meezy, Prap King, Money Pallet, Ashwell, Chronic Law, Jahvillani, Alex Mobsta, Ranico 197, Penny Don, Eminoxx, Chriso, Shabako & ${artists.length} total artists!`}
             targetId="bragga-phelps-records-blowup"
             variant="compact-dark"
             showPulseLogoBtn

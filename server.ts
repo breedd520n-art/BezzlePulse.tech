@@ -8,7 +8,16 @@ import { searchLiveVideos } from './api/video/search.ts';
 import { lookupMusicPreviewCached } from './api/music/preview.ts';
 import shareMetaHandler from './api/share-meta.ts';
 import { registerRealtimeRoutes } from './api/realtime.ts';
-import { registerClearinghouseRoutes } from './api/clearinghouse.ts';
+import { registerClearinghouseRoutes, getPublicFeedWorksSnapshot } from './api/clearinghouse.ts';
+
+function escapeXml(val: string): string {
+  return val
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
 
 async function startServer() {
   const app = express();
@@ -35,76 +44,143 @@ async function startServer() {
     res.type('text/plain').send('google.com, pub-8228982942202142, DIRECT, f08c47fec0942fa0\n');
   });
 
+  const buildOfficialFeedItems = () => {
+    const nowIso = new Date().toISOString();
+    const coreOfficial = [
+      {
+        id: 'official-bragga-phelps-records',
+        title:
+          'Bragga Phelps Records Full 34+ Artist Blow-Up — Bish Meezy, Prap King, Money Pallet, Ashwell, Chronic Law, Jahvillani & More',
+        author: 'Bragga Phelps Records (@BraggaPhelpsTv)',
+        category: 'Full Label Roster & Riddims',
+        url: 'https://bezzlepulse.tech/?tab=scenes#bragga-phelps-records-blowup',
+        description:
+          'Full verified roster from Leon "Bragga Phelps" Henriques — Rich Faze, Rich Badness, Compass & Soul Reepa riddims auto-synced live.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-active-dancers-esty',
+        title: 'Active Dancers (Lionel, Gary & Christopher Esty) — "CRUSH DEM" #FullyActive',
+        author: 'The Viral Dancing Rastas · Gibbs Hill, St. Mary',
+        category: 'Viral Dance Crew Blow-Up',
+        url: 'https://bezzlepulse.tech/?tab=scenes#active-dancers-blowup',
+        description:
+          'Jamaica’s synchronized trio Lionel, Gary & Christopher Esty performing CRUSH DEM (#FullyActive) across BezzlePulse TV, Viral & Reels.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-smart-tracker-v8-pinned',
+        title: 'Smart Tracker V8 × Orize’n Global — Pinned Global Tracker (Ref: ST-PLGRPB-JOX2)',
+        author: 'Smart Tracker V8 Partner Network',
+        category: 'Pinned Partner & Tools',
+        url: 'https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2',
+        description:
+          'Pinned globally on BezzlePulse: Smart Tracker V8 real-time market signals, funding pathways & smart tracking tools.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-live2lead-jamaica',
+        title: 'Live2Lead Jamaica — Verified John Maxwell Leadership Video & Resort Feature',
+        author: 'Live2Lead Jamaica',
+        category: 'Leadership & Culture',
+        url: 'https://bezzlepulse.tech/?tab=scenes#live2lead-flyers-blowup',
+        description:
+          'Verified Live2Lead Jamaica leadership highlights matched directly to the BezzlePulse TV and Viral Showcase.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-spvzo-trapaneur-wicked-and-bad',
+        title: 'Spvzo & Trapaneur — "Wicked And Bad" (Dem Know Wi Sick) · Prod. DJ Fresh Air',
+        author: 'BEZZLE BEZZLE ENT.',
+        category: 'Official Single & Visual',
+        url: 'https://bezzlepulse.tech/?tab=spvzotrapaneur',
+        description:
+          'Official audio visual by Spvzo & Trapaneur alongside L.I.V Role Out and Fyahflamez BezzlePulse QR passes.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-owna-gun-talent-hunt',
+        title: 'DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search',
+        author: 'BEZZLE BEZZLE ENT. Official',
+        category: 'Talent Search & Auditions',
+        url: 'https://bezzlepulse.tech/?tab=freshair',
+        description:
+          'BEZZLE BEZZLE ENT. and DJ Fresh Air open 10 artist spots worldwide on the Owna Gun Riddim.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-god-save-my-soul',
+        title: 'Niarbym — God Save My Soul (Won’t Let Go Riddim)',
+        author: 'Orize’n Global Official',
+        category: 'Official Single & Video',
+        url: 'https://bezzlepulse.tech/?tab=soundtrack',
+        description:
+          'Official Orize’n OG Music single featured on Smile Jamaica and spinning globally on OG Radio.',
+        timestamp: nowIso,
+      },
+      {
+        id: 'official-kingswagah-harder',
+        title: 'KingSwagah — Harder (KingSwagahVEVO)',
+        author: 'KingSwagah Official',
+        category: 'Viral Billboard Anthem',
+        url: 'https://bezzlepulse.tech/?tab=viral',
+        description:
+          'Uplifting resilience and tailored Jamaican swagger blowing up on the BezzlePulse Viral Billboard.',
+        timestamp: nowIso,
+      },
+    ];
+
+    const catalogWorks = getPublicFeedWorksSnapshot().map((w) => ({
+      id: `distro-${w.id}`,
+      title: `${w.artist} — ${w.title}`,
+      author: w.artist,
+      category: `Auto-Distributed · ${w.genre}`,
+      url: `https://bezzlepulse.tech/?tab=distribution&track=${encodeURIComponent(w.title)}`,
+      description: `Automatically distributed worldwide across DSPs & BezzlePulse (${w.genre} · ISRC: ${w.isrc}).`,
+      timestamp: w.updatedAtIso,
+    }));
+
+    return [...coreOfficial, ...catalogWorks];
+  };
+
   app.get(['/feed.xml', '/rss.xml', '/api/feed/official.xml'], (_req, res) => {
+    const items = buildOfficialFeedItems();
+    const itemsXml = items
+      .map(
+        (item) => `    <item>
+      <title>${escapeXml(item.title)}</title>
+      <link>${escapeXml(item.url)}</link>
+      <guid isPermaLink="false">${escapeXml(item.id)}</guid>
+      <pubDate>${new Date(item.timestamp).toUTCString()}</pubDate>
+      <description>${escapeXml(item.description)}</description>
+    </item>`,
+      )
+      .join('\n');
+
     const rssXml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>BezzlePulse · Official Feed</title>
     <link>https://bezzlepulse.tech</link>
-    <description>Official releases, live talent search broadcasts, and dancehall drops from BEZZLE BEZZLE ENT. and Orize’n Global.</description>
+    <description>Official releases, Bragga Phelps Records roster, Active Dancers, Smart Tracker V8, Live2Lead Jamaica, and auto-distributed music worldwide.</description>
     <language>en-US</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="https://bezzlepulse.tech/feed.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Official: DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search Live</title>
-      <link>https://bezzlepulse.tech/?tab=freshair</link>
-      <guid isPermaLink="false">owna-gun-official-${Date.now().toString().slice(0, 6)}</guid>
-      <pubDate>${new Date().toUTCString()}</pubDate>
-      <description>BEZZLE BEZZLE ENT. and DJ Fresh Air open 10 artist spots worldwide on the Owna Gun Riddim. Listen on 24/7 OG Radio and stream royalties.</description>
-    </item>
-    <item>
-      <title>Official: Niarbym — God Save My Soul (Won’t Let Go Riddim)</title>
-      <link>https://bezzlepulse.tech/?tab=soundtrack</link>
-      <guid isPermaLink="false">orizen-god-save-my-soul</guid>
-      <pubDate>${new Date().toUTCString()}</pubDate>
-      <description>Official Orize’n OG Music single featured on Smile Jamaica and spinning globally on OG Radio.</description>
-    </item>
-    <item>
-      <title>Official: KingSwagah — Harder (KingSwagahVEVO)</title>
-      <link>https://bezzlepulse.tech/?tab=viral</link>
-      <guid isPermaLink="false">kingswagah-harder-vevo</guid>
-      <pubDate>${new Date().toUTCString()}</pubDate>
-      <description>Uplifting resilience and tailored Jamaican swagger blowing up on the BezzlePulse Viral Billboard.</description>
-    </item>
+${itemsXml}
   </channel>
 </rss>`;
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Cache-Control', 'no-store');
     res.send(rssXml);
   });
 
   app.get('/api/feed/official', (_req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=120');
+    res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
       feedTitle: 'BezzlePulse Official Feed',
       brand: 'BEZZLE BEZZLE ENT. & Orize’n Global',
-      items: [
-        {
-          id: 'official-owna-gun-talent-hunt',
-          title: 'DJ Fresh Air Owna Gun Riddim 10-Artist Talent Search',
-          author: 'BEZZLE BEZZLE ENT. Official',
-          category: 'Talent Search & Auditions',
-          url: 'https://bezzlepulse.tech/?tab=freshair',
-          timestamp: new Date().toISOString(),
-        },
-        {
-          id: 'official-god-save-my-soul',
-          title: 'Niarbym — God Save My Soul (Won’t Let Go Riddim)',
-          author: 'Orize’n Global Official',
-          category: 'Official Single & Video',
-          url: 'https://bezzlepulse.tech/?tab=soundtrack',
-          timestamp: new Date().toISOString(),
-        },
-        {
-          id: 'official-kingswagah-harder',
-          title: 'KingSwagah — Harder (KingSwagahVEVO)',
-          author: 'KingSwagah Official',
-          category: 'Viral Billboard Anthem',
-          url: 'https://bezzlepulse.tech/?tab=viral',
-          timestamp: new Date().toISOString(),
-        },
-      ],
+      items: buildOfficialFeedItems(),
     });
   });
 

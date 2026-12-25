@@ -64,11 +64,25 @@ const LIVE_QUERIES: { q: string; mode: string; author: string; location: string;
     categoryTag: 'selectors',
   },
   {
-    q: 'Bragga Phelps Records riddim',
-    mode: 'music',
-    author: 'Bragga Phelps TV',
-    location: 'Kingston Studio',
+    q: 'Bragga Phelps Records dancehall',
+    mode: 'dancehall',
+    author: 'Bragga Phelps Records (@BraggaPhelpsTv)',
+    location: 'Kingston, Jamaica',
     categoryTag: 'music',
+  },
+  {
+    q: 'Active Dancers FullyActive Lionel Esty',
+    mode: 'dancehall',
+    author: 'Active Dancers · Esty Brothers',
+    location: 'Gibbs Hill, St. Mary → NY',
+    categoryTag: 'videos',
+  },
+  {
+    q: 'Live2Lead Jamaica',
+    mode: 'all',
+    author: 'Live2Lead Jamaica',
+    location: 'Kingston, Jamaica',
+    categoryTag: 'official',
   },
   {
     q: 'Marshanz Rise Bishmeezy',
@@ -146,8 +160,15 @@ export function LivePulseFeed({
         viewsLabel?: string;
         posterUrl: string;
       }> = Array.isArray(data?.items) ? data.items : [];
+      const filteredItems = items.filter((v) => {
+        const hay = `${v.title || ''} ${v.channelName || ''}`.toLowerCase();
+        if (/\b(michael\s+phelps|olympic|swim(?:ming|mer)?|backstroke|ncaa)\b/i.test(hay)) {
+          return false;
+        }
+        return true;
+      });
       const freshPick =
-        items.find((v) => !seenVideoIdsRef.current.has(v.videoId)) || items[0];
+        filteredItems.find((v) => !seenVideoIdsRef.current.has(v.videoId)) || filteredItems[0];
       if (!freshPick) return;
       seenVideoIdsRef.current.add(freshPick.videoId);
 
@@ -215,6 +236,45 @@ export function LivePulseFeed({
     }, refreshSec * 1000);
     return () => window.clearInterval(id);
   }, [refreshSec]);
+
+  // Automatically syndicate newly uploaded/distributed tracks into the Live Feed
+  useEffect(() => {
+    const pushTrackToFeed = (track: SoundtrackItem) => {
+      const postId = `auto-song-${track.id}`;
+      setPosts((prev) => {
+        if (prev.some((p) => p.id === postId || p.track?.id === track.id)) return prev;
+        const songPost: FeedItemWithMeta = {
+          id: postId,
+          kind: 'song',
+          categoryTag: 'music',
+          author: `${track.artist} · Auto-Distributed`,
+          handle: `@${track.artist.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'artist'}`,
+          verified: true,
+          location: track.parishOrCity || 'Global DSPs & BezzlePulse',
+          avatarInitials: track.artist.slice(0, 2).toUpperCase() || 'BP',
+          avatarAccent: 'from-[#0F766E] to-[#F59E0B]',
+          message: `NOW LIVE EVERYWHERE: "${track.title}" by ${track.artist} (${track.genre}) — automatically synced to Sound System, OG Radio, Official RSS & DSP pipelines!`,
+          createdAtMs: Date.now(),
+          likes: 1,
+          shares: 0,
+          track,
+          imageUrl: track.artworkUrl || '/assets/aistudio/logo_share_card.png',
+          comments: [],
+          isOfficial: true,
+        };
+        return [songPost, ...prev].slice(0, 28);
+      });
+    };
+
+    const handler = (ev: Event) => {
+      const customEv = ev as CustomEvent<SoundtrackItem>;
+      if (customEv.detail?.id) {
+        pushTrackToFeed(customEv.detail);
+      }
+    };
+    window.addEventListener('bezzlepulse:track-uploaded', handler);
+    return () => window.removeEventListener('bezzlepulse:track-uploaded', handler);
+  }, []);
 
   const handleLoadPendingPosts = () => {
     if (pendingPosts.length === 0) {

@@ -3488,6 +3488,7 @@ function TerraPulseApp() {
       }
       return next;
     });
+    window.dispatchEvent(new CustomEvent('bezzlepulse:track-uploaded', { detail: track }));
   };
 
   const handleDeleteTrack = (trackId: string) => {
