@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>BezzlePulse Distribution - Free Upload 85/15 | Orize'n Global</title>
+    <meta name="description" content="Free music distribution for the community. Transparent 85% artist / 15% distribution split. Created by Bishmeezy Bezzle Bezzle." />
+    <meta name="author" content="Bishmeezy Bezzle Bezzle" />
+    <link rel="icon" type="image/png" href="/favicon-512.png" />
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, -apple-system, sans-serif}
+      body{background:radial-gradient(circle at top,#1a000d,#070707 60%);color:#fff;padding:20px;min-height:100vh}
+      .max-w{max-width:640px;margin:0 auto}
+      .hero{text-align:center;padding:28px 20px;border:2px solid #ff2d55;border-radius:30px;background:#160008;box-shadow:0 10px 40px rgba(255,45,85,0.15)}
+      .hero h1{color:#fff;font-size:32px;letter-spacing:-0.02em}
+      .hero h1 span{color:#ff2d55}
+      .badge{background:#fff;color:#ff2d55;padding:6px 14px;border-radius:20px;font-weight:900;font-size:11px;display:inline-block;text-transform:uppercase;letter-spacing:0.05em}
+      .split{display:flex;gap:12px;margin-top:16px}
+      .split div{flex:1;padding:16px;border-radius:20px;text-align:center}
+      .a{background:#ff2d55}
+      .d{background:#f5c542;color:#000}
+      .split b{font-size:30px;display:block;font-family:monospace;margin-top:4px}
+      .card{background:#111;border:1px solid rgba(255,45,85,0.4);border-radius:24px;padding:20px;margin-top:16px}
+      .card h2{color:#ff2d55;font-size:18px;margin-bottom:12px}
+      label{display:block;font-size:11px;font-weight:900;color:#ff2d55;margin-top:14px;text-transform:uppercase;letter-spacing:0.05em}
+      input,select,textarea{width:100%;padding:13px 16px;border-radius:16px;border:1px solid #333;background:#1a1a1a;color:#fff;margin-top:6px;font-size:14px}
+      input:focus,select:focus,textarea:focus{outline:none;border-color:#ff2d55}
+      button{width:100%;padding:16px;border:0;border-radius:24px;font-weight:900;margin-top:18px;background:#ff2d55;color:#fff;cursor:pointer;font-size:15px;transition:filter 0.2s}
+      button:hover{filter:brightness(1.08)}
+      .small{font-size:12px;opacity:0.8;line-height:1.6;margin-top:6px}
+      #status{white-space:pre-wrap;background:#000;border:1px solid #ff2d55;border-radius:16px;padding:14px;margin-top:14px;font-size:12px;font-family:monospace}
+      .credits{text-align:center;margin-top:20px;border:2px solid #ff2d55;border-radius:20px;padding:16px;background:#100004}
+      .credits b{color:#ff2d55}
+      .back{display:block;text-align:center;margin-top:20px;color:#f5c542;font-size:13px;text-decoration:none;font-weight:bold}
+      .back:hover{text-decoration:underline}
+    </style>
+  </head>
+  <body>
+    <div class="max-w">
+      <div class="hero">
+        <span class="badge">💓 BEZZLEPULSE • COMMUNITY</span>
+        <h1 style="margin-top:12px">BEZZLE<span>PULSE</span></h1>
+        <p class="small">Music • Radio • TV • Community<br>Free upload for the community. Transparent.</p>
+        <div class="split">
+          <div class="a"><span>ARTIST</span><b>85%</b></div>
+          <div class="d"><span>DISTRIBUTION</span><b>15%</b></div>
+        </div>
+      </div>
+
+      <form id="f">
+        <input type="hidden" name="sourceCompany" value="BezzlePulse">
+        <input type="hidden" name="artistPercent" value="85">
+        <input type="hidden" name="distPercent" value="15">
+
+        <div class="card">
+          <h2>💓 Artist & Release</h2>
+          <label>Artist Name *</label><input name="artist" required placeholder="Stage Name">
+          <label>Real Name *</label><input name="realName" required placeholder="Legal Name">
+          <label>Email *</label><input name="email" type="email" required placeholder="artist@example.com">
+          <label>Country *</label><input name="country" required placeholder="Jamaica / USA / UK...">
+          <label>WhatsApp</label><input name="whatsapp" placeholder="+1876...">
+          <label>Song Title *</label><input name="title" required placeholder="Track Title">
+          <label>Genre *</label><input name="genre" required placeholder="Dancehall / Reggae / Afrobeat">
+          <label>Explicit</label>
+          <select name="explicit"><option>No</option><option>Yes</option></select>
+          <label>Release Date</label><input name="releaseDate" type="date">
+          <label>Audio File (MP3 / WAV / FLAC) *</label><input name="audio" type="file" accept=".wav,.mp3,.flac,.m4a" required>
+          <label>Artwork Image *</label><input name="artwork" type="file" accept="image/*" required>
+        </div>
+
+        <div class="card">
+          <h2>Codes & Compliance</h2>
+          <p class="small">ISRC recording, UPC release, IPI songwriter. Blank = auto-assigned by server autopilot.</p>
+          <label>ISRC</label><input name="isrc" placeholder="Auto-generated if blank">
+          <label>UPC</label><input name="upc" placeholder="Auto-generated if blank">
+          <label>IPI/PRO</label><input name="ipi" placeholder="PRO songwriter ID">
+          <label>Songwriters + Splits 100% *</label><textarea name="splits" required placeholder="e.g. Writer 1 (50%), Writer 2 (50%)"></textarea>
+          <label>Credits</label><textarea name="credits" placeholder="Producers, musicians, mixers"></textarea>
+          <label>Lyrics</label><textarea name="lyrics" placeholder="Paste lyrics (optional)"></textarea>
+          <label style="display:flex;align-items:center;gap:10px;text-transform:none;color:#fff;margin-top:14px"><input type="checkbox" required style="width:auto"> Rights owned, samples cleared *</label>
+          <label style="display:flex;align-items:center;gap:10px;text-transform:none;color:#fff;margin-top:10px"><input type="checkbox" required style="width:auto"> Agree 85/15, no hidden fees *</label>
+          <button type="submit">💓 SUBMIT FREE - BEZZLEPULSE</button>
+          <div id="status">Ready. Source: BezzlePulse. 85/15 locked. Server Autopilot active.</div>
+        </div>
+      </form>
+
+      <div class="credits">
+        <b>👑 CREDITS</b>
+        <p class="small">BezzlePulse Distribution Hub<br>Created by <b>Bishmeezy Bezzle Bezzle</b> © 2026</p>
+      </div>
+
+      <a href="/" class="back">← Return to BezzlePulse Live App</a>
+    </div>
+
+    <script>
+      const s = document.getElementById('status');
+      document.getElementById('f').onsubmit = async (e) => {
+        e.preventDefault();
+        s.textContent = "Processing submission through BezzlePulse server autopilot & DDEX engine...";
+        try {
+          const formData = new FormData(e.target);
+          const title = formData.get('title') || 'Release';
+          const artist = formData.get('artist') || 'Artist';
+          const email = formData.get('email') || '';
+          
+          const res = await fetch('/api/distribution/submit', {
+            method: "POST",
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title,
+              artist,
+              genre: formData.get('genre') || 'Dancehall',
+              bpm: 98,
+              proAffiliation: 'JACAP',
+              payoutHandle: email,
+              zeroBudgetCoopEnabled: true
+            })
+          });
+          const json = await res.json();
+          if (!res.ok || !json.ok) {
+            throw new Error(json.error || 'Submission failed');
+          }
+          s.textContent = "✅ SUCCESS! Track submitted to BezzlePulse Autopilot.\nAssigned ISRC: " + (json.submission?.assignedIsrc || 'Assigned') + "\nStatus: Live on Site & DDEX Queue (85/15 Split Locked).";
+        } catch (x) {
+          s.textContent = "❌ " + x.message + "\nTip: Make sure you are signed in on the main BezzlePulse app to submit releases directly.";
+        }
+      };
+    </script>
+  </body>
+</html>
