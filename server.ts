@@ -436,7 +436,13 @@ ${itemsXml}
         let template = fs.readFileSync(indexPath, 'utf-8');
         template = await vite.transformIndexHtml(req.originalUrl, template);
         const finalHtml = injectShareMeta(template, req);
-        res.status(200).set({ 'Content-Type': 'text/html' }).end(finalHtml);
+        res
+          .status(200)
+          .set({
+            'Content-Type': 'text/html',
+            'Cache-Control': 'no-store, no-cache, must-revalidate',
+          })
+          .end(finalHtml);
       } catch (err) {
         vite.ssrFixStacktrace(err as Error);
         next(err);

@@ -159,9 +159,17 @@ function isSafeHttpsOrDataMedia(url: string): boolean {
 }
 
 const DEFAULT_FRESH_AIR_COVER = '/assets/aistudio/IMG-20261220-WA0002_71015b13.jpg';
+const SPVZO_FALLBACK_COVER = '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg';
 
 function isFreshAirLogoUrl(url?: string): boolean {
   return Boolean(url && url.includes('IMG-20261220-WA0008_50e2814d'));
+}
+
+function getRiddimFallbackCover(title?: string): string {
+  if (title && /\bsp[av]z+o\b/i.test(title)) {
+    return SPVZO_FALLBACK_COVER;
+  }
+  return DEFAULT_FRESH_AIR_COVER;
 }
 
 function getCoverAlignClass(
@@ -337,7 +345,7 @@ export function DjFreshAirHub({
   const [pendingMediaFile, setPendingMediaFile] = useState<File | null>(null);
   const [riddimCoverUrl, setRiddimCoverUrl] = useState('');
   const [riddimCoverPosition, setRiddimCoverPosition] = useState<'top' | 'center' | 'bottom'>('center');
-  const [riddimCoverFit, setRiddimCoverFit] = useState<'cover' | 'contain'>('cover');
+  const [riddimCoverFit, setRiddimCoverFit] = useState<'cover' | 'contain'>('contain');
   const [mediaFileName, setMediaFileName] = useState('');
   const [isProcessingMedia, setIsProcessingMedia] = useState(false);
   const [isUploadingRiddim, setIsUploadingRiddim] = useState(false);
@@ -477,7 +485,7 @@ export function DjFreshAirHub({
     if (!file) return;
     setUploadError(null);
     try {
-      const compressed = await compressImageToDataUrl(file, 640, 0.72, 60000);
+      const compressed = await compressImageToDataUrl(file, 640, 0.72, 58000);
       setRiddimCoverUrl(compressed);
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Unable to process cover image.');
@@ -510,6 +518,13 @@ export function DjFreshAirHub({
         : null,
     );
     try {
+      const safeCoverUrl = riddimCoverUrl.trim();
+      if (safeCoverUrl.startsWith('data:') && safeCoverUrl.length > 69000) {
+        setUploadError('Cover artwork is too large — pick a smaller image.');
+        setIsUploadingRiddim(false);
+        setUploadProgress(null);
+        return;
+      }
       await onUploadRiddim({
         title: riddimTitle.trim().slice(0, 100),
         genre: riddimGenre,
@@ -518,7 +533,7 @@ export function DjFreshAirHub({
         mediaUrl: pendingMediaFile ? '' : riddimMediaUrl.trim(),
         mediaKind: riddimMediaKind,
         mediaFile: pendingMediaFile || undefined,
-        coverUrl: riddimCoverUrl.trim().slice(0, 68000),
+        coverUrl: safeCoverUrl.startsWith('data:') ? safeCoverUrl : safeCoverUrl.slice(0, 68000),
         coverPosition: riddimCoverPosition,
         coverFit: riddimCoverFit,
         description: riddimDescription.trim().slice(0, 600),
@@ -530,7 +545,7 @@ export function DjFreshAirHub({
       setPendingMediaFile(null);
       setRiddimCoverUrl('');
       setRiddimCoverPosition('center');
-      setRiddimCoverFit('cover');
+      setRiddimCoverFit('contain');
       setMediaFileName('');
     } catch (err) {
       setUploadError(
@@ -677,9 +692,9 @@ export function DjFreshAirHub({
     setEditMediaUrl(
       item.isChunked || isChunkedRiddimUrl(item.mediaUrl) ? '' : item.mediaUrl,
     );
-    setEditCoverUrl(item.coverUrl || '');
+    setEditCoverUrl(isFreshAirLogoUrl(item.coverUrl) ? '' : item.coverUrl || '');
     setEditCoverPosition(item.coverPosition || 'center');
-    setEditCoverFit(item.coverFit || 'cover');
+    setEditCoverFit(item.coverFit || 'contain');
     setEditError(null);
     setConfirmDeleteInEditor(false);
   };
@@ -689,7 +704,7 @@ export function DjFreshAirHub({
     if (!file) return;
     setEditError(null);
     try {
-      const compressed = await compressImageToDataUrl(file, 640, 0.72, 60000);
+      const compressed = await compressImageToDataUrl(file, 640, 0.72, 58000);
       setEditCoverUrl(compressed);
     } catch (err) {
       setEditError(err instanceof Error ? err.message : 'Unable to process cover image.');
@@ -713,8 +728,13 @@ export function DjFreshAirHub({
       setEditError('Enter a valid https:// audio/video URL (or keep the current file).');
       return;
     }
-    if (editCoverUrl.trim() && !isSafeHttpsOrDataMedia(editCoverUrl.trim())) {
+    const trimmedEditCover = editCoverUrl.trim();
+    if (trimmedEditCover && !isSafeHttpsOrDataMedia(trimmedEditCover)) {
       setEditError('Enter a valid https:// image URL or upload a cover file.');
+      return;
+    }
+    if (trimmedEditCover.startsWith('data:') && trimmedEditCover.length > 69000) {
+      setEditError('Cover artwork is too large — please choose a smaller image.');
       return;
     }
 
@@ -732,7 +752,9 @@ export function DjFreshAirHub({
               ? 'video'
               : editingRiddim.mediaKind
             : undefined,
-        coverUrl: editCoverUrl.trim().slice(0, 68000),
+        coverUrl: trimmedEditCover.startsWith('data:')
+          ? trimmedEditCover
+          : trimmedEditCover.slice(0, 68000),
         coverPosition: editCoverPosition,
         coverFit: editCoverFit,
         description: editDescription.trim().slice(0, 600),
@@ -1934,16 +1956,19 @@ export function DjFreshAirHub({
                   const isWorking = health?.status === 'working' && !isBroken;
                   const isChecking = health?.status === 'checking';
                   const canManage = isAuthorizedDjFreshAir || isFounderVerified;
-                  const effectiveCover =
-                    !brokenCoverIds[item.id] &&
+                  const hasCustomCover = Boolean(
                     item.coverUrl &&
-                    !isFreshAirLogoUrl(item.coverUrl) &&
-                    isSafeHttpsOrDataMedia(item.coverUrl)
+                      !isFreshAirLogoUrl(item.coverUrl) &&
+                      isSafeHttpsOrDataMedia(item.coverUrl),
+                  );
+                  const fallbackCover = getRiddimFallbackCover(item.title);
+                  const effectiveCover =
+                    !brokenCoverIds[item.id] && hasCustomCover
                       ? item.coverUrl
-                      : DEFAULT_FRESH_AIR_COVER;
+                      : fallbackCover;
                   const coverClass = getCoverAlignClass(
                     item.coverPosition || 'center',
-                    item.coverFit || 'contain',
+                    'contain',
                   );
 
                   return (
@@ -1955,8 +1980,8 @@ export function DjFreshAirHub({
                           : 'border-white/12 hover:border-emerald-400/50'
                       }`}
                     >
-                      {/* Full-Visibility Song Cover Art Stage (No Logo Overlay) */}
-                      <div className="relative aspect-video w-full overflow-hidden bg-[#03120f] border-b border-white/10">
+                      {/* Full-Visibility Song Cover Art Stage (Uploaded Artwork Priority, No Logo) */}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#03120f] border-b border-white/10">
                         {item.mediaKind === 'video' && playableUrl ? (
                           <video
                             src={playableUrl}
@@ -1969,6 +1994,7 @@ export function DjFreshAirHub({
                           />
                         ) : (
                           <img
+                            key={effectiveCover}
                             src={effectiveCover}
                             alt={`${item.title} cover art`}
                             referrerPolicy="no-referrer"
@@ -2174,8 +2200,17 @@ export function DjFreshAirHub({
                                   onClick={() => openEditModal(item)}
                                   className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-amber-200 font-bold cursor-pointer"
                                 >
-                                  <Edit3 className="w-3.5 h-3.5" />
-                                  Edit
+                                  {hasCustomCover ? (
+                                    <>
+                                      <Edit3 className="w-3.5 h-3.5" />
+                                      Edit
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ImagePlus className="w-3.5 h-3.5" />
+                                      Upload Artwork
+                                    </>
+                                  )}
                                 </button>
                               )}
 

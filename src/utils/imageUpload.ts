@@ -4,7 +4,13 @@ export async function compressImageToDataUrl(
   quality = 0.72,
   maxChars = 95000,
 ): Promise<string> {
-  if (!file.type.startsWith('image/')) {
+  const looksLikeImageByName = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+  if (
+    file.type &&
+    !file.type.startsWith('image/') &&
+    file.type !== 'application/octet-stream' &&
+    !looksLikeImageByName
+  ) {
     throw new Error('Please choose a valid image file (JPG, PNG, or WebP).');
   }
 
@@ -45,12 +51,13 @@ export async function compressImageToDataUrl(
       dataUrl = canvas.toDataURL('image/jpeg', q);
     }
 
-    if (dataUrl.length > maxChars) {
-      // Scale down further if still large
-      canvas.width = Math.max(1, Math.round(canvas.width * 0.65));
-      canvas.height = Math.max(1, Math.round(canvas.height * 0.65));
+    let shrinkAttempts = 0;
+    while (dataUrl.length > maxChars && shrinkAttempts < 4 && canvas.width > 96 && canvas.height > 96) {
+      shrinkAttempts += 1;
+      canvas.width = Math.max(64, Math.round(canvas.width * 0.72));
+      canvas.height = Math.max(64, Math.round(canvas.height * 0.72));
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+      dataUrl = canvas.toDataURL('image/jpeg', Math.max(0.42, q));
     }
 
     return dataUrl;
