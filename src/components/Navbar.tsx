@@ -42,6 +42,7 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'analytics', label: 'Analytics' },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
+  { id: 'referrals', label: '🎁 Referrals', highlight: true },
   { id: 'payouts', label: 'Payouts', alsoActiveFor: ['adsense'] },
   { id: 'creator', label: 'Creator' },
 ];

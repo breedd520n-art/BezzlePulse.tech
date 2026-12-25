@@ -54,6 +54,7 @@ import {
   Video,
   Volume2,
   VolumeX,
+  X,
   Zap,
 } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
@@ -101,6 +102,7 @@ import { QualityCertificateView } from './components/QualityCertificateView';
 import { DistributionHub } from './components/DistributionHub';
 import { BezzlePulseScrollFeed } from './components/BezzlePulseScrollFeed';
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
+import { ReferralProgramsHub } from './components/ReferralProgramsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
 import { AdPopupModal } from './components/AdPopupModal';
@@ -219,6 +221,7 @@ import type {
   PayoutRequest,
   PublicProfile,
   PulseShareItem,
+  ReferralRecord,
   SceneHotspot,
   SocialPost,
   SoundtrackItem,
@@ -241,6 +244,8 @@ import { formatShortAddress } from './utils/web3';
 const LOCAL_STORAGE_KEY = 'terrapulse_explorer_state_v1';
 const LOCAL_BOOKINGS_KEY = 'terrapulse_transport_bookings_v1';
 const LOCAL_PAYOUTS_KEY = 'bezzlepulse_local_payouts_v1';
+const LOCAL_REFERRALS_KEY = 'bezzlepulse_referrals_v1';
+const LOCAL_MY_REF_CODE_KEY = 'bezzlepulse_my_referral_code_v1';
 const DEFAULT_ADSENSE_PUBLISHER_ID = 'ca-pub-8228982942202142';
 const DEFAULT_ADSENSE_SLOT_ID = '9989744382';
 const FOUNDER_EMAIL = 'uglyhead777@gmail.com';
@@ -285,6 +290,17 @@ function loadLocalPayouts(): PayoutRequest[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as PayoutRequest[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadLocalReferrals(): ReferralRecord[] {
+  try {
+    const raw = localStorage.getItem(LOCAL_REFERRALS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ReferralRecord[]) : [];
   } catch {
     return [];
   }
@@ -408,6 +424,27 @@ function TerraPulseApp() {
       return false;
     }
   });
+  const [isTvDockOpen, setIsTvDockOpen] = useState(false);
+  const tvDockRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isTvDockOpen) return;
+    const handleOutsidePointer = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (tvDockRef.current && target && !tvDockRef.current.contains(target)) {
+        setIsTvDockOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsTvDockOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutsidePointer);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointer);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isTvDockOpen]);
   const toggleTvMode = () => {
     setIsTvMode((prev) => {
       const next = !prev;
@@ -662,6 +699,7 @@ function TerraPulseApp() {
       certificate: 'Quality & Monetization Certificate',
       community: 'BezzlePulse Community',
       bulletin: 'BezzlePulse Bulletin',
+      referrals: 'Referral Programs',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -700,7 +738,18 @@ function TerraPulseApp() {
     LIVE_SCENES[0].hotspots[0],
   );
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
-  const [tracks, setTracks] = useState<SoundtrackItem[]>(JAMAICAN_SOUNDTRACKS);
+  const [tracks, setTracks] = useState<SoundtrackItem[]>(() => {
+    try {
+      const raw = localStorage.getItem('bezzlepulse_uploaded_tracks_v1');
+      if (!raw) return JAMAICAN_SOUNDTRACKS;
+      const saved = JSON.parse(raw) as SoundtrackItem[];
+      if (!Array.isArray(saved) || saved.length === 0) return JAMAICAN_SOUNDTRACKS;
+      const seen = new Set(saved.map((t) => t.id));
+      return [...saved, ...JAMAICAN_SOUNDTRACKS.filter((t) => !seen.has(t.id))];
+    } catch {
+      return JAMAICAN_SOUNDTRACKS;
+    }
+  });
   const [activeTrack, setActiveTrack] = useState<SoundtrackItem | null>(
     JAMAICAN_SOUNDTRACKS[0],
   );
@@ -1091,6 +1140,28 @@ function TerraPulseApp() {
   const [firestoreBookings, setFirestoreBookings] = useState<TransportBooking[]>([]);
   const [localBookings, setLocalBookings] =
     useState<TransportBooking[]>(loadLocalBookings);
+  const [firestoreReferrals, setFirestoreReferrals] = useState<ReferralRecord[]>([]);
+  const [localReferrals, setLocalReferrals] =
+    useState<ReferralRecord[]>(loadLocalReferrals);
+  const [isLoadingReferrals, setIsLoadingReferrals] = useState(false);
+  const [myReferralCode, setMyReferralCode] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(LOCAL_MY_REF_CODE_KEY);
+      if (saved && /^[A-Z0-9-]{4,32}$/.test(saved)) return saved;
+      const generated = `BZP-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      localStorage.setItem(LOCAL_MY_REF_CODE_KEY, generated);
+      return generated;
+    } catch {
+      return 'BZP-YARD01';
+    }
+  });
+  const [hasRedeemedInvite, setHasRedeemedInvite] = useState<boolean>(() => {
+    try {
+      return Boolean(localStorage.getItem('bezzlepulse_ref_credited_v1'));
+    } catch {
+      return false;
+    }
+  });
   const [transportInitialMode, setTransportInitialMode] =
     useState<TransportSubMode>('shuttles');
 
@@ -1378,6 +1449,7 @@ function TerraPulseApp() {
         setReferredByCode(ref);
         if (!localStorage.getItem('bezzlepulse_ref_credited_v1')) {
           localStorage.setItem('bezzlepulse_ref_credited_v1', ref);
+          setHasRedeemedInvite(true);
           setLocalState((prev) => ({
             ...prev,
             xp: (prev.xp || 0) + 50,
@@ -1385,6 +1457,8 @@ function TerraPulseApp() {
             totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.50).toFixed(2)),
           }));
           showToast(`Referral credit applied from affiliate: ${ref} (+50 XP & +$0.50 USDC bonus!)`);
+        } else {
+          setHasRedeemedInvite(true);
         }
       }
     } catch {
@@ -1407,6 +1481,14 @@ function TerraPulseApp() {
   useEffect(() => {
     localStorage.setItem(LOCAL_PAYOUTS_KEY, JSON.stringify(localPayoutRequests));
   }, [localPayoutRequests]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LOCAL_REFERRALS_KEY, JSON.stringify(localReferrals));
+    } catch {
+      // ignore storage errors
+    }
+  }, [localReferrals]);
 
   useEffect(() => {
     localStorage.setItem(LOCAL_AUDITIONS_KEY, JSON.stringify(auditions));
@@ -2208,6 +2290,24 @@ function TerraPulseApp() {
       (err) => handleFirestoreError(err, OperationType.LIST, 'artistAuditions'),
     );
 
+    const referralsPath = 'referrals';
+    setIsLoadingReferrals(true);
+    const unsubReferrals = onSnapshot(
+      query(collection(db, referralsPath), where('referrerUid', '==', uid), limit(50)),
+      (snapshot) => {
+        const list: ReferralRecord[] = snapshot.docs.map((d) => ({
+          id: d.id,
+          ...(d.data() as Omit<ReferralRecord, 'id'>),
+        }));
+        setFirestoreReferrals(sortDescByTime(list));
+        setIsLoadingReferrals(false);
+      },
+      (err) => {
+        setIsLoadingReferrals(false);
+        handleFirestoreError(err, OperationType.LIST, referralsPath);
+      },
+    );
+
     return () => {
       unsubNotes();
       unsubPayouts();
@@ -2221,6 +2321,7 @@ function TerraPulseApp() {
       unsubPrivateThreads();
       unsubCalls();
       unsubAuditions();
+      unsubReferrals();
     };
   }, [authReady, firebaseUser?.uid, firebaseUser?.email, firebaseUser?.emailVerified]);
 
@@ -3345,7 +3446,15 @@ function TerraPulseApp() {
           `${item.artist.trim().toLowerCase()}::${item.title.trim().toLowerCase()}` !==
             normalizedNew,
       );
-      return [track, ...filtered];
+      const next = [track, ...filtered];
+      try {
+        const defaultIds = new Set(JAMAICAN_SOUNDTRACKS.map((t) => t.id));
+        const customOnly = next.filter((t) => !defaultIds.has(t.id));
+        localStorage.setItem('bezzlepulse_uploaded_tracks_v1', JSON.stringify(customOnly));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
     });
   };
 
@@ -4539,6 +4648,232 @@ function TerraPulseApp() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const effectiveReferralCode = (() => {
+    const profileCode = userProfile?.referralCode?.trim().toUpperCase();
+    if (profileCode && /^[A-Z0-9-]{4,32}$/.test(profileCode)) {
+      return profileCode;
+    }
+    return myReferralCode;
+  })();
+
+  const activeReferrals = firebaseUser ? firestoreReferrals : localReferrals;
+
+  const handleUpdateReferralCode = async (nextCode: string): Promise<boolean> => {
+    const clean = nextCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '-');
+    if (!/^[A-Z0-9-]{4,32}$/.test(clean)) {
+      showToast('Referral code must be 4–32 uppercase characters or hyphens.');
+      return false;
+    }
+    setMyReferralCode(clean);
+    try {
+      localStorage.setItem(LOCAL_MY_REF_CODE_KEY, clean);
+    } catch {
+      // ignore
+    }
+    if (firebaseUser?.uid && firebaseUser.emailVerified) {
+      const userPath = `users/${firebaseUser.uid}`;
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          referralCode: clean,
+          updatedAt: serverTimestamp(),
+        });
+        setUserProfile((prev) => (prev ? { ...prev, referralCode: clean } : prev));
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    }
+    showToast(`Personal referral code updated to ${clean}.`);
+    return true;
+  };
+
+  const handleApplyInviteCode = async (code: string): Promise<boolean> => {
+    const clean = code.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{4,32}$/.test(clean)) {
+      showToast('Enter a valid 4–32 character referral code.');
+      return false;
+    }
+    if (clean === effectiveReferralCode) {
+      showToast('You cannot redeem your own referral code.');
+      return false;
+    }
+    if (hasRedeemedInvite) {
+      showToast('Welcome invite code has already been applied to your account.');
+      return false;
+    }
+
+    try {
+      localStorage.setItem('orizenRef', clean);
+      localStorage.setItem('bezzlepulse_referred_by', clean);
+      localStorage.setItem('bezzlepulse_ref_credited_v1', clean);
+    } catch {
+      // ignore
+    }
+    setReferredByCode(clean);
+    setHasRedeemedInvite(true);
+
+    if (firebaseUser?.uid && firebaseUser.emailVerified && userProfile) {
+      const nextXp = Math.min(10000000, (userProfile.xp || 0) + 50);
+      const nextBal = Math.min(100000, Number(((userProfile.rewardBalanceUsd || 0) + 0.5).toFixed(2)));
+      const nextTotal = Math.min(1000000, Number(((userProfile.totalEarnedUsd || 0) + 0.5).toFixed(2)));
+      const userPath = `users/${firebaseUser.uid}`;
+      try {
+        await updateDoc(doc(db, 'users', firebaseUser.uid), {
+          referredBy: clean,
+          xp: nextXp,
+          rewardBalanceUsd: nextBal,
+          totalEarnedUsd: nextTotal,
+          updatedAt: serverTimestamp(),
+        });
+        setUserProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                referredBy: clean,
+                xp: nextXp,
+                rewardBalanceUsd: nextBal,
+                totalEarnedUsd: nextTotal,
+              }
+            : prev,
+        );
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, userPath);
+      }
+    } else {
+      setLocalState((prev) => ({
+        ...prev,
+        xp: (prev.xp || 0) + 50,
+        rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + 0.5).toFixed(2)),
+        totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + 0.5).toFixed(2)),
+      }));
+    }
+
+    showToast(`Invite code ${clean} applied! +50 XP & +$0.50 USD credited.`);
+    return true;
+  };
+
+  const handleCreateReferralEntry = async (payload: {
+    referredName: string;
+    source: 'direct' | 'whatsapp' | 'twitter' | 'link';
+    rewardUsd: number;
+  }): Promise<boolean> => {
+    const safeName = payload.referredName.trim().slice(0, 60);
+    if (!safeName) return false;
+    const safeReward = Math.max(0, Math.min(500, Number(payload.rewardUsd.toFixed(2))));
+    const safeCode = /^[A-Z0-9-]{4,32}$/.test(effectiveReferralCode)
+      ? effectiveReferralCode
+      : 'BZP-YARD01';
+    const refDocId = `ref_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    if (firebaseUser?.uid) {
+      const refPath = `referrals/${refDocId}`;
+      try {
+        await setDoc(doc(db, 'referrals', refDocId), {
+          referrerUid: firebaseUser.uid,
+          referrerCode: safeCode,
+          referredUid: '',
+          referredName: safeName,
+          rewardUsd: safeReward,
+          status: 'Joined',
+          source: payload.source,
+          createdAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, refPath);
+      }
+
+      if (firebaseUser.emailVerified && userProfile) {
+        const nextCount = (userProfile.referralCount || activeReferrals.length) + 1;
+        const nextRefEarnings = Number(
+          ((userProfile.referralEarningsUsd || 0) + safeReward).toFixed(2),
+        );
+        const nextBal = Math.min(
+          100000,
+          Number(((userProfile.rewardBalanceUsd || 0) + safeReward).toFixed(2)),
+        );
+        const nextTotal = Math.min(
+          1000000,
+          Number(((userProfile.totalEarnedUsd || 0) + safeReward).toFixed(2)),
+        );
+        const userPath = `users/${firebaseUser.uid}`;
+        try {
+          await updateDoc(doc(db, 'users', firebaseUser.uid), {
+            referralCode: safeCode,
+            referralCount: nextCount,
+            referralEarningsUsd: nextRefEarnings,
+            rewardBalanceUsd: nextBal,
+            totalEarnedUsd: nextTotal,
+            updatedAt: serverTimestamp(),
+          });
+          setUserProfile((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  referralCode: safeCode,
+                  referralCount: nextCount,
+                  referralEarningsUsd: nextRefEarnings,
+                  rewardBalanceUsd: nextBal,
+                  totalEarnedUsd: nextTotal,
+                }
+              : prev,
+          );
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, userPath);
+        }
+      }
+    } else {
+      const localRecord: ReferralRecord = {
+        id: `local-${refDocId}`,
+        referrerUid: 'guest_explorer',
+        referrerCode: safeCode,
+        referredUid: '',
+        referredName: safeName,
+        rewardUsd: safeReward,
+        status: 'Joined',
+        source: payload.source,
+        createdAt: Date.now(),
+      };
+      setLocalReferrals((prev) => [localRecord, ...prev]);
+      setLocalState((prev) => ({
+        ...prev,
+        xp: (prev.xp || 0) + 25,
+        rewardBalanceUsd: Number(((prev.rewardBalanceUsd || 0) + safeReward).toFixed(2)),
+        totalEarnedUsd: Number(((prev.totalEarnedUsd || 0) + safeReward).toFixed(2)),
+      }));
+    }
+
+    showToast(`Recorded referral for ${safeName} (+$${safeReward.toFixed(2)} USD).`);
+    return true;
+  };
+
+  const handleAdvanceReferralStatus = async (
+    referralId: string,
+    nextStatus: 'Joined' | 'Explored' | 'Rewarded',
+    nextRewardUsd: number,
+  ): Promise<boolean> => {
+    const safeReward = Math.max(0, Math.min(500, Number(nextRewardUsd.toFixed(2))));
+    if (firebaseUser?.uid && !referralId.startsWith('local-')) {
+      const refPath = `referrals/${referralId}`;
+      try {
+        await updateDoc(doc(db, 'referrals', referralId), {
+          status: nextStatus,
+          rewardUsd: safeReward,
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, refPath);
+      }
+    } else {
+      setLocalReferrals((prev) =>
+        prev.map((item) =>
+          item.id === referralId
+            ? { ...item, status: nextStatus, rewardUsd: safeReward }
+            : item,
+        ),
+      );
+    }
+    showToast(`Referral marked as ${nextStatus}.`);
+    return true;
+  };
+
   const activeUser = firebaseUser || relayedUser;
   const activeBookings = activeUser
     ? firestoreBookings.length > 0
@@ -4754,6 +5089,7 @@ function TerraPulseApp() {
             { id: 'arcade', label: 'GTA & Arcade' },
             { id: 'shuttles', label: 'Shuttles' },
             { id: 'quests', label: 'Passes' },
+            { id: 'referrals', label: '🎁 Referrals' },
             { id: 'certificate', label: '🛡️ Quality & Payouts Cert' },
             { id: 'payouts', label: 'Payouts' },
             ...(isFounderVerified
@@ -6872,6 +7208,30 @@ function TerraPulseApp() {
               setActiveTab(tab);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onPublishTrackToSite={handleAddCustomTrack}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'referrals' && (
+          <ReferralProgramsHub
+            isSignedIn={Boolean(firebaseUser)}
+            isLoadingReferrals={isLoadingReferrals}
+            referralCode={effectiveReferralCode}
+            referredByCode={referredByCode}
+            hasRedeemedInvite={hasRedeemedInvite}
+            referrals={activeReferrals}
+            rewardBalanceUsd={effectiveRewardBalance}
+            referralEarningsUsd={Number(userProfile?.referralEarningsUsd || 0)}
+            onUpdateReferralCode={handleUpdateReferralCode}
+            onApplyInviteCode={handleApplyInviteCode}
+            onCreateReferralEntry={handleCreateReferralEntry}
+            onAdvanceReferralStatus={handleAdvanceReferralStatus}
+            onOpenConnect={() => setIsWalletModalOpen(true)}
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             onToast={showToast}
           />
         )}
@@ -7425,6 +7785,7 @@ function TerraPulseApp() {
                 certificate: 'Certificate of Quality & Monetization',
                 community: 'Community & WhatsApp Hub',
                 bulletin: 'Community Bulletin Board',
+                referrals: 'Referral Programs & Partner Rewards',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}
@@ -7771,106 +8132,136 @@ function TerraPulseApp() {
         </button>
       )}
 
-      {/* Floating Worldwide Algorithm Blast Button */}
-      <button
-        type="button"
-        onClick={() => setIsGlobalBlastModalOpen(true)}
-        className="fixed bottom-[max(4.2rem,calc(env(safe-area-inset-bottom)+3.8rem))] right-3 sm:right-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4.5 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_28px_rgba(239,68,68,0.55)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105"
-        title="Touch to blast the whole entire page worldwide in the algorithm"
-      >
-        <Zap className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
-        <span className="hidden sm:inline truncate">Blast Whole Page Worldwide</span>
-        <span className="sm:hidden truncate">Blast</span>
-      </button>
-
-      {/* Floating Smart TV Remote & Quick Scroll Dock */}
-      <aside
-        aria-label="Smart TV Quick Scroll Navigator"
-        className="fixed bottom-[max(7.8rem,calc(env(safe-area-inset-bottom)+7.2rem))] right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 pointer-events-auto select-none"
-      >
-        <div className="flex flex-wrap items-center justify-end gap-1.5 p-1 rounded-2xl bg-[#071c14] border border-[#f5c542]/70 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
-          <button
-            type="button"
-            onClick={toggleTvMode}
-            title="Toggle Ultra-Stable TV Mode (disables heavy blurs & animations)"
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer flex items-center gap-1 border ${
-              isTvMode
-                ? 'bg-[#1db954] text-[#051811] border-[#1db954]'
-                : 'bg-white/10 text-emerald-200 border-white/20 hover:bg-white/20'
-            }`}
-          >
-            <Tv className="w-3.5 h-3.5" />
-            <span>{isTvMode ? 'TV Stable: ON' : 'TV Stable'}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollBy({ top: -380, behavior: isTvMode ? 'auto' : 'smooth' })}
-            title="Scroll Up (Remote ▲)"
-            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5c542] text-xs font-bold cursor-pointer"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollBy({ top: 380, behavior: isTvMode ? 'auto' : 'smooth' })}
-            title="Scroll Down (Remote ▼)"
-            className="p-2 rounded-xl bg-[#f5c542] hover:bg-[#ffd700] text-[#0a1f14] text-xs font-bold cursor-pointer shadow-sm"
-          >
-            <ArrowDown className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const feedEl = document.getElementById('live-pulse-feed') || document.getElementById('bezzle-tv-hub');
-              if (feedEl) {
-                const top = feedEl.getBoundingClientRect().top + window.pageYOffset - 70;
-                window.scrollTo({ top, behavior: isTvMode ? 'auto' : 'smooth' });
-              } else {
-                window.scrollBy({ top: 600, behavior: isTvMode ? 'auto' : 'smooth' });
-              }
-            }}
-            title="Jump to Live Videos & TV"
-            className="px-2.5 py-1.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer flex items-center gap-1"
-          >
-            <Tv className="w-3.5 h-3.5 text-[#f5c542]" />
-            <span className="hidden sm:inline">Feed/TV</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsTvFamilyModalOpen(true)}
-            title="Pin BezzlePulse to Your Smart TV Browser"
-            className="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#f5c542] border border-amber-400/40 text-[11px] font-black cursor-pointer flex items-center gap-1 shadow-sm"
-          >
-            <Star className="w-3.5 h-3.5 fill-[#f5c542]" />
-            <span className="hidden sm:inline">TV Family</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: isTvMode ? 'auto' : 'smooth' })}
-            title="Scroll to Top"
-            className="px-2 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-bold cursor-pointer"
-          >
-            Top
-          </button>
+      {/* Unified Non-Overlapping Bottom-Right Floating Controls (GemiPulse clear on top, Click-Away TV Remote) */}
+      <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-40 flex flex-col items-end gap-2 pointer-events-none">
+        {/* GemiPulse Live AI Agent Avatar Button — always unobstructed */}
+        <div className="pointer-events-auto">
+          <GemiPulseAgentAssistant
+            embeddedInDock
+            onToast={showToast}
+            onOpenDistribution={() => setActiveTab('distribution')}
+            onOpenScrollFeed={() => setActiveTab('scrollfeed')}
+            onOpenReferrals={() => setActiveTab('referrals')}
+          />
         </div>
-      </aside>
 
-      <div className="fixed bottom-3 right-3 sm:right-5 z-40 pointer-events-auto">
-        <button
-          type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          title="Jump directly back to the top of the page (1-Click)"
-          className="px-3 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-[#0F766E] text-[#04140e] font-black text-xs shadow-xl border border-amber-300 cursor-pointer transition-transform hover:scale-105 flex items-center gap-1.5"
-        >
-          <span>⬆️ Top</span>
-        </button>
+        {/* Click-Away Collapsible Smart TV Quick Scroll Navigator */}
+        <div ref={tvDockRef} className="pointer-events-auto flex flex-col items-end gap-2">
+          {isTvDockOpen && (
+            <aside
+              aria-label="Smart TV Quick Scroll Navigator"
+              className="flex flex-wrap items-center justify-end gap-1.5 p-1.5 rounded-2xl bg-[#071c14] border border-[#f5c542]/75 shadow-[0_12px_32px_rgba(0,0,0,0.65)] max-w-[calc(100vw-1.5rem)] select-none"
+            >
+              <button
+                type="button"
+                onClick={toggleTvMode}
+                title="Toggle Ultra-Stable TV Mode (disables heavy blurs & animations)"
+                className={`px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer flex items-center gap-1 border ${
+                  isTvMode
+                    ? 'bg-[#1db954] text-[#051811] border-[#1db954]'
+                    : 'bg-white/10 text-emerald-200 border-white/20 hover:bg-white/20'
+                }`}
+              >
+                <Tv className="w-3.5 h-3.5" />
+                <span>{isTvMode ? 'TV Stable: ON' : 'TV Stable'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.scrollBy({ top: -380, behavior: isTvMode ? 'auto' : 'smooth' })}
+                title="Scroll Up (Remote ▲)"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-[#f5c542] text-xs font-bold cursor-pointer"
+              >
+                <ArrowUp className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => window.scrollBy({ top: 380, behavior: isTvMode ? 'auto' : 'smooth' })}
+                title="Scroll Down (Remote ▼)"
+                className="p-2 rounded-xl bg-[#f5c542] hover:bg-[#ffd700] text-[#0a1f14] text-xs font-bold cursor-pointer shadow-sm"
+              >
+                <ArrowDown className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const feedEl = document.getElementById('live-pulse-feed') || document.getElementById('bezzle-tv-hub');
+                  if (feedEl) {
+                    const top = feedEl.getBoundingClientRect().top + window.pageYOffset - 70;
+                    window.scrollTo({ top, behavior: isTvMode ? 'auto' : 'smooth' });
+                  } else {
+                    window.scrollBy({ top: 600, behavior: isTvMode ? 'auto' : 'smooth' });
+                  }
+                  setIsTvDockOpen(false);
+                }}
+                title="Jump to Live Videos & TV"
+                className="px-2.5 py-1.5 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 text-white text-[11px] font-black cursor-pointer flex items-center gap-1"
+              >
+                <Tv className="w-3.5 h-3.5 text-[#f5c542]" />
+                <span className="hidden sm:inline">Feed/TV</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsTvFamilyModalOpen(true);
+                  setIsTvDockOpen(false);
+                }}
+                title="Pin BezzlePulse to Your Smart TV Browser"
+                className="px-2.5 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-[#f5c542] border border-amber-400/40 text-[11px] font-black cursor-pointer flex items-center gap-1 shadow-sm"
+              >
+                <Star className="w-3.5 h-3.5 fill-[#f5c542]" />
+                <span className="hidden sm:inline">TV Family</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsTvDockOpen(false)}
+                title="Dismiss TV Navigator (or click anywhere away)"
+                aria-label="Close Smart TV Navigator"
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-red-500/80 text-white cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </aside>
+          )}
+
+          {/* Floating Worldwide Algorithm Blast Button */}
+          <button
+            type="button"
+            onClick={() => setIsGlobalBlastModalOpen(true)}
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4.5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 hover:brightness-110 text-white text-xs font-black shadow-[0_0_24px_rgba(239,68,68,0.5)] border border-red-400/50 cursor-pointer transition-transform hover:scale-105 whitespace-nowrap"
+            title="Touch to blast the whole entire page worldwide in the algorithm"
+          >
+            <Zap className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
+            <span className="hidden sm:inline">Blast Whole Page Worldwide</span>
+            <span className="sm:hidden">Blast</span>
+          </button>
+
+          {/* Compact Bottom Bar: Click-Away TV Toggle + 1-Click Top */}
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setIsTvDockOpen((prev) => !prev)}
+              aria-expanded={isTvDockOpen}
+              title={isTvDockOpen ? 'Hide TV Remote (click anywhere away)' : 'Open Smart TV Quick Scroll Navigator'}
+              className={`px-3 py-2 rounded-2xl text-xs font-black shadow-xl border cursor-pointer transition-transform hover:scale-105 flex items-center gap-1.5 whitespace-nowrap ${
+                isTvDockOpen
+                  ? 'bg-[#f5c542] text-[#071c14] border-amber-300'
+                  : 'bg-[#071c14] text-[#f5c542] border-[#f5c542]/70 hover:bg-[#0b2a1e]'
+              }`}
+            >
+              <Tv className="w-3.5 h-3.5 shrink-0" />
+              <span>{isTvDockOpen ? 'Hide TV' : 'TV Remote'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              title="Jump directly back to the top of the page (1-Click)"
+              className="px-3 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-[#0F766E] text-[#04140e] font-black text-xs shadow-xl border border-amber-300 cursor-pointer transition-transform hover:scale-105 flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <span>⬆️ Top</span>
+            </button>
+          </div>
+        </div>
       </div>
-
-      <GemiPulseAgentAssistant
-        onToast={showToast}
-        onOpenDistribution={() => setActiveTab('distribution')}
-        onOpenScrollFeed={() => setActiveTab('scrollfeed')}
-      />
 
       {toastText && (
         <div

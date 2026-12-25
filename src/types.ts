@@ -21,7 +21,8 @@ export type NavTab =
   | 'news'
   | 'certificate'
   | 'community'
-  | 'bulletin';
+  | 'bulletin'
+  | 'referrals';
 
 export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
 
@@ -211,8 +212,24 @@ export interface UserProfile {
   discoveredMomentIds: string[];
   adsensePublisherId: string;
   adsenseSlotId: string;
+  referralCode?: string;
+  referredBy?: string;
+  referralCount?: number;
+  referralEarningsUsd?: number;
   createdAt?: unknown;
   updatedAt?: unknown;
+}
+
+export interface ReferralRecord {
+  id: string;
+  referrerUid: string;
+  referrerCode: string;
+  referredUid: string;
+  referredName: string;
+  rewardUsd: number;
+  status: 'Joined' | 'Explored' | 'Rewarded';
+  source: 'direct' | 'whatsapp' | 'twitter' | 'link';
+  createdAt?: unknown;
 }
 
 export interface FieldNote {

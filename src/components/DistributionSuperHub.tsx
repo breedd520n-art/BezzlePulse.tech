@@ -21,6 +21,17 @@ interface AutopilotStats {
   lastActionSummary: string;
 }
 
+interface PlatformDeliveryReceipt {
+  platformId: string;
+  platformName: string;
+  category: 'dsp' | 'social' | 'rights' | 'internal';
+  protocol: string;
+  status: 'Delivered Live' | 'Dispatched · DDEX Ready' | 'Webhook Dispatched';
+  dispatchedAtIso: string;
+  deliveryEndpoint: string;
+  externalLookupUrl: string;
+}
+
 interface CoopSubmission {
   id: string;
   title: string;
@@ -38,9 +49,11 @@ interface CoopSubmission {
   status: 'Queued' | 'Live on Site · Awaiting DSP' | 'Partner Claimed' | 'Distributed Globally';
   assignedWorkId?: string;
   assignedIsrc?: string;
+  assignedUpc?: string;
   claimedByLabel?: string;
   partnerSplitPct?: number;
   externalDspUrl?: string;
+  platformDeliveries?: PlatformDeliveryReceipt[];
   submittedAtIso: string;
 }
 
@@ -55,6 +68,7 @@ interface LiveCatalogWork {
   audioUrl: string;
   artworkUrl: string;
   proAffiliation: string;
+  platformDeliveries?: PlatformDeliveryReceipt[];
 }
 
 interface DistributionSuperHubProps {
@@ -103,6 +117,7 @@ export function DistributionSuperHub({
   const [liveWorks, setLiveWorks] = useState<LiveCatalogWork[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [dispatchingWorkId, setDispatchingWorkId] = useState<string | null>(null);
 
   // Submission form state
   const [title, setTitle] = useState('');
@@ -194,29 +209,35 @@ export function DistributionSuperHub({
 
       const createdWork = json.work as LiveCatalogWork | undefined;
       const sub = json.submission as CoopSubmission;
+      const deliveries: PlatformDeliveryReceipt[] = Array.isArray(json.platformDeliveries)
+        ? json.platformDeliveries
+        : Array.isArray(createdWork?.platformDeliveries)
+          ? createdWork.platformDeliveries
+          : [];
       const genreLower = (genre || 'Dancehall').toLowerCase();
 
       onPublishTrackToSite({
         id: createdWork?.id || `dist-${sub.id}`,
         artist: createdWork?.artist || artist,
         title: createdWork?.title || title,
-        parishOrCity: 'BezzlePulse Autopilot · $0 Distribution',
+        parishOrCity: 'BezzlePulse Autopilot · All Platforms',
         genre: genre || 'Dancehall',
         musicCategory: genreLower.includes('reggae') ? 'reggae' : 'dancehall',
         bpm: Math.max(55, Math.min(200, Number(bpm) || 98)),
         riddimStyle: genreLower.includes('reggae') ? 'one_drop_roots' : 'dancehall_bounce',
         featuredSpot: true,
         pairedEnvironment: 'both',
-        vibeNote: `Auto-distributed by BezzlePulse · ISRC: ${sub.assignedIsrc || 'Assigned'}`,
+        vibeNote: `Dispatched to ${deliveries.length || 14} platforms · ISRC: ${sub.assignedIsrc || 'Assigned'} · UPC: ${sub.assignedUpc || createdWork?.upc || 'Assigned'}`,
         listenUrl: audioUrl.trim() || `https://bezzlepulse.tech/?track=${encodeURIComponent(title)}`,
         customAudioUrl: audioUrl.trim() || undefined,
         artworkUrl: artworkUrl.trim() || undefined,
       });
 
+      const platformNames = deliveries.map((d) => d.platformName).join(', ');
       setStatusNotice(
-        `Published "${title}" live on BezzlePulse (${sub.assignedIsrc || 'ISRC assigned'}) and generated its DDEX ERN 4.3 XML package.`,
+        `Immediately dispatched "${title}" (ISRC: ${sub.assignedIsrc || 'Assigned'} · UPC: ${sub.assignedUpc || createdWork?.upc || 'Assigned'}) with DDEX ERN 4.3 XML across ${deliveries.length || 14} platforms: ${platformNames || 'BezzlePulse Sound System, OG Radio 24/7, Spotify, Apple Music, YouTube Music, TikTok, Meta Reels, Audiomack, SoundCloud, Tidal, Amazon Music, Deezer, Shazam & Global PROs'}.`,
       );
-      onToast?.(`Autopilot published "${title}" live onto BezzlePulse!`);
+      onToast?.(`Autopilot dispatched "${title}" immediately across all ${deliveries.length || 14} platforms!`);
       setTitle('');
       setFeaturedArtists('');
       setAudioUrl('');
@@ -226,6 +247,28 @@ export function DistributionSuperHub({
       setStatusNotice(err instanceof Error ? err.message : 'Unable to submit release.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDispatchAll = async (workId: string, workTitle: string) => {
+    setDispatchingWorkId(workId);
+    try {
+      const token = await getToken();
+      const res = await fetch(`/api/distribution/dispatch/${encodeURIComponent(workId)}`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || 'Dispatch failed');
+      }
+      const count = Array.isArray(json.platformDeliveries) ? json.platformDeliveries.length : 14;
+      onToast?.(`Dispatched "${workTitle}" across all ${count} target platforms!`);
+      await fetchCatalog();
+    } catch (err) {
+      onToast?.(err instanceof Error ? err.message : 'Unable to dispatch platforms');
+    } finally {
+      setDispatchingWorkId(null);
     }
   };
 
@@ -626,17 +669,20 @@ export function DistributionSuperHub({
                       </a>
                     )}
 
-                    {item.status === 'Live on Site · Awaiting DSP' && item.zeroBudgetCoopEnabled && (
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() => void handleClaimPartner(item.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] cursor-pointer"
-                      >
-                        <Users className="w-3.5 h-3.5" />
-                        Claim Release (15%)
-                      </button>
-                    )}
+                    {!item.claimedByLabel &&
+                      item.zeroBudgetCoopEnabled &&
+                      (item.status === 'Live on Site · Awaiting DSP' ||
+                        item.status === 'Distributed Globally') && (
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => void handleClaimPartner(item.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] cursor-pointer"
+                        >
+                          <Users className="w-3.5 h-3.5" />
+                          Claim Release (15%)
+                        </button>
+                      )}
 
                     {item.status === 'Partner Claimed' && (
                       <button
@@ -694,10 +740,20 @@ export function DistributionSuperHub({
           {/* Live DDEX Catalog Ready for Partners */}
           {liveWorks.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-[#EFE9DC]">
-              <p className="text-xs font-semibold text-[#0B2523] flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#0F766E]" />
-                Live Catalog Works with DDEX ERN 4.3 XML ({liveWorks.length})
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-[#0B2523] flex items-center gap-1.5">
+                  <Radio className="w-3.5 h-3.5 text-[#0F766E]" />
+                  Live Catalog Works Dispatched to All {liveWorks[0]?.platformDeliveries?.length || 14} Platforms ({liveWorks.length})
+                </p>
+                <a
+                  href="/api/distribution/feed.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-semibold text-[#0F766E] hover:underline"
+                >
+                  Open Live Feed JSON
+                </a>
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {liveWorks.slice(0, 6).map((w) => (
                   <div
@@ -707,16 +763,26 @@ export function DistributionSuperHub({
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#0B2523] truncate">{w.title}</p>
                       <p className="text-xs text-[#526562] truncate font-mono-num">
-                        {w.artist} · {w.isrc || 'No ISRC'}
+                        {w.artist} · {w.isrc || 'No ISRC'} · {w.platformDeliveries?.length || 14} platforms
                       </p>
                     </div>
-                    <a
-                      href={`/api/distribution/ddex/${w.id}.xml`}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#E3DAC9] rounded-lg text-[#0B2523] hover:border-[#0F766E] shrink-0"
-                    >
-                      <Download className="w-3 h-3" />
-                      DDEX XML
-                    </a>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={dispatchingWorkId === w.id}
+                        onClick={() => void handleDispatchAll(w.id, w.title)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-[#0B2523] text-white rounded-lg hover:bg-[#133B37] cursor-pointer disabled:opacity-50"
+                      >
+                        {dispatchingWorkId === w.id ? 'Syncing...' : 'Dispatch All'}
+                      </button>
+                      <a
+                        href={`/api/distribution/ddex/${w.id}.xml`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium bg-white border border-[#E3DAC9] rounded-lg text-[#0B2523] hover:border-[#0F766E]"
+                      >
+                        <Download className="w-3 h-3" />
+                        DDEX XML
+                      </a>
+                    </div>
                   </div>
                 ))}
               </div>

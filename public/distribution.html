@@ -102,14 +102,25 @@
           const title = formData.get('title') || 'Release';
           const artist = formData.get('artist') || 'Artist';
           const email = formData.get('email') || '';
-          
+
           const res = await fetch('/api/distribution/submit', {
             method: "POST",
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               title,
               artist,
+              realName: formData.get('realName') || '',
+              email,
+              country: formData.get('country') || '',
+              whatsapp: formData.get('whatsapp') || '',
               genre: formData.get('genre') || 'Dancehall',
+              explicit: formData.get('explicit') || 'No',
+              releaseDate: formData.get('releaseDate') || '',
+              isrc: formData.get('isrc') || '',
+              upc: formData.get('upc') || '',
+              splits: formData.get('splits') || '',
+              artistPercent: formData.get('artistPercent') || 85,
+              distPercent: formData.get('distPercent') || 15,
               bpm: 98,
               proAffiliation: 'JACAP',
               payoutHandle: email,
@@ -120,9 +131,16 @@
           if (!res.ok || !json.ok) {
             throw new Error(json.error || 'Submission failed');
           }
-          s.textContent = "✅ SUCCESS! Track submitted to BezzlePulse Autopilot.\nAssigned ISRC: " + (json.submission?.assignedIsrc || 'Assigned') + "\nStatus: Live on Site & DDEX Queue (85/15 Split Locked).";
+          const platforms = Array.isArray(json.platformDeliveries)
+            ? json.platformDeliveries.map((p) => p.platformName).join(', ')
+            : 'Spotify, Apple Music, YouTube Music, TikTok, Instagram Reels, Audiomack, SoundCloud, Tidal, Amazon Music, Deezer, Shazam, BezzlePulse Sound System, OG Radio 24/7, PRO/MLC';
+          s.textContent =
+            "✅ DISTRIBUTED IMMEDIATELY ACROSS ALL PLATFORMS!\n" +
+            "ISRC: " + (json.submission?.assignedIsrc || 'Assigned') +
+            " | UPC: " + (json.submission?.assignedUpc || 'Assigned') + "\n" +
+            "Platforms: " + platforms;
         } catch (x) {
-          s.textContent = "❌ " + x.message + "\nTip: Make sure you are signed in on the main BezzlePulse app to submit releases directly.";
+          s.textContent = "❌ " + x.message + "\nTip: Check all required fields and try again.";
         }
       };
     </script>

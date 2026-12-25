@@ -12,6 +12,8 @@ interface GemiPulseAgentAssistantProps {
   onToast: (msg: string, type?: 'success' | 'info' | 'error') => void;
   onOpenDistribution: () => void;
   onOpenScrollFeed: () => void;
+  onOpenReferrals?: () => void;
+  embeddedInDock?: boolean;
 }
 
 const GEMIPULSE_AVATAR = '/src/assets/images/gemipulse_girl_cartoon_1798205203699.jpg';
@@ -20,13 +22,15 @@ export function GemiPulseAgentAssistant({
   onToast,
   onOpenDistribution,
   onOpenScrollFeed,
+  onOpenReferrals,
+  embeddedInDock = false,
 }: GemiPulseAgentAssistantProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-1',
       sender: 'gemipulse',
-      text: "👋 Hey everyone! I'm GemiPulse — your live AI agent & host here on BezzlePulse. Want to submit music for free with our 85/15 split, stream OG Radio, or explore the live feeds? Ask me anything!",
+      text: "👋 Hey everyone! I'm GemiPulse — your live AI agent & host here on BezzlePulse. Want to submit music for free with our 85/15 split, join our Referral Programs, or stream OG Radio? Ask me anything!",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -57,17 +61,19 @@ export function GemiPulseAgentAssistant({
     setIsTyping(true);
 
     window.setTimeout(() => {
-      let replyText = "I'm GemiPulse! I'm here 24/7 keeping BezzlePulse running on autopilot. Check out our 85/15 music distribution or tap the scroll feed to watch live!";
+      let replyText = "I'm GemiPulse! I'm here 24/7 keeping BezzlePulse running on autopilot. Check out our 85/15 music distribution, Referral Programs, or tap the scroll feed to watch live!";
       const lower = visitorText.toLowerCase();
 
-      if (lower.includes('distribut') || lower.includes('upload') || lower.includes('split') || lower.includes('music')) {
-        replyText = "🎵 Our 85/15 Music Distribution is 100% free for artists! You keep 85% of royalties directly to your payout handle, while 15% supports the community distribution pool and servers. Tap the '💓 85/15 Distro' button above to upload instantly!";
+      if (lower.includes('refer') || lower.includes('invite') || lower.includes('affiliate') || lower.includes('bonus')) {
+        replyText = "🎁 Our Referral Programs pay you +$0.50 to +$1.25 USD per verified friend plus 5% partner credits on Distribution artists you refer! Open the '🎁 Referrals' tab to grab your custom code and share link.";
+      } else if (lower.includes('distribut') || lower.includes('upload') || lower.includes('split') || lower.includes('music')) {
+        replyText = "🎵 Our 85/15 & 90/10 Music Distribution is free upfront for artists! You keep the lion's share of royalties straight to your payout handle. Tap the '💓 85/15 Distro' button above to upload instantly!";
       } else if (lower.includes('radio') || lower.includes('play') || lower.includes('sound')) {
         replyText = "📻 OG Radio is streaming 24/7 right here on BezzlePulse! Tap 'OG Radio' in the top navigation bar for 1-click instant playback.";
       } else if (lower.includes('shuttle') || lower.includes('drive') || lower.includes('ride')) {
         replyText = "🚖 Looking for transport? Check out our Island Shuttles & inDrive ride booking tabs in the menu to book airport transfers and party runs securely!";
       } else if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) {
-        replyText = "Hey there! Welcome to BezzlePulse. What can GemiPulse help you discover or distribute today? ✨";
+        replyText = "Hey there! Welcome to BezzlePulse. What can GemiPulse help you discover, earn, or distribute today? ✨";
       }
 
       const botMsg: ChatMessage = {
@@ -85,12 +91,18 @@ export function GemiPulseAgentAssistant({
   return (
     <>
       {/* Floating Agent Cartoon Selfie Avatar Button */}
-      <div className="fixed bottom-28 right-3 sm:right-5 z-30 flex flex-col items-end gap-2 pointer-events-auto">
+      <div
+        className={
+          embeddedInDock
+            ? 'flex flex-col items-end pointer-events-auto'
+            : 'fixed bottom-28 right-3 sm:right-5 z-40 flex flex-col items-end gap-2 pointer-events-auto'
+        }
+      >
         {!isOpen && (
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 p-1.5 sm:px-3 sm:py-2 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs shadow-[0_0_30px_rgba(255,45,85,0.6)] border-2 border-amber-300 cursor-pointer transition-transform hover:scale-105"
+            className="group relative flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs shadow-[0_0_24px_rgba(255,45,85,0.55)] border-2 border-amber-300 cursor-pointer transition-transform hover:scale-105 whitespace-nowrap"
             title="Chat live with GemiPulse — Your AI Agent"
           >
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping" />
@@ -217,6 +229,18 @@ export function GemiPulseAgentAssistant({
             >
               📻 OG Radio
             </button>
+            {onOpenReferrals && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenReferrals();
+                  setIsOpen(false);
+                }}
+                className="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/30 whitespace-nowrap cursor-pointer transition-colors font-semibold"
+              >
+                🎁 Referral Programs
+              </button>
+            )}
           </div>
 
           {/* Input Form */}
