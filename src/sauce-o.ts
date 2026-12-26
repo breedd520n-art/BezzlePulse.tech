@@ -3,11 +3,13 @@ import { themes, defaultTheme, type ThemeConfig } from './domain/themes';
 import { showChoices, type GameChoice, type GameChoiceType } from './domain/choices';
 import { MetaPulse } from './system/meta-pulse';
 import { SmartTrackerV8 } from './system/smart-tracker-v8';
+import { SauceOShield } from './system/sauce-o-shield';
 
 export { themes, defaultTheme, showChoices };
 export type { ThemeConfig, GameChoice, GameChoiceType };
 export { MetaPulse };
 export { SmartTrackerV8 };
+export { SauceOShield };
 
 let currentTheme: ThemeConfig = defaultTheme;
 let isSauceOStarted = false;
@@ -90,6 +92,7 @@ export function startSauceO() {
   // Integrate inna system, no mix
   MetaPulse.connect();
   SmartTrackerV8.connect();
+  SauceOShield.activate();
 
   // User can change to di 24 extra colors
   return {
