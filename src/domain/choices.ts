@@ -27,10 +27,10 @@ export function showChoices(): GameChoice[] {
   return [
     {
       id: 'choice-sauce-o',
-      label: '🔥 SAUCE.O GAME',
+      label: '🔥 SAUCE.O KINGDOMS',
       type: 'ours',
       action: { kind: 'sauce-game' },
-      title: 'Play SAUCE.O Burger Catch Fries & live feed',
+      title: 'Jump to SAUCE.O Kingdoms of Jamaica in the feed',
     },
     {
       id: 'choice-arcade',

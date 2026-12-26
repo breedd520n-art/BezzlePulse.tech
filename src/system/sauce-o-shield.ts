@@ -23,19 +23,27 @@ class SauceOShieldSystem {
     e.preventDefault();
   };
 
-  private readonly handleKeyDown = (e: KeyboardEvent) => {
-    const key = e.key.toLowerCase();
-    if (
-      e.key === 'F12' ||
-      (e.ctrlKey && !isEditableTarget(e.target) && ['u', 's', 'c'].includes(key))
-    ) {
-      e.preventDefault();
-    }
-  };
-
   private readonly handleSelectStart = (e: Event) => {
     if (isEditableTarget(e.target)) return;
     e.preventDefault();
+  };
+
+  private readonly handleDragStart = (e: DragEvent) => {
+    if (isEditableTarget(e.target)) return;
+    e.preventDefault();
+  };
+
+  private readonly handleKeyDown = (e: KeyboardEvent) => {
+    const k = e.key.toLowerCase();
+    const editable = isEditableTarget(e.target);
+
+    if (
+      e.key === 'F12' ||
+      (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k)) ||
+      (e.ctrlKey && !editable && ['u', 's', 'c', 'x'].includes(k))
+    ) {
+      e.preventDefault();
+    }
   };
 
   activate(): SauceOShieldStatus {
@@ -44,15 +52,16 @@ class SauceOShieldSystem {
     }
 
     document.addEventListener('contextmenu', this.handleContextMenu);
-    document.addEventListener('keydown', this.handleKeyDown);
     document.addEventListener('selectstart', this.handleSelectStart);
+    document.addEventListener('dragstart', this.handleDragStart);
+    document.addEventListener('keydown', this.handleKeyDown);
 
     this.active = true;
     this.activatedAt = new Date().toISOString();
 
     console.log(
-      '%c👑 SAUCE.O KINGDOMS - Original Game. No Copying.',
-      'color:red;font-size:20px',
+      '%c👑 SAUCE.O KINGDOMS - Original Game. Shield ON. No Copying.',
+      'color:red;font-size:20px;font-weight:bold',
     );
 
     return this.getStatus();
@@ -64,8 +73,9 @@ class SauceOShieldSystem {
     }
 
     document.removeEventListener('contextmenu', this.handleContextMenu);
-    document.removeEventListener('keydown', this.handleKeyDown);
     document.removeEventListener('selectstart', this.handleSelectStart);
+    document.removeEventListener('dragstart', this.handleDragStart);
+    document.removeEventListener('keydown', this.handleKeyDown);
 
     this.active = false;
     return this.getStatus();
