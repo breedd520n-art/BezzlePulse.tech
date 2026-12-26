@@ -1,4 +1,4 @@
-import { Bell, Download, Flame, Gift, LogOut, Megaphone, MessageCircle, Pause, Play, QrCode, Radio, Smartphone, Star, Tv, Video } from 'lucide-react';
+import { Bell, Download, Flame, Gift, Image as ImageIcon, LogOut, Megaphone, MessageCircle, Palette, Pause, Play, QrCode, Radio, Smartphone, Star, Tv, Video } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -22,6 +22,8 @@ interface NavbarProps {
   onOpenAdPopup?: () => void;
   onOpenQrModal?: () => void;
   onOpenTvFamilyModal?: () => void;
+  onOpenGemiPulseGallery?: () => void;
+  onOpenThemeSelector?: () => void;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
@@ -66,6 +68,8 @@ export function Navbar({
   onOpenAdPopup,
   onOpenQrModal,
   onOpenTvFamilyModal,
+  onOpenGemiPulseGallery,
+  onOpenThemeSelector,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -226,6 +230,33 @@ export function Navbar({
               <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
               <span className="hidden sm:inline">Download App</span>
               <span className="sm:hidden">Install</span>
+            </button>
+          )}
+
+          {onOpenGemiPulseGallery && (
+            <button
+              type="button"
+              onClick={onOpenGemiPulseGallery}
+              title="View & Download GemiPulse Official Cartoon Pictures"
+              aria-label="Download GemiPulse Cartoon Picture"
+              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-gradient-to-r from-amber-400/25 via-rose-500/15 to-teal-400/20 hover:brightness-105 text-[#0B2523] border border-amber-400/60 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <ImageIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              <span className="hidden sm:inline">Cartoon Pic</span>
+              <span className="sm:hidden">Pic</span>
+            </button>
+          )}
+
+          {onOpenThemeSelector && (
+            <button
+              type="button"
+              onClick={onOpenThemeSelector}
+              title="Switch across 24 extra Caribbean & Web3 themes"
+              aria-label="Open 24 Themes"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#00F5D4]/20 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Palette className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <span className="hidden xl:inline">24 Themes</span>
             </button>
           )}
 

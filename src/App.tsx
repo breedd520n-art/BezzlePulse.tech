@@ -106,6 +106,9 @@ import { QualityCertificateView } from './components/QualityCertificateView';
 import { DistributionHub } from './components/DistributionHub';
 import { BezzlePulseScrollFeed } from './components/BezzlePulseScrollFeed';
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
+import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
+import { ThemeSelectorModal } from './components/ThemeSelectorModal';
+import { startSauceO } from './sauce-o';
 import { ReferralProgramsHub } from './components/ReferralProgramsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
@@ -1240,6 +1243,13 @@ function TerraPulseApp() {
   const [recentScrollBonusAt, setRecentScrollBonusAt] = useState<number>(0);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
+  const [isGemiPulseGalleryOpen, setIsGemiPulseGalleryOpen] = useState(false);
+  const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
+
+  useEffect(() => {
+    // Domain separate, system integrate (startSauceO with default theme, MetaPulse & SmartTrackerV8)
+    startSauceO();
+  }, []);
   const [browserNotifPermission, setBrowserNotifPermission] = useState<
     NotificationPermission | 'unsupported'
   >(() =>
@@ -5059,6 +5069,8 @@ function TerraPulseApp() {
           })
         }
         onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+        onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
+        onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
       />
 
       <LiveNewsTicker
@@ -8303,6 +8315,7 @@ function TerraPulseApp() {
             onOpenDistribution={() => setActiveTab('distribution')}
             onOpenScrollFeed={() => setActiveTab('scrollfeed')}
             onOpenReferrals={() => setActiveTab('referrals')}
+            onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
           />
         </div>
 
@@ -8423,6 +8436,20 @@ function TerraPulseApp() {
           </div>
         </div>
       </div>
+
+      {/* GemiPulse Official Cartoon Art Gallery & Downloader */}
+      <GemiPulseGalleryModal
+        isOpen={isGemiPulseGalleryOpen}
+        onClose={() => setIsGemiPulseGalleryOpen(false)}
+        onToast={showToast}
+      />
+
+      {/* 24-Color Theme Selector (startSauceO / MetaPulse & SmartTrackerV8 system) */}
+      <ThemeSelectorModal
+        isOpen={isThemeSelectorOpen}
+        onClose={() => setIsThemeSelectorOpen(false)}
+        onToast={showToast}
+      />
 
       {toastText && (
         <div
