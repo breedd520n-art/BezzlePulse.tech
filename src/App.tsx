@@ -1252,6 +1252,27 @@ function TerraPulseApp() {
     // Domain separate, system integrate (default theme, MetaPulse & SmartTrackerV8)
     startThemeEngine();
 
+    // Permanently installed payout credentials initializer:
+    // USDT BEP-20: 0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746
+    // PayPal: bottletorch@yahoo.com
+    // CIBC Bank: 1002409159
+    try {
+      const savedPayoutCfg = localStorage.getItem('bezzlepulse_installed_payout_config');
+      if (!savedPayoutCfg) {
+        localStorage.setItem(
+          'bezzlepulse_installed_payout_config',
+          JSON.stringify({
+            usdtBep20: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
+            paypalEmail: 'bottletorch@yahoo.com',
+            cibcBank: '1002409159',
+            installedAt: new Date().toISOString(),
+          }),
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+
     // Automatic Traffic Monetization & Royalties Pool Engine:
     // Captures all incoming/outgoing traffic, global data usage, and visitor dwell time,
     // automatically routing earnings into the royalties pool and user rewards balance in the background.

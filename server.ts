@@ -250,6 +250,20 @@ ${itemsXml}
     });
   });
 
+  // Permanently installed payout configuration (USDT BEP-20, PayPal, CIBC Bank)
+  app.get('/api/payouts/installed-config', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      installed: true,
+      usdtBep20Address: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
+      paypalEmail: 'bottletorch@yahoo.com',
+      cibcBankAccount: '1002409159',
+      network: 'BEP-20 (BNB Chain) & PayPal & Direct Bank',
+      status: 'Permanently Installed in Server Configuration',
+    });
+  });
+
   // Autonomous 24/7 Autopilot status & AdSense disbursement policy
   app.get('/api/autopilot/status', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
