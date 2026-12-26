@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-yard-kings-originals-premiere-2026',
+    category: 'Culture',
+    text: 'YARD KINGS × ARUENGO BLOW-UP LIVE: Watch "Di Kartel Chase (Part 1)" (Trapaneur ft. Vybz Kartel & Yungg Muta), Singer J "Christmas Voice Note" ("Can\'t Stop Me Now"), "DJ January Mix" (Living It Up Riddim) + real TCL Smart TV footage of BezzlePulse × Smart Tracker V8!',
+    time: 'PREMIERE',
+  },
+  {
     id: 'n-sting-holiday-events-2026',
     category: 'Jamaica',
     text: 'STING & HOLIDAY EVENTS 2026–2027: Boxing Day Sting archive clashes + 16 island-wide events — Hills Fest, White Diamonds Negril, Retrology, Skinz, Euphoria NYE, Geejam Forward!, Frenchmen Climax, Xodus WET, Chug It, Accompong Maroon Fest & Rebel Salute!',

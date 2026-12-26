@@ -164,6 +164,7 @@ import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup';
 import { ActiveDancersBlowup } from './components/ActiveDancersBlowup';
 import { BraggaPhelpsRecordsBlowup } from './components/BraggaPhelpsRecordsBlowup';
+import { YardKingsBlowup } from './components/YardKingsBlowup';
 import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
@@ -5379,6 +5380,16 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
+            {/* YARD KINGS × ARUENGO PREMIERE PACK (3 NEW ANIMATED REELS + SMART TV LIVE PHOTO) */}
+            <YardKingsBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
             {/* PINNED SMART TRACKER V8 PARTNER & TRACKING HUB */}
             <SmartTrackerV8Hub
               onToast={showToast}
@@ -7569,16 +7580,26 @@ function TerraPulseApp() {
         )}
 
         {activeTab === 'viral' && (
-          <ViralVideosHub
-            onToast={showToast}
-            onTrackAnalytics={(targetId, label, val) =>
-              trackUserAnalytics('ad_action', targetId, label, val)
-            }
-            onBackToHome={() => {
-              setActiveTab('scenes');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
+          <div className="space-y-8">
+            <YardKingsBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+            <ViralVideosHub
+              onToast={showToast}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+              onBackToHome={() => {
+                setActiveTab('scenes');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          </div>
         )}
 
         {activeTab === 'news' && (
