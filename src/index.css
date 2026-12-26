@@ -589,31 +589,3 @@ html.tv-mode [tabindex="0"]:focus {
   outline: 4px solid #f5c542 !important;
   outline-offset: 2px !important;
 }
-
-@keyframes sauceDripPulse {
-  0%, 100% {
-    transform: translateY(0) scaleY(1);
-  }
-  50% {
-    transform: translateY(3px) scaleY(1.18);
-  }
-}
-
-.sauce-drip-drop {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: sauceDripPulse 2.4s ease-in-out infinite;
-}
-
-.sauce-drip-drop-delay {
-  transform-box: fill-box;
-  transform-origin: top center;
-  animation: sauceDripPulse 2.9s ease-in-out 0.6s infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sauce-drip-drop,
-  .sauce-drip-drop-delay {
-    animation: none !important;
-  }
-}

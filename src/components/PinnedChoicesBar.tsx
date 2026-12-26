@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { NavTab } from '../types';
 import { showChoices, type GameChoice } from '../domain/choices';
-import { getCurrentTheme, getReadableTextOnColor } from '../sauce-o';
+import { getCurrentTheme, getReadableTextOnColor } from '../theme-engine';
 
 interface PinnedChoicesBarProps {
   activeTab: NavTab;
@@ -10,7 +10,6 @@ interface PinnedChoicesBarProps {
   onJumpToOgRadio: () => void;
   onOpenThemeSelector: () => void;
   onOpenGemiPulseGallery: () => void;
-  onOpenSauceOGame: () => void;
   onToast: (msg: string, type?: 'success' | 'info' | 'error') => void;
 }
 
@@ -20,7 +19,6 @@ export function PinnedChoicesBar({
   onJumpToOgRadio,
   onOpenThemeSelector,
   onOpenGemiPulseGallery,
-  onOpenSauceOGame,
   onToast,
 }: PinnedChoicesBarProps) {
   const [choices] = useState<GameChoice[]>(() => showChoices());
@@ -74,9 +72,6 @@ export function PinnedChoicesBar({
     console.log('Choice King:', choice.label);
 
     switch (choice.action.kind) {
-      case 'sauce-game':
-        onOpenSauceOGame();
-        break;
       case 'tab':
         onSelectTab(choice.action.tab);
         window.scrollTo({ top: 0, behavior: 'smooth' });

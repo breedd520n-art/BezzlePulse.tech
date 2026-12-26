@@ -86,7 +86,7 @@ export function GemiPulseAgentAssistant({
       } else if (lower.includes('distribut') || lower.includes('upload') || lower.includes('split') || lower.includes('music')) {
         replyText = "🎵 Our 85/15 & 90/10 Music Distribution is free upfront for artists! You keep the lion's share of royalties straight to your payout handle. Tap the '💓 85/15 Distro' button above to upload instantly!";
       } else if (lower.includes('theme') || lower.includes('color') || lower.includes('sauce')) {
-        replyText = "🎨 BezzlePulse features 24 extra Caribbean & Web3 themes built with startSauceO()! Tap '🎨 24 Themes' in my header or top bar to switch colors anytime.";
+        replyText = "🎨 BezzlePulse features 24 extra Caribbean & Web3 themes! Tap '🎨 24 Themes' in my header or top bar to switch colors anytime.";
       } else if (lower.includes('radio') || lower.includes('play') || lower.includes('sound')) {
         replyText = "📻 OG Radio is streaming 24/7 right here on BezzlePulse! Tap 'OG Radio' in the top navigation bar for 1-click instant playback.";
       } else if (lower.includes('shuttle') || lower.includes('drive') || lower.includes('ride')) {

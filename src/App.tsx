@@ -109,8 +109,7 @@ import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
 import { PinnedChoicesBar } from './components/PinnedChoicesBar';
-import { SauceOKingdoms } from './components/SauceOKingdoms';
-import { startSauceO } from './sauce-o';
+import { startThemeEngine } from './theme-engine';
 import { ReferralProgramsHub } from './components/ReferralProgramsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
 import { GamesArcadeHub } from './components/GamesArcadeHub';
@@ -1249,8 +1248,8 @@ function TerraPulseApp() {
   const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
 
   useEffect(() => {
-    // Domain separate, system integrate (startSauceO with default theme, MetaPulse & SmartTrackerV8)
-    startSauceO();
+    // Domain separate, system integrate (default theme, MetaPulse & SmartTrackerV8)
+    startThemeEngine();
   }, []);
   const [browserNotifPermission, setBrowserNotifPermission] = useState<
     NotificationPermission | 'unsupported'
@@ -5081,14 +5080,6 @@ function TerraPulseApp() {
         onJumpToOgRadio={handleJumpToOgRadio}
         onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
         onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
-        onOpenSauceOGame={() => {
-          setActiveTab('scenes');
-          window.setTimeout(() => {
-            document
-              .getElementById('sauce-o-kingdoms-feed')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 120);
-        }}
         onToast={showToast}
       />
 
@@ -5387,9 +5378,6 @@ function TerraPulseApp() {
               onOpenGrowthPullIn={() => setIsGrowthPullOpen(true)}
               onToast={showToast}
             />
-
-            {/* SAUCE.O KINGDOMS OF JAMAICA — Featured in Feed */}
-            <SauceOKingdoms onToast={showToast} />
 
             {/* PINNED SMART TRACKER V8 PARTNER & TRACKING HUB */}
             <SmartTrackerV8Hub
@@ -8466,7 +8454,7 @@ function TerraPulseApp() {
         onToast={showToast}
       />
 
-      {/* 24-Color Theme Selector (startSauceO / MetaPulse & SmartTrackerV8 system) */}
+      {/* 24-Color Theme Selector (MetaPulse & SmartTrackerV8 system) */}
       <ThemeSelectorModal
         isOpen={isThemeSelectorOpen}
         onClose={() => setIsThemeSelectorOpen(false)}

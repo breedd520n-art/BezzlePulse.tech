@@ -7,7 +7,7 @@ import {
   MetaPulse,
   SmartTrackerV8,
   themes,
-} from '../sauce-o';
+} from '../theme-engine';
 import type { ThemeConfig } from '../domain/themes';
 
 interface ThemeSelectorModalProps {
