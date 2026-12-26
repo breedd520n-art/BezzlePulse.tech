@@ -4,6 +4,7 @@ import { SMART_TRACKER_PINNED_URL } from '../system/smart-tracker-v8';
 export type GameChoiceType = 'ours' | 'partner';
 
 export type GameChoiceAction =
+  | { kind: 'sauce-game' }
   | { kind: 'tab'; tab: NavTab }
   | { kind: 'external'; url: string }
   | { kind: 'radio' }
@@ -24,6 +25,13 @@ export interface GameChoice {
  */
 export function showChoices(): GameChoice[] {
   return [
+    {
+      id: 'choice-sauce-o',
+      label: '🔥 SAUCE.O GAME',
+      type: 'ours',
+      action: { kind: 'sauce-game' },
+      title: 'Play SAUCE.O Burger Catch Fries & live feed',
+    },
     {
       id: 'choice-arcade',
       label: '🎮 GTA & Arcade',

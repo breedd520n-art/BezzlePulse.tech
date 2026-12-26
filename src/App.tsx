@@ -109,6 +109,7 @@ import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
 import { PinnedChoicesBar } from './components/PinnedChoicesBar';
+import { SauceOGameModal } from './components/SauceOGameModal';
 import { startSauceO } from './sauce-o';
 import { ReferralProgramsHub } from './components/ReferralProgramsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
@@ -1246,6 +1247,7 @@ function TerraPulseApp() {
   const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
   const [isGemiPulseGalleryOpen, setIsGemiPulseGalleryOpen] = useState(false);
   const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
+  const [isSauceOGameOpen, setIsSauceOGameOpen] = useState(false);
 
   useEffect(() => {
     // Domain separate, system integrate (startSauceO with default theme, MetaPulse & SmartTrackerV8)
@@ -5080,6 +5082,7 @@ function TerraPulseApp() {
         onJumpToOgRadio={handleJumpToOgRadio}
         onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
         onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
+        onOpenSauceOGame={() => setIsSauceOGameOpen(true)}
         onToast={showToast}
       />
 
@@ -8458,6 +8461,14 @@ function TerraPulseApp() {
       <ThemeSelectorModal
         isOpen={isThemeSelectorOpen}
         onClose={() => setIsThemeSelectorOpen(false)}
+        onToast={showToast}
+      />
+
+      {/* SAUCE.O Core Game & Feed Modal (Burger Catch Fries, 50/50 fair, auto referral) */}
+      <SauceOGameModal
+        isOpen={isSauceOGameOpen}
+        onClose={() => setIsSauceOGameOpen(false)}
+        onOpenOtherGames={setActiveTab}
         onToast={showToast}
       />
 

@@ -10,6 +10,7 @@ interface PinnedChoicesBarProps {
   onJumpToOgRadio: () => void;
   onOpenThemeSelector: () => void;
   onOpenGemiPulseGallery: () => void;
+  onOpenSauceOGame: () => void;
   onToast: (msg: string, type?: 'success' | 'info' | 'error') => void;
 }
 
@@ -19,6 +20,7 @@ export function PinnedChoicesBar({
   onJumpToOgRadio,
   onOpenThemeSelector,
   onOpenGemiPulseGallery,
+  onOpenSauceOGame,
   onToast,
 }: PinnedChoicesBarProps) {
   const [choices] = useState<GameChoice[]>(() => showChoices());
@@ -72,6 +74,9 @@ export function PinnedChoicesBar({
     console.log('Choice King:', choice.label);
 
     switch (choice.action.kind) {
+      case 'sauce-game':
+        onOpenSauceOGame();
+        break;
       case 'tab':
         onSelectTab(choice.action.tab);
         window.scrollTo({ top: 0, behavior: 'smooth' });
