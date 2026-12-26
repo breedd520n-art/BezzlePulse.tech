@@ -1,4 +1,4 @@
-import { Bell, Coins, Flame, Gift, Sparkles, Wallet, Zap } from 'lucide-react';
+import { Bell, Coins, Flame, Gift, Sparkles, Volume2, VolumeX, Wallet, Zap } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 
@@ -16,6 +16,8 @@ interface GlobalScrollEarnBarProps {
   onSelectTab: (tab: NavTab) => void;
   onOpenAdPopup?: () => void;
   onOpenNotifications?: () => void;
+  scrollSoundEnabled?: boolean;
+  onToggleScrollSound?: () => void;
 }
 
 export function GlobalScrollEarnBar({
@@ -32,6 +34,8 @@ export function GlobalScrollEarnBar({
   onSelectTab,
   onOpenAdPopup,
   onOpenNotifications,
+  scrollSoundEnabled = false,
+  onToggleScrollSound,
 }: GlobalScrollEarnBarProps) {
   const justEarned = Date.now() - recentScrollBonusAt < 3000;
 
@@ -101,6 +105,31 @@ export function GlobalScrollEarnBar({
             <Zap className="w-3.5 h-3.5 fill-white shrink-0" />
             Claim +20 BP
           </button>
+
+          {onToggleScrollSound && (
+            <button
+              type="button"
+              onClick={onToggleScrollSound}
+              aria-pressed={scrollSoundEnabled}
+              title={
+                scrollSoundEnabled
+                  ? 'Scroll chime is ON — click to mute sound while scrolling'
+                  : 'Scroll chime is OFF — click to enable sound while scrolling'
+              }
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                scrollSoundEnabled
+                  ? 'bg-emerald-500/25 hover:bg-emerald-500/35 border-emerald-400/70 text-emerald-100'
+                  : 'bg-white/10 hover:bg-white/20 border-white/20 text-white/80'
+              }`}
+            >
+              {scrollSoundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-white/65 shrink-0" />
+              )}
+              <span>{scrollSoundEnabled ? 'Sound: ON' : 'Sound: OFF'}</span>
+            </button>
+          )}
 
           {onOpenAdPopup && (
             <button

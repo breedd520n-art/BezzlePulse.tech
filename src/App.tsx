@@ -1243,6 +1243,15 @@ function TerraPulseApp() {
   // Global Scroll & Earn, Notifications & Ads Pop-up state
   const [scrollEarnProgress, setScrollEarnProgress] = useState<number>(0);
   const [recentScrollBonusAt, setRecentScrollBonusAt] = useState<number>(0);
+  const [scrollSoundEnabled, setScrollSoundEnabled] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bezzlepulse_scroll_sound_enabled') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const scrollSoundEnabledRef = useRef<boolean>(scrollSoundEnabled);
+  scrollSoundEnabledRef.current = scrollSoundEnabled;
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
   const [isGemiPulseGalleryOpen, setIsGemiPulseGalleryOpen] = useState(false);
@@ -2815,11 +2824,33 @@ function TerraPulseApp() {
   const pushNotificationRef = useRef(pushNotification);
   pushNotificationRef.current = pushNotification;
 
-  const handleClaimScrollBp = (sourceLabel = 'Holiday 2X Scroll & Earn') => {
+  const handleToggleScrollSound = () => {
+    const next = !scrollSoundEnabledRef.current;
+    scrollSoundEnabledRef.current = next;
+    setScrollSoundEnabled(next);
     try {
-      fieldSoundEngine.playDiscoveryChime();
+      localStorage.setItem('bezzlepulse_scroll_sound_enabled', String(next));
     } catch {
-      // Audio context requires prior gesture
+      // ignore storage errors
+    }
+    if (next) {
+      try {
+        fieldSoundEngine.unlock();
+        fieldSoundEngine.playDiscoveryChime();
+      } catch {
+        // Audio context requires prior gesture
+      }
+    }
+    showToast(next ? 'Scroll sound turned ON' : 'Scroll sound muted (OFF)');
+  };
+
+  const handleClaimScrollBp = (sourceLabel = 'Holiday 2X Scroll & Earn') => {
+    if (scrollSoundEnabledRef.current) {
+      try {
+        fieldSoundEngine.playDiscoveryChime();
+      } catch {
+        // Audio context requires prior gesture
+      }
     }
     setRecentScrollBonusAt(Date.now());
     void applyRewardDelta({
@@ -3390,10 +3421,12 @@ function TerraPulseApp() {
           lastScrollRewardAtRef.current = now;
           setScrollEarnProgress(0);
           setRecentScrollBonusAt(now);
-          try {
-            fieldSoundEngine.playDiscoveryChime();
-          } catch {
-            // Audio context may require gesture
+          if (scrollSoundEnabledRef.current) {
+            try {
+              fieldSoundEngine.playDiscoveryChime();
+            } catch {
+              // Audio context may require gesture
+            }
           }
           void applyRewardDeltaRef
             .current({
@@ -5166,6 +5199,8 @@ function TerraPulseApp() {
         }}
         onOpenAdPopup={() => setIsAdPopupOpen(true)}
         onOpenNotifications={() => setIsNotificationsOpen(true)}
+        scrollSoundEnabled={scrollSoundEnabled}
+        onToggleScrollSound={handleToggleScrollSound}
       />
 
       {/* PINNED GLOBAL PARTNER BANNER — Smart Tracker V8 visible on EVERY tab */}
