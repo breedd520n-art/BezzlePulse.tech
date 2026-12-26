@@ -2,6 +2,10 @@
 
 @layer base {
   :root {
+    --main: #00F5D4;
+    --dark: #04140e;
+    --accent: #f5c542;
+    --main-contrast: #04140e;
     --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;

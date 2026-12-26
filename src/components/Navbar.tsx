@@ -256,7 +256,7 @@ export function Navbar({
               className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#00F5D4]/20 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <Palette className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-              <span className="hidden xl:inline">24 Themes</span>
+              <span className="hidden sm:inline">24 Themes</span>
             </button>
           )}
 

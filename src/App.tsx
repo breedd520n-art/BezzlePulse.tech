@@ -108,6 +108,7 @@ import { BezzlePulseScrollFeed } from './components/BezzlePulseScrollFeed';
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
+import { PinnedChoicesBar } from './components/PinnedChoicesBar';
 import { startSauceO } from './sauce-o';
 import { ReferralProgramsHub } from './components/ReferralProgramsHub';
 import { FieldQuestsView } from './components/FieldQuestsView';
@@ -5071,6 +5072,15 @@ function TerraPulseApp() {
         onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
         onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
         onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
+      />
+
+      <PinnedChoicesBar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onJumpToOgRadio={handleJumpToOgRadio}
+        onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
+        onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
+        onToast={showToast}
       />
 
       <LiveNewsTicker
