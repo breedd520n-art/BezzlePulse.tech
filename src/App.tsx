@@ -2577,7 +2577,7 @@ function TerraPulseApp() {
     try {
       const queryParams = `artist=${encodeURIComponent(track.artist)}&title=${encodeURIComponent(track.title)}`;
       const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 5000);
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
       let res = await fetch(`/api/music/preview?${queryParams}`, {
         signal: controller.signal,
       });
@@ -2659,15 +2659,16 @@ function TerraPulseApp() {
     if (seq !== trackSelectSeqRef.current) return;
     setIsTrackLoading(false);
 
-    // Pick the first candidate URL not already assigned to another track
+    // Prefer candidate URLs not already assigned elsewhere, but never discard valid playable audio
     const usedElsewhere = new Set(
       tracksRef.current
         .filter((t) => t.id !== track.id && t.previewUrl)
         .map((t) => t.previewUrl as string),
     );
-    const uniqueCandidates = track.customAudioUrl
+    const filteredCandidates = track.customAudioUrl
       ? candidates
       : candidates.filter((c) => !usedElsewhere.has(c.url));
+    const uniqueCandidates = filteredCandidates.length > 0 ? filteredCandidates : candidates;
     const chosen = uniqueCandidates[0] || null;
 
     if (chosen && !track.customAudioUrl) {
@@ -2748,11 +2749,12 @@ function TerraPulseApp() {
             delete previewLookupCacheRef.current[track.id];
             void tryPlayCandidateList(i + 1).then((recovered) => {
               if (seq !== trackSelectSeqRef.current || recovered) return;
-              const synthOk = fieldSoundEngine.playSynthesizedTrack(
-                updatedTrack,
-                synthCallbacks,
+              setIsTrackPlaying(false);
+              showToast(
+                track.listenUrl
+                  ? `Audio stream unavailable for "${track.title}" — open Watch/Listen for the full track.`
+                  : `Audio stream unavailable for "${track.title}".`,
               );
-              setIsTrackPlaying(synthOk);
             });
           },
         });
@@ -2783,14 +2785,12 @@ function TerraPulseApp() {
     }
 
     if (seq !== trackSelectSeqRef.current) return;
-    const synthStarted = fieldSoundEngine.playSynthesizedTrack(
-      updatedTrack,
-      synthCallbacks,
+    setIsTrackPlaying(false);
+    showToast(
+      track.listenUrl
+        ? `No audio preview found for "${track.title}" — open Watch/Listen for the full track.`
+        : `No audio preview found for "${track.title}".`,
     );
-    setIsTrackPlaying(synthStarted);
-    if (!synthStarted) {
-      showToast('Tap Play again to enable audio in your browser.');
-    }
   };
 
   const applyRewardDelta = async (params: {
@@ -5088,12 +5088,18 @@ function TerraPulseApp() {
 
   const incomingCallSession =
     firebaseUser
-      ? callSessions.find(
-          (c) =>
-            c.status === 'ringing' &&
-            c.calleeId === firebaseUser.uid &&
-            activeCallSession?.id !== c.id,
-        ) || null
+      ? callSessions.find((c) => {
+          if (c.status !== 'ringing') return false;
+          if (c.calleeId !== firebaseUser.uid) return false;
+          if (activeCallSession?.id === c.id) return false;
+          const ts = c.createdAt as unknown as { toMillis?: () => number; seconds?: number } | undefined;
+          const createdMs = ts?.toMillis
+            ? ts.toMillis()
+            : typeof ts?.seconds === 'number'
+              ? ts.seconds * 1000
+              : Date.now();
+          return Date.now() - createdMs < 120000;
+        }) || null
       : null;
 
   const handleStartCall = (target: OutgoingCallTarget) => {
@@ -5124,6 +5130,8 @@ function TerraPulseApp() {
   };
 
   const handleCloseCallOverlay = async (callId?: string) => {
+    setOutgoingCallTarget(null);
+    setActiveCallSession(null);
     if (callId) {
       try {
         await updateDoc(doc(db, 'callSessions', callId), {
@@ -5134,8 +5142,6 @@ function TerraPulseApp() {
         // ignore if already ended/declined
       }
     }
-    setOutgoingCallTarget(null);
-    setActiveCallSession(null);
   };
 
   return (

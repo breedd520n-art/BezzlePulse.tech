@@ -26,8 +26,13 @@ const RTC_CONFIG: RTCConfiguration = {
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
     { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' },
   ],
 };
+
+const RING_TIMEOUT_MS = 45000;
+const MAX_SDP_JSON_LENGTH = 32000;
 
 export interface OutgoingCallTarget {
   calleeId: string;
@@ -62,6 +67,7 @@ export function CallOverlay({
 }: CallOverlayProps) {
   const [micMuted, setMicMuted] = useState(false);
   const [camOff, setCamOff] = useState(false);
+  const [effectiveVideo, setEffectiveVideo] = useState(false);
   const [connectionState, setConnectionState] = useState<string>('Connecting...');
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -176,12 +182,14 @@ export function CallOverlay({
     let cancelled = false;
     let unsubCallDoc: (() => void) | null = null;
     let unsubCandidates: (() => void) | null = null;
+    let ringTimeoutId: number | null = null;
 
     const isOutgoing = Boolean(outgoingTarget);
     const wantVideo = isOutgoing
       ? outgoingTarget?.mode === 'video'
       : activeCall?.mode === 'video';
 
+    setEffectiveVideo(Boolean(wantVideo));
     setConnectionState(isOutgoing ? 'Setting up call...' : 'Connecting...');
     setMediaError(null);
     setCallStatus(isOutgoing ? 'ringing' : activeCall?.status || 'ringing');
@@ -234,6 +242,10 @@ export function CallOverlay({
           const data = snap.data() as CallSession;
           setCallStatus(data.status);
 
+          if (data.status === 'active' && ringTimeoutId !== null) {
+            window.clearTimeout(ringTimeoutId);
+            ringTimeoutId = null;
+          }
           if (data.status === 'declined') {
             onToast(`${data.calleeName} declined the call.`);
             await onCloseOverlay(callId);
@@ -251,7 +263,8 @@ export function CallOverlay({
               await flushRemoteIce(pc);
               setConnectionState('Connected');
             } catch {
-              // ignore
+              answerAppliedRef.current = false;
+              setMediaError('Call answer could not be negotiated. Please try calling again.');
             }
           }
         },
@@ -266,19 +279,41 @@ export function CallOverlay({
       }
 
       let localStream: MediaStream;
+      let usingVideo = Boolean(wantVideo);
       try {
         localStream = await navigator.mediaDevices.getUserMedia({
           audio: true,
-          video: wantVideo
+          video: usingVideo
             ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
             : false,
         });
       } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        setMediaError(
-          `Microphone${wantVideo ? ' / Camera' : ''} permission denied (${msg}). Allow access in your browser bar to speak live.`,
-        );
-        return;
+        const errName = err instanceof Error ? err.name : '';
+        if (
+          usingVideo &&
+          (errName === 'NotFoundError' ||
+            errName === 'NotReadableError' ||
+            errName === 'OverconstrainedError')
+        ) {
+          try {
+            localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+            usingVideo = false;
+            setEffectiveVideo(false);
+            onToast('No camera available — continuing as a voice call.');
+          } catch (audioErr) {
+            const audioMsg = audioErr instanceof Error ? audioErr.message : String(audioErr);
+            setMediaError(
+              `Microphone permission denied (${audioMsg}). Allow access in your browser bar to speak live.`,
+            );
+            return;
+          }
+        } else {
+          const msg = err instanceof Error ? err.message : String(err);
+          setMediaError(
+            `Microphone${usingVideo ? ' / Camera' : ''} permission denied (${msg}). Allow access in your browser bar to speak live.`,
+          );
+          return;
+        }
       }
 
       if (cancelled) {
@@ -287,8 +322,9 @@ export function CallOverlay({
       }
 
       localStreamRef.current = localStream;
-      if (localVideoRef.current && wantVideo) {
+      if (localVideoRef.current && usingVideo) {
         localVideoRef.current.srcObject = localStream;
+        void localVideoRef.current.play().catch(() => {});
       }
 
       const pc = new RTCPeerConnection(RTC_CONFIG);
@@ -304,10 +340,16 @@ export function CallOverlay({
       });
 
       pc.ontrack = (event) => {
-        event.streams[0]?.getTracks().forEach((track) => {
-          remoteStream.addTrack(track);
-        });
-        if (remoteVideoRef.current) remoteVideoRef.current.srcObject = remoteStream;
+        const incomingTracks = event.streams[0]?.getTracks() || [event.track];
+        for (const track of incomingTracks) {
+          if (!remoteStream.getTracks().some((t) => t.id === track.id)) {
+            remoteStream.addTrack(track);
+          }
+        }
+        if (remoteVideoRef.current) {
+          remoteVideoRef.current.srcObject = remoteStream;
+          void remoteVideoRef.current.play().catch(() => {});
+        }
         if (remoteAudioRef.current) {
           remoteAudioRef.current.srcObject = remoteStream;
           void remoteAudioRef.current.play().catch(() => {});
@@ -319,7 +361,20 @@ export function CallOverlay({
         if (st === 'connected') setConnectionState('Live P2P Connected');
         else if (st === 'connecting') setConnectionState('Connecting media...');
         else if (st === 'disconnected') setConnectionState('Reconnecting...');
-        else if (st === 'failed') setConnectionState('Network NAT issue — retrying');
+        else if (st === 'failed') {
+          setConnectionState('Connection lost');
+          setMediaError('Could not establish a direct peer-to-peer connection on this network.');
+        }
+      };
+
+      pc.oniceconnectionstatechange = () => {
+        const st = pc.iceConnectionState;
+        if (st === 'connected' || st === 'completed') {
+          setConnectionState('Live P2P Connected');
+        } else if (st === 'failed') {
+          setConnectionState('Network NAT issue');
+          setMediaError('Direct call connection failed across networks. Try switching Wi-Fi or mobile data.');
+        }
       };
 
       const pendingLocalIce: string[] = [];
@@ -339,61 +394,80 @@ export function CallOverlay({
         }).catch(() => {});
       };
 
-      if (isOutgoing && outgoingTarget) {
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        const offerSdp = JSON.stringify({ type: offer.type, sdp: offer.sdp }).slice(0, 15900);
+      try {
+        if (isOutgoing && outgoingTarget) {
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          const offerSdp = JSON.stringify({ type: offer.type, sdp: offer.sdp });
+          if (offerSdp.length > MAX_SDP_JSON_LENGTH) {
+            setMediaError('Call setup payload was too large for this browser. Try a voice call.');
+            return;
+          }
 
-        const createdRef = await addDoc(collection(db, 'callSessions'), {
-          callerId: currentUserId,
-          callerName: currentUserName.slice(0, 60) || 'Member',
-          calleeId: outgoingTarget.calleeId,
-          calleeName: outgoingTarget.calleeName.slice(0, 60) || 'Friend',
-          participantIds: [currentUserId, outgoingTarget.calleeId],
-          mode: outgoingTarget.mode,
-          status: 'ringing',
-          offerSdp,
-          answerSdp: '',
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-
-        if (cancelled) return;
-
-        activeCallIdRef.current = createdRef.id;
-        for (const candStr of pendingLocalIce) {
-          void addDoc(collection(db, 'callSessions', createdRef.id, 'candidates'), {
-            senderId: currentUserId,
-            candidate: candStr,
+          const createdRef = await addDoc(collection(db, 'callSessions'), {
+            callerId: currentUserId,
+            callerName: currentUserName.slice(0, 60) || 'Member',
+            calleeId: outgoingTarget.calleeId,
+            calleeName: outgoingTarget.calleeName.slice(0, 60) || 'Friend',
+            participantIds: [currentUserId, outgoingTarget.calleeId],
+            mode: usingVideo ? 'video' : 'audio',
+            status: 'ringing',
+            offerSdp,
+            answerSdp: '',
             createdAt: serverTimestamp(),
-          }).catch(() => {});
-        }
-        pendingLocalIce.length = 0;
+            updatedAt: serverTimestamp(),
+          });
 
-        setConnectionState(`Ringing ${outgoingTarget.calleeName}...`);
-        onCallCreated({
-          id: createdRef.id,
-          callerId: currentUserId,
-          callerName: currentUserName,
-          calleeId: outgoingTarget.calleeId,
-          calleeName: outgoingTarget.calleeName,
-          participantIds: [currentUserId, outgoingTarget.calleeId],
-          mode: outgoingTarget.mode,
-          status: 'ringing',
-          offerSdp,
-          answerSdp: '',
-        });
+          if (cancelled) return;
 
-        attachSignaling(createdRef.id, pc, 'caller');
-      } else if (activeCall) {
-        attachSignaling(activeCall.id, pc, 'callee');
-        if (activeCall.offerSdp) {
+          activeCallIdRef.current = createdRef.id;
+          for (const candStr of pendingLocalIce) {
+            void addDoc(collection(db, 'callSessions', createdRef.id, 'candidates'), {
+              senderId: currentUserId,
+              candidate: candStr,
+              createdAt: serverTimestamp(),
+            }).catch(() => {});
+          }
+          pendingLocalIce.length = 0;
+
+          setConnectionState(`Ringing ${outgoingTarget.calleeName}...`);
+          onCallCreated({
+            id: createdRef.id,
+            callerId: currentUserId,
+            callerName: currentUserName,
+            calleeId: outgoingTarget.calleeId,
+            calleeName: outgoingTarget.calleeName,
+            participantIds: [currentUserId, outgoingTarget.calleeId],
+            mode: usingVideo ? 'video' : 'audio',
+            status: 'ringing',
+            offerSdp,
+            answerSdp: '',
+          });
+
+          ringTimeoutId = window.setTimeout(() => {
+            if (!answerAppliedRef.current) {
+              onToast(`No answer from ${outgoingTarget.calleeName}.`);
+              void onCloseOverlay(createdRef.id);
+            }
+          }, RING_TIMEOUT_MS);
+
+          attachSignaling(createdRef.id, pc, 'caller');
+        } else if (activeCall) {
+          attachSignaling(activeCall.id, pc, 'callee');
+          if (!activeCall.offerSdp) {
+            setMediaError('Incoming call signal expired. Ask your friend to call again.');
+            return;
+          }
           const parsedOffer = JSON.parse(activeCall.offerSdp) as RTCSessionDescriptionInit;
           await pc.setRemoteDescription(new RTCSessionDescription(parsedOffer));
           await flushRemoteIce(pc);
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
-          const answerSdp = JSON.stringify({ type: answer.type, sdp: answer.sdp }).slice(0, 15900);
+          const answerSdp = JSON.stringify({ type: answer.type, sdp: answer.sdp });
+          if (answerSdp.length > MAX_SDP_JSON_LENGTH) {
+            setMediaError('Call answer payload was too large. Try a voice call.');
+            return;
+          }
           await updateDoc(doc(db, 'callSessions', activeCall.id), {
             status: 'active',
             answerSdp,
@@ -402,6 +476,11 @@ export function CallOverlay({
           setCallStatus('active');
           setConnectionState('Connected');
         }
+      } catch (err) {
+        if (cancelled) return;
+        const msg = err instanceof Error ? err.message : 'Unable to connect call.';
+        setConnectionState('Call failed');
+        setMediaError(`Could not complete call setup (${msg}). Please try again.`);
       }
     };
 
@@ -409,6 +488,7 @@ export function CallOverlay({
 
     return () => {
       cancelled = true;
+      if (ringTimeoutId !== null) window.clearTimeout(ringTimeoutId);
       if (unsubCallDoc) unsubCallDoc();
       if (unsubCandidates) unsubCandidates();
       stopMediaAndPeer();
@@ -495,9 +575,7 @@ export function CallOverlay({
         ? activeCall.calleeName
         : activeCall.callerName
       : 'Friend';
-  const isVideo = outgoingTarget
-    ? outgoingTarget.mode === 'video'
-    : activeCall?.mode === 'video';
+  const isVideo = effectiveVideo;
 
   return (
     <div

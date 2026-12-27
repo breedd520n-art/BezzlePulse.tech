@@ -21,7 +21,8 @@ interface PreviewCacheEntry {
 }
 
 const previewCache = new Map<string, PreviewCacheEntry>();
-const CACHE_TTL_MS = 5 * 60 * 1000;
+const SUCCESS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const FAILURE_CACHE_TTL_MS = 30 * 1000;
 
 function normalizeText(value: string): string {
   return value
@@ -250,7 +251,13 @@ export async function resolveMusicPreview(
     .filter(Boolean)
     .slice(0, 3);
 
-  let candidates = await querySources(queries, artist, title);
+  // Query the single cleanest term first to avoid rate-limiting iTunes/Deezer
+  let candidates = queries.length > 0 ? await querySources([queries[0]], artist, title) : [];
+
+  // Only fire backup query terms if the primary search found no match
+  if (candidates.length === 0 && queries.length > 1) {
+    candidates = await querySources([queries[1]], artist, title);
+  }
 
   // Fallback: some iTunes catalog artists (e.g. indie riddim producers) match best when queried by artist name
   if (candidates.length === 0 && normalizedArtist.length >= 3) {
@@ -300,7 +307,7 @@ export async function lookupMusicPreviewCached(
     previewCache.clear();
   }
   previewCache.set(cacheKey, {
-    expiresAt: Date.now() + CACHE_TTL_MS,
+    expiresAt: Date.now() + (payload.ok ? SUCCESS_CACHE_TTL_MS : FAILURE_CACHE_TTL_MS),
     payload,
   });
   return payload;
