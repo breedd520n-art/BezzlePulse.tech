@@ -32,7 +32,7 @@ const RTC_CONFIG: RTCConfiguration = {
 };
 
 const RING_TIMEOUT_MS = 45000;
-const MAX_SDP_JSON_LENGTH = 32000;
+const MAX_SDP_JSON_LENGTH = 15950;
 
 export interface OutgoingCallTarget {
   calleeId: string;
@@ -273,6 +273,10 @@ export function CallOverlay({
     };
 
     const startPeer = async () => {
+      if (typeof RTCPeerConnection === 'undefined') {
+        setMediaError('This browser does not support WebRTC voice/video calls.');
+        return;
+      }
       if (!navigator.mediaDevices?.getUserMedia) {
         setMediaError('This browser does not support live microphone/camera calls.');
         return;
@@ -406,9 +410,9 @@ export function CallOverlay({
 
           const createdRef = await addDoc(collection(db, 'callSessions'), {
             callerId: currentUserId,
-            callerName: currentUserName.slice(0, 60) || 'Member',
+            callerName: (currentUserName.trim() || 'Member').slice(0, 60),
             calleeId: outgoingTarget.calleeId,
-            calleeName: outgoingTarget.calleeName.slice(0, 60) || 'Friend',
+            calleeName: (outgoingTarget.calleeName.trim() || 'Friend').slice(0, 60),
             participantIds: [currentUserId, outgoingTarget.calleeId],
             mode: usingVideo ? 'video' : 'audio',
             status: 'ringing',

@@ -208,6 +208,61 @@ export function CreatorDashboardView({
         </div>
       </div>
 
+      {/* Orize'n Global × ARU 777 Read-Only Reconciliation Package (Ref: OG-BP-20261227-01) */}
+      <div className="panel-watermark bg-white border-2 border-[#D97706]/35 rounded-3xl p-6 sm:p-7 shadow-[0_4px_20px_-6px_rgba(217,119,6,0.12)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold uppercase tracking-wider">
+            <FileText className="w-3.5 h-3.5" />
+            Ref: OG-BP-20261227-01 · Sanitized Creator Export
+          </div>
+          <h2 className="text-lg sm:text-xl font-bold text-[#0B2523]">
+            Orize&apos;n Global × ARU 777 Reconciliation Files
+          </h2>
+          <p className="text-xs sm:text-sm text-[#526562] leading-relaxed">
+            Download the complete sanitized backend technical briefing (<code>.md</code>) and 24-file source, schema &amp; synthetic ledger bundle (<code>.zip</code>) — verified with zero live keys, bank numbers, emails, or PII.
+          </p>
+          {downloadStatus && (
+            <p className="text-xs font-semibold text-[#0F766E] pt-1">{downloadStatus}</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            disabled={downloadingZip !== null}
+            onClick={() =>
+              void handleDownloadZip(
+                '/api/orizen/reconciliation-briefing.md',
+                'orizen_reconciliation_briefing_OG-BP-20261227-01.md',
+              )
+            }
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#0B2523] text-white hover:bg-[#133B37] transition-all shadow-sm cursor-pointer disabled:opacity-60"
+          >
+            <Download className="w-4 h-4" />
+            {downloadingZip === 'orizen_reconciliation_briefing_OG-BP-20261227-01.md'
+              ? 'Downloading...'
+              : 'Briefing File (.md)'}
+          </button>
+
+          <button
+            type="button"
+            disabled={downloadingZip !== null}
+            onClick={() =>
+              void handleDownloadZip(
+                '/api/orizen/reconciliation-pilot.zip',
+                'orizen_reconciliation_pilot_OG-BP-20261227-01.zip',
+              )
+            }
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#D97706] text-white hover:bg-[#B45309] transition-all shadow-sm cursor-pointer disabled:opacity-60"
+          >
+            <Download className="w-4 h-4" />
+            {downloadingZip === 'orizen_reconciliation_pilot_OG-BP-20261227-01.zip'
+              ? 'Downloading...'
+              : 'Full Sanitized Package (.zip)'}
+          </button>
+        </div>
+      </div>
+
       {/* Private Founder-Only Monetization, Data & Royalty Rails Console */}
       <FounderRevenueRailsPanel
         ownerAdsenseShareUsd={ownerAdsenseShareUsd}

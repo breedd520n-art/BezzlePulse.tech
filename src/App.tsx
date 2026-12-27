@@ -2720,19 +2720,6 @@ function TerraPulseApp() {
       void handleToggleTrack(candidate);
     };
 
-    const synthCallbacks = {
-      volume: songVolume,
-      onTimeUpdate: (currentSec: number, durationSec: number) => {
-        if (seq !== trackSelectSeqRef.current) return;
-        setTrackProgress({ currentSec, durationSec });
-      },
-      onEnded: advanceToNextUnplayed,
-      onError: () => {
-        if (seq !== trackSelectSeqRef.current) return;
-        setIsTrackPlaying(false);
-      },
-    };
-
     const tryPlayCandidateList = async (startIdx: number): Promise<boolean> => {
       for (let i = startIdx; i < uniqueCandidates.length; i++) {
         const cand = uniqueCandidates[i];
@@ -5106,6 +5093,10 @@ function TerraPulseApp() {
     if (!firebaseUser) {
       showToast('Sign in with Google first to make live voice and video calls.');
       setIsWalletModalOpen(true);
+      return;
+    }
+    if (target.calleeId === firebaseUser.uid) {
+      showToast('Select another member to start a voice or video call.');
       return;
     }
     setActiveCallSession(null);

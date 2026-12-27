@@ -1226,7 +1226,8 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      distributor: 'BEZZLE BEZZLE ENT. / BezzlePulse Autopilot',
+      distributor: "Orize'n Global · BEZZLE BEZZLE ENT. / BezzlePulse Autopilot",
+      creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
       updatedAtIso: new Date().toISOString(),
       targetPlatforms: DISTRIBUTION_TARGET_PLATFORMS.map((p) => p.name),
       releasesCount: state.works.length,

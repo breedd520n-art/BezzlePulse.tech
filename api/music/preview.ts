@@ -93,17 +93,26 @@ function scoreCandidate(
     .replace(/\s+/g, ' ')
     .trim();
 
+  const baseCandNorm = normalizeText(baseCandTitle);
+  const baseReqNorm = normalizeText(baseReqTitle);
+  const slashParts = baseReqTitle
+    .split('/')
+    .map((p) => normalizeText(p))
+    .filter((p) => p.length >= 3);
+
   const titleScore = Math.max(
     tokenOverlapScore(reqTitle, candTitle),
     tokenOverlapScore(baseReqTitle, candTitle),
     tokenOverlapScore(baseReqTitle, baseCandTitle),
+    ...slashParts.map((part) => tokenOverlapScore(part, baseCandTitle)),
     normalizeText(candTitle) === normalizeText(reqTitle) ? 1.25 : 0,
-    normalizeText(baseCandTitle) === normalizeText(baseReqTitle) ? 1.2 : 0,
+    baseCandNorm === baseReqNorm ? 1.2 : 0,
+    slashParts.includes(baseCandNorm) ? 1.15 : 0,
   );
 
   // Only credit artist appearing in candidate title if it genuinely matches the requested primary artist
   const reqArtistPrimary = normalizeText(
-    artistVariant.split(/\b(?:ft\.?|feat\.?|featuring)\b|[&,]/i)[0] || artistVariant,
+    artistVariant.split(/\b(?:ft\.?|feat\.?|featuring|x)\b|[&,]/i)[0] || artistVariant,
   );
   const candTitleNorm = normalizeText(candTitle);
   const candArtistNorm = normalizeText(candArtist);
@@ -119,13 +128,18 @@ function scoreCandidate(
     exactArtistInTitle && candArtistNorm.length > 0 ? 0.65 : 0,
   );
 
-  if (titleScore < 0.45 || artistScore < 0.45) return 0;
+  const reverseContains =
+    artistScore >= 0.9 &&
+    baseCandNorm.length >= 4 &&
+    baseReqNorm.split(' ').includes(baseCandNorm);
+  const effectiveTitleScore = reverseContains ? Math.max(titleScore, 0.7) : titleScore;
+
+  if (effectiveTitleScore < 0.45 || artistScore < 0.45) return 0;
 
   // Mild preference for clean title matches without extra mashup features
-  const exactTitleBonus =
-    normalizeText(baseCandTitle) === normalizeText(baseReqTitle) ? 0.3 : 0;
+  const exactTitleBonus = baseCandNorm === baseReqNorm ? 0.3 : 0;
 
-  return titleScore * 2.2 + artistScore * 1.9 + exactTitleBonus;
+  return effectiveTitleScore * 2.2 + artistScore * 1.9 + exactTitleBonus;
 }
 
 async function fetchWithTimeout(url: string, timeoutMs = 4500) {

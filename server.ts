@@ -10,6 +10,7 @@ import { lookupMusicPreviewCached } from './api/music/preview.ts';
 import shareMetaHandler from './api/share-meta.ts';
 import { registerRealtimeRoutes } from './api/realtime.ts';
 import { registerClearinghouseRoutes, getPublicFeedWorksSnapshot } from './api/clearinghouse.ts';
+import { registerOrizenMonetizationRoutes } from './api/orizenMonetization.ts';
 
 function escapeXml(val: string): string {
   return val
@@ -111,6 +112,7 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
   registerRealtimeRoutes(app);
   registerClearinghouseRoutes(app);
+  registerOrizenMonetizationRoutes(app);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });
@@ -333,10 +335,22 @@ ${itemsXml}
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      stripe: false,
-      paypal: true,
-      web3Treasury: true,
-      liveDisbursementActive: true,
+      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY),
+      paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
+      web3Treasury: Boolean(
+        process.env.WEB3_TREASURY_RPC_URL &&
+          process.env.WEB3_TREASURY_SIGNER_KEY &&
+          process.env.WEB3_USDC_CONTRACT_ADDRESS,
+      ),
+      liveDisbursementActive: Boolean(
+        process.env.STRIPE_SECRET_KEY ||
+          (process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET) ||
+          (process.env.WEB3_TREASURY_RPC_URL &&
+            process.env.WEB3_TREASURY_SIGNER_KEY &&
+            process.env.WEB3_USDC_CONTRACT_ADDRESS),
+      ),
       installedDestinations: {
         usdtBep20: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
         paypalEmail: 'bottletorch@yahoo.com',
@@ -351,6 +365,8 @@ ${itemsXml}
     res.json({
       ok: true,
       installed: true,
+      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
       usdtBep20Address: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
       paypalEmail: 'bottletorch@yahoo.com',
       cibcBankAccount: '1002409159',
@@ -364,7 +380,9 @@ ${itemsXml}
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      autopilotEngine: 'BezzlePulse 24/7 Autonomous Split & Disbursement Engine',
+      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
+      autopilotEngine: "Orize'n Global × BezzlePulse 24/7 Autonomous Split & Disbursement Engine",
       status: 'Active',
       adsensePayoutTarget: 'Direct Bank Wire / EFT (Google does NOT accept crypto wallet addresses)',
       splitPolicy: '50% Founder Treasury / 50% Community Pool',
@@ -453,6 +471,54 @@ ${itemsXml}
   app.get('/bezzlepulse_hostinger_batch.sh', (_req, res) => {
     sendHostingerArchive('bezzlepulse_hostinger_batch.sh', 'application/x-sh', res);
   });
+
+  const sendPublicReconciliationFile = (
+    filename: string,
+    mimeType: string,
+    res: express.Response,
+  ) => {
+    const safeName = path.basename(filename);
+    const publicDir = path.resolve(process.cwd(), 'public');
+    const distDir = path.resolve(process.cwd(), 'dist');
+    const publicCandidate = path.resolve(publicDir, safeName);
+    const distCandidate = path.resolve(distDir, safeName);
+    const targetPath =
+      publicCandidate.startsWith(publicDir + path.sep) && fs.existsSync(publicCandidate)
+        ? publicCandidate
+        : distCandidate.startsWith(distDir + path.sep) && fs.existsSync(distCandidate)
+          ? distCandidate
+          : '';
+    if (!targetPath) {
+      res.status(404).json({ ok: false, error: `${safeName} not found.` });
+      return;
+    }
+    res.setHeader('Content-Type', mimeType);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.sendFile(targetPath);
+  };
+
+  app.get(
+    ['/orizen_reconciliation_pilot_OG-BP-20261227-01.zip', '/api/orizen/reconciliation-pilot.zip'],
+    (_req, res) => {
+      sendPublicReconciliationFile(
+        'orizen_reconciliation_pilot_OG-BP-20261227-01.zip',
+        'application/zip',
+        res,
+      );
+    },
+  );
+
+  app.get(
+    ['/orizen_reconciliation_briefing_OG-BP-20261227-01.md', '/api/orizen/reconciliation-briefing.md'],
+    (_req, res) => {
+      sendPublicReconciliationFile(
+        'orizen_reconciliation_briefing_OG-BP-20261227-01.md',
+        'text/markdown; charset=utf-8',
+        res,
+      );
+    },
+  );
 
   const resolveRequestOrigin = (req: express.Request): string => {
     const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
