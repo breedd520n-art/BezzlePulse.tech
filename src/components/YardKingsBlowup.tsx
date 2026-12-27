@@ -203,7 +203,7 @@ export function YardKingsBlowup({
                     poster={reel.posterUrl}
                     controls
                     playsInline
-                    preload="metadata"
+                    preload="none"
                     onPlay={() => {
                       setFeaturedId(reel.id);
                       onTrackAnalytics?.('yard_kings_play', reel.title, 1);
@@ -277,6 +277,8 @@ export function YardKingsBlowup({
             <img
               src={SMART_TV_LIVE_PHOTO}
               alt="BezzlePulse and Smart Tracker V8 running live on a TCL Smart TV"
+              loading="lazy"
+              decoding="async"
               className="w-full h-auto max-h-[420px] object-cover group-hover:scale-[1.02] transition-transform duration-300"
             />
             <button

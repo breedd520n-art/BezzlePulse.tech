@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import { searchWorldwideMusic } from './api/music/search.ts';
@@ -21,6 +22,92 @@ function escapeXml(val: string): string {
 
 async function startServer() {
   const app = express();
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    next();
+  });
+
+  // Lightweight gzip compression for HTML/JS/CSS/JSON/XML/SVG responses
+  // so mobile & low-bandwidth devices worldwide download ~70-75% fewer bytes.
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    if (req.headers.range) return next();
+    const acceptEncoding = String(req.headers['accept-encoding'] || '');
+    if (!/\bgzip\b/i.test(acceptEncoding)) return next();
+
+    const originalEnd = res.end.bind(res);
+    const originalWrite = res.write.bind(res);
+    const chunks: Buffer[] = [];
+    let buffering: boolean | null = null;
+
+    const shouldCompress = () => {
+      if (res.headersSent || res.statusCode < 200 || res.statusCode === 204 || res.statusCode === 304) {
+        return false;
+      }
+      if (res.getHeader('Content-Encoding')) return false;
+      const contentType = String(res.getHeader('Content-Type') || '').toLowerCase();
+      return (
+        contentType.includes('text/html') ||
+        contentType.includes('text/css') ||
+        contentType.includes('text/plain') ||
+        contentType.includes('javascript') ||
+        contentType.includes('application/json') ||
+        contentType.includes('application/xml') ||
+        contentType.includes('text/xml') ||
+        contentType.includes('image/svg+xml')
+      );
+    };
+
+    res.write = ((chunk: unknown, encodingOrCb?: unknown, cb?: unknown) => {
+      if (buffering === null) {
+        buffering = shouldCompress();
+      }
+      if (buffering) {
+        if (chunk) {
+          const enc = typeof encodingOrCb === 'string' ? (encodingOrCb as BufferEncoding) : undefined;
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), enc));
+        }
+        const callback = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
+        if (typeof callback === 'function') callback();
+        return true;
+      }
+      return (originalWrite as (...args: unknown[]) => boolean)(chunk, encodingOrCb, cb);
+    }) as typeof res.write;
+
+    res.end = ((chunk?: unknown, encodingOrCb?: unknown, cb?: unknown) => {
+      if (buffering === null) {
+        buffering = shouldCompress();
+      }
+      if (buffering) {
+        if (chunk && typeof chunk !== 'function') {
+          const enc = typeof encodingOrCb === 'string' ? (encodingOrCb as BufferEncoding) : undefined;
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), enc));
+        }
+        const raw = Buffer.concat(chunks);
+        if (raw.length >= 1024 && !res.headersSent) {
+          try {
+            const compressed = zlib.gzipSync(raw, { level: 6 });
+            res.setHeader('Content-Encoding', 'gzip');
+            res.setHeader('Content-Length', String(compressed.length));
+            res.append('Vary', 'Accept-Encoding');
+            const callback = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
+            return (originalEnd as (...args: unknown[]) => typeof res)(compressed, callback);
+          } catch {
+            // Fall back to uncompressed response if compression fails
+          }
+        }
+        if (!res.headersSent) {
+          res.setHeader('Content-Length', String(raw.length));
+        }
+        const callback = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
+        return (originalEnd as (...args: unknown[]) => typeof res)(raw, callback);
+      }
+      return (originalEnd as (...args: unknown[]) => typeof res)(chunk, encodingOrCb, cb);
+    }) as typeof res.end;
+
+    next();
+  });
+
   app.use(express.json({ limit: '1mb' }));
   registerRealtimeRoutes(app);
   registerClearinghouseRoutes(app);
@@ -464,11 +551,35 @@ ${itemsXml}
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          const base = path.basename(filePath);
+          if (base === 'index.html') {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          } else if (/-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$/i.test(base)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+          }
+        },
+      }),
+    );
     app.get('*', (req, res) => {
       const htmlPath = path.join(distDir, 'index.html');
+      if (!fs.existsSync(htmlPath)) {
+        res.status(503).type('text/plain').send('Application is starting up. Please refresh in a moment.');
+        return;
+      }
       const rawHtml = fs.readFileSync(htmlPath, 'utf-8');
-      res.status(200).set({ 'Content-Type': 'text/html' }).end(injectShareMeta(rawHtml, req));
+      res
+        .status(200)
+        .set({
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        })
+        .end(injectShareMeta(rawHtml, req));
     });
   }
 

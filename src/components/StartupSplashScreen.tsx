@@ -18,14 +18,22 @@ export function StartupSplashScreen({ onComplete }: StartupSplashScreenProps) {
 
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-    if (mq?.matches) {
+    const conn = (
+      navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }
+    ).connection;
+    const isSlowOrSaveData = Boolean(
+      conn?.saveData || /^(slow-2g|2g|3g)$/i.test(conn?.effectiveType || ''),
+    );
+    if (mq?.matches || isSlowOrSaveData) {
       setPrefersReducedMotion(true);
     }
 
-    // Hard safety auto-dismiss so startup always transitions swiftly
+    // Hard safety auto-dismiss so startup always transitions swiftly across all devices
     const autoTimer = window.setTimeout(() => {
       setFadingOut(true);
-    }, mq?.matches ? 900 : 3400);
+    }, mq?.matches || isSlowOrSaveData ? 900 : 2200);
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {

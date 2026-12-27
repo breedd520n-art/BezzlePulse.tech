@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   getRedirectResult,
   onAuthStateChanged,
@@ -62,9 +62,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
-import { AdSenseSplitView } from './components/AdSenseSplitView';
+const AdSenseSplitView = lazy(() =>
+  import('./components/AdSenseSplitView').then((m) => ({ default: m.AdSenseSplitView })),
+);
 import { BezzlePulseMagazineHub } from './components/BezzlePulseMagazineHub';
-import { BezzleTvHub } from './components/BezzleTvHub';
+const BezzleTvHub = lazy(() =>
+  import('./components/BezzleTvHub').then((m) => ({ default: m.BezzleTvHub })),
+);
 import {
   ArtistPlatformsHub,
   ArtistSpotlightsStrip,
@@ -89,36 +93,63 @@ import { BugleApexMovementSpotlight } from './components/BugleApexMovementSpotli
 import { WorldOrbitTechBlowup } from './components/WorldOrbitTechBlowup';
 import { ShaatyaadFootwearBlowup } from './components/ShaatyaadFootwearBlowup';
 import { BrandLogo } from './components/BrandLogo';
-import { CallOverlay, type OutgoingCallTarget } from './components/CallOverlay';
-import { CreatorDashboardView } from './components/CreatorDashboardView';
+import type { OutgoingCallTarget } from './components/CallOverlay';
+const CallOverlay = lazy(() =>
+  import('./components/CallOverlay').then((m) => ({ default: m.CallOverlay })),
+);
+const CreatorDashboardView = lazy(() =>
+  import('./components/CreatorDashboardView').then((m) => ({ default: m.CreatorDashboardView })),
+);
 import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { DancerMonthlySpotlight } from './components/DancerMonthlySpotlight';
-import {
-  DjFreshAirHub,
-  type CreateFreshAirRiddimPayload,
-  type UpdateFreshAirRiddimPayload,
+import type {
+  CreateFreshAirRiddimPayload,
+  UpdateFreshAirRiddimPayload,
 } from './components/DjFreshAirHub';
+const DjFreshAirHub = lazy(() =>
+  import('./components/DjFreshAirHub').then((m) => ({ default: m.DjFreshAirHub })),
+);
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { FashionHub } from './components/FashionHub';
-import { ViralVideosHub } from './components/ViralVideosHub';
-import { NewsAndSportsHub } from './components/NewsAndSportsHub';
-import { QualityCertificateView } from './components/QualityCertificateView';
-import { DistributionHub } from './components/DistributionHub';
-import { BezzlePulseScrollFeed } from './components/BezzlePulseScrollFeed';
+const FashionHub = lazy(() =>
+  import('./components/FashionHub').then((m) => ({ default: m.FashionHub })),
+);
+const ViralVideosHub = lazy(() =>
+  import('./components/ViralVideosHub').then((m) => ({ default: m.ViralVideosHub })),
+);
+const NewsAndSportsHub = lazy(() =>
+  import('./components/NewsAndSportsHub').then((m) => ({ default: m.NewsAndSportsHub })),
+);
+const QualityCertificateView = lazy(() =>
+  import('./components/QualityCertificateView').then((m) => ({ default: m.QualityCertificateView })),
+);
+const DistributionHub = lazy(() =>
+  import('./components/DistributionHub').then((m) => ({ default: m.DistributionHub })),
+);
+const BezzlePulseScrollFeed = lazy(() =>
+  import('./components/BezzlePulseScrollFeed').then((m) => ({ default: m.BezzlePulseScrollFeed })),
+);
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
 import { PinnedChoicesBar } from './components/PinnedChoicesBar';
 import { startThemeEngine } from './theme-engine';
-import { ReferralProgramsHub } from './components/ReferralProgramsHub';
-import { FieldQuestsView } from './components/FieldQuestsView';
-import { GamesArcadeHub } from './components/GamesArcadeHub';
+const ReferralProgramsHub = lazy(() =>
+  import('./components/ReferralProgramsHub').then((m) => ({ default: m.ReferralProgramsHub })),
+);
+const FieldQuestsView = lazy(() =>
+  import('./components/FieldQuestsView').then((m) => ({ default: m.FieldQuestsView })),
+);
+const GamesArcadeHub = lazy(() =>
+  import('./components/GamesArcadeHub').then((m) => ({ default: m.GamesArcadeHub })),
+);
 import { AdPopupModal } from './components/AdPopupModal';
 import { GlobalScrollEarnBar } from './components/GlobalScrollEarnBar';
 import { HighResYtImage } from './components/HighResYtImage';
 import { HolidaySpecialShowcase } from './components/HolidaySpecialShowcase';
 import { JamaicaLegendsShowcase } from './components/JamaicaLegendsShowcase';
-import { JamaicanSoundDeck } from './components/JamaicanSoundDeck';
+const JamaicanSoundDeck = lazy(() =>
+  import('./components/JamaicanSoundDeck').then((m) => ({ default: m.JamaicanSoundDeck })),
+);
 import { LiveNewsTicker } from './components/LiveNewsTicker';
 import { LivePulseFeed } from './components/LivePulseFeed';
 import { LiveViewfinder } from './components/LiveViewfinder';
@@ -143,11 +174,17 @@ import { DanceCrewsViralBillboard } from './components/DanceCrewsViralBillboard'
 import { DjShawn13Billboard } from './components/DjShawn13Billboard';
 import { ViralAutoRadarBillboard } from './components/ViralAutoRadarBillboard';
 import { OwnaGunTalentSearchPlatform } from './components/OwnaGunTalentSearchPlatform';
-import { SpvzoTrapaneurBillboard } from './components/SpvzoTrapaneurBillboard';
+const SpvzoTrapaneurBillboard = lazy(() =>
+  import('./components/SpvzoTrapaneurBillboard').then((m) => ({
+    default: m.SpvzoTrapaneurBillboard,
+  })),
+);
 import { PulseCommercialsStudio } from './components/PulseCommercialsStudio';
 import { PulseDocumentaryHeadline } from './components/PulseDocumentaryHeadline';
 import { PulseVideoCampaignsShowcase } from './components/PulseVideoCampaignsShowcase';
-import { PulseReelsHub } from './components/PulseReelsHub';
+const PulseReelsHub = lazy(() =>
+  import('./components/PulseReelsHub').then((m) => ({ default: m.PulseReelsHub })),
+);
 import { PwaInstallModal } from './components/PwaInstallModal';
 import { QrCodeModal } from './components/QrCodeModal';
 import { RvssianProducerHub } from './components/RvssianProducerHub';
@@ -169,7 +206,11 @@ import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHu
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
 import { GuanabanaRemedyModal } from './components/GuanabanaRemedyModal';
-import { BezzlePulseCommunityBulletinHub } from './components/BezzlePulseCommunityBulletinHub';
+const BezzlePulseCommunityBulletinHub = lazy(() =>
+  import('./components/BezzlePulseCommunityBulletinHub').then((m) => ({
+    default: m.BezzlePulseCommunityBulletinHub,
+  })),
+);
 import { BezzlePulseCommandHub } from './components/BezzlePulseCommandHub';
 import { TvRecommendationFamilyModal } from './components/TvRecommendationFamilyModal';
 import { StartupSplashScreen } from './components/StartupSplashScreen';
@@ -179,18 +220,22 @@ import { TalentSearchBanner } from './components/TalentSearchBanner';
 import { TikTokFraternityHub } from './components/TikTokFraternityHub';
 import { TropicalLeafCorners } from './components/TropicalLeafCorners';
 import tropicalOceanLeavesBg from './assets/images/tropical_ocean_leaves_bg_1797786992839.jpg';
-import {
-  SocialConnectHub,
-  type SocialSubTab,
-} from './components/SocialConnectHub';
-import {
-  TransportHubView,
-  type TransportSubMode,
-} from './components/TransportHubView';
+import type { SocialSubTab } from './components/SocialConnectHub';
+const SocialConnectHub = lazy(() =>
+  import('./components/SocialConnectHub').then((m) => ({ default: m.SocialConnectHub })),
+);
+import type { TransportSubMode } from './components/TransportHubView';
+const TransportHubView = lazy(() =>
+  import('./components/TransportHubView').then((m) => ({ default: m.TransportHubView })),
+);
 import { WalletModal } from './components/WalletModal';
 import { UniversalShareBar } from './components/UniversalShareBar';
-import { UserAnalyticsHub } from './components/UserAnalyticsHub';
-import { Web3PayoutsView } from './components/Web3PayoutsView';
+const UserAnalyticsHub = lazy(() =>
+  import('./components/UserAnalyticsHub').then((m) => ({ default: m.UserAnalyticsHub })),
+);
+const Web3PayoutsView = lazy(() =>
+  import('./components/Web3PayoutsView').then((m) => ({ default: m.Web3PayoutsView })),
+);
 import { YardKingsOgCircleShowcase } from './components/YardKingsOgCircleShowcase';
 import { useRealtimePulse } from './hooks/useRealtimePulse';
 import { LIVE_SCENES } from './data/scenes';
@@ -1286,6 +1331,7 @@ function TerraPulseApp() {
     // Captures all incoming/outgoing traffic, global data usage, and visitor dwell time,
     // automatically routing earnings into the royalties pool and user rewards balance in the background.
     const trafficPoolInterval = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       try {
         const trafficBonusUsd = 0.05;
         const trafficBonusBp = 25;
@@ -1294,7 +1340,7 @@ function TerraPulseApp() {
           const nextXp = (prev.xp || 0) + trafficBonusBp;
           const nextState = { ...prev, rewardBalanceUsd: nextBal, xp: nextXp };
           try {
-            localStorage.setItem(LOCAL_PAYOUTS_KEY, JSON.stringify(nextState));
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(nextState));
           } catch {
             // ignore
           }
@@ -7484,6 +7530,16 @@ function TerraPulseApp() {
           </>
         )}
 
+        <Suspense
+          fallback={
+            <div className="min-h-[40vh] flex flex-col items-center justify-center gap-3 p-8 text-center">
+              <div className="w-8 h-8 rounded-full border-2 border-emerald-400 border-t-transparent animate-spin" />
+              <p className="text-xs font-semibold tracking-wide text-emerald-100/80">
+                Loading section…
+              </p>
+            </div>
+          }
+        >
         {activeTab === 'distribution' && (
           <DistributionHub
             userEmail={activeUser?.email || ''}
@@ -8038,6 +8094,7 @@ function TerraPulseApp() {
             }}
           />
         )}
+        </Suspense>
 
         {/* Universal All-Platform Share Bar for every page/tab */}
         <section
@@ -8385,6 +8442,7 @@ function TerraPulseApp() {
       )}
 
       {firebaseUser && (
+        <Suspense fallback={null}>
         <CallOverlay
           currentUserId={firebaseUser.uid}
           currentUserName={
@@ -8406,6 +8464,7 @@ function TerraPulseApp() {
           onCloseOverlay={handleCloseCallOverlay}
           onToast={showToast}
         />
+        </Suspense>
       )}
 
       {activeTab !== 'social' && (

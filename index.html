@@ -142,11 +142,24 @@
   </head>
   <body class="bg-[#04140e] text-white antialiased selection:bg-[#0F766E] selection:text-white">
     <div id="root">
-      <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04140e;color:#f5c542;font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:24px;">
+      <div id="bp-boot" style="min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#04140e;color:#f5c542;font-family:'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;padding:24px;">
         <div style="font-size:28px;font-weight:900;letter-spacing:0.06em;line-height:1;">BEZZLEPULSE</div>
         <div style="font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.75);margin-top:8px;">Jamaica &amp; Diaspora Hub</div>
+        <div id="bp-boot-retry" style="display:none;margin-top:20px;max-width:320px;">
+          <p style="font-size:12px;color:rgba(255,255,255,0.8);margin:0 0 12px 0;line-height:1.5;">Taking longer than usual to load on this device or network.</p>
+          <button type="button" onclick="window.location.reload()" style="background:#f5c542;color:#04140e;border:0;border-radius:999px;padding:10px 22px;font-size:13px;font-weight:800;cursor:pointer;">Tap to Reload</button>
+        </div>
       </div>
     </div>
+    <script>
+      (function () {
+        var timer = setTimeout(function () {
+          var retry = document.getElementById('bp-boot-retry');
+          if (retry) retry.style.display = 'block';
+        }, 12000);
+        window.__bpClearBootTimer = function () { clearTimeout(timer); };
+      })();
+    </script>
     <noscript>
       <main style="max-width:860px;margin:32px auto;padding:24px;font-family:system-ui,sans-serif;color:#ffffff;line-height:1.6;">
         <h1>BezzlePulse — Caribbean Culture, Live Events, Music &amp; Media Platform</h1>
