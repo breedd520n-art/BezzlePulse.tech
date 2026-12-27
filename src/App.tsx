@@ -202,6 +202,7 @@ import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup'
 import { ActiveDancersBlowup } from './components/ActiveDancersBlowup';
 import { BraggaPhelpsRecordsBlowup } from './components/BraggaPhelpsRecordsBlowup';
 import { YardKingsBlowup } from './components/YardKingsBlowup';
+import { TroyBrownSwagdadBlowup } from './components/TroyBrownSwagdadBlowup';
 import { WhatsHappeningRightNowHub } from './components/WhatsHappeningRightNowHub';
 import { GrowthPullInModal } from './components/GrowthPullInModal';
 import { GoogleDriveBackupHub } from './components/GoogleDriveBackupHub';
@@ -5525,6 +5526,15 @@ function TerraPulseApp() {
               }
             />
 
+            {/* TROY BROWN "SWAGDAD" — WORLDWIDE TIKTOK DANCE BLOW-UP */}
+            <TroyBrownSwagdadBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
             {/* PINNED SMART TRACKER V8 PARTNER & TRACKING HUB */}
             <SmartTrackerV8Hub
               onToast={showToast}
@@ -7730,6 +7740,13 @@ function TerraPulseApp() {
               onToast={showToast}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+            <TroyBrownSwagdadBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }

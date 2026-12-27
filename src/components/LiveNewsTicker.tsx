@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-troy-brown-swagdad-blowup-2026',
+    category: 'Culture',
+    text: 'WORLDWIDE BLOW-UP: TROY BROWN "SWAGDAD" — TikTok dancer spotlight now live on BezzlePulse! View HD photos, launch one-tap TikTok / YouTube / IG / FB dance searches, pin his official clip & blast worldwide!',
+    time: 'BLOW-UP',
+  },
+  {
     id: 'n-yard-kings-originals-premiere-2026',
     category: 'Culture',
     text: 'YARD KINGS × ARUENGO BLOW-UP LIVE: Watch "Di Kartel Chase (Part 1)" (Trapaneur ft. Vybz Kartel & Yungg Muta), Singer J "Christmas Voice Note" ("Can\'t Stop Me Now"), "DJ January Mix" (Living It Up Riddim) + real TCL Smart TV footage of BezzlePulse × Smart Tracker V8!',

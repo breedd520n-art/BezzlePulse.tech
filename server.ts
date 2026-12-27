@@ -135,6 +135,16 @@ async function startServer() {
     const nowIso = new Date().toISOString();
     const coreOfficial = [
       {
+        id: 'official-troy-brown-swagdad',
+        title: 'Troy Brown "Swagdad" — Worldwide TikTok Dancer Blow-Up Spotlight',
+        author: 'Troy Brown · Swagdad',
+        category: 'Viral Dancer Blow-Up',
+        url: 'https://bezzlepulse.tech/?tab=scenes#troy-brown-swagdad-blowup',
+        description:
+          'HD photo showcase, one-tap TikTok / YouTube / Instagram / Facebook dance search hub, and global share blast for Troy Brown "Swagdad".',
+        timestamp: nowIso,
+      },
+      {
         id: 'official-bragga-phelps-records',
         title:
           'Bragga Phelps Records Full 34+ Artist Blow-Up — Bish Meezy, Prap King, Money Pallet, Ashwell, Chronic Law, Jahvillani & More',
