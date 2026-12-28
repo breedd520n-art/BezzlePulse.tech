@@ -8,3 +8,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://bezzlepulse.tech/sitemap.xml
+Sitemap: https://bezzlepulse.tech/feeds/sitemap-products.xml

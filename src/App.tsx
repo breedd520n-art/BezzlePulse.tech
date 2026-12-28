@@ -100,6 +100,11 @@ const CallOverlay = lazy(() =>
 const CreatorDashboardView = lazy(() =>
   import('./components/CreatorDashboardView').then((m) => ({ default: m.CreatorDashboardView })),
 );
+const CommerceOpportunitiesHub = lazy(() =>
+  import('./components/CommerceOpportunitiesHub').then((m) => ({
+    default: m.CommerceOpportunitiesHub,
+  })),
+);
 import { DanceCrewsHub } from './components/DanceCrewsHub';
 import { DancerMonthlySpotlight } from './components/DancerMonthlySpotlight';
 import type {
@@ -553,6 +558,7 @@ function TerraPulseApp() {
         'community',
         'bulletin',
         'referrals',
+        'marketplace',
       ];
       if (tabParam && validTabs.includes(tabParam)) return tabParam;
       if (normalizeArtistParam(params.get('artist'))) return 'artists';
@@ -783,6 +789,7 @@ function TerraPulseApp() {
       community: 'BezzlePulse Community',
       bulletin: 'BezzlePulse Bulletin',
       referrals: 'Referral Programs',
+      marketplace: 'Orize’n Global 10-Stream Marketplace',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
   }, [activeTab]);
@@ -5344,6 +5351,7 @@ function TerraPulseApp() {
         {(
           [
             { id: 'scenes', label: '⭐ Official Feed' },
+            { id: 'marketplace', label: '🛍️ Marketplace' },
             { id: 'spvzotrapaneur', label: '🔥 Spvzo x Trapaneur' },
             { id: 'distribution', label: '💓 85/15 Distro' },
             { id: 'scrollfeed', label: '📱 Scroll Feed' },
@@ -7582,6 +7590,22 @@ function TerraPulseApp() {
           />
         )}
 
+        {activeTab === 'marketplace' && (
+          <CommerceOpportunitiesHub
+            buyerDefaultName={userProfile?.displayName || activeUser?.displayName || ''}
+            buyerDefaultEmail={activeUser?.email || ''}
+            onToast={showToast}
+            onOpenCreatorPortal={
+              isFounderVerified
+                ? () => {
+                    setActiveTab('creator');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                : undefined
+            }
+          />
+        )}
+
         {activeTab === 'spvzotrapaneur' && (
           <SpvzoTrapaneurBillboard
             onToast={showToast}
@@ -8150,6 +8174,7 @@ function TerraPulseApp() {
                 community: 'Community & WhatsApp Hub',
                 bulletin: 'Community Bulletin Board',
                 referrals: 'Referral Programs & Partner Rewards',
+                marketplace: 'Orize’n Global Marketplace & 10 Revenue Opportunities',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}

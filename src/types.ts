@@ -22,7 +22,8 @@ export type NavTab =
   | 'certificate'
   | 'community'
   | 'bulletin'
-  | 'referrals';
+  | 'referrals'
+  | 'marketplace';
 
 export type ShuttleCategory = 'airport' | 'party_express' | 'island_loop';
 

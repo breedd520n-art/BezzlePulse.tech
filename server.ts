@@ -10,7 +10,10 @@ import { lookupMusicPreviewCached } from './api/music/preview.ts';
 import shareMetaHandler from './api/share-meta.ts';
 import { registerRealtimeRoutes } from './api/realtime.ts';
 import { registerClearinghouseRoutes, getPublicFeedWorksSnapshot } from './api/clearinghouse.ts';
-import { registerOrizenMonetizationRoutes } from './api/orizenMonetization.ts';
+import { registerOrizenMonetizationRoutes, maskPrivateDestination } from './api/orizenMonetization.ts';
+import { registerCommerceRoutes } from './api/commerce.ts';
+import { registerGrowthRoutes } from './api/growth.ts';
+import { registerAdReinvestmentRoutes } from './api/adReinvestment.ts';
 
 function escapeXml(val: string): string {
   return val
@@ -113,6 +116,9 @@ async function startServer() {
   registerRealtimeRoutes(app);
   registerClearinghouseRoutes(app);
   registerOrizenMonetizationRoutes(app);
+  registerCommerceRoutes(app);
+  registerGrowthRoutes(app);
+  registerAdReinvestmentRoutes(app);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });
@@ -352,14 +358,14 @@ ${itemsXml}
             process.env.WEB3_USDC_CONTRACT_ADDRESS),
       ),
       installedDestinations: {
-        usdtBep20: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
-        paypalEmail: 'bottletorch@yahoo.com',
-        cibcAccount: '1002409159',
+        usdtBep20Masked: maskPrivateDestination('0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746'),
+        paypalMasked: maskPrivateDestination('bottletorch@yahoo.com'),
+        cibcAccountMasked: maskPrivateDestination('1002409159'),
       },
     });
   });
 
-  // Permanently installed payout configuration (USDT BEP-20, PayPal, CIBC Bank)
+  // Permanently installed payout configuration (masked for public safety)
   app.get('/api/payouts/installed-config', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
@@ -367,11 +373,11 @@ ${itemsXml}
       installed: true,
       organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
       creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
-      usdtBep20Address: '0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746',
-      paypalEmail: 'bottletorch@yahoo.com',
-      cibcBankAccount: '1002409159',
+      usdtBep20Masked: maskPrivateDestination('0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746'),
+      paypalMasked: maskPrivateDestination('bottletorch@yahoo.com'),
+      cibcAccountMasked: maskPrivateDestination('1002409159'),
       network: 'BEP-20 (BNB Chain) & PayPal & Direct Bank',
-      status: 'Permanently Installed in Server Configuration',
+      status: 'Configured & Protected in Server Secrets',
     });
   });
 

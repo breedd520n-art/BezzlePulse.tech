@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * Orize'n Global — Monetization, Clearinghouse & Multi-Rail Payout Backend
+ * Orize'n Global — Monetization, Clearinghouse, Reconciliation & Payout Backend
  * ----------------------------------------------------------------------------
  * Organization             : Orize'n Global / BEZZLE BEZZLE ENT.
  * Founder & Creator Credit : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
@@ -27,6 +27,13 @@ export const ORIZEN_MONETIZATION_CREDITS = {
   adsensePublisherId: 'ca-pub-8228982942202142',
   copyright: `© ${new Date().getFullYear()} Orize'n Global & BEZZLE BEZZLE ENT. — Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle). All rights reserved.`,
 } as const;
+
+export function getPublicOrizenCredits() {
+  return {
+    ...ORIZEN_MONETIZATION_CREDITS,
+    founderEmail: maskPrivateDestination(ORIZEN_MONETIZATION_CREDITS.founderEmail),
+  };
+}
 
 const FOUNDER_EMAILS = new Set([
   'uglyhead777@gmail.com',
@@ -73,6 +80,8 @@ export interface OrizenLedgerEntry {
   publisherRoyaltyCents: number;
   railStatus: 'Live Rail Settled' | 'Queued Manual Review' | 'Ledger Reconciled';
   attributedTo: string;
+  externalRef?: string;
+  hashVersion?: 1 | 2;
   prevHash: string;
   entryHash: string;
 }
@@ -83,12 +92,69 @@ export interface OrizenPayoutRequest {
   createdAtIso: string;
   recipientLabel: string;
   destination: string;
+  destinationMasked?: string;
+  destinationHash?: string;
   rail: OrizenPayoutRail;
   amountCents: number;
   source: string;
-  status: 'Queued' | 'Settled' | 'Rejected';
+  status: 'Queued' | 'Processing' | 'Settled' | 'Rejected';
   liveBatchId?: string;
   settledAtIso?: string;
+}
+
+export interface ExternalStatementLineInput {
+  externalId: string;
+  statementDate: string;
+  currency?: string;
+  stream: OrizenRevenueStream;
+  grossCents: number;
+  feeCents: number;
+  refundOrAdjustmentCents?: number;
+  netCents: number;
+  status: 'settled' | 'pending' | 'held' | 'disputed';
+  evidenceRef?: string;
+}
+
+export type ReconciliationLineDisposition =
+  | 'MATCHED'
+  | 'MATCHED_AND_INGESTED'
+  | 'DUPLICATE_STATEMENT'
+  | 'AMOUNT_MISMATCH'
+  | 'ARITHMETIC_MISMATCH'
+  | 'UNRECORDED_SETTLED_REVENUE'
+  | 'UNSETTLED_EXTERNAL';
+
+export interface ReconciliationLineResult {
+  externalId: string;
+  statementDate: string;
+  stream: OrizenRevenueStream;
+  disposition: ReconciliationLineDisposition;
+  externalNetCents: number;
+  ledgerNetCents: number | null;
+  deltaCents: number;
+  matchedLedgerId?: string;
+  matchedEntryHash?: string;
+  evidenceRef?: string;
+  note: string;
+}
+
+export interface ReconciliationBatchReport {
+  batchId: string;
+  provider: string;
+  statementPeriod: string;
+  reconciledAtIso: string;
+  autoIngestVerified: boolean;
+  totalLines: number;
+  matchedCount: number;
+  ingestedCount: number;
+  duplicateCount: number;
+  mismatchCount: number;
+  unrecordedCount: number;
+  unsettledCount: number;
+  totalExternalNetCents: number;
+  totalDeltaCents: number;
+  ledgerIntegrityValid: boolean;
+  results: ReconciliationLineResult[];
 }
 
 export interface OrizenMonetizationState {
@@ -110,9 +176,29 @@ export interface OrizenMonetizationState {
   writerPayableCents: number;
   publisherPayableCents: number;
   payoutRequests: OrizenPayoutRequest[];
+  reconciliationReports?: ReconciliationBatchReport[];
+  reconciledExternalIds?: string[];
   ledger: OrizenLedgerEntry[];
   processedIdempotencyKeys: string[];
   updatedAtIso: string;
+}
+
+export interface LedgerVerificationResult {
+  valid: boolean;
+  persistedOnDisk: boolean;
+  checkedEntries: number;
+  headSeq: number;
+  genesisHash: string;
+  headHash: string;
+  duplicatesDetected: string[];
+  balanceAudit: {
+    matchesLedgerSums: boolean;
+    computedGrossCents: number;
+    computedFounderTreasuryCents: number;
+    computedCommunityPoolCents: number;
+  };
+  brokenAtSeq?: number;
+  reason?: string;
 }
 
 interface VerifiedFounderContext {
@@ -142,6 +228,25 @@ const VALID_RAILS = new Set<OrizenPayoutRail>([
   'Manual Wire',
 ]);
 
+/**
+ * Serialized async mutex so concurrent HTTP/webhook writes never overwrite each other.
+ */
+let ledgerMutexTail: Promise<void> = Promise.resolve();
+
+export async function withOrizenLedgerLock<T>(fn: () => Promise<T> | T): Promise<T> {
+  const prev = ledgerMutexTail;
+  let release!: () => void;
+  ledgerMutexTail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
+
 function ensureSafeStoragePath(targetPath: string): void {
   const resolved = path.resolve(targetPath);
   if (!resolved.startsWith(DATA_DIR + path.sep)) {
@@ -169,7 +274,9 @@ function loadFirebaseApiKey(): string {
   return String(process.env.FIREBASE_WEB_API_KEY || '').trim();
 }
 
-async function verifyFounderRequest(req: express.Request): Promise<VerifiedFounderContext | null> {
+export async function verifyFounderRequest(
+  req: express.Request,
+): Promise<VerifiedFounderContext | null> {
   const expectedKey = String(process.env.ORIZEN_FOUNDER_API_KEY || '').trim();
   const headerKey = String(req.headers['x-orizen-founder-key'] || '').trim();
   const authHeader = String(req.headers.authorization || '').trim();
@@ -211,7 +318,7 @@ async function verifyFounderRequest(req: express.Request): Promise<VerifiedFound
   }
 }
 
-function computeLedgerHash(entry: Omit<OrizenLedgerEntry, 'entryHash'>): string {
+function computeLedgerHashV1(entry: Omit<OrizenLedgerEntry, 'entryHash'>): string {
   const canonical = JSON.stringify({
     seq: entry.seq,
     id: entry.id,
@@ -228,23 +335,222 @@ function computeLedgerHash(entry: Omit<OrizenLedgerEntry, 'entryHash'>): string 
   return crypto.createHash('sha256').update(canonical).digest('hex');
 }
 
-export function verifyOrizenLedgerIntegrity(ledger: OrizenLedgerEntry[]): {
-  valid: boolean;
-  checkedEntries: number;
-  brokenAtSeq?: number;
-} {
+function computeLedgerHashV2(entry: Omit<OrizenLedgerEntry, 'entryHash'>): string {
+  const canonical = JSON.stringify({
+    hashVersion: 2,
+    seq: entry.seq,
+    id: entry.id,
+    idempotencyKey: entry.idempotencyKey,
+    timestampIso: entry.timestampIso,
+    stream: entry.stream,
+    eventType: entry.eventType,
+    description: entry.description,
+    grossCents: entry.grossCents,
+    gatewayFeeCents: entry.gatewayFeeCents,
+    netCents: entry.netCents,
+    founderTreasuryCents: entry.founderTreasuryCents,
+    communityPoolDeltaCents: entry.communityPoolDeltaCents,
+    writerRoyaltyCents: entry.writerRoyaltyCents,
+    publisherRoyaltyCents: entry.publisherRoyaltyCents,
+    railStatus: entry.railStatus,
+    attributedTo: entry.attributedTo,
+    externalRef: entry.externalRef || '',
+    prevHash: entry.prevHash,
+  });
+  return crypto.createHash('sha256').update(canonical).digest('hex');
+}
+
+export function verifyOrizenLedgerIntegrity(
+  ledger: OrizenLedgerEntry[],
+  state?: OrizenMonetizationState,
+  persistedOnDisk = true,
+): LedgerVerificationResult {
+  if (!Array.isArray(ledger) || ledger.length === 0) {
+    return {
+      valid: false,
+      persistedOnDisk,
+      checkedEntries: 0,
+      headSeq: 0,
+      genesisHash: '',
+      headHash: '',
+      duplicatesDetected: [],
+      balanceAudit: {
+        matchesLedgerSums: false,
+        computedGrossCents: 0,
+        computedFounderTreasuryCents: 0,
+        computedCommunityPoolCents: 0,
+      },
+      brokenAtSeq: 1,
+      reason: 'Ledger has no genesis anchor',
+    };
+  }
+
   let expectedPrev = '0'.repeat(64);
-  for (const entry of ledger) {
+  const seenKeys = new Set<string>();
+  const duplicatesDetected: string[] = [];
+  let computedGrossCents = 0;
+  let computedFounderTreasuryCents = 0;
+  let computedCommunityPoolCents = 0;
+
+  for (let i = 0; i < ledger.length; i += 1) {
+    const entry = ledger[i];
+    const expectedSeq = i + 1;
+
+    if (entry.seq !== expectedSeq) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        genesisHash: ledger[0]?.entryHash || '',
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderTreasuryCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Sequence discontinuity at index ${i}: expected seq ${expectedSeq}, got ${entry.seq}`,
+      };
+    }
+
     if (entry.prevHash !== expectedPrev) {
-      return { valid: false, checkedEntries: ledger.length, brokenAtSeq: entry.seq };
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        genesisHash: ledger[0]?.entryHash || '',
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderTreasuryCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Broken prevHash link at seq ${entry.seq}`,
+      };
     }
+
     const { entryHash, ...rest } = entry;
-    if (entryHash !== computeLedgerHash(rest)) {
-      return { valid: false, checkedEntries: ledger.length, brokenAtSeq: entry.seq };
+    const expectedHash =
+      entry.hashVersion === 2 ? computeLedgerHashV2(rest) : computeLedgerHashV1(rest);
+    if (entryHash !== expectedHash) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        genesisHash: ledger[0]?.entryHash || '',
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderTreasuryCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `SHA-256 digest mismatch at seq ${entry.seq}`,
+      };
     }
+
+    if (seenKeys.has(entry.idempotencyKey)) {
+      duplicatesDetected.push(entry.idempotencyKey);
+    }
+    seenKeys.add(entry.idempotencyKey);
+
+    if (
+      !Number.isInteger(entry.grossCents) ||
+      !Number.isInteger(entry.gatewayFeeCents) ||
+      !Number.isInteger(entry.netCents) ||
+      entry.grossCents - entry.gatewayFeeCents !== entry.netCents
+    ) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        genesisHash: ledger[0]?.entryHash || '',
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderTreasuryCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Arithmetic net mismatch at seq ${entry.seq}`,
+      };
+    }
+
+    if (
+      (entry.eventType === 'REVENUE_INFLOW' || entry.eventType === 'ROYALTY_WATERFALL') &&
+      entry.founderTreasuryCents + entry.communityPoolDeltaCents !== entry.netCents
+    ) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        genesisHash: ledger[0]?.entryHash || '',
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderTreasuryCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Split invariant mismatch at seq ${entry.seq}`,
+      };
+    }
+
+    if (entry.eventType !== 'PAYOUT_SETTLEMENT') {
+      computedGrossCents += entry.grossCents;
+    }
+    computedFounderTreasuryCents += entry.founderTreasuryCents;
+    computedCommunityPoolCents += entry.communityPoolDeltaCents;
     expectedPrev = entryHash;
   }
-  return { valid: true, checkedEntries: ledger.length };
+
+  const matchesLedgerSums = state
+    ? state.totalGrossInflowCents === computedGrossCents &&
+      state.founderTreasuryCents === computedFounderTreasuryCents &&
+      state.communityPoolAvailableCents === computedCommunityPoolCents
+    : true;
+
+  const valid = duplicatesDetected.length === 0 && matchesLedgerSums;
+
+  return {
+    valid,
+    persistedOnDisk,
+    checkedEntries: ledger.length,
+    headSeq: ledger[ledger.length - 1].seq,
+    genesisHash: ledger[0].entryHash,
+    headHash: ledger[ledger.length - 1].entryHash,
+    duplicatesDetected,
+    balanceAudit: {
+      matchesLedgerSums,
+      computedGrossCents,
+      computedFounderTreasuryCents,
+      computedCommunityPoolCents,
+    },
+    ...(valid
+      ? {}
+      : {
+          reason:
+            duplicatesDetected.length > 0
+              ? 'Duplicate idempotency keys present in chain'
+              : 'State totals do not match verified ledger sums',
+        }),
+  };
 }
 
 function createInitialOrizenState(): OrizenMonetizationState {
@@ -267,11 +573,13 @@ function createInitialOrizenState(): OrizenMonetizationState {
     publisherRoyaltyCents: 0,
     railStatus: 'Ledger Reconciled',
     attributedTo: `${ORIZEN_MONETIZATION_CREDITS.creatorName} (${ORIZEN_MONETIZATION_CREDITS.platform})`,
+    externalRef: '',
+    hashVersion: 2,
     prevHash: '0'.repeat(64),
   };
 
   return {
-    version: 1,
+    version: 2,
     credits: ORIZEN_MONETIZATION_CREDITS,
     splitPolicy: {
       founderTreasuryPct: 50,
@@ -291,10 +599,12 @@ function createInitialOrizenState(): OrizenMonetizationState {
     writerPayableCents: 0,
     publisherPayableCents: 0,
     payoutRequests: [],
+    reconciliationReports: [],
+    reconciledExternalIds: [],
     ledger: [
       {
         ...genesisBase,
-        entryHash: computeLedgerHash(genesisBase),
+        entryHash: computeLedgerHashV2(genesisBase),
       },
     ],
     processedIdempotencyKeys: [genesisBase.idempotencyKey],
@@ -302,7 +612,10 @@ function createInitialOrizenState(): OrizenMonetizationState {
   };
 }
 
-function loadOrizenState(): OrizenMonetizationState {
+/**
+ * Strictly READ-ONLY loader: never creates files or mutates disk state on GET endpoints.
+ */
+function readOrizenStateReadOnly(): { state: OrizenMonetizationState; persistedOnDisk: boolean } {
   try {
     ensureSafeStoragePath(ORIZEN_LEDGER_FILE);
     if (fs.existsSync(ORIZEN_LEDGER_FILE)) {
@@ -311,17 +624,34 @@ function loadOrizenState(): OrizenMonetizationState {
       ) as OrizenMonetizationState;
       if (parsed && typeof parsed.version === 'number' && Array.isArray(parsed.ledger)) {
         return {
-          ...parsed,
-          credits: ORIZEN_MONETIZATION_CREDITS,
+          state: {
+            ...parsed,
+            credits: ORIZEN_MONETIZATION_CREDITS,
+            reconciliationReports: parsed.reconciliationReports || [],
+            reconciledExternalIds: parsed.reconciledExternalIds || [],
+          },
+          persistedOnDisk: true,
         };
       }
     }
   } catch {
-    // Re-initialize cleanly if file is absent or unreadable
+    // Fall back safely to unpersisted in-memory snapshot
   }
-  const initial = createInitialOrizenState();
-  saveOrizenState(initial);
-  return initial;
+  return {
+    state: createInitialOrizenState(),
+    persistedOnDisk: false,
+  };
+}
+
+/**
+ * Write-mode loader: ONLY called inside withOrizenLedgerLock during mutations.
+ */
+function loadOrizenStateForWrite(): OrizenMonetizationState {
+  const { state, persistedOnDisk } = readOrizenStateReadOnly();
+  if (!persistedOnDisk) {
+    saveOrizenState(state);
+  }
+  return state;
 }
 
 function saveOrizenState(state: OrizenMonetizationState): void {
@@ -329,7 +659,10 @@ function saveOrizenState(state: OrizenMonetizationState): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  const tmpFile = path.resolve(DATA_DIR, `orizen-monetization.${process.pid}.tmp`);
+  const tmpFile = path.resolve(
+    DATA_DIR,
+    `orizen-monetization.${process.pid}.${crypto.randomBytes(3).toString('hex')}.tmp`,
+  );
   ensureSafeStoragePath(tmpFile);
   fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), 'utf-8');
   fs.renameSync(tmpFile, ORIZEN_LEDGER_FILE);
@@ -337,7 +670,10 @@ function saveOrizenState(state: OrizenMonetizationState): void {
 
 function appendOrizenLedgerEntry(
   state: OrizenMonetizationState,
-  input: Omit<OrizenLedgerEntry, 'seq' | 'id' | 'timestampIso' | 'prevHash' | 'entryHash'>,
+  input: Omit<
+    OrizenLedgerEntry,
+    'seq' | 'id' | 'timestampIso' | 'prevHash' | 'entryHash' | 'hashVersion'
+  >,
 ): { duplicate: boolean; entry: OrizenLedgerEntry } {
   const existing = state.ledger.find((e) => e.idempotencyKey === input.idempotencyKey);
   if (existing) {
@@ -354,19 +690,21 @@ function appendOrizenLedgerEntry(
     id: `orizen_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`,
     timestampIso: nowIso,
     prevHash,
+    hashVersion: 2,
     ...input,
+    externalRef: input.externalRef ? String(input.externalRef).slice(0, 120) : '',
     description: input.description.slice(0, 240),
   };
 
   const entry: OrizenLedgerEntry = {
     ...base,
-    entryHash: computeLedgerHash(base),
+    entryHash: computeLedgerHashV2(base),
   };
 
   state.ledger.push(entry);
   state.processedIdempotencyKeys.push(input.idempotencyKey);
-  if (state.processedIdempotencyKeys.length > 1000) {
-    state.processedIdempotencyKeys = state.processedIdempotencyKeys.slice(-500);
+  if (state.processedIdempotencyKeys.length > 2000) {
+    state.processedIdempotencyKeys = state.processedIdempotencyKeys.slice(-1000);
   }
   state.updatedAtIso = nowIso;
   return { duplicate: false, entry };
@@ -378,10 +716,53 @@ function sanitizeCsvCell(value: unknown): string {
   return `"${neutralized.replace(/"/g, '""')}"`;
 }
 
-function maskAccountTail(value: string): string {
-  const clean = value.trim();
+export function maskPrivateDestination(value: string): string {
+  const clean = String(value || '').trim();
+  if (!clean) return '****';
+  if (clean.includes('@')) {
+    const [local, domain] = clean.split('@');
+    const localMasked = local.length <= 2 ? `${local[0] || '*'}*` : `${local.slice(0, 2)}***`;
+    const domainParts = (domain || '').split('.');
+    const d0 = domainParts[0] || '';
+    const dMasked = d0.length <= 2 ? `${d0[0] || '*'}*` : `${d0.slice(0, 2)}***`;
+    const tld = domainParts.slice(1).join('.');
+    return `${localMasked}@${dMasked}${tld ? `.${tld}` : ''}`;
+  }
+  if (/^0x[a-fA-F0-9]{10,}$/.test(clean)) {
+    return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
+  }
   if (clean.length <= 4) return '****';
   return `${'*'.repeat(Math.max(4, clean.length - 4))}${clean.slice(-4)}`;
+}
+
+function sanitizePayoutRequestForView(req: OrizenPayoutRequest) {
+  const masked = req.destinationMasked || maskPrivateDestination(req.destination);
+  const hash =
+    req.destinationHash ||
+    crypto.createHash('sha256').update(String(req.destination || '')).digest('hex').slice(0, 16);
+  return {
+    id: req.id,
+    requestRef: req.requestRef,
+    createdAtIso: req.createdAtIso,
+    recipientLabel: req.recipientLabel,
+    destinationMasked: masked,
+    destinationHash: hash,
+    rail: req.rail,
+    amountCents: req.amountCents,
+    source: req.source,
+    status: req.status,
+    liveBatchId: req.liveBatchId,
+    settledAtIso: req.settledAtIso,
+  };
+}
+
+function sanitizeConfiguredReceivers(state: OrizenMonetizationState) {
+  return {
+    paypalMasked: maskPrivateDestination(state.destinations.paypalEmail),
+    usdtBep20Masked: maskPrivateDestination(state.destinations.usdtBep20Address),
+    cibcAccountMasked: maskPrivateDestination(state.destinations.cibcAccountNumber),
+    adsensePublisherId: ORIZEN_MONETIZATION_CREDITS.adsensePublisherId,
+  };
 }
 
 function getRailReadiness() {
@@ -399,6 +780,129 @@ function getRailReadiness() {
     liveAutoDisbursementReady: hasStripe || hasPaypalApi || hasWeb3Treasury,
     adsensePublisherActive: true,
   };
+}
+
+function applyInflowToState(
+  state: OrizenMonetizationState,
+  params: {
+    stream: OrizenRevenueStream;
+    grossCents: number;
+    gatewayFeeCents?: number;
+    communitySplitPct?: number;
+    idempotencyKey: string;
+    description: string;
+    externalRef?: string;
+  },
+): { duplicate: boolean; entry: OrizenLedgerEntry } {
+  const grossCents = Math.max(0, Math.round(params.grossCents));
+  const gatewayFeeCents = Math.min(
+    grossCents,
+    Math.max(0, Math.round(params.gatewayFeeCents || 0)),
+  );
+  const netCents = grossCents - gatewayFeeCents;
+  const communityPct = Math.min(90, Math.max(0, Math.round(params.communitySplitPct ?? 50)));
+  const stream: OrizenRevenueStream = VALID_STREAMS.has(params.stream)
+    ? params.stream
+    : 'stripe_commerce';
+
+  let writerRoyaltyCents = 0;
+  let publisherRoyaltyCents = 0;
+  if (stream === 'pro_performance' || stream === 'mlc_mechanical') {
+    writerRoyaltyCents = Math.floor(netCents / 2);
+    publisherRoyaltyCents = netCents - writerRoyaltyCents;
+  } else if (stream === 'soundexchange_nr') {
+    const masterCents = Math.round(netCents * 0.5);
+    const featuredCents = Math.round(netCents * 0.45);
+    const sessionCents = netCents - masterCents - featuredCents;
+    writerRoyaltyCents = featuredCents + sessionCents;
+    publisherRoyaltyCents = masterCents;
+  }
+
+  const communityPoolDeltaCents = Math.round((netCents * communityPct) / 100);
+  const founderTreasuryCents = netCents - communityPoolDeltaCents;
+
+  const { duplicate, entry } = appendOrizenLedgerEntry(state, {
+    idempotencyKey: params.idempotencyKey.slice(0, 120),
+    stream,
+    eventType: 'REVENUE_INFLOW',
+    description: params.description.slice(0, 240),
+    grossCents,
+    gatewayFeeCents,
+    netCents,
+    founderTreasuryCents,
+    communityPoolDeltaCents,
+    writerRoyaltyCents,
+    publisherRoyaltyCents,
+    railStatus: 'Ledger Reconciled',
+    attributedTo: `${ORIZEN_MONETIZATION_CREDITS.creatorName} (${ORIZEN_MONETIZATION_CREDITS.platform})`,
+    externalRef: params.externalRef || '',
+  });
+
+  if (!duplicate) {
+    state.totalGrossInflowCents += grossCents;
+    state.founderTreasuryCents += founderTreasuryCents;
+    state.communityPoolAvailableCents += communityPoolDeltaCents;
+    state.writerPayableCents += writerRoyaltyCents;
+    state.publisherPayableCents += publisherRoyaltyCents;
+  }
+
+  return { duplicate, entry };
+}
+
+type InflowListener = (entry: OrizenLedgerEntry) => void | Promise<void>;
+let orizenInflowListener: InflowListener | null = null;
+
+export function setOrizenInflowListener(listener: InflowListener | null): void {
+  orizenInflowListener = listener;
+}
+
+export function getOrizenLedgerSnapshotReadOnly(): {
+  persistedOnDisk: boolean;
+  totalGrossInflowCents: number;
+  totalFounderTreasuryCents: number;
+  entries: OrizenLedgerEntry[];
+} {
+  const { state, persistedOnDisk } = readOrizenStateReadOnly();
+  return {
+    persistedOnDisk,
+    totalGrossInflowCents: state.totalGrossInflowCents,
+    totalFounderTreasuryCents: state.founderTreasuryCents,
+    entries: [...state.ledger],
+  };
+}
+
+export async function recordOrizenConfirmedInflow(params: {
+  stream: OrizenRevenueStream;
+  grossCents: number;
+  gatewayFeeCents?: number;
+  communitySplitPct?: number;
+  idempotencyKey: string;
+  description: string;
+  externalRef?: string;
+}): Promise<{
+  duplicate: boolean;
+  entry: OrizenLedgerEntry;
+  integrity: LedgerVerificationResult;
+}> {
+  const result = await withOrizenLedgerLock(() => {
+    const state = loadOrizenStateForWrite();
+    const { duplicate, entry } = applyInflowToState(state, params);
+    if (!duplicate) {
+      saveOrizenState(state);
+    }
+    return {
+      duplicate,
+      entry,
+      integrity: verifyOrizenLedgerIntegrity(state.ledger, state, true),
+    };
+  });
+
+  if (!result.duplicate && orizenInflowListener) {
+    void Promise.resolve(orizenInflowListener(result.entry)).catch(() => {
+      // Keep primary inflow transaction successful even if downstream reserve hook logs an error
+    });
+  }
+  return result;
 }
 
 export function registerOrizenMonetizationRoutes(app: express.Express): void {
@@ -425,43 +929,38 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
     next();
   };
 
-  // Public creator attribution & ownership credit endpoint
+  // Public creator attribution & ownership credit endpoint (strictly read-only)
   app.get('/api/orizen/credits', attachCreditHeaders, (_req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=300');
     res.json({
       ok: true,
-      credits: ORIZEN_MONETIZATION_CREDITS,
+      credits: getPublicOrizenCredits(),
     });
   });
 
-  // Public monetization status & rail readiness (never exposes private account numbers or internal balances)
+  // Public monetization status & rail readiness — genuinely read-only & masked payout info
   app.get('/api/orizen/monetization/status', attachCreditHeaders, (_req, res) => {
-    const state = loadOrizenState();
+    const { state, persistedOnDisk } = readOrizenStateReadOnly();
     const rails = getRailReadiness();
-    const integrity = verifyOrizenLedgerIntegrity(state.ledger);
+    const integrity = verifyOrizenLedgerIntegrity(state.ledger, state, persistedOnDisk);
 
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      credits: ORIZEN_MONETIZATION_CREDITS,
+      credits: getPublicOrizenCredits(),
       splitPolicy: state.splitPolicy,
       rails,
       settlementMode: rails.liveAutoDisbursementReady
         ? 'Live API Rail Connected'
         : 'Manual Review Queue (Configure gateway keys in server secrets for automated cash/on-chain payouts)',
-      configuredReceiversSummary: {
-        paypalEmail: state.destinations.paypalEmail,
-        usdtBep20Address: state.destinations.usdtBep20Address,
-        cibcAccountMasked: maskAccountTail(state.destinations.cibcAccountNumber),
-        adsensePublisherId: ORIZEN_MONETIZATION_CREDITS.adsensePublisherId,
-      },
+      configuredReceiversSummary: sanitizeConfiguredReceivers(state),
       ledgerIntegrity: integrity,
       timestamp: new Date().toISOString(),
     });
   });
 
-  // Public/User payout request intake (validated & queued safely; no automatic payout without live rail + founder approval)
-  app.post('/api/orizen/monetization/payouts/request', attachCreditHeaders, (req, res) => {
+  // Public/User payout request intake — serialized lock + masked receipt response
+  app.post('/api/orizen/monetization/payouts/request', attachCreditHeaders, async (req, res) => {
     const body = (req.body || {}) as {
       amountUsd?: number | string;
       rail?: OrizenPayoutRail;
@@ -501,9 +1000,10 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
     }
 
     const amountCents = Math.round(amountUsd * 100);
-    const state = loadOrizenState();
     const requestRef = `orz_${Date.now().toString(36)}_${crypto.randomBytes(3).toString('hex')}`;
     const createdAtIso = new Date().toISOString();
+    const destinationMasked = maskPrivateDestination(destination);
+    const destinationHash = crypto.createHash('sha256').update(destination).digest('hex').slice(0, 16);
 
     const record: OrizenPayoutRequest = {
       id: `req_${crypto.randomUUID()}`,
@@ -511,39 +1011,48 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
       createdAtIso,
       recipientLabel: String(body.recipientLabel || 'Orize’n Creator').trim().slice(0, 80),
       destination,
+      destinationMasked,
+      destinationHash,
       rail,
       amountCents,
       source: String(body.source || "Orize'n Global Rewards").trim().slice(0, 80),
       status: 'Queued',
     };
 
-    state.payoutRequests.unshift(record);
-    if (state.payoutRequests.length > 500) {
-      state.payoutRequests = state.payoutRequests.slice(0, 500);
-    }
-    state.updatedAtIso = createdAtIso;
-    saveOrizenState(state);
+    await withOrizenLedgerLock(() => {
+      const state = loadOrizenStateForWrite();
+      state.payoutRequests.unshift(record);
+      if (state.payoutRequests.length > 500) {
+        state.payoutRequests = state.payoutRequests.slice(0, 500);
+      }
+      state.updatedAtIso = createdAtIso;
+      saveOrizenState(state);
+    });
 
     res.status(201).json({
       ok: true,
       credits: ORIZEN_MONETIZATION_CREDITS,
       request: {
-        ...record,
+        ...sanitizePayoutRequestForView(record),
         amountUsd: Number((amountCents / 100).toFixed(2)),
       },
-      message: `Payout request ${requestRef} for $${(amountCents / 100).toFixed(2)} USD via ${rail} queued for Orize'n Global owner review.`,
+      message: `Payout request ${requestRef} for $${(amountCents / 100).toFixed(2)} USD via ${rail} (${destinationMasked}) queued for Orize'n Global owner review.`,
     });
   });
 
-  // Founder-only: inspect full treasury balances, payout queue, and SHA-256 ledger
+  // Founder-only: strictly READ-ONLY ledger inspection (no file creation on disk, masked payout PII, full chain audit)
   app.get('/api/orizen/monetization/ledger', attachCreditHeaders, requireFounder, (_req, res) => {
-    const state = loadOrizenState();
+    const { state, persistedOnDisk } = readOrizenStateReadOnly();
+    const integrity = verifyOrizenLedgerIntegrity(state.ledger, state, persistedOnDisk);
+
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
+      readOnly: true,
+      persistedOnDisk,
       credits: ORIZEN_MONETIZATION_CREDITS,
       rails: getRailReadiness(),
-      integrity: verifyOrizenLedgerIntegrity(state.ledger),
+      integrity,
       summaryUsd: {
         totalGrossInflow: Number((state.totalGrossInflowCents / 100).toFixed(2)),
         founderTreasury: Number((state.founderTreasuryCents / 100).toFixed(2)),
@@ -552,14 +1061,27 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
         writerPayable: Number((state.writerPayableCents / 100).toFixed(2)),
         publisherPayable: Number((state.publisherPayableCents / 100).toFixed(2)),
       },
-      destinations: state.destinations,
-      payoutRequests: state.payoutRequests.slice(0, 100),
+      destinationsMasked: sanitizeConfiguredReceivers(state),
+      payoutRequests: state.payoutRequests.slice(0, 100).map(sanitizePayoutRequestForView),
       recentLedger: [...state.ledger].reverse().slice(0, 100),
     });
   });
 
-  // Founder-only: record verified revenue inflow & execute automated integer-cents waterfall split
-  app.post('/api/orizen/monetization/ingest', attachCreditHeaders, requireFounder, (req, res) => {
+  // Founder-only: dedicated full transaction hash-chain verification endpoint (strictly read-only)
+  app.get('/api/orizen/monetization/ledger/verify', attachCreditHeaders, requireFounder, (_req, res) => {
+    const { state, persistedOnDisk } = readOrizenStateReadOnly();
+    const integrity = verifyOrizenLedgerIntegrity(state.ledger, state, persistedOnDisk);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: integrity.valid,
+      readOnly: true,
+      credits: ORIZEN_MONETIZATION_CREDITS,
+      integrity,
+    });
+  });
+
+  // Founder-only: record verified revenue inflow under async write lock
+  app.post('/api/orizen/monetization/ingest', attachCreditHeaders, requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       stream?: OrizenRevenueStream;
       amountUsd?: number | string;
@@ -567,6 +1089,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
       communitySplitPct?: number | string;
       description?: string;
       idempotencyKey?: string;
+      externalRef?: string;
     };
 
     const amountUsd = Number(body.amountUsd);
@@ -580,85 +1103,37 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
 
     const stream: OrizenRevenueStream =
       body.stream && VALID_STREAMS.has(body.stream) ? body.stream : 'adsense_adx';
-
     const grossCents = Math.round(amountUsd * 100);
     const feeUsdRaw = Number(body.gatewayFeeUsd || 0);
     const gatewayFeeCents =
       Number.isFinite(feeUsdRaw) && feeUsdRaw >= 0
         ? Math.min(grossCents, Math.round(feeUsdRaw * 100))
         : 0;
-    const netCents = grossCents - gatewayFeeCents;
-
-    const splitPctRaw = Number(body.communitySplitPct ?? 50);
-    const communityPct = Number.isFinite(splitPctRaw)
-      ? Math.min(90, Math.max(0, Math.round(splitPctRaw)))
-      : 50;
-
-    let writerRoyaltyCents = 0;
-    let publisherRoyaltyCents = 0;
-    let communityPoolDeltaCents = 0;
-    let founderTreasuryCents = 0;
-
-    if (stream === 'pro_performance' || stream === 'mlc_mechanical') {
-      writerRoyaltyCents = Math.floor(netCents / 2);
-      publisherRoyaltyCents = netCents - writerRoyaltyCents;
-      communityPoolDeltaCents = Math.round((netCents * communityPct) / 100);
-      founderTreasuryCents = netCents - communityPoolDeltaCents;
-    } else if (stream === 'soundexchange_nr') {
-      const masterCents = Math.round(netCents * 0.5);
-      const featuredCents = Math.round(netCents * 0.45);
-      const sessionCents = netCents - masterCents - featuredCents;
-      writerRoyaltyCents = featuredCents + sessionCents;
-      publisherRoyaltyCents = masterCents;
-      communityPoolDeltaCents = Math.round((netCents * communityPct) / 100);
-      founderTreasuryCents = netCents - communityPoolDeltaCents;
-    } else {
-      communityPoolDeltaCents = Math.round((netCents * communityPct) / 100);
-      founderTreasuryCents = netCents - communityPoolDeltaCents;
-    }
-
+    const communitySplitPct = Number(body.communitySplitPct ?? 50);
     const idempotencyKey =
       String(body.idempotencyKey || '').trim().slice(0, 100) ||
-      `orizen_${stream}_${grossCents}_${Date.now()}`;
+      `orizen_${stream}_${grossCents}_${Date.now()}_${crypto.randomBytes(2).toString('hex')}`;
 
-    const state = loadOrizenState();
-    const { duplicate, entry } = appendOrizenLedgerEntry(state, {
-      idempotencyKey,
+    const result = await recordOrizenConfirmedInflow({
       stream,
-      eventType: 'REVENUE_INFLOW',
-      description:
-        String(body.description || '').trim() ||
-        `Orize'n Global inflow $${(netCents / 100).toFixed(2)} via ${stream} (${100 - communityPct}% Founder / ${communityPct}% Community)`,
       grossCents,
       gatewayFeeCents,
-      netCents,
-      founderTreasuryCents,
-      communityPoolDeltaCents,
-      writerRoyaltyCents,
-      publisherRoyaltyCents,
-      railStatus: 'Ledger Reconciled',
-      attributedTo: `${ORIZEN_MONETIZATION_CREDITS.creatorName} (${ORIZEN_MONETIZATION_CREDITS.platform})`,
+      communitySplitPct,
+      idempotencyKey,
+      externalRef: String(body.externalRef || '').trim().slice(0, 120),
+      description:
+        String(body.description || '').trim() ||
+        `Orize'n Global inflow $${((grossCents - gatewayFeeCents) / 100).toFixed(2)} via ${stream}`,
     });
-
-    if (!duplicate) {
-      state.totalGrossInflowCents += grossCents;
-      state.founderTreasuryCents += founderTreasuryCents;
-      state.communityPoolAvailableCents += communityPoolDeltaCents;
-      state.writerPayableCents += writerRoyaltyCents;
-      state.publisherPayableCents += publisherRoyaltyCents;
-      saveOrizenState(state);
-    }
 
     res.json({
       ok: true,
       credits: ORIZEN_MONETIZATION_CREDITS,
-      duplicate,
-      entry,
-      integrity: verifyOrizenLedgerIntegrity(state.ledger),
+      ...result,
     });
   });
 
-  // Founder-only: settle a queued payout with zero-overdraw enforcement & optional live PayPal Payouts API
+  // Founder-only: settle a queued payout with two-phase serialized reservation (prevents race/double-spend)
   app.post('/api/orizen/monetization/payouts/settle', attachCreditHeaders, requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       requestId?: string;
@@ -669,39 +1144,83 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
 
     const requestId = String(body.requestId || '').trim().slice(0, 100);
     const amountUsd = Number(body.amountUsd);
-    const destination = String(body.destination || '').trim().slice(0, 140);
+    const suppliedDest = String(body.destination || '').trim().slice(0, 140);
     const rail = body.rail && VALID_RAILS.has(body.rail) ? body.rail : 'PayPal';
 
-    if (!requestId || !Number.isFinite(amountUsd) || amountUsd <= 0 || !destination) {
+    if (!requestId || !Number.isFinite(amountUsd) || amountUsd <= 0) {
       res.status(400).json({
         ok: false,
-        error: 'requestId, positive amountUsd, and destination are required.',
+        error: 'requestId and positive amountUsd are required.',
       });
       return;
     }
 
     const payoutCents = Math.round(amountUsd * 100);
-    const state = loadOrizenState();
     const idemKey = `orizen_settle_${requestId}`;
-    if (state.processedIdempotencyKeys.includes(idemKey)) {
-      res.json({
-        ok: true,
-        duplicate: true,
-        message: 'Payout already settled in Orize’n Global ledger.',
-      });
+
+    // Phase 1: Under lock, check idempotency, resolve internal destination, verify pool funds, and reserve balance
+    const phase1 = await withOrizenLedgerLock(() => {
+      const state = loadOrizenStateForWrite();
+      if (state.processedIdempotencyKeys.includes(idemKey)) {
+        return { status: 'duplicate' as const };
+      }
+
+      const queuedItem = state.payoutRequests.find(
+        (r) => r.id === requestId || r.requestRef === requestId,
+      );
+      if (queuedItem && queuedItem.status === 'Processing') {
+        return { status: 'processing' as const };
+      }
+
+      const resolvedDestination = queuedItem?.destination || suppliedDest;
+      if (!resolvedDestination) {
+        return { status: 'missing_dest' as const };
+      }
+
+      if (state.communityPoolAvailableCents < payoutCents) {
+        return {
+          status: 'insufficient' as const,
+          available: state.communityPoolAvailableCents,
+        };
+      }
+
+      // Reserve funds & lock request status atomically before outbound network IO
+      state.communityPoolAvailableCents -= payoutCents;
+      if (queuedItem) queuedItem.status = 'Processing';
+      saveOrizenState(state);
+
+      return {
+        status: 'reserved' as const,
+        resolvedDestination,
+        paypalSenderEmail: state.destinations.paypalEmail,
+      };
+    });
+
+    if (phase1.status === 'duplicate') {
+      res.json({ ok: true, duplicate: true, message: 'Payout already settled in Orize’n Global ledger.' });
       return;
     }
-
-    if (state.communityPoolAvailableCents < payoutCents) {
+    if (phase1.status === 'processing') {
+      res.status(409).json({ ok: false, error: 'Payout is currently processing in another request.' });
+      return;
+    }
+    if (phase1.status === 'missing_dest') {
+      res.status(400).json({ ok: false, error: 'Payout destination not found for requestId.' });
+      return;
+    }
+    if (phase1.status === 'insufficient') {
       res.status(409).json({
         ok: false,
-        error: `Insufficient funded Community Pool ($${(state.communityPoolAvailableCents / 100).toFixed(2)} available, $${(payoutCents / 100).toFixed(2)} requested).`,
+        error: `Insufficient funded Community Pool ($${(phase1.available / 100).toFixed(2)} available, $${(payoutCents / 100).toFixed(2)} requested).`,
       });
       return;
     }
 
+    // External payment rail dispatch (outside lock so mutex isn't blocked on slow network)
     let liveBatchId = '';
     let railStatus: OrizenLedgerEntry['railStatus'] = 'Ledger Reconciled';
+    const destination = phase1.resolvedDestination;
+    const maskedDest = maskPrivateDestination(destination);
 
     const ppClient = String(process.env.PAYPAL_CLIENT_ID || '').trim();
     const ppSecret = String(process.env.PAYPAL_CLIENT_SECRET || '').trim();
@@ -741,7 +1260,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
                   {
                     recipient_type: 'EMAIL',
                     amount: { value: (payoutCents / 100).toFixed(2), currency: 'USD' },
-                    note: `Orize'n Global settlement (${state.destinations.paypalEmail})`,
+                    note: `Orize'n Global settlement (${maskPrivateDestination(phase1.paypalSenderEmail)})`,
                     sender_item_id: requestId.slice(0, 60),
                     receiver: destination,
                   },
@@ -759,52 +1278,326 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
           }
         }
       } catch {
-        // Safely fall back to reconciled ledger settlement without crashing
+        // Safely fall back to reconciled ledger settlement without losing reservation
       }
     }
 
-    const { entry } = appendOrizenLedgerEntry(state, {
-      idempotencyKey: idemKey,
-      stream: rail === 'PayPal' ? 'paypal_direct' : rail === 'Stripe Connect' ? 'stripe_commerce' : 'web3_usdc_bep20',
-      eventType: 'PAYOUT_SETTLEMENT',
-      description: liveBatchId
-        ? `PayPal Live Batch ${liveBatchId} sent $${(payoutCents / 100).toFixed(2)} to ${destination}`
-        : `Settled $${(payoutCents / 100).toFixed(2)} to ${destination} via ${rail}`,
-      grossCents: payoutCents,
-      gatewayFeeCents: 0,
-      netCents: payoutCents,
-      founderTreasuryCents: 0,
-      communityPoolDeltaCents: -payoutCents,
-      writerRoyaltyCents: 0,
-      publisherRoyaltyCents: 0,
-      railStatus,
-      attributedTo: `${ORIZEN_MONETIZATION_CREDITS.creatorName} (${ORIZEN_MONETIZATION_CREDITS.platform})`,
-    });
+    // Phase 2: Under lock, finalize hash-chained ledger entry and mark payout settled
+    const finalized = await withOrizenLedgerLock(() => {
+      const state = loadOrizenStateForWrite();
+      const { entry } = appendOrizenLedgerEntry(state, {
+        idempotencyKey: idemKey,
+        stream:
+          rail === 'PayPal'
+            ? 'paypal_direct'
+            : rail === 'Stripe Connect'
+              ? 'stripe_commerce'
+              : 'web3_usdc_bep20',
+        eventType: 'PAYOUT_SETTLEMENT',
+        description: liveBatchId
+          ? `PayPal Live Batch ${liveBatchId} sent $${(payoutCents / 100).toFixed(2)} to ${maskedDest}`
+          : `Settled $${(payoutCents / 100).toFixed(2)} to ${maskedDest} via ${rail}`,
+        grossCents: payoutCents,
+        gatewayFeeCents: 0,
+        netCents: payoutCents,
+        founderTreasuryCents: 0,
+        communityPoolDeltaCents: -payoutCents,
+        writerRoyaltyCents: 0,
+        publisherRoyaltyCents: 0,
+        railStatus,
+        attributedTo: `${ORIZEN_MONETIZATION_CREDITS.creatorName} (${ORIZEN_MONETIZATION_CREDITS.platform})`,
+        externalRef: liveBatchId || requestId,
+      });
 
-    state.communityPoolAvailableCents -= payoutCents;
-    state.totalDisbursedCents += payoutCents;
-    const queuedItem = state.payoutRequests.find(
-      (r) => r.id === requestId || r.requestRef === requestId,
-    );
-    if (queuedItem) {
-      queuedItem.status = 'Settled';
-      queuedItem.settledAtIso = new Date().toISOString();
-      if (liveBatchId) queuedItem.liveBatchId = liveBatchId;
-    }
-    saveOrizenState(state);
+      state.totalDisbursedCents += payoutCents;
+      const queuedItem = state.payoutRequests.find(
+        (r) => r.id === requestId || r.requestRef === requestId,
+      );
+      if (queuedItem) {
+        queuedItem.status = 'Settled';
+        queuedItem.settledAtIso = new Date().toISOString();
+        queuedItem.destinationMasked = maskedDest;
+        if (liveBatchId) queuedItem.liveBatchId = liveBatchId;
+      }
+      saveOrizenState(state);
+
+      return {
+        entry,
+        integrity: verifyOrizenLedgerIntegrity(state.ledger, state, true),
+      };
+    });
 
     res.json({
       ok: true,
       credits: ORIZEN_MONETIZATION_CREDITS,
       liveBatchId: liveBatchId || undefined,
-      entry,
-      integrity: verifyOrizenLedgerIntegrity(state.ledger),
+      entry: finalized.entry,
+      integrity: finalized.integrity,
     });
   });
 
-  // Founder-only: export formula-safe CSV audit trail for Orize'n Global accounting
+  // Founder-only: Verified Revenue Statement Reconciliation Engine (ARUENGO × Orize'n Global)
+  app.post('/api/orizen/reconciliation/statements', attachCreditHeaders, requireFounder, async (req, res) => {
+    const body = (req.body || {}) as {
+      provider?: string;
+      statementPeriod?: string;
+      autoIngestVerified?: boolean;
+      lines?: ExternalStatementLineInput[];
+    };
+
+    const provider = String(body.provider || 'external_provider').trim().slice(0, 60);
+    const statementPeriod = String(body.statementPeriod || new Date().toISOString().slice(0, 7))
+      .trim()
+      .slice(0, 40);
+    const autoIngestVerified = Boolean(body.autoIngestVerified);
+    const lines = Array.isArray(body.lines) ? body.lines.slice(0, 200) : [];
+
+    if (lines.length === 0) {
+      res.status(400).json({ ok: false, error: 'Provide at least one external statement line.' });
+      return;
+    }
+
+    const report = await withOrizenLedgerLock(() => {
+      const state = loadOrizenStateForWrite();
+      const seenBatchExternalIds = new Set<string>();
+      const reconciledSet = new Set(state.reconciledExternalIds || []);
+      const results: ReconciliationLineResult[] = [];
+
+      let matchedCount = 0;
+      let ingestedCount = 0;
+      let duplicateCount = 0;
+      let mismatchCount = 0;
+      let unrecordedCount = 0;
+      let unsettledCount = 0;
+      let totalExternalNetCents = 0;
+      let totalDeltaCents = 0;
+
+      for (const rawLine of lines) {
+        const externalId = String(rawLine.externalId || '').trim().slice(0, 100);
+        const statementDate = String(rawLine.statementDate || '').trim().slice(0, 40);
+        const currency = String(rawLine.currency || 'USD').trim().toUpperCase();
+        const stream: OrizenRevenueStream =
+          rawLine.stream && VALID_STREAMS.has(rawLine.stream) ? rawLine.stream : 'stripe_commerce';
+        const grossCents = Math.round(Number(rawLine.grossCents || 0));
+        const feeCents = Math.round(Number(rawLine.feeCents || 0));
+        const adjCents = Math.round(Number(rawLine.refundOrAdjustmentCents || 0));
+        const netCents = Math.round(Number(rawLine.netCents || 0));
+        const status = rawLine.status || 'settled';
+        const evidenceRef = String(rawLine.evidenceRef || '').trim().slice(0, 100);
+
+        totalExternalNetCents += netCents;
+
+        if (!externalId || currency !== 'USD') {
+          mismatchCount += 1;
+          results.push({
+            externalId: externalId || 'missing_id',
+            statementDate,
+            stream,
+            disposition: 'ARITHMETIC_MISMATCH',
+            externalNetCents: netCents,
+            ledgerNetCents: null,
+            deltaCents: netCents,
+            evidenceRef,
+            note: 'Missing externalId or non-USD currency.',
+          });
+          continue;
+        }
+
+        if (seenBatchExternalIds.has(externalId) || reconciledSet.has(`${provider}:${externalId}`)) {
+          duplicateCount += 1;
+          results.push({
+            externalId,
+            statementDate,
+            stream,
+            disposition: 'DUPLICATE_STATEMENT',
+            externalNetCents: netCents,
+            ledgerNetCents: null,
+            deltaCents: 0,
+            evidenceRef,
+            note: 'Duplicate external statement line safely ignored.',
+          });
+          continue;
+        }
+        seenBatchExternalIds.add(externalId);
+
+        if (grossCents - feeCents - adjCents !== netCents) {
+          mismatchCount += 1;
+          const expectedNet = grossCents - feeCents - adjCents;
+          const delta = netCents - expectedNet;
+          totalDeltaCents += delta;
+          results.push({
+            externalId,
+            statementDate,
+            stream,
+            disposition: 'ARITHMETIC_MISMATCH',
+            externalNetCents: netCents,
+            ledgerNetCents: expectedNet,
+            deltaCents: delta,
+            evidenceRef,
+            note: `Statement math mismatch (gross - fee - adj = ${expectedNet}c vs reported ${netCents}c).`,
+          });
+          continue;
+        }
+
+        if (status !== 'settled') {
+          unsettledCount += 1;
+          results.push({
+            externalId,
+            statementDate,
+            stream,
+            disposition: 'UNSETTLED_EXTERNAL',
+            externalNetCents: netCents,
+            ledgerNetCents: null,
+            deltaCents: netCents,
+            evidenceRef,
+            note: `External statement status is "${status}" — held out of settled treasury.`,
+          });
+          continue;
+        }
+
+        const matchedEntry = state.ledger.find(
+          (e) => e.externalRef === externalId || e.idempotencyKey === externalId || e.idempotencyKey === `stmt_${provider}_${externalId}`,
+        );
+
+        if (matchedEntry) {
+          const delta = netCents - matchedEntry.netCents;
+          if (delta === 0) {
+            matchedCount += 1;
+            reconciledSet.add(`${provider}:${externalId}`);
+            results.push({
+              externalId,
+              statementDate,
+              stream,
+              disposition: 'MATCHED',
+              externalNetCents: netCents,
+              ledgerNetCents: matchedEntry.netCents,
+              deltaCents: 0,
+              matchedLedgerId: matchedEntry.id,
+              matchedEntryHash: matchedEntry.entryHash,
+              evidenceRef,
+              note: 'Verified 1:1 match against SHA-256 ledger.',
+            });
+          } else {
+            mismatchCount += 1;
+            totalDeltaCents += delta;
+            results.push({
+              externalId,
+              statementDate,
+              stream,
+              disposition: 'AMOUNT_MISMATCH',
+              externalNetCents: netCents,
+              ledgerNetCents: matchedEntry.netCents,
+              deltaCents: delta,
+              matchedLedgerId: matchedEntry.id,
+              matchedEntryHash: matchedEntry.entryHash,
+              evidenceRef,
+              note: `Ledger net (${matchedEntry.netCents}c) differs from statement net (${netCents}c).`,
+            });
+          }
+          continue;
+        }
+
+        if (autoIngestVerified && netCents > 0) {
+          const { duplicate, entry } = applyInflowToState(state, {
+            stream,
+            grossCents,
+            gatewayFeeCents: feeCents + adjCents,
+            communitySplitPct: 50,
+            idempotencyKey: `stmt_${provider}_${externalId}`,
+            externalRef: externalId,
+            description: `Verified statement ${provider} (${externalId}) · ${statementPeriod}`,
+          });
+          if (!duplicate && orizenInflowListener) {
+            void Promise.resolve(orizenInflowListener(entry)).catch(() => {
+              // Keep reconciliation response intact
+            });
+          }
+          ingestedCount += 1;
+          reconciledSet.add(`${provider}:${externalId}`);
+          results.push({
+            externalId,
+            statementDate,
+            stream,
+            disposition: 'MATCHED_AND_INGESTED',
+            externalNetCents: netCents,
+            ledgerNetCents: entry.netCents,
+            deltaCents: 0,
+            matchedLedgerId: entry.id,
+            matchedEntryHash: entry.entryHash,
+            evidenceRef,
+            note: 'Verified settled statement ingested & linked into SHA-256 ledger.',
+          });
+        } else {
+          unrecordedCount += 1;
+          totalDeltaCents += netCents;
+          results.push({
+            externalId,
+            statementDate,
+            stream,
+            disposition: 'UNRECORDED_SETTLED_REVENUE',
+            externalNetCents: netCents,
+            ledgerNetCents: null,
+            deltaCents: netCents,
+            evidenceRef,
+            note: 'Settled external line not yet in internal ledger (pass autoIngestVerified: true to ingest).',
+          });
+        }
+      }
+
+      const integrity = verifyOrizenLedgerIntegrity(state.ledger, state, true);
+      const batchReport: ReconciliationBatchReport = {
+        batchId: `recon_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`,
+        provider,
+        statementPeriod,
+        reconciledAtIso: new Date().toISOString(),
+        autoIngestVerified,
+        totalLines: lines.length,
+        matchedCount,
+        ingestedCount,
+        duplicateCount,
+        mismatchCount,
+        unrecordedCount,
+        unsettledCount,
+        totalExternalNetCents,
+        totalDeltaCents,
+        ledgerIntegrityValid: integrity.valid,
+        results,
+      };
+
+      state.reconciledExternalIds = Array.from(reconciledSet).slice(-5000);
+      state.reconciliationReports = [batchReport, ...(state.reconciliationReports || [])].slice(0, 50);
+      state.updatedAtIso = batchReport.reconciledAtIso;
+      saveOrizenState(state);
+
+      return batchReport;
+    });
+
+    res.json({
+      ok: true,
+      credits: ORIZEN_MONETIZATION_CREDITS,
+      report,
+    });
+  });
+
+  // Founder-only: strictly READ-ONLY reconciliation summary report
+  app.get('/api/orizen/reconciliation/report', attachCreditHeaders, requireFounder, (_req, res) => {
+    const { state, persistedOnDisk } = readOrizenStateReadOnly();
+    const integrity = verifyOrizenLedgerIntegrity(state.ledger, state, persistedOnDisk);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      readOnly: true,
+      persistedOnDisk,
+      credits: ORIZEN_MONETIZATION_CREDITS,
+      integrity,
+      destinationsMasked: sanitizeConfiguredReceivers(state),
+      recentReports: (state.reconciliationReports || []).slice(0, 20),
+    });
+  });
+
+  // Founder-only: export formula-safe CSV audit trail (strictly read-only)
   app.get('/api/orizen/monetization/ledger/export.csv', attachCreditHeaders, requireFounder, (_req, res) => {
-    const state = loadOrizenState();
+    const { state } = readOrizenStateReadOnly();
     const header = [
       'Seq',
       'TimestampISO',
@@ -816,6 +1609,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
       'FounderTreasuryUSD',
       'CommunityPoolDeltaUSD',
       'RailStatus',
+      'ExternalRef',
       'AttributedTo',
       'Description',
       'EntryHash',
@@ -833,6 +1627,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
         (e.founderTreasuryCents / 100).toFixed(2),
         (e.communityPoolDeltaCents / 100).toFixed(2),
         sanitizeCsvCell(e.railStatus),
+        sanitizeCsvCell(e.externalRef || ''),
         sanitizeCsvCell(e.attributedTo),
         sanitizeCsvCell(e.description),
         sanitizeCsvCell(e.entryHash),
@@ -846,12 +1641,6 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
   });
 }
 
-/**
- * Standalone Express factory for running Orize'n Global's monetization backend independently.
- * Example standalone entry:
- *   import { createOrizenMonetizationApp } from './api/orizenMonetization.ts';
- *   createOrizenMonetizationApp().listen(process.env.PORT || 3000);
- */
 export function createOrizenMonetizationApp(): express.Express {
   const app = express();
   app.use((_req, res, next) => {

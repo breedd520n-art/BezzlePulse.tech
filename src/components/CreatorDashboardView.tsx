@@ -32,6 +32,9 @@ import type {
 } from '../types';
 
 import { FounderRevenueRailsPanel } from './FounderRevenueRailsPanel';
+import { FounderCommerceAndCodePanel } from './FounderCommerceAndCodePanel';
+import { GlobalGrowthEnginePanel } from './GlobalGrowthEnginePanel';
+import { AdReinvestmentPanel } from './AdReinvestmentPanel';
 import { FounderClearinghouseConsole } from './FounderClearinghouseConsole';
 import { FounderUsersEarningsManager } from './FounderUsersEarningsManager';
 import { Mp4FeedUploader } from './Mp4FeedUploader';
@@ -273,6 +276,15 @@ export function CreatorDashboardView({
         onSettlePayout={onSettlePayout}
         onToast={onToast}
       />
+
+      {/* 10-Stream Marketplace Orders & Orize'n Global Standalone Backend Source */}
+      <FounderCommerceAndCodePanel onToast={onToast} />
+
+      {/* Google SEO, Merchant Feeds, Buyer Broadcast & Ads Readiness Engine */}
+      <GlobalGrowthEnginePanel onToast={onToast} />
+
+      {/* Automated Ad Reinvestment Reserve & Campaign Trigger System */}
+      <AdReinvestmentPanel onToast={onToast} />
 
       {/* Private Backend Global Music & Internet Clearinghouse Core (10 Cloned Systems) */}
       <FounderClearinghouseConsole

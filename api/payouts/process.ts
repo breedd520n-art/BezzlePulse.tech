@@ -31,6 +31,12 @@ export default async function handler(
 
   try {
     const requestRef = `req_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const cleanDest = String(walletAddress).trim();
+    const destinationMasked = cleanDest.includes('@')
+      ? `${cleanDest.slice(0, 2)}***@${(cleanDest.split('@')[1] || '').slice(0, 2)}***`
+      : cleanDest.length > 8
+        ? `${cleanDest.slice(0, 4)}...${cleanDest.slice(-4)}`
+        : '****';
 
     res.json({
       ok: true,
@@ -39,10 +45,10 @@ export default async function handler(
       requestRef,
       network,
       amountUsd: amt,
-      destination: walletAddress,
+      destinationMasked,
       source: source || 'Explorer Rewards',
       timestamp: new Date().toISOString(),
-      message: `Payout request for $${amt.toFixed(2)} USD via ${network} (${requestRef}) has been queued for manual review.`,
+      message: `Payout request for $${amt.toFixed(2)} USD via ${network} (${requestRef}) to ${destinationMasked} has been queued for manual review.`,
     });
   } catch (err) {
     res.status(500).json({

@@ -464,7 +464,45 @@ function defaultAutopilotStats(nowIso = new Date().toISOString()): AutopilotDaem
   };
 }
 
-function loadState(): ClearinghouseState {
+let clearinghouseMutexTail: Promise<void> = Promise.resolve();
+
+async function withClearinghouseLock<T>(fn: () => Promise<T> | T): Promise<T> {
+  const prev = clearinghouseMutexTail;
+  let release!: () => void;
+  clearinghouseMutexTail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    release();
+  }
+}
+
+function maskPrivateValue(value: string): string {
+  const clean = String(value || '').trim();
+  if (!clean) return '****';
+  if (clean.includes('@')) {
+    const [local, domain] = clean.split('@');
+    const lMasked = local.length <= 2 ? `${local[0] || '*'}*` : `${local.slice(0, 2)}***`;
+    const parts = (domain || '').split('.');
+    const d0 = parts[0] || '';
+    const dMasked = d0.length <= 2 ? `${d0[0] || '*'}*` : `${d0.slice(0, 2)}***`;
+    const tld = parts.slice(1).join('.');
+    return `${lMasked}@${dMasked}${tld ? `.${tld}` : ''}`;
+  }
+  if (/^0x[a-fA-F0-9]{10,}$/.test(clean)) {
+    return `${clean.slice(0, 6)}...${clean.slice(-4)}`;
+  }
+  if (clean.length <= 4) return '****';
+  return `${'*'.repeat(Math.max(4, clean.length - 4))}${clean.slice(-4)}`;
+}
+
+/**
+ * Strictly read-only loader: NEVER creates files or writes to disk.
+ */
+function readStateReadOnly(): { state: ClearinghouseState; persistedOnDisk: boolean } {
   try {
     ensureSafeDataPath(LEDGER_FILE);
     if (fs.existsSync(LEDGER_FILE)) {
@@ -472,26 +510,35 @@ function loadState(): ClearinghouseState {
       const parsed = JSON.parse(raw) as ClearinghouseState;
       if (parsed && typeof parsed.version === 'number' && Array.isArray(parsed.ledger)) {
         return {
-          ...parsed,
-          founderPaypalEmail: parsed.founderPaypalEmail || 'bottletorch@yahoo.com',
-          codeConfig: {
-            ...defaultCodeConfig(),
-            ...(parsed.codeConfig || {}),
+          state: {
+            ...parsed,
+            founderPaypalEmail: parsed.founderPaypalEmail || 'bottletorch@yahoo.com',
+            codeConfig: {
+              ...defaultCodeConfig(),
+              ...(parsed.codeConfig || {}),
+            },
+            autopilot: {
+              ...defaultAutopilotStats(parsed.lastCycleAtIso),
+              ...(parsed.autopilot || {}),
+            },
+            submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
           },
-          autopilot: {
-            ...defaultAutopilotStats(parsed.lastCycleAtIso),
-            ...(parsed.autopilot || {}),
-          },
-          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
+          persistedOnDisk: true,
         };
       }
     }
   } catch {
-    // fallback to initial state
+    // Fallback to unpersisted in-memory snapshot without creating disk file
   }
-  const initial = createInitialState();
-  saveState(initial);
-  return initial;
+  return { state: createInitialState(), persistedOnDisk: false };
+}
+
+function loadState(): ClearinghouseState {
+  const { state, persistedOnDisk } = readStateReadOnly();
+  if (!persistedOnDisk) {
+    saveState(state);
+  }
+  return state;
 }
 
 function saveState(state: ClearinghouseState): void {
@@ -499,30 +546,179 @@ function saveState(state: ClearinghouseState): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  const tmpFile = path.resolve(DATA_DIR, `clearinghouse-ledger.${process.pid}.tmp`);
+  const tmpFile = path.resolve(
+    DATA_DIR,
+    `clearinghouse-ledger.${process.pid}.${crypto.randomBytes(3).toString('hex')}.tmp`,
+  );
   ensureSafeDataPath(tmpFile);
   fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), 'utf-8');
   fs.renameSync(tmpFile, LEDGER_FILE);
 }
 
-function verifyLedgerIntegrity(ledger: ClearinghouseLedgerEntry[]): {
+function verifyLedgerIntegrity(
+  ledger: ClearinghouseLedgerEntry[],
+  state?: ClearinghouseState,
+  persistedOnDisk = true,
+): {
   valid: boolean;
+  persistedOnDisk: boolean;
   checkedEntries: number;
+  headSeq: number;
+  headHash: string;
+  duplicatesDetected: string[];
+  balanceAudit: {
+    matchesLedgerSums: boolean;
+    computedGrossCents: number;
+    computedFounderCents: number;
+    computedCommunityPoolCents: number;
+  };
   brokenAtSeq?: number;
+  reason?: string;
 } {
+  if (!Array.isArray(ledger) || ledger.length === 0) {
+    return {
+      valid: false,
+      persistedOnDisk,
+      checkedEntries: 0,
+      headSeq: 0,
+      headHash: '',
+      duplicatesDetected: [],
+      balanceAudit: {
+        matchesLedgerSums: false,
+        computedGrossCents: 0,
+        computedFounderCents: 0,
+        computedCommunityPoolCents: 0,
+      },
+      brokenAtSeq: 1,
+      reason: 'Ledger missing genesis anchor',
+    };
+  }
+
   let expectedPrevHash = '0'.repeat(64);
-  for (const entry of ledger) {
+  const seenKeys = new Set<string>();
+  const duplicatesDetected: string[] = [];
+  let computedGrossCents = 0;
+  let computedFounderCents = 0;
+  let computedCommunityPoolCents = 0;
+
+  for (let i = 0; i < ledger.length; i += 1) {
+    const entry = ledger[i];
+    if (entry.seq !== i + 1) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Sequence gap at index ${i}: expected ${i + 1}, got ${entry.seq}`,
+      };
+    }
     if (entry.prevHash !== expectedPrevHash) {
-      return { valid: false, checkedEntries: ledger.length, brokenAtSeq: entry.seq };
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Broken prevHash link at seq ${entry.seq}`,
+      };
     }
     const { entryHash, ...rest } = entry;
     const recomputed = computeEntryHash(rest);
     if (entryHash !== recomputed) {
-      return { valid: false, checkedEntries: ledger.length, brokenAtSeq: entry.seq };
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `SHA-256 digest mismatch at seq ${entry.seq}`,
+      };
     }
+    if (seenKeys.has(entry.idempotencyKey)) {
+      duplicatesDetected.push(entry.idempotencyKey);
+    }
+    seenKeys.add(entry.idempotencyKey);
+    if (entry.grossCents - entry.platformFeeCents !== entry.netCents) {
+      return {
+        valid: false,
+        persistedOnDisk,
+        checkedEntries: ledger.length,
+        headSeq: ledger[ledger.length - 1]?.seq || 0,
+        headHash: ledger[ledger.length - 1]?.entryHash || '',
+        duplicatesDetected,
+        balanceAudit: {
+          matchesLedgerSums: false,
+          computedGrossCents,
+          computedFounderCents,
+          computedCommunityPoolCents,
+        },
+        brokenAtSeq: entry.seq,
+        reason: `Arithmetic net mismatch at seq ${entry.seq}`,
+      };
+    }
+    if (entry.eventType !== 'PAYOUT_SETTLEMENT') {
+      computedGrossCents += entry.grossCents;
+    }
+    computedFounderCents += entry.founderCreditCents;
+    computedCommunityPoolCents += entry.communityPoolDeltaCents;
     expectedPrevHash = entryHash;
   }
-  return { valid: true, checkedEntries: ledger.length };
+
+  const matchesLedgerSums = state
+    ? state.totalGrossInflowCents === computedGrossCents &&
+      state.founderTreasuryCents === computedFounderCents &&
+      state.communityPoolAvailableCents === computedCommunityPoolCents
+    : true;
+
+  const valid = duplicatesDetected.length === 0 && matchesLedgerSums;
+
+  return {
+    valid,
+    persistedOnDisk,
+    checkedEntries: ledger.length,
+    headSeq: ledger[ledger.length - 1].seq,
+    headHash: ledger[ledger.length - 1].entryHash,
+    duplicatesDetected,
+    balanceAudit: {
+      matchesLedgerSums,
+      computedGrossCents,
+      computedFounderCents,
+      computedCommunityPoolCents,
+    },
+    ...(valid
+      ? {}
+      : {
+          reason:
+            duplicatesDetected.length > 0
+              ? 'Duplicate idempotency keys in ledger'
+              : 'State totals diverge from ledger sums',
+        }),
+  };
 }
 
 function getSubsystemArchitectureMatrix() {
@@ -607,15 +803,15 @@ function getSubsystemArchitectureMatrix() {
     },
     {
       id: 'paypal_payouts',
-      name: 'PayPal Email & Payouts Rail (bottletorch@yahoo.com)',
+      name: 'PayPal Email & Payouts Rail (Protected)',
       clonesSystem: 'PayPal Standard Checkout & Email/Phone Transfers',
-      flowDirection: 'Inflow + Outflow (Email-Only, Zero Keys Needed)',
+      flowDirection: 'Inflow + Outflow',
       status: hasPaypal
-        ? 'Live API + Email Active (bottletorch@yahoo.com)'
-        : 'Email Active · bottletorch@yahoo.com (Zero Keys Needed)',
+        ? 'Live API + Email Active (Masked)'
+        : 'Email Rail Active (Masked · Configure API keys for auto-settlement)',
       configured: true,
       splitRule: 'Direct Checkout Inflow + Batch Email Payout CSV',
-      notes: 'Receives merch, shuttle, sponsor, and distributor payouts directly to bottletorch@yahoo.com and settles participant PayPal emails/phones without needing developer keys.',
+      notes: 'Receives merch, shuttle, sponsor, and distributor payouts via server-configured PayPal destination (masked in public/matrix views).',
     },
     {
       id: 'web3_usdc',
@@ -1098,13 +1294,11 @@ export function registerClearinghouseRoutes(app: express.Express): void {
   // Start 24/7 autonomous server-side daemon once
   if (!autopilotIntervalStarted) {
     autopilotIntervalStarted = true;
-    runAutopilotCycle('boot');
+    void withClearinghouseLock(() => runAutopilotCycle('boot'));
     const timer = setInterval(() => {
-      try {
-        runAutopilotCycle('scheduled-24x7');
-      } catch {
+      void withClearinghouseLock(() => runAutopilotCycle('scheduled-24x7')).catch(() => {
         // keep daemon alive
-      }
+      });
     }, 45_000);
     timer.unref?.();
   }
@@ -1155,9 +1349,9 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     next();
   };
 
-  // PUBLIC / COMMUNITY DISTRIBUTION SUPER-HUB ENDPOINTS (No private financial totals exposed)
+  // PUBLIC / COMMUNITY DISTRIBUTION SUPER-HUB ENDPOINTS (Strictly read-only, no private financial totals exposed)
   app.get('/api/distribution/catalog', (_req, res) => {
-    const state = loadState();
+    const { state } = readStateReadOnly();
     const webhookConfigured = isSafeWebhookUrl(
       String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
     );
@@ -1217,9 +1411,9 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     });
   });
 
-  // Machine-readable multi-platform distribution feed for DSP partners & aggregators
+  // Machine-readable multi-platform distribution feed for DSP partners & aggregators (strictly read-only)
   app.get('/api/distribution/feed.json', (_req, res) => {
-    const state = loadState();
+    const { state } = readStateReadOnly();
     const webhookConfigured = isSafeWebhookUrl(
       String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
     );
@@ -1258,42 +1452,49 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       res.status(400).json({ ok: false, error: 'Invalid catalog work ID.' });
       return;
     }
-    const state = loadState();
-    const work = state.works.find((w) => w.id === workId);
-    if (!work) {
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const work = state.works.find((w) => w.id === workId);
+      if (!work) {
+        return { found: false as const };
+      }
+      const nowIso = new Date().toISOString();
+      if (!work.isrc) work.isrc = allocateNextIsrcInternal(state);
+      if (!work.upc) work.upc = allocateNextUpcInternal(state);
+      const webhookConfigured = isSafeWebhookUrl(
+        String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
+      );
+      const deliveries = buildPlatformDeliveries(work, nowIso, webhookConfigured);
+      work.platformDeliveries = deliveries;
+      work.updatedAtIso = nowIso;
+
+      const matchingSub = state.submissions.find((s) => s.assignedWorkId === workId);
+      if (matchingSub) {
+        matchingSub.status = 'Distributed Globally';
+        matchingSub.platformDeliveries = deliveries;
+        matchingSub.processedAtIso = nowIso;
+      }
+      saveState(state);
+      return { found: true as const, work, deliveries };
+    });
+
+    if (!outcome.found) {
       res.status(404).json({ ok: false, error: 'Catalog work not found.' });
       return;
     }
-    const nowIso = new Date().toISOString();
-    if (!work.isrc) work.isrc = allocateNextIsrcInternal(state);
-    if (!work.upc) work.upc = allocateNextUpcInternal(state);
-    const webhookConfigured = isSafeWebhookUrl(
-      String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
-    );
-    const deliveries = buildPlatformDeliveries(work, nowIso, webhookConfigured);
-    work.platformDeliveries = deliveries;
-    work.updatedAtIso = nowIso;
-
-    const matchingSub = state.submissions.find((s) => s.assignedWorkId === workId);
-    if (matchingSub) {
-      matchingSub.status = 'Distributed Globally';
-      matchingSub.platformDeliveries = deliveries;
-      matchingSub.processedAtIso = nowIso;
-    }
-    saveState(state);
-    await dispatchExternalDspWebhook(work, deliveries);
+    await dispatchExternalDspWebhook(outcome.work, outcome.deliveries);
 
     res.json({
       ok: true,
-      work,
-      platformDeliveries: deliveries,
-      ddexXmlUrl: `/api/distribution/ddex/${work.id}.xml`,
+      work: outcome.work,
+      platformDeliveries: outcome.deliveries,
+      ddexXmlUrl: `/api/distribution/ddex/${outcome.work.id}.xml`,
     });
   });
 
   app.get('/api/distribution/ddex/:workId.xml', (req, res) => {
     const workId = String(req.params.workId || '').trim();
-    const state = loadState();
+    const { state } = readStateReadOnly();
     const work = state.works.find((w) => w.id === workId);
     if (!work) {
       res.status(404).json({ ok: false, error: 'Catalog work not found.' });
@@ -1307,7 +1508,7 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.send(xml);
   });
 
-  app.post('/api/distribution/submit', optionalSignedIn, (req, res) => {
+  app.post('/api/distribution/submit', optionalSignedIn, async (req, res) => {
     const verifiedUser = (req as express.Request & { user?: VerifiedFounderUser }).user;
     const body = (req.body || {}) as {
       title?: string;
@@ -1384,57 +1585,59 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       ? String(body.releaseDate).trim()
       : new Date().toISOString().slice(0, 10);
 
-    const state = loadState();
-    const submissionId = `sub_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
-    const newSub: ArtistDistributionSubmission = {
-      id: submissionId,
-      submitterUid,
-      submitterEmail,
-      title,
-      artist,
-      realName: String(body.realName || '').trim().slice(0, 80) || undefined,
-      country: String(body.country || '').trim().slice(0, 60) || undefined,
-      whatsapp: String(body.whatsapp || '').trim().slice(0, 32) || undefined,
-      featuredArtists: String(body.featuredArtists || '').trim().slice(0, 120) || undefined,
-      genre: String(body.genre || 'Dancehall').trim().slice(0, 50),
-      explicit: body.explicit === 'Yes' ? 'Yes' : 'No',
-      releaseDate: cleanReleaseDate,
-      bpm: bpmNum,
-      proAffiliation: body.proAffiliation || 'JACAP',
-      audioUrl,
-      artworkUrl: artworkUrl || undefined,
-      payoutHandle,
-      splitsSummary: String(body.splits || '').trim().slice(0, 200) || undefined,
-      collaboratorName: String(body.collaboratorName || '').trim().slice(0, 80) || undefined,
-      collaboratorSplitPct: collabPct,
-      communityPoolSplitPct: poolPct,
-      zeroBudgetCoopEnabled: body.zeroBudgetCoopEnabled !== false,
-      assignedIsrc: cleanCustomIsrc.length >= 10 ? cleanCustomIsrc : undefined,
-      assignedUpc: cleanCustomUpc.length >= 11 ? cleanCustomUpc : undefined,
-      status: 'Queued',
-      submittedAtIso: new Date().toISOString(),
-    };
+    const result = await withClearinghouseLock(() => {
+      const state = loadState();
+      const submissionId = `sub_${Date.now().toString(36)}_${crypto.randomBytes(2).toString('hex')}`;
+      const newSub: ArtistDistributionSubmission = {
+        id: submissionId,
+        submitterUid,
+        submitterEmail,
+        title,
+        artist,
+        realName: String(body.realName || '').trim().slice(0, 80) || undefined,
+        country: String(body.country || '').trim().slice(0, 60) || undefined,
+        whatsapp: String(body.whatsapp || '').trim().slice(0, 32) || undefined,
+        featuredArtists: String(body.featuredArtists || '').trim().slice(0, 120) || undefined,
+        genre: String(body.genre || 'Dancehall').trim().slice(0, 50),
+        explicit: body.explicit === 'Yes' ? 'Yes' : 'No',
+        releaseDate: cleanReleaseDate,
+        bpm: bpmNum,
+        proAffiliation: body.proAffiliation || 'JACAP',
+        audioUrl,
+        artworkUrl: artworkUrl || undefined,
+        payoutHandle,
+        splitsSummary: String(body.splits || '').trim().slice(0, 200) || undefined,
+        collaboratorName: String(body.collaboratorName || '').trim().slice(0, 80) || undefined,
+        collaboratorSplitPct: collabPct,
+        communityPoolSplitPct: poolPct,
+        zeroBudgetCoopEnabled: body.zeroBudgetCoopEnabled !== false,
+        assignedIsrc: cleanCustomIsrc.length >= 10 ? cleanCustomIsrc : undefined,
+        assignedUpc: cleanCustomUpc.length >= 11 ? cleanCustomUpc : undefined,
+        status: 'Queued',
+        submittedAtIso: new Date().toISOString(),
+      };
 
-    state.submissions.unshift(newSub);
-    saveState(state);
+      state.submissions.unshift(newSub);
+      saveState(state);
 
-    // Run autopilot immediately so artist gets live site distribution + codes + DDEX + all 14 platform dispatches right away
-    const cycle = runAutopilotCycle('artist-submit-instant-dispatch');
-    const updatedSub = cycle.state.submissions.find((s) => s.id === submissionId) || newSub;
-    const createdWork = cycle.state.works.find((w) => w.id === updatedSub.assignedWorkId);
+      const cycle = runAutopilotCycle('artist-submit-instant-dispatch');
+      const updatedSub = cycle.state.submissions.find((s) => s.id === submissionId) || newSub;
+      const createdWork = cycle.state.works.find((w) => w.id === updatedSub.assignedWorkId);
+      return { updatedSub, createdWork, autopilot: cycle.state.autopilot };
+    });
 
     res.json({
       ok: true,
-      submission: updatedSub,
-      work: createdWork,
-      platformDeliveries: updatedSub.platformDeliveries || createdWork?.platformDeliveries || [],
-      ddexXmlUrl: updatedSub.assignedWorkId ? `/api/distribution/ddex/${updatedSub.assignedWorkId}.xml` : undefined,
+      submission: result.updatedSub,
+      work: result.createdWork,
+      platformDeliveries: result.updatedSub.platformDeliveries || result.createdWork?.platformDeliveries || [],
+      ddexXmlUrl: result.updatedSub.assignedWorkId ? `/api/distribution/ddex/${result.updatedSub.assignedWorkId}.xml` : undefined,
       feedUrl: '/api/distribution/feed.json',
-      autopilot: cycle.state.autopilot,
+      autopilot: result.autopilot,
     });
   });
 
-  app.post('/api/distribution/claim-partner', requireSignedIn, (req, res) => {
+  app.post('/api/distribution/claim-partner', requireSignedIn, async (req, res) => {
     const user = (req as express.Request & { user: VerifiedFounderUser }).user;
     const body = (req.body || {}) as {
       submissionId?: string;
@@ -1443,40 +1646,41 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     };
 
     const subId = String(body.submissionId || '').trim();
-    const state = loadState();
-    const sub = state.submissions.find((s) => s.id === subId);
-    if (!sub) {
-      res.status(404).json({ ok: false, error: 'Release submission not found.' });
-      return;
-    }
-    if (!sub.zeroBudgetCoopEnabled) {
-      res.status(409).json({ ok: false, error: 'Partner Co-Op is disabled for this release.' });
-      return;
-    }
-    if (sub.claimedByUid || (sub.status !== 'Live on Site · Awaiting DSP' && sub.status !== 'Distributed Globally')) {
-      res.status(409).json({ ok: false, error: 'This release has already been claimed.' });
-      return;
-    }
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const sub = state.submissions.find((s) => s.id === subId);
+      if (!sub) return { status: 404, error: 'Release submission not found.' } as const;
+      if (!sub.zeroBudgetCoopEnabled) return { status: 409, error: 'Partner Co-Op is disabled for this release.' } as const;
+      if (sub.claimedByUid || (sub.status !== 'Live on Site · Awaiting DSP' && sub.status !== 'Distributed Globally')) {
+        return { status: 409, error: 'This release has already been claimed.' } as const;
+      }
 
-    const splitPct = Math.min(30, Math.max(5, Math.round(Number(body.partnerSplitPct || 15))));
-    const alias =
-      String(body.partnerLabel || '').trim().slice(0, 50) ||
-      user.email.split('@')[0].slice(0, 24);
+      const splitPct = Math.min(30, Math.max(5, Math.round(Number(body.partnerSplitPct || 15))));
+      const alias =
+        String(body.partnerLabel || '').trim().slice(0, 50) ||
+        user.email.split('@')[0].slice(0, 24);
 
-    sub.status = 'Partner Claimed';
-    sub.claimedByUid = user.uid;
-    sub.claimedByLabel = alias;
-    sub.partnerSplitPct = splitPct;
-    saveState(state);
+      sub.status = 'Partner Claimed';
+      sub.claimedByUid = user.uid;
+      sub.claimedByLabel = alias;
+      sub.partnerSplitPct = splitPct;
+      saveState(state);
+      return { status: 200, submission: sub } as const;
+    });
+
+    if (outcome.status !== 200) {
+      res.status(outcome.status).json({ ok: false, error: outcome.error });
+      return;
+    }
 
     res.json({
       ok: true,
-      submission: sub,
-      ddexXmlUrl: sub.assignedWorkId ? `/api/distribution/ddex/${sub.assignedWorkId}.xml` : undefined,
+      submission: outcome.submission,
+      ddexXmlUrl: outcome.submission.assignedWorkId ? `/api/distribution/ddex/${outcome.submission.assignedWorkId}.xml` : undefined,
     });
   });
 
-  app.post('/api/distribution/partner-complete', requireSignedIn, (req, res) => {
+  app.post('/api/distribution/partner-complete', requireSignedIn, async (req, res) => {
     const user = (req as express.Request & { user: VerifiedFounderUser }).user;
     const body = (req.body || {}) as {
       submissionId?: string;
@@ -1495,37 +1699,43 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       return;
     }
 
-    const state = loadState();
-    const sub = state.submissions.find((s) => s.id === subId);
-    if (!sub) {
-      res.status(404).json({ ok: false, error: 'Release submission not found.' });
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const sub = state.submissions.find((s) => s.id === subId);
+      if (!sub) return { status: 404, error: 'Release submission not found.' } as const;
+
+      const isFounder = FOUNDER_EMAILS.has(user.email);
+      if (!isFounder && sub.claimedByUid !== user.uid) {
+        return { status: 403, error: 'Only the claiming partner or founder can mark this live.' } as const;
+      }
+
+      sub.status = 'Distributed Globally';
+      sub.externalDspUrl = dspUrl.slice(0, 300);
+      saveState(state);
+      return { status: 200, submission: sub } as const;
+    });
+
+    if (outcome.status !== 200) {
+      res.status(outcome.status).json({ ok: false, error: outcome.error });
       return;
     }
 
-    const isFounder = FOUNDER_EMAILS.has(user.email);
-    if (!isFounder && sub.claimedByUid !== user.uid) {
-      res.status(403).json({ ok: false, error: 'Only the claiming partner or founder can mark this live.' });
-      return;
-    }
-
-    sub.status = 'Distributed Globally';
-    sub.externalDspUrl = dspUrl.slice(0, 300);
-    saveState(state);
-
-    res.json({ ok: true, submission: sub });
+    res.json({ ok: true, submission: outcome.submission });
   });
 
-  app.post('/api/founder/clearinghouse/autopilot', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/autopilot', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       enabled?: boolean;
       runNow?: boolean;
     };
-    const state = loadState();
-    if (typeof body.enabled === 'boolean') {
-      state.autopilot.enabled = body.enabled;
-      saveState(state);
-    }
-    const result = body.runNow ? runAutopilotCycle('founder-trigger') : { processedReleases: 0, state: loadState() };
+    const result = await withClearinghouseLock(() => {
+      const state = loadState();
+      if (typeof body.enabled === 'boolean') {
+        state.autopilot.enabled = body.enabled;
+        saveState(state);
+      }
+      return body.runNow ? runAutopilotCycle('founder-trigger') : { processedReleases: 0, state };
+    });
     res.json({
       ok: true,
       processedReleases: result.processedReleases,
@@ -1534,8 +1744,8 @@ export function registerClearinghouseRoutes(app: express.Express): void {
   });
 
   app.get('/api/founder/clearinghouse/state', requireFounder, (_req, res) => {
-    const state = loadState();
-    const integrity = verifyLedgerIntegrity(state.ledger);
+    const { state, persistedOnDisk } = readStateReadOnly();
+    const integrity = verifyLedgerIntegrity(state.ledger, state, persistedOnDisk);
     const systems = getSubsystemArchitectureMatrix();
     const unclaimedAudit = state.works.map((w) => {
       const missing: string[] = [];
@@ -1556,18 +1766,21 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
+      readOnly: true,
+      persistedOnDisk,
       integrity,
       systems,
       unclaimedAudit,
       state: {
         ...state,
+        founderPaypalEmail: maskPrivateValue(state.founderPaypalEmail),
         ledger: [...state.ledger].reverse().slice(0, 50),
       },
     });
   });
 
   // Ingest verified real-world revenue or distributor/AdSense statement into the double-entry clearinghouse
-  app.post('/api/founder/clearinghouse/ingest', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/ingest', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       system?: MonetizationSubsystemId;
       amountUsd?: number | string;
@@ -1638,61 +1851,68 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       founderCreditCents = netCents - communityPoolDeltaCents;
     }
 
-    const state = loadState();
-    const idempotencyKey =
-      String(body.idempotencyKey || '').trim().slice(0, 80) ||
-      `ingest_${system}_${grossCents}_${Date.now()}`;
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const idempotencyKey =
+        String(body.idempotencyKey || '').trim().slice(0, 80) ||
+        `ingest_${system}_${grossCents}_${Date.now()}`;
 
-    const streamsCount = Math.max(0, Math.floor(Number(body.streamsCount || 0)));
-    if (body.workId) {
-      const work = state.works.find((w) => w.id === body.workId);
-      if (work) {
-        work.dspStreamsRecorded += streamsCount;
-        work.grossRoyaltiesCents += netCents;
-        work.updatedAtIso = new Date().toISOString();
+      const streamsCount = Math.max(0, Math.floor(Number(body.streamsCount || 0)));
+      if (body.workId) {
+        const work = state.works.find((w) => w.id === body.workId);
+        if (work) {
+          work.dspStreamsRecorded += streamsCount;
+          work.grossRoyaltiesCents += netCents;
+          work.updatedAtIso = new Date().toISOString();
+        }
       }
-    }
 
-    const { duplicate, entry } = appendClearinghouseEntry(state, {
-      idempotencyKey,
-      system,
-      eventType: 'REVENUE_INFLOW',
-      description:
-        String(body.description || '').trim() ||
-        `Recorded $${(netCents / 100).toFixed(2)} net inflow via ${system} (${100 - communityPct}% Founder / ${communityPct}% Community)`,
-      workId: body.workId,
-      grossCents,
-      platformFeeCents,
-      founderCreditCents,
-      communityPoolDeltaCents,
-      writerRoyaltyCents,
-      publisherRoyaltyCents,
-      railStatus: body.railStatus || 'Bank Wire Pending',
+      const { duplicate, entry } = appendClearinghouseEntry(state, {
+        idempotencyKey,
+        system,
+        eventType: 'REVENUE_INFLOW',
+        description:
+          String(body.description || '').trim() ||
+          `Recorded $${(netCents / 100).toFixed(2)} net inflow via ${system} (${100 - communityPct}% Founder / ${communityPct}% Community)`,
+        workId: body.workId,
+        grossCents,
+        platformFeeCents,
+        founderCreditCents,
+        communityPoolDeltaCents,
+        writerRoyaltyCents,
+        publisherRoyaltyCents,
+        railStatus: body.railStatus || 'Bank Wire Pending',
+      });
+
+      if (!duplicate) {
+        state.totalGrossInflowCents += grossCents;
+        state.founderTreasuryCents += founderCreditCents;
+        state.communityPoolAvailableCents += communityPoolDeltaCents;
+        state.writerPayableCents += writerRoyaltyCents;
+        state.publisherPayableCents += publisherRoyaltyCents;
+        saveState(state);
+      }
+
+      return {
+        duplicate,
+        entry,
+        integrity: verifyLedgerIntegrity(state.ledger, state, true),
+        state: {
+          ...state,
+          founderPaypalEmail: maskPrivateValue(state.founderPaypalEmail),
+          ledger: [...state.ledger].reverse().slice(0, 50),
+        },
+      };
     });
-
-    if (!duplicate) {
-      state.totalGrossInflowCents += grossCents;
-      state.founderTreasuryCents += founderCreditCents;
-      state.communityPoolAvailableCents += communityPoolDeltaCents;
-      state.writerPayableCents += writerRoyaltyCents;
-      state.publisherPayableCents += publisherRoyaltyCents;
-      saveState(state);
-    }
 
     res.json({
       ok: true,
-      duplicate,
-      entry,
-      integrity: verifyLedgerIntegrity(state.ledger),
-      state: {
-        ...state,
-        ledger: [...state.ledger].reverse().slice(0, 50),
-      },
+      ...outcome,
     });
   });
 
   // Batch parse CSV / DSR statement rows from DistroKid, TuneCore, Apple Music, Spotify, or AdSense
-  app.post('/api/founder/clearinghouse/import-csv', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/import-csv', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       sourceSystem?: MonetizationSubsystemId;
       csvText?: string;
@@ -1756,57 +1976,67 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     const founderCreditCents = totalGrossCents - communityPoolDeltaCents;
     const system: MonetizationSubsystemId = body.sourceSystem || 'dsp_pro_rata';
 
-    const state = loadState();
-    const statementHash = crypto.createHash('sha256').update(csvText).digest('hex').slice(0, 16);
-    const { duplicate, entry } = appendClearinghouseEntry(state, {
-      idempotencyKey: `csv_${system}_${statementHash}`,
-      system,
-      eventType: 'STATEMENT_IMPORT',
-      description: `Imported ${importedRows} rows (${totalStreams.toLocaleString()} streams · ${titlesSeen.size || 1} release(s)) -> $${(totalGrossCents / 100).toFixed(2)} USD`,
-      grossCents: totalGrossCents,
-      platformFeeCents: 0,
-      founderCreditCents,
-      communityPoolDeltaCents,
-      writerRoyaltyCents: 0,
-      publisherRoyaltyCents: 0,
-      railStatus: 'Verified Rail',
-    });
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const statementHash = crypto.createHash('sha256').update(csvText).digest('hex').slice(0, 16);
+      const { duplicate, entry } = appendClearinghouseEntry(state, {
+        idempotencyKey: `csv_${system}_${statementHash}`,
+        system,
+        eventType: 'STATEMENT_IMPORT',
+        description: `Imported ${importedRows} rows (${totalStreams.toLocaleString()} streams · ${titlesSeen.size || 1} release(s)) -> $${(totalGrossCents / 100).toFixed(2)} USD`,
+        grossCents: totalGrossCents,
+        platformFeeCents: 0,
+        founderCreditCents,
+        communityPoolDeltaCents,
+        writerRoyaltyCents: 0,
+        publisherRoyaltyCents: 0,
+        railStatus: 'Verified Rail',
+      });
 
-    if (!duplicate) {
-      state.totalGrossInflowCents += totalGrossCents;
-      state.founderTreasuryCents += founderCreditCents;
-      state.communityPoolAvailableCents += communityPoolDeltaCents;
-      saveState(state);
-    }
+      if (!duplicate) {
+        state.totalGrossInflowCents += totalGrossCents;
+        state.founderTreasuryCents += founderCreditCents;
+        state.communityPoolAvailableCents += communityPoolDeltaCents;
+        saveState(state);
+      }
+
+      return {
+        duplicate,
+        entry,
+        integrity: verifyLedgerIntegrity(state.ledger, state, true),
+        state: {
+          ...state,
+          founderPaypalEmail: maskPrivateValue(state.founderPaypalEmail),
+          ledger: [...state.ledger].reverse().slice(0, 50),
+        },
+      };
+    });
 
     res.json({
       ok: true,
-      duplicate,
       importedRows,
       totalStreams,
-      entry,
-      integrity: verifyLedgerIntegrity(state.ledger),
-      state: {
-        ...state,
-        ledger: [...state.ledger].reverse().slice(0, 50),
-      },
+      ...outcome,
     });
   });
 
   // Update founder's PayPal collection / payout email privately
-  app.post('/api/founder/clearinghouse/paypal-config', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/paypal-config', requireFounder, async (req, res) => {
     const email = String(req.body?.paypalEmail || '').trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       res.status(400).json({ ok: false, error: 'Valid PayPal email address required.' });
       return;
     }
-    const state = loadState();
-    state.founderPaypalEmail = email;
-    saveState(state);
-    res.json({ ok: true, founderPaypalEmail: state.founderPaypalEmail });
+    const masked = await withClearinghouseLock(() => {
+      const state = loadState();
+      state.founderPaypalEmail = email;
+      saveState(state);
+      return maskPrivateValue(state.founderPaypalEmail);
+    });
+    res.json({ ok: true, founderPaypalEmail: masked });
   });
 
-  // Settle/Disburse a queued payout claim safely with strict server-side zero-overdraw protection
+  // Settle/Disburse a queued payout claim safely with serialized lock & masked ledger descriptions
   app.post('/api/founder/clearinghouse/settle', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       payoutId?: string;
@@ -1826,27 +2056,42 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     }
 
     const payoutCents = Math.round(amountUsd * 100);
-    const state = loadState();
-
-    // Prevent double settlement using idempotency key
     const idemKey = `settle_${payoutId}`;
-    if (state.processedIdempotencyKeys.includes(idemKey)) {
+    const maskedRecipient = maskPrivateValue(recipient || 'Participant');
+
+    const phase1 = await withClearinghouseLock(() => {
+      const state = loadState();
+      if (state.processedIdempotencyKeys.includes(idemKey)) {
+        return {
+          status: 'duplicate' as const,
+          state: {
+            ...state,
+            founderPaypalEmail: maskPrivateValue(state.founderPaypalEmail),
+            ledger: [...state.ledger].reverse().slice(0, 50),
+          },
+        };
+      }
+      if (state.communityPoolAvailableCents < payoutCents) {
+        return { status: 'insufficient' as const, available: state.communityPoolAvailableCents };
+      }
+      state.communityPoolAvailableCents -= payoutCents;
+      saveState(state);
+      return { status: 'reserved' as const, founderPaypalEmail: state.founderPaypalEmail };
+    });
+
+    if (phase1.status === 'duplicate') {
       res.json({
         ok: true,
         duplicate: true,
         message: 'Payout already settled in clearinghouse ledger.',
-        state: {
-          ...state,
-          ledger: [...state.ledger].reverse().slice(0, 50),
-        },
+        state: phase1.state,
       });
       return;
     }
-
-    if (state.communityPoolAvailableCents < payoutCents) {
+    if (phase1.status === 'insufficient') {
       res.status(409).json({
         ok: false,
-        error: `Insufficient funded Community Pool ($${(state.communityPoolAvailableCents / 100).toFixed(2)} available, $${(payoutCents / 100).toFixed(2)} needed). Log an AdSense or DSP revenue deposit first so payouts stay 100% backed.`,
+        error: `Insufficient funded Community Pool ($${(phase1.available / 100).toFixed(2)} available, $${(payoutCents / 100).toFixed(2)} needed). Log an AdSense or DSP revenue deposit first so payouts stay 100% backed.`,
       });
       return;
     }
@@ -1855,7 +2100,6 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     let liveRailBatchId = '';
     let railStatus: ClearinghouseLedgerEntry['railStatus'] = 'Ledger Reconciled';
 
-    // Execute real PayPal Payouts REST API call if PayPal secrets are configured and recipient is an email
     const ppClient = process.env.PAYPAL_CLIENT_ID;
     const ppSecret = process.env.PAYPAL_CLIENT_SECRET;
     if (isPayPal && ppClient && ppSecret && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
@@ -1896,7 +2140,7 @@ export function registerClearinghouseRoutes(app: express.Express): void {
                       value: (payoutCents / 100).toFixed(2),
                       currency: 'USD',
                     },
-                    note: `BezzlePulse settlement (${state.founderPaypalEmail})`,
+                    note: `BezzlePulse settlement (${maskPrivateValue(phase1.founderPaypalEmail)})`,
                     sender_item_id: payoutId.slice(0, 60),
                     receiver: recipient,
                   },
@@ -1918,47 +2162,56 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       }
     }
 
-    const { entry } = appendClearinghouseEntry(state, {
-      idempotencyKey: idemKey,
-      system: isPayPal
-        ? 'paypal_payouts'
-        : network.toLowerCase().includes('stripe')
-        ? 'stripe_connect'
-        : network.toLowerCase().includes('usdc') || network.toLowerCase().includes('sol') || network.toLowerCase().includes('eth')
-        ? 'web3_usdc'
-        : 'double_entry_autopilot',
-      eventType: 'PAYOUT_SETTLEMENT',
-      description: liveRailBatchId
-        ? `PayPal Live Batch ${liveRailBatchId} sent $${(payoutCents / 100).toFixed(2)} to ${recipient}`
-        : `Autopilot settled $${(payoutCents / 100).toFixed(2)} to ${recipient || 'Participant'} via ${network}`,
-      grossCents: payoutCents,
-      platformFeeCents: 0,
-      founderCreditCents: 0,
-      communityPoolDeltaCents: -payoutCents,
-      writerRoyaltyCents: 0,
-      publisherRoyaltyCents: 0,
-      railStatus,
-    });
+    const finalized = await withClearinghouseLock(() => {
+      const state = loadState();
+      const { entry } = appendClearinghouseEntry(state, {
+        idempotencyKey: idemKey,
+        system: isPayPal
+          ? 'paypal_payouts'
+          : network.toLowerCase().includes('stripe')
+          ? 'stripe_connect'
+          : network.toLowerCase().includes('usdc') || network.toLowerCase().includes('sol') || network.toLowerCase().includes('eth')
+          ? 'web3_usdc'
+          : 'double_entry_autopilot',
+        eventType: 'PAYOUT_SETTLEMENT',
+        description: liveRailBatchId
+          ? `PayPal Live Batch ${liveRailBatchId} sent $${(payoutCents / 100).toFixed(2)} to ${maskedRecipient}`
+          : `Autopilot settled $${(payoutCents / 100).toFixed(2)} to ${maskedRecipient} via ${network}`,
+        grossCents: payoutCents,
+        platformFeeCents: 0,
+        founderCreditCents: 0,
+        communityPoolDeltaCents: -payoutCents,
+        writerRoyaltyCents: 0,
+        publisherRoyaltyCents: 0,
+        railStatus,
+      });
 
-    state.communityPoolAvailableCents -= payoutCents;
-    state.totalDisbursedToUsersCents += payoutCents;
-    saveState(state);
+      state.totalDisbursedToUsersCents += payoutCents;
+      saveState(state);
+
+      return {
+        entry,
+        integrity: verifyLedgerIntegrity(state.ledger, state, true),
+        state: {
+          ...state,
+          founderPaypalEmail: maskPrivateValue(state.founderPaypalEmail),
+          ledger: [...state.ledger].reverse().slice(0, 50),
+        },
+      };
+    });
 
     res.json({
       ok: true,
       duplicate: false,
       liveRailBatchId: liveRailBatchId || undefined,
-      entry,
-      integrity: verifyLedgerIntegrity(state.ledger),
-      state: {
-        ...state,
-        ledger: [...state.ledger].reverse().slice(0, 50),
-      },
+      entry: finalized.entry,
+      integrity: finalized.integrity,
+      state: finalized.state,
     });
   });
 
   // Configure official ISRC Registrant Prefix & optional GS1 Company Prefix for UPCs
-  app.post('/api/founder/clearinghouse/code-config', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/code-config', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       isrcCountryCode?: string;
       isrcRegistrantCode?: string;
@@ -1995,81 +2248,93 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       return;
     }
 
-    const state = loadState();
-    state.codeConfig = {
-      ...state.codeConfig,
-      isrcCountryCode: country,
-      isrcRegistrantCode: registrant,
-      isrcYear: year,
-      registrantVerified: Boolean(body.registrantVerified),
-      gs1CompanyPrefix: gs1,
-    };
-    saveState(state);
-    res.json({ ok: true, codeConfig: state.codeConfig });
+    const codeConfig = await withClearinghouseLock(() => {
+      const state = loadState();
+      state.codeConfig = {
+        ...state.codeConfig,
+        isrcCountryCode: country,
+        isrcRegistrantCode: registrant,
+        isrcYear: year,
+        registrantVerified: Boolean(body.registrantVerified),
+        gs1CompanyPrefix: gs1,
+      };
+      saveState(state);
+      return state.codeConfig;
+    });
+    res.json({ ok: true, codeConfig });
   });
 
   // Atomically generate the next non-colliding ISO 3901 ISRC (and optional GS1 UPC-A)
-  app.post('/api/founder/clearinghouse/generate-codes', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/generate-codes', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       workId?: string;
       includeUpc?: boolean;
     };
 
-    const state = loadState();
-    const cfg = state.codeConfig;
+    const outcome = await withClearinghouseLock(() => {
+      const state = loadState();
+      const cfg = state.codeConfig;
 
-    // Advance counter past any already-used sequence in existing catalog works
-    const prefix = `${cfg.isrcCountryCode}${cfg.isrcRegistrantCode}${cfg.isrcYear}`;
-    let seq = Math.max(1, cfg.isrcNextSeq);
-    const existingSet = new Set(state.works.map((w) => w.isrc.replace(/-/g, '').toUpperCase()));
-    let candidate = `${prefix}${String(seq).padStart(5, '0')}`;
-    while (existingSet.has(candidate) && seq < 99999) {
-      seq += 1;
-      candidate = `${prefix}${String(seq).padStart(5, '0')}`;
-    }
-    if (seq > 99999) {
-      res.status(409).json({ ok: false, error: 'Sequence exhausted for this year prefix.' });
+      const prefix = `${cfg.isrcCountryCode}${cfg.isrcRegistrantCode}${cfg.isrcYear}`;
+      let seq = Math.max(1, cfg.isrcNextSeq);
+      const existingSet = new Set(state.works.map((w) => w.isrc.replace(/-/g, '').toUpperCase()));
+      let candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+      while (existingSet.has(candidate) && seq < 99999) {
+        seq += 1;
+        candidate = `${prefix}${String(seq).padStart(5, '0')}`;
+      }
+      if (seq > 99999) {
+        return { error: 'Sequence exhausted for this year prefix.' } as const;
+      }
+
+      cfg.isrcNextSeq = seq + 1;
+      const isrcFormatted = `${cfg.isrcCountryCode}-${cfg.isrcRegistrantCode}-${cfg.isrcYear}-${String(seq).padStart(5, '0')}`;
+
+      let generatedUpc = '';
+      if (body.includeUpc && /^\d{6,9}$/.test(cfg.gs1CompanyPrefix)) {
+        const itemLen = 11 - cfg.gs1CompanyPrefix.length;
+        const itemPart = String(cfg.upcNextSeq).padStart(itemLen, '0').slice(-itemLen);
+        const first11 = `${cfg.gs1CompanyPrefix}${itemPart}`;
+        generatedUpc = `${first11}${computeUpcCheckDigit(first11)}`;
+        cfg.upcNextSeq += 1;
+      }
+
+      if (body.workId) {
+        const idx = state.works.findIndex((w) => w.id === body.workId);
+        if (idx >= 0) {
+          state.works[idx] = {
+            ...state.works[idx],
+            isrc: candidate,
+            ...(generatedUpc ? { upc: generatedUpc } : {}),
+            updatedAtIso: new Date().toISOString(),
+          };
+        }
+      }
+
+      saveState(state);
+      return {
+        isrc: candidate,
+        isrcFormatted,
+        upc: generatedUpc || undefined,
+        registrantVerified: cfg.registrantVerified,
+        codeConfig: state.codeConfig,
+        works: state.works,
+      } as const;
+    });
+
+    if ('error' in outcome) {
+      res.status(409).json({ ok: false, error: outcome.error });
       return;
     }
 
-    cfg.isrcNextSeq = seq + 1;
-    const isrcFormatted = `${cfg.isrcCountryCode}-${cfg.isrcRegistrantCode}-${cfg.isrcYear}-${String(seq).padStart(5, '0')}`;
-
-    let generatedUpc = '';
-    if (body.includeUpc && /^\d{6,9}$/.test(cfg.gs1CompanyPrefix)) {
-      const itemLen = 11 - cfg.gs1CompanyPrefix.length;
-      const itemPart = String(cfg.upcNextSeq).padStart(itemLen, '0').slice(-itemLen);
-      const first11 = `${cfg.gs1CompanyPrefix}${itemPart}`;
-      generatedUpc = `${first11}${computeUpcCheckDigit(first11)}`;
-      cfg.upcNextSeq += 1;
-    }
-
-    if (body.workId) {
-      const idx = state.works.findIndex((w) => w.id === body.workId);
-      if (idx >= 0) {
-        state.works[idx] = {
-          ...state.works[idx],
-          isrc: candidate,
-          ...(generatedUpc ? { upc: generatedUpc } : {}),
-          updatedAtIso: new Date().toISOString(),
-        };
-      }
-    }
-
-    saveState(state);
     res.json({
       ok: true,
-      isrc: candidate,
-      isrcFormatted,
-      upc: generatedUpc || undefined,
-      registrantVerified: cfg.registrantVerified,
-      codeConfig: state.codeConfig,
-      works: state.works,
+      ...outcome,
     });
   });
 
   // Update ISRC / ISWC / PRO / SoundExchange / MLC registrations for a catalog work
-  app.post('/api/founder/clearinghouse/works', requireFounder, (req, res) => {
+  app.post('/api/founder/clearinghouse/works', requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       id?: string;
       title?: string;
@@ -2105,90 +2370,95 @@ export function registerClearinghouseRoutes(app: express.Express): void {
       }
     };
 
-    const state = loadState();
-    const nowIso = new Date().toISOString();
-    const existingIdx = body.id ? state.works.findIndex((w) => w.id === body.id) : -1;
+    const works = await withClearinghouseLock(() => {
+      const state = loadState();
+      const nowIso = new Date().toISOString();
+      const existingIdx = body.id ? state.works.findIndex((w) => w.id === body.id) : -1;
 
-    if (existingIdx >= 0) {
-      const current = state.works[existingIdx];
-      state.works[existingIdx] = {
-        ...current,
-        title: title.slice(0, 140),
-        artist: artist.slice(0, 140),
-        isrc: String(body.isrc ?? current.isrc).replace(/-/g, '').trim().toUpperCase().slice(0, 24),
-        iswc: String(body.iswc ?? current.iswc).trim().toUpperCase().slice(0, 24),
-        upc: String(body.upc ?? current.upc).trim().slice(0, 24),
-        genre: body.genre !== undefined ? String(body.genre).trim().slice(0, 60) : current.genre,
-        releaseDate:
-          body.releaseDate !== undefined
-            ? String(body.releaseDate).trim().slice(0, 20)
-            : current.releaseDate,
-        audioUrl: body.audioUrl !== undefined ? safeHttpUrl(body.audioUrl) : current.audioUrl,
-        artworkUrl:
-          body.artworkUrl !== undefined ? safeHttpUrl(body.artworkUrl) : current.artworkUrl,
-        proAffiliation: body.proAffiliation || current.proAffiliation,
-        soundExchangeRegistered:
-          typeof body.soundExchangeRegistered === 'boolean'
-            ? body.soundExchangeRegistered
-            : current.soundExchangeRegistered,
-        mlcRegistered:
-          typeof body.mlcRegistered === 'boolean' ? body.mlcRegistered : current.mlcRegistered,
-        youtubeContentIdActive:
-          typeof body.youtubeContentIdActive === 'boolean'
-            ? body.youtubeContentIdActive
-            : current.youtubeContentIdActive,
-        updatedAtIso: nowIso,
-      };
-    } else {
-      const assignedIsrc =
-        String(body.isrc || '').replace(/-/g, '').trim().toUpperCase().slice(0, 24) ||
-        allocateNextIsrcInternal(state);
-      const assignedUpc =
-        String(body.upc || '').trim().slice(0, 24) || allocateNextUpcInternal(state);
-      const webhookConfigured = isSafeWebhookUrl(
-        String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
-      );
-      const newWork: RightsCatalogWork = {
-        id: `work-${Date.now().toString(36)}`,
-        title: title.slice(0, 140),
-        artist: artist.slice(0, 140),
-        isrc: assignedIsrc,
-        iswc: String(body.iswc || '').trim().toUpperCase().slice(0, 24),
-        upc: assignedUpc,
-        genre: String(body.genre || 'Dancehall').trim().slice(0, 60),
-        releaseDate: String(body.releaseDate || nowIso.slice(0, 10)).trim().slice(0, 20),
-        audioUrl: safeHttpUrl(body.audioUrl),
-        artworkUrl: safeHttpUrl(body.artworkUrl),
-        proAffiliation: body.proAffiliation || 'JACAP',
-        soundExchangeRegistered: Boolean(body.soundExchangeRegistered),
-        mlcRegistered: Boolean(body.mlcRegistered),
-        youtubeContentIdActive: Boolean(body.youtubeContentIdActive),
-        dspStreamsRecorded: 0,
-        grossRoyaltiesCents: 0,
-        splits: [
-          { role: 'Master Owner / Label', name: 'BEZZLE BEZZLE ENT.', basisPoints: 5000 },
-          { role: 'Community Pool', name: 'BezzlePulse Community Pool', basisPoints: 5000 },
-        ],
-        updatedAtIso: nowIso,
-      };
-      newWork.platformDeliveries = buildPlatformDeliveries(newWork, nowIso, webhookConfigured);
-      state.works.unshift(newWork);
-      void dispatchExternalDspWebhook(newWork, newWork.platformDeliveries);
-    }
+      if (existingIdx >= 0) {
+        const current = state.works[existingIdx];
+        state.works[existingIdx] = {
+          ...current,
+          title: title.slice(0, 140),
+          artist: artist.slice(0, 140),
+          isrc: String(body.isrc ?? current.isrc).replace(/-/g, '').trim().toUpperCase().slice(0, 24),
+          iswc: String(body.iswc ?? current.iswc).trim().toUpperCase().slice(0, 24),
+          upc: String(body.upc ?? current.upc).trim().slice(0, 24),
+          genre: body.genre !== undefined ? String(body.genre).trim().slice(0, 60) : current.genre,
+          releaseDate:
+            body.releaseDate !== undefined
+              ? String(body.releaseDate).trim().slice(0, 20)
+              : current.releaseDate,
+          audioUrl: body.audioUrl !== undefined ? safeHttpUrl(body.audioUrl) : current.audioUrl,
+          artworkUrl:
+            body.artworkUrl !== undefined ? safeHttpUrl(body.artworkUrl) : current.artworkUrl,
+          proAffiliation: body.proAffiliation || current.proAffiliation,
+          soundExchangeRegistered:
+            typeof body.soundExchangeRegistered === 'boolean'
+              ? body.soundExchangeRegistered
+              : current.soundExchangeRegistered,
+          mlcRegistered:
+            typeof body.mlcRegistered === 'boolean' ? body.mlcRegistered : current.mlcRegistered,
+          youtubeContentIdActive:
+            typeof body.youtubeContentIdActive === 'boolean'
+              ? body.youtubeContentIdActive
+              : current.youtubeContentIdActive,
+          updatedAtIso: nowIso,
+        };
+      } else {
+        const assignedIsrc =
+          String(body.isrc || '').replace(/-/g, '').trim().toUpperCase().slice(0, 24) ||
+          allocateNextIsrcInternal(state);
+        const assignedUpc =
+          String(body.upc || '').trim().slice(0, 24) || allocateNextUpcInternal(state);
+        const webhookConfigured = isSafeWebhookUrl(
+          String(process.env.BEZZLEPULSE_DSP_DISPATCH_WEBHOOK || '').trim(),
+        );
+        const newWork: RightsCatalogWork = {
+          id: `work-${Date.now().toString(36)}`,
+          title: title.slice(0, 140),
+          artist: artist.slice(0, 140),
+          isrc: assignedIsrc,
+          iswc: String(body.iswc || '').trim().toUpperCase().slice(0, 24),
+          upc: assignedUpc,
+          genre: String(body.genre || 'Dancehall').trim().slice(0, 60),
+          releaseDate: String(body.releaseDate || nowIso.slice(0, 10)).trim().slice(0, 20),
+          audioUrl: safeHttpUrl(body.audioUrl),
+          artworkUrl: safeHttpUrl(body.artworkUrl),
+          proAffiliation: body.proAffiliation || 'JACAP',
+          soundExchangeRegistered: Boolean(body.soundExchangeRegistered),
+          mlcRegistered: Boolean(body.mlcRegistered),
+          youtubeContentIdActive: Boolean(body.youtubeContentIdActive),
+          dspStreamsRecorded: 0,
+          grossRoyaltiesCents: 0,
+          splits: [
+            { role: 'Master Owner / Label', name: 'BEZZLE BEZZLE ENT.', basisPoints: 5000 },
+            { role: 'Community Pool', name: 'BezzlePulse Community Pool', basisPoints: 5000 },
+          ],
+          updatedAtIso: nowIso,
+        };
+        newWork.platformDeliveries = buildPlatformDeliveries(newWork, nowIso, webhookConfigured);
+        state.works.unshift(newWork);
+        void dispatchExternalDspWebhook(newWork, newWork.platformDeliveries);
+      }
 
-    saveState(state);
+      saveState(state);
+      return state.works;
+    });
+
     res.json({
       ok: true,
-      works: state.works,
+      works,
     });
   });
 
-  // Export DDEX-compatible / Accounting CSV report for founder tax & royalty audit
+  // Export DDEX-compatible / Accounting CSV report for founder tax & royalty audit (strictly read-only, formula-safe)
   app.get('/api/founder/clearinghouse/export.csv', requireFounder, (_req, res) => {
-    const state = loadState();
+    const { state } = readStateReadOnly();
     const escapeCsv = (val: unknown) => {
       const s = String(val ?? '');
-      return `"${s.replace(/"/g, '""')}"`;
+      const neutralized = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+      return `"${neutralized.replace(/"/g, '""')}"`;
     };
     const header = [
       'Seq',
@@ -2242,7 +2512,7 @@ export function getPublicFeedWorksSnapshot(): Array<{
   updatedAtIso: string;
 }> {
   try {
-    const state = loadState();
+    const { state } = readStateReadOnly();
     return (state.works || []).slice(0, 40).map((w) => ({
       id: w.id,
       title: w.title,

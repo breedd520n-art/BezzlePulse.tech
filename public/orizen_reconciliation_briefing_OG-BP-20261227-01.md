@@ -9,41 +9,57 @@
 ---
 
 ## Companion Archive
-- **Sanitized Full Source & Synthetic Samples ZIP (24 files, 0 secrets):** `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip`
+- **Sanitized Full Source & Synthetic Samples ZIP (0 secrets, 0 raw PII):** `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip` (also served at `/api/orizen/reconciliation-pilot.zip`)
+- **Live Full Backend Module Reader:** `GET /api/orizen/source-code` returns the standalone Orize’n Global backend file plus all 4 complete live backend modules (`api/orizenMonetization.ts`, `api/commerce.ts`, `api/clearinghouse.ts`, `server.ts`) without truncation.
+
+---
+
+## ARUENGO Hardening Upgrades Completed (All 5 Items)
+
+1. **Genuinely Read-Only GET Endpoints**
+   - `GET /api/orizen/monetization/status`, `GET /api/orizen/monetization/ledger`, `GET /api/orizen/monetization/ledger/verify`, `GET /api/orizen/reconciliation/report`, `GET /api/orizen/monetization/ledger/export.csv` use `readOrizenStateReadOnly()` and never create or mutate `.data/orizen-monetization-ledger.json`.
+   - `GET /api/distribution/catalog`, `GET /api/distribution/feed.json`, `GET /api/distribution/ddex/:workId.xml`, `GET /api/founder/clearinghouse/state`, and `GET /api/founder/clearinghouse/export.csv` use `readStateReadOnly()` and never create or mutate `.data/clearinghouse-ledger.json`.
+   - `GET /api/commerce/catalog` uses `readCommerceStateReadOnly()` and never creates or mutate `.data/commerce-store.json`.
+2. **Serialized Concurrency & Atomic Persistence**
+   - Added async mutex locks (`withOrizenLedgerLock`, `withClearinghouseLock`, `withCommerceLock`) across every mutating route and scheduled autopilot cycle so simultaneous transactions never overwrite each other.
+   - Atomic temp-file writes use random suffixes + `fs.renameSync` inside `.data/`.
+   - Payout settlements use two-phase reservation before any external rail call.
+3. **Full SHA-256 Transaction Hash-Chain Verification**
+   - `GET /api/orizen/monetization/ledger/verify` and `verifyLedgerIntegrity()` in `api/clearinghouse.ts` verify sequence continuity (`seq`), `prevHash` linkage, recomputed SHA-256 entry hashes (legacy v1 & full-field v2), duplicate idempotency keys, integer-cents arithmetic invariants, and treasury/pool balance sums.
+4. **Private Payout Information Protection**
+   - Emails, bank account numbers, and wallet strings are masked on all public status, catalog, payout config, clearinghouse matrix, and ledger/CSV views (`maskPrivateDestination` / `maskPrivateValue`).
+   - CSV exports neutralize formula injection prefixes (`=`, `+`, `-`, `@`, `\t`, `\r`).
+5. **External Revenue Statement Reconciliation Engine**
+   - `POST /api/orizen/reconciliation/statements` accepts external statement arrays (supports `dryRun: true` or live ingestion) and classifies every line as `MATCHED`, `MATCHED_AND_INGESTED`, `DUPLICATE_STATEMENT`, `AMOUNT_MISMATCH`, `ARITHMETIC_MISMATCH`, `UNRECORDED_SETTLED_REVENUE`, or `UNSETTLED_EXTERNAL`.
+   - `GET /api/orizen/reconciliation/report` provides a strictly read-only summary report and integrity check.
+   - Both the full hash-chain verifier and dry-run reconciliation runner are wired into the Creator Dashboard.
 
 ---
 
 ## 1. Full Monetization Backend Source & Imported Local Modules
 
-All monetization, clearinghouse, ledger hash-chain, idempotency, waterfall, payout, and server entry source files are packaged (with all bank accounts, emails, wallet addresses, publisher IDs, and secret placeholders redacted) under `backend/` inside `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip`:
+All monetization, commerce, clearinghouse, ledger hash-chain, idempotency, waterfall, payout, and server entry source files are packaged under `backend/` inside `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip` (with all emails, bank accounts, wallet addresses, publisher IDs, and key placeholders redacted):
 
-- `backend/api/orizenMonetization.ts` — Complete standalone & mountable Orize’n Global monetization engine:
-  - Path-traversal guard (`ensureSafeStoragePath`) verifying storage writes stay strictly inside `.data/`
-  - Timing-safe founder auth (`verifyFounderRequest` supporting `X-Orizen-Founder-Key` or verified Firebase Founder ID tokens via Google Identity Toolkit)
-  - Integer-cents ledger with SHA-256 hash chaining (`computeLedgerHash`, `verifyOrizenLedgerIntegrity`)
-  - Atomic JSON persistence (`loadOrizenState`, temp-file + `fs.renameSync` in `saveOrizenState`)
-  - Idempotency deduplication (`appendOrizenLedgerEntry` + `processedIdempotencyKeys`)
-  - Revenue intake & statutory/treasury waterfall (`POST /api/orizen/monetization/ingest`)
-  - Payout intake (`POST /api/orizen/monetization/payouts/request`), zero-overdraw settlement (`POST /api/orizen/monetization/payouts/settle`), and formula-safe CSV export (`GET /api/orizen/monetization/ledger/export.csv`)
-  - Standalone Express app factory (`createOrizenMonetizationApp()`)
-- `backend/api/clearinghouse.ts` — 10-subsystem clearinghouse, DDEX ERN 4.3 XML generator, ISRC/UPC allocator, CSV statement parser, and 24/7 autopilot cycle daemon.
-- `backend/server.ts` — Main Express 4 server mounting all `/api/*` routes, compression, headers, and Vite/dist SPA delivery.
-- Imported local route modules: `backend/api/payouts/process.ts`, `backend/api/health.ts`, `backend/api/realtime.ts`, `backend/api/share-meta.ts`, `backend/api/music/search.ts`, `backend/api/music/preview.ts`, `backend/api/video/search.ts`.
+- `backend/api/orizenMonetization.ts` — Standalone & mountable Orize’n Global monetization engine (path-traversal guard, timing-safe founder auth, serialized mutex, read-only GET loaders, full SHA-256 hash-chain verifier, payout destination masking, two-phase payout settlement, and statement reconciliation engine).
+- `backend/api/commerce.ts` — 10-stream Marketplace engine (server-authoritative integer-cents pricing, QR/license code issuance, Sound Clash leaderboard, Diaspora Business directory, Founder order confirmation desk, and complete `/api/orizen/source-code` module server).
+- `backend/api/clearinghouse.ts` — 10-subsystem clearinghouse, DDEX ERN 4.3 XML generator, ISO 3901 ISRC / GS1 UPC allocator, CSV statement parser, read-only GET routes, locked POST mutations, masked payout state, full hash-chain audit, and 24/7 autopilot cycle daemon.
+- `backend/api/payouts/process.ts` — Payout handler returning masked destination strings only.
+- `backend/server.ts` — Main Express 4 server mounting all `/api/*` routes, masked `/api/payouts/*` status endpoints, ZIP/briefing download endpoints, compression, security headers, and Vite/dist SPA delivery.
+- Imported local route modules: `backend/api/health.ts`, `backend/api/realtime.ts`, `backend/api/share-meta.ts`, `backend/api/music/search.ts`, `backend/api/music/preview.ts`, `backend/api/video/search.ts`.
 
 ---
 
 ## 2. Project Manifests, Runtime, Build/Start & Test Status
 
-- **Included in ZIP:** `package.json`, `bun.lock` (workspace lockfile; no `package-lock.json` is present), `tsconfig.json`.
-- **Observed Node.js Runtime:** `v22.24.0` (`npm 10.9.9`) · Container base in `Dockerfile`: `node:20-alpine` (`"type": "module"`).
-- **TypeScript Config:** `target: ES2022`, `moduleResolution: bundler`, `allowImportingTsExtensions: true`, `noEmit: true`.
+- **Included in ZIP:** `project/package.json`, `project/bun.lock`, `project/tsconfig.json`, `project/Dockerfile`, `project/docker-compose.yml`, `project/vercel.json`, `project/eslint.config.mjs`.
+- **Observed Node.js Runtime:** `v22.x` (`"type": "module"`) · Container base in `Dockerfile`: `node:20-alpine`.
 - **Build / Run Instructions:**
   - Install dependencies: `npm install` (or `bun install`)
   - Typecheck / Lint: `npm run lint` (`tsc --noEmit`)
   - Build SPA bundle: `npm run build` (`vite build` -> `dist/`)
   - Development server: `npm run dev` (`tsx server.ts` on `0.0.0.0:3000`)
   - Production server: `NODE_ENV=production npx tsx server.ts`
-- **Existing Tests:** None currently exist in the repository (no `test` script in `package.json` and no `*.test.*` files). Automated verification currently consists of `tsc --noEmit`, `vite build`, and Firestore security rule linting via `eslint.config.mjs` (`@firebase/eslint-plugin-security-rules`).
+- **Existing Tests:** Automated verification currently consists of `tsc --noEmit`, `vite build`, Firestore rule linting, and live HTTP endpoint/concurrency/integrity test runs.
 
 ---
 
@@ -51,34 +67,41 @@ All monetization, clearinghouse, ledger hash-chain, idempotency, waterfall, payo
 
 ### Hosting & Runtime Topology
 - Single Express 4 process (`server.ts`) listening on `0.0.0.0:${PORT || 3000}`.
-- Dev mode attaches Vite middleware; production (`Dockerfile` / `docker-compose.yml`) serves `dist/` behind Caddy HTTPS reverse proxy (`80`/`443`).
-- `vercel.json` defines SPA rewrites and serverless adapters for `api/health.ts`, `api/payouts/process.ts`, and `api/share-meta.ts`.
+- Dev mode attaches Vite middleware; production serves `dist/` behind Caddy HTTPS reverse proxy (`80`/`443`).
 
 ### Where Revenue & Ledger Records Are Actually Stored
-*(No relational SQL database or SQL migrations exist in the codebase.)*
+*(No relational SQL database or SQL migrations exist for the monetization backend.)*
 1. **Server-Side Atomic JSON Files (`.data/`):**
    - `.data/orizen-monetization-ledger.json` (`OrizenMonetizationState`)
    - `.data/clearinghouse-ledger.json` (`ClearinghouseState`)
-   - Writes use temp-file + `fs.renameSync` inside `DATA_DIR`. *Note:* Stateless containers overwrite ephemeral `.data/` on container replacement unless mounted to persistent storage or migrated to a database.
+   - `.data/commerce-store.json` (`CommerceStoreState`)
+   - Writes are serialized per store via async promise mutexes and persisted with random-suffix temp files + `fs.renameSync`.
 2. **Cloud Firestore (Client SDK + Security Rules):**
-   - Financial collections: `/users/{userId}`, `/payoutRequests/{payoutId}`, `/adsenseLedger/{entryId}`, `/referrals/{referralId}`, `/pulseShares/{shareId}`, `/transportBookings/{bookingId}`.
    - Full schema and rules are included in `schema/firebase-blueprint.json`, `schema/firestore.rules`, and `schema/ledger-json-schema.md`.
 
 ### API Base Path & Route/Method Inventory
-- **Orize’n Global Monetization (`/api/orizen`):**
+- **Orize’n Global Monetization & Reconciliation (`/api/orizen`):**
   - `GET /api/orizen/credits` (Public creator/entity attribution)
-  - `GET /api/orizen/monetization/status` (Public rail readiness, split policy, masked receivers, ledger hash integrity)
+  - `GET /api/orizen/source-code` (Full standalone backend + 4 live backend modules)
+  - `GET /api/orizen/reconciliation-pilot.zip` (Sanitized archive download)
+  - `GET /api/orizen/reconciliation-briefing.md` (This briefing document)
+  - `GET /api/orizen/monetization/status` (Read-only public rail readiness, masked receivers, hash integrity)
   - `POST /api/orizen/monetization/payouts/request` (Validated payout queue intake -> `Queued`)
-  - `GET /api/orizen/monetization/ledger` (Founder Auth: full USD balances, queue, recent ledger)
-  - `POST /api/orizen/monetization/ingest` (Founder Auth: record revenue inflow + waterfall split)
-  - `POST /api/orizen/monetization/payouts/settle` (Founder Auth: idempotent zero-overdraw payout settlement)
-  - `GET /api/orizen/monetization/ledger/export.csv` (Founder Auth: formula-safe CSV audit export)
+  - `GET /api/orizen/monetization/ledger` (Founder Auth, strictly read-only)
+  - `GET /api/orizen/monetization/ledger/verify` (Founder Auth, full SHA-256 chain & balance sum audit)
+  - `GET /api/orizen/reconciliation/report` (Founder Auth, read-only reconciliation summary)
+  - `POST /api/orizen/reconciliation/statements` (Founder Auth, verify/reconcile external statement batches with `dryRun` support)
+  - `POST /api/orizen/monetization/ingest` (Founder Auth, locked revenue inflow + waterfall split)
+  - `POST /api/orizen/monetization/payouts/settle` (Founder Auth, locked two-phase payout settlement)
+  - `GET /api/orizen/monetization/ledger/export.csv` (Founder Auth, read-only formula-safe CSV audit export)
+- **10-Stream Marketplace (`/api/commerce`):**
+  - `GET /api/commerce/catalog` (Read-only, masked payment destinations)
+  - Order creation, Sound Clash voting, Diaspora Business submission, and Founder confirmation endpoints
 - **Legacy Payout & Autopilot (`/api/payouts`, `/api/autopilot`):**
-  - `GET /api/payouts/status`, `GET /api/payouts/installed-config`, `GET /api/autopilot/status`, `POST /api/payouts/process`
+  - `GET /api/payouts/status` (masked), `GET /api/payouts/installed-config` (masked), `GET /api/autopilot/status`, `POST /api/payouts/process` (masked response)
 - **Clearinghouse & Distribution (`/api/distribution`, `/api/founder/clearinghouse`):**
-  - `GET /api/distribution/catalog`, `GET /api/distribution/feed.json`, `GET /api/distribution/ddex/:workId.xml`
-  - `POST /api/distribution/dispatch/:workId`, `/submit`, `/claim-partner`, `/partner-complete`
-  - Founder-authenticated: `POST /api/founder/clearinghouse/autopilot`, `GET /state`, `POST /ingest`, `POST /import-csv`, `POST /paypal-config`, `POST /settle`, `POST /code-config`, `POST /generate-codes`, `POST /works`, `GET /export.csv`
+  - Read-only GETs: `GET /api/distribution/catalog`, `/feed.json`, `/ddex/:workId.xml`, `GET /api/founder/clearinghouse/state`, `/export.csv`
+  - Locked POSTs: `POST /api/distribution/dispatch/:workId`, `/submit`, `/claim-partner`, `/partner-complete`, `POST /api/founder/clearinghouse/autopilot`, `/ingest`, `/import-csv`, `/paypal-config`, `/settle`, `/code-config`, `/generate-codes`, `/works`
 - **Health, Feed & Media:**
   - `GET /api/health`, `/api/share-meta`, `/ads.txt`, `/feed.xml`, `/rss.xml`, `/api/feed/official`, `/api/music/preview`, `/api/music/search`, `/api/video/search`, `/api/realtime/*`, `POST /api/realtime/heartbeat`.
 
@@ -89,18 +112,13 @@ All monetization, clearinghouse, ledger hash-chain, idempotency, waterfall, payo
 
 ## 4. Synthetic & Anonymized Sample Exports (Zero Real PII or Bank Details)
 
-Full machine-readable files are included in `samples/synthetic_provider_statements.csv`, `samples/synthetic_internal_ledger.json`, and `samples/reconciliation_cases_readme.md`.
+Full machine-readable files are included inside the ZIP under `samples/`:
+- `samples/synthetic_provider_statements.csv`
+- `samples/synthetic_provider_statements.json`
+- `samples/synthetic_internal_ledger.json`
+- `samples/reconciliation_cases_readme.md`
 
-### Synthetic Provider Statement CSV Preview
-```csv
-provider_account_ref,external_id,date,currency,gross,fees,adjustments_refunds,net,status,evidence_ref,reconciliation_note
-SYN-ADSENSE-PUB-0001,SYN-EXT-20261201-01,2026-12-01T12:00:00Z,USD,250.00,0.00,0.00,250.00,Settled,SYN-STMT-ADSENSE-DEC-A1,Exact match with ledger seq 2
-SYN-YT-CMS-0002,SYN-EXT-20261205-02,2026-12-05T15:30:00Z,USD,120.00,0.00,0.00,120.00,Settled,SYN-STMT-YT-CID-DEC-B2,Exact match with ledger seq 3
-SYN-YT-CMS-0002,SYN-EXT-20261205-02,2026-12-05T15:31:12Z,USD,120.00,0.00,0.00,120.00,Settled,SYN-STMT-YT-CID-DEC-B2-DUP,KNOWN_DUPLICATE: Same external_id delivered twice; blocked by idempotencyKey
-SYN-PAYPAL-MERCH-0003,SYN-EXT-20261210-03,2026-12-10T18:45:00Z,USD,100.00,3.20,-5.00,91.80,Adjusted,SYN-STMT-PAYPAL-ADJ-C3,KNOWN_MISMATCH: Provider $91.80 net vs ledger $97.10 net (-$5.30 variance)
-SYN-SX-NR-0004,SYN-EXT-20261215-04,2026-12-15T09:00:00Z,USD,200.00,0.00,0.00,200.00,Settled,SYN-STMT-SX-Q4-D4,Matched SoundExchange 50/45/5 statutory inflow (ledger seq 5)
-SYN-PAYOUT-QUEUE-0005,SYN-EXT-20261220-05,2026-12-20T21:15:00Z,USD,45.00,0.00,0.00,45.00,Unsettled / Queued,SYN-REQ-ORZ-QUEUE-E5,KNOWN_UNSETTLED: Queued payout request awaiting review; not yet debited
-```
+Includes test rows covering `MATCHED`, `DUPLICATE_STATEMENT`, `AMOUNT_MISMATCH`, `ARITHMETIC_MISMATCH`, `UNRECORDED_SETTLED_REVENUE`, and `UNSETTLED_EXTERNAL`.
 
 ---
 
@@ -115,21 +133,20 @@ SYN-PAYOUT-QUEUE-0005,SYN-EXT-20261220-05,2026-12-20T21:15:00Z,USD,45.00,0.00,0.
 | `mlc_mechanical` | Implemented (Gap Audit + 50/50 Math + Ingest) | No external API | The MLC distribution statement ref | USD (integer cents) |
 | `pro_performance` | Implemented (50/50 Writer/Pub + Ingest) | No external API | PRO statement ref (JACAP/ASCAP/BMI/PRS) | USD (integer cents) |
 | `brand_sponsorship` | Implemented (Manual Ingest) | Manual | Invoice / wire confirmation ref | USD (integer cents) |
-| `PayPal` (`paypal_direct`) | Implemented (Queue + Optional REST API v1) | Sandbox (`PAYPAL_SANDBOX=true`) & Live via env keys; Inflow manual | `liveBatchId` (`payout_batch_id`) or `Ledger Reconciled` | USD |
-| `Stripe Connect` (`stripe_commerce`) | **Planned / Disabled** (Checks env readiness only) | Not implemented | None yet (`Ledger Reconciled` if logged manually) | USD (cents) |
-| `USDT BEP-20` / `Base USDC` (`web3_usdc_bep20`) | **Planned / Manual Queue Only** | Validates `0x` address format; no RPC signer/broadcaster implemented | Manual external tx hash note only | USD cents tracking BNB Chain USDT / Base USDC |
+| `marketplace_10_streams` | Implemented (Catalog + Server-Priced Orders + Founder Confirm) | Manual confirmation | Order ref + QR/license receipt | USD (integer cents) |
+| `PayPal` (`paypal_direct`) | Implemented (Queue + Optional REST API v1) | Sandbox (`PAYPAL_SANDBOX=true`) & Live via env keys | `liveBatchId` (`payout_batch_id`) or `Ledger Reconciled` | USD |
+| `Stripe Connect` (`stripe_commerce`) | **Planned / Disabled** (Checks env readiness only) | Not implemented | None yet | USD (cents) |
+| `USDT BEP-20` / `Base USDC` (`web3_usdc_bep20`) | **Planned / Manual Queue Only** | Validates `0x` address format; no RPC signer | Manual external tx hash note only | USD cents tracking BNB Chain USDT / Base USDC |
 | `CIBC Bank EFT` / `Manual Wire` | **Manual Queue Only** | No bank API/ACH integration | External bank wire/EFT receipt + `Ledger Reconciled` | USD (cents) |
 
 ---
 
 ## 6. Rights, Attribution, Governance & Existing Approved Split Policy
 
-*(Reflects only entities and splits explicitly encoded in the repository; no new percentages or commercial agreements are assumed.)*
-
 - **Proposed Pilot Attribution:** Joint read-only reconciliation between **Orize’n Global × BezzlePulse** and **ARU 777 / Trapaneur** under Ref `OG-BP-20261227-01`.
 - **Merchant / Publisher Entity Name:** `Orize'n Global / BEZZLE BEZZLE ENT.` (Saint Thomas, Jamaica; Founder Credit: Joel Samuel Oakley / "Bishmeezy Bezzle Bezzle").
 - **Authorized Finance Roles:**
-  - **Founder / Admin:** Verified admin via `ORIZEN_FOUNDER_API_KEY` or verified Firebase founder account / `/admins/{uid}` (full read/ingest/settle/export).
+  - **Founder / Admin:** Verified admin via `ORIZEN_FOUNDER_API_KEY` or verified Firebase founder account / `/admins/{uid}` (full read/ingest/settle/reconcile/export).
   - **Authorized Producer:** Upload-scoped role via `/producerConfig/djfreshair` (no treasury/payout access).
   - **Signed-In Explorer / Co-Op Partner:** Release submission, partner co-op claiming, personal Firestore logs, and queued payout intake requests only.
   - **Read-Only Pilot Reviewer:** Offline reconciliation of exported statements and anonymized ledger records only.
