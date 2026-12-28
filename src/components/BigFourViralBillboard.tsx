@@ -56,17 +56,17 @@ const BIG_FOUR_ARTISTS: BigFourArtistEntry[] = [
   {
     id: 'orizon-global',
     name: 'Trapaneur',
-    moniker: 'Orize’n Global · @TrapaneurSkcor',
+    moniker: 'BezzlePulse · @TrapaneurSkcor',
     origin: 'Kingston & Worldwide',
     trackId: 'trapaneur-god-save-mi-soul',
     leadVideoId: '9C1zTyhceyQ',
     leadVideoTitle: 'Trapaneur — Your Grace (Official Music Video)',
-    channelName: 'Orize’n Global',
+    channelName: 'BezzlePulse',
     summary:
-      'Founder & flagship force behind Orize’n Global, "God Save Mi Soul", "Your Grace", "Flip Mi Chip", and Right Time Riddim with Sizzla.',
+      'Founder & flagship force behind BezzlePulse, "God Save Mi Soul", "Your Grace", "Flip Mi Chip", and Right Time Riddim with Sizzla.',
     extraVideos: [
-      { videoId: 'bc1PNb5wdzE', title: 'Flip Mi Chip — Trapaneur', channelName: 'Orize’n Global' },
-      { videoId: 'XlVpuqh2IBU', title: 'Trapaneur Hustling Promo', channelName: 'Orize’n Global' },
+      { videoId: 'bc1PNb5wdzE', title: 'Flip Mi Chip — Trapaneur', channelName: 'BezzlePulse' },
+      { videoId: 'XlVpuqh2IBU', title: 'Trapaneur Hustling Promo', channelName: 'BezzlePulse' },
       { videoId: 'rVxqVmj3WAU', title: 'Trapaneur — Watch Ova Me', channelName: 'H.I.M Liveth' },
     ],
     accentBorder: 'border-teal-400/55',
@@ -167,7 +167,7 @@ export function BigFourViralBillboard({
               Bishmeezy, Trapaneur, Short Ghad &amp; Money Pallet
             </h2>
             <p className="text-sm text-emerald-100/85 leading-relaxed">
-              Four cornerstone Jamaican &amp; Orize’n Global voices surging together — watch their official VEVO music videos, spin their soundtracks live, open their dedicated pages, and blast the whole alliance worldwide.
+              Four cornerstone Jamaican &amp; BezzlePulse voices surging together — watch their official VEVO music videos, spin their soundtracks live, open their dedicated pages, and blast the whole alliance worldwide.
             </p>
           </div>
 

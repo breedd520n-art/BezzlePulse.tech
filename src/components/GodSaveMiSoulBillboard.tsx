@@ -46,9 +46,9 @@ export function GodSaveMiSoulBillboard({
 
   const track: SoundtrackItem = matched || {
     id: 'trapaneur-god-save-mi-soul',
-    artist: 'Niarbym · Orize’n OG Music',
+    artist: 'Niarbym · BezzlePulse OG Music',
     title: 'God Save My Soul (Full Song)',
-    parishOrCity: 'Kingston, Jamaica · Orize’n Global / OG Music',
+    parishOrCity: 'Kingston, Jamaica · BezzlePulse / OG Music',
     genre: 'Conscious Reggae & Inspirational · Won’t Let Go Riddim',
     musicCategory: 'reggae',
     bpm: 92,
@@ -56,7 +56,7 @@ export function GodSaveMiSoulBillboard({
     featuredSpot: true,
     pairedEnvironment: 'both',
     vibeNote:
-      'Official Orize’n OG Music full song "God Save My Soul" by Niarbym on the Won’t Let Go Riddim — featured on Smile Jamaica, OG Radio, and the Pulse Billboard!',
+      'Official BezzlePulse OG Music full song "God Save My Soul" by Niarbym on the Won’t Let Go Riddim — featured on Smile Jamaica, OG Radio, and the Pulse Billboard!',
     listenUrl: OFFICIAL_YOUTUBE_URL,
     artworkUrl: `https://i.ytimg.com/vi/${OFFICIAL_VIDEO_ID}/hqdefault.jpg`,
     customAudioUrl: OFFICIAL_MP3_URL,
@@ -72,7 +72,7 @@ export function GodSaveMiSoulBillboard({
   const handleShareBillboard = async () => {
     const result = await sharePulsingLogoLink(
       OFFICIAL_YOUTUBE_URL,
-      'Niarbym – "God Save My Soul" (Full Song) · Orize’n OG Music Billboard',
+      'Niarbym – "God Save My Soul" (Full Song) · BezzlePulse OG Music Billboard',
     );
     setSharedCopied(true);
     setTimeout(() => setSharedCopied(false), 2400);
@@ -88,7 +88,7 @@ export function GodSaveMiSoulBillboard({
     <div id="god-save-mi-soul-billboard" className="relative scroll-mt-24">
       <TropicalLeafCorners variant="dark" size="lg" />
       <section
-        aria-label="Orize'n OG Music Niarbym God Save My Soul Pulse Billboard Spotlight"
+        aria-label="BezzlePulse OG Music Niarbym God Save My Soul Pulse Billboard Spotlight"
         className="panel-watermark relative overflow-hidden rounded-3xl border-2 border-teal-400/70 bg-gradient-to-br from-[#041916] via-[#092B27] to-[#03100E] text-white p-6 sm:p-10 lg:p-12 shadow-[0_0_90px_rgba(45,212,191,0.45)]"
       >
         <div
@@ -168,7 +168,7 @@ export function GodSaveMiSoulBillboard({
                       {track.parishOrCity}
                     </p>
                     <p className="text-sm font-extrabold text-white line-clamp-1">
-                      Niarbym · Orize’n OG Music (@OGMusickids)
+                      Niarbym · BezzlePulse OG Music (@OGMusickids)
                     </p>
                   </div>
                 </>
@@ -180,7 +180,7 @@ export function GodSaveMiSoulBillboard({
           <div className="lg:col-span-7 space-y-6 text-left">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <OrizenGlobalLogo size="sm" jointLabel="Orize’n OG Music" />
+                <OrizenGlobalLogo size="sm" jointLabel="BezzlePulse OG Music" />
                 <div className="inline-flex flex-wrap items-center gap-2 text-xs font-bold text-amber-300 bg-amber-500/20 px-3.5 py-1.5 rounded-xl border border-amber-400/40">
                   <Flame className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
                   <span>WON’T LET GO RIDDIM</span>
@@ -194,11 +194,11 @@ export function GodSaveMiSoulBillboard({
               </h2>
 
               <p className="font-display text-xl sm:text-2xl font-bold text-teal-300">
-                Niarbym · Orize’n OG Music (Full Song)
+                Niarbym · BezzlePulse OG Music (Full Song)
               </p>
 
               <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
-                Official Orize’n Global / OG Music inspirational Reggae anthem by young recording
+                Official BezzlePulse / OG Music inspirational Reggae anthem by young recording
                 star <strong className="text-amber-300">Niarbym</strong> on the Won’t Let Go
                 Riddim. Stream live here to earn <strong className="text-emerald-300">+$0.05 USDC</strong> royalties or watch the full official release video directly!
               </p>
@@ -284,7 +284,7 @@ export function GodSaveMiSoulBillboard({
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] text-xs sm:text-sm font-black transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
-                Orize’n Global Hub
+                BezzlePulse Hub
               </button>
             </div>
           </div>

@@ -792,7 +792,7 @@ function TerraPulseApp() {
       community: 'BezzlePulse Community',
       bulletin: 'BezzlePulse Bulletin',
       referrals: 'Referral Programs',
-      marketplace: 'Orize’n Global & BezzlePulse 10-Stream Marketplace',
+      marketplace: 'BezzlePulse 10-Stream Marketplace',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
     try {
@@ -1533,14 +1533,14 @@ function TerraPulseApp() {
       setBrowserNotifPermission(perm);
       if (perm === 'granted') {
         try {
-          new Notification("Orize'n Global — What's Happening Right Now", {
+          new Notification("BezzlePulse — What's Happening Right Now", {
             body: 'BezzlePulse live. Music, movies, events, earn now.',
             icon: '/favicon-192.png',
           });
         } catch {
           // ignore Notification constructor error in restricted frames
         }
-        showToast('Pop-ups ON! Device notifications enabled for Orize’n Global & BezzlePulse.');
+        showToast('Pop-ups ON! Device notifications enabled for BezzlePulse.');
       } else {
         showToast('Tap Allow in your browser prompt to receive live alerts.');
       }
@@ -6100,7 +6100,7 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white shadow-[0_0_18px_rgba(239,68,68,0.45)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
                 >
                   <Radio className="w-3.5 h-3.5 text-amber-200" />
-                  🎄 Orize’n Global &amp; Christmas 2026
+                  🎄 BezzlePulse &amp; Christmas 2026
                 </button>
                 <button
                   type="button"
@@ -6110,7 +6110,7 @@ function TerraPulseApp() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-teal-400/25 hover:bg-teal-400/40 border border-teal-400/65 text-teal-100 shadow-[0_0_14px_rgba(45,212,191,0.28)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Megaphone className="w-3.5 h-3.5 text-amber-300" />
-                  Neura AI · Orize’n Global Ad
+                  Neura AI · BezzlePulse Ad
                 </button>
                 <button
                   type="button"
@@ -6250,7 +6250,7 @@ function TerraPulseApp() {
                       ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white shadow-md animate-pulse border border-red-400'
                       : 'bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-neutral-950 font-black shadow-sm'
                   }`}
-                  title="OG Radio 24/7 · Stream Orize’n Global & Earn Royalties"
+                  title="OG Radio 24/7 · Stream BezzlePulse & Earn Royalties"
                 >
                   <Radio
                     className={`w-3.5 h-3.5 ${
@@ -6297,7 +6297,7 @@ function TerraPulseApp() {
               }
             />
 
-            {/* OG RADIO · ORIZE'N GLOBAL LIVE STATION & ROYALTIES CONSOLE */}
+            {/* OG RADIO · BezzlePulse LIVE STATION & ROYALTIES CONSOLE */}
             <OgRadioStationHub
               tracks={tracks}
               activeTrackId={activeTrack?.id || null}
@@ -6319,7 +6319,7 @@ function TerraPulseApp() {
               }
             />
 
-            {/* ORIZE'N GLOBAL × BEZZLEPULSE JOINT EVOLUTION: ARU — THE FACE OF ARUENGO (THE NEURA LEGACY) */}
+            {/* BezzlePulse JOINT EVOLUTION: ARU — THE FACE OF ARUENGO (THE NEURA LEGACY) */}
             <AruengoIdentitySpotlight
               onToast={showToast}
               onOpenAruengoTv={() =>
@@ -6458,7 +6458,7 @@ function TerraPulseApp() {
               }
             />
 
-            {/* GOD SAVE MI SOUL · ORIZE'N GLOBAL PULSE BILLBOARD SPOTLIGHT */}
+            {/* GOD SAVE MI SOUL · BezzlePulse PULSE BILLBOARD SPOTLIGHT */}
             <GodSaveMiSoulBillboard
               onToast={showToast}
               onPlayTrack={(t) => void handleToggleTrack(t)}
@@ -6554,7 +6554,7 @@ function TerraPulseApp() {
               }
             />
 
-            {/* SPONSORED FEATURE & OFFICIAL YOUTUBE ADVERTISEMENT: Classic Neura AI for Orize'n Global */}
+            {/* SPONSORED FEATURE & OFFICIAL YOUTUBE ADVERTISEMENT: Classic Neura AI for BezzlePulse */}
             <NeuraAiSponsoredAd
               onToast={showToast}
               onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
@@ -6563,7 +6563,7 @@ function TerraPulseApp() {
               }
             />
 
-            {/* MASTER VIDEO COMMERCIALS CAMPAIGN: Feel the Pulse, Two Creators One Pulse, Orize'n Global Product Pulse */}
+            {/* MASTER VIDEO COMMERCIALS CAMPAIGN: Feel the Pulse, Two Creators One Pulse, BezzlePulse Product Pulse */}
             <PulseVideoCampaignsShowcase
               onToast={showToast}
               onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
@@ -8188,7 +8188,7 @@ function TerraPulseApp() {
                 community: 'Community & WhatsApp Hub',
                 bulletin: 'Community Bulletin Board',
                 referrals: 'Referral Programs & Partner Rewards',
-                marketplace: 'Orize’n Global & BezzlePulse 10-Stream Marketplace',
+                marketplace: 'BezzlePulse 10-Stream Marketplace',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}
@@ -8438,7 +8438,7 @@ function TerraPulseApp() {
             // ignore
           }
           setIsGrowthPullOpen(false);
-          handleSmartTrackerLiveEarn(15, 15, "Orize'n Global Welcome Activation");
+          handleSmartTrackerLiveEarn(15, 15, "BezzlePulse Welcome Activation");
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         onAllowPush={async () => {

@@ -680,7 +680,7 @@ export function BezzlePulseMagazineHub({
               className="text-xs text-teal-100/70 leading-relaxed text-center max-w-[360px] mx-auto"
               style={{ fontFamily: "'Fraunces', Georgia, serif" }}
             >
-              <em>Fig. 03 — Special Documentary Cover.</em> Orize’n Global × BezzlePulse TV · Franklyn Town, Kingston.
+              <em>Fig. 03 — Special Documentary Cover.</em> BezzlePulse TV · Franklyn Town, Kingston.
             </figcaption>
           </figure>
 
@@ -705,7 +705,7 @@ export function BezzlePulseMagazineHub({
               fourteen gunshots and chose faith and music over revenge.
             </p>
             <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
-              Presented by <strong className="text-white">Orize’n Global × BezzlePulse TV</strong>,
+              Presented by <strong className="text-white">BezzlePulse TV</strong>,
               this special collector feature amplifies his voice from Franklyn Town to the world —
               celebrating resilience, studio focus, and hope for the next generation.
             </p>
@@ -956,7 +956,7 @@ export function BezzlePulseMagazineHub({
           </article>
         </section>
 
-        {/* Page 06 Feature: ARU — The Face of ARUENGO (The Neura Legacy × Orize'n Global) */}
+        {/* Page 06 Feature: ARU — The Face of ARUENGO (The Neura Legacy × BezzlePulse) */}
         <section
           id="aruengo-magazine-spotlight"
           aria-labelledby="aruengo-mag-heading"
@@ -1009,7 +1009,7 @@ export function BezzlePulseMagazineHub({
               <strong className="text-white font-semibold">ARU — the face of ARUENGO</strong>.
             </p>
             <p className="text-[15px] sm:text-base text-teal-50/82 leading-[1.8]">
-              Backed by the official <strong className="text-amber-200">Orize’n Global</strong> emblem
+              Backed by the official <strong className="text-amber-200">BezzlePulse</strong> emblem
               (&ldquo;We Create Opportunity&rdquo;), ARUENGO helps creators, entrepreneurs, and businesses
               bring bold ideas to life across branding, marketing, technology, and global opportunity.
             </p>
@@ -1041,7 +1041,7 @@ export function BezzlePulseMagazineHub({
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/18 text-white border border-white/15 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Globe className="w-3.5 h-3.5 text-amber-300" />
-                  Orize’n Global Hub
+                  BezzlePulse Hub
                 </button>
               )}
               <a

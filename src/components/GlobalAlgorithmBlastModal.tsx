@@ -175,7 +175,7 @@ export function GlobalAlgorithmBlastModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Share Orize'n Global and BezzlePulse Worldwide"
+      aria-label="Share BezzlePulse and BezzlePulse Worldwide"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
     >
       <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-[#ff2d55]/60 bg-gradient-to-br from-[#070707] via-[#111] to-[#0B2523] p-5 sm:p-7 text-white shadow-[0_0_60px_rgba(255,45,85,0.28)]">
@@ -310,7 +310,7 @@ export function GlobalAlgorithmBlastModal({
               Share Live Across Social Platforms (Logged to Blast Records)
             </p>
             <UniversalShareBar
-              title="Orize'n Global & BezzlePulse — Music, Radio, TV & Community"
+              title="BezzlePulse — Music, Radio, TV & Community"
               variant="dark"
               showPulseLogoBtn
               onToast={onToast}
@@ -319,7 +319,7 @@ export function GlobalAlgorithmBlastModal({
                 onTrackAnalytics?.('global_blast_share', `Shared via ${platform}`, 1);
                 void recordBlastDispatch(
                   platform,
-                  `Shared Orize'n Global & BezzlePulse via ${platform}`,
+                  `Shared BezzlePulse via ${platform}`,
                   false,
                 );
               }}

@@ -182,13 +182,13 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-aruengo-neura-legacy',
     category: 'Culture',
-    text: "ORIZE'N GLOBAL × BEZZLEPULSE: Meet ARU — The Face of ARUENGO! 'Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity' (orizenglobal.com)!",
+    text: "BezzlePulse: Meet ARU — The Face of ARUENGO! 'Neura was the beginning. ARUENGO is the evolution. BezzlePulse — We Create Opportunity' (orizenglobal.com)!",
     time: 'PREMIERE',
   },
   {
     id: 'n-pulse-doc-14-shots',
     category: 'Culture',
-    text: "PULSE DOCUMENTARY & VIRAL NEWS TV: '14 Shots and Back!!!' — Jamaican artist Spvzo / Spazzo shares his heart-touching survival & music story from Franklyn Town, Kingston (Orize'n Global × BezzlePulse TV)!",
+    text: "PULSE DOCUMENTARY & VIRAL NEWS TV: '14 Shots and Back!!!' — Jamaican artist Spvzo / Spazzo shares his heart-touching survival & music story from Franklyn Town, Kingston (BezzlePulse TV)!",
     time: 'HEADLINE',
   },
   {
@@ -206,7 +206,7 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-og-radio',
     category: 'Culture',
-    text: "OG RADIO LIVE 24/7: Stream Niarbym, Trapaneur, Yungg Muta, Triple D Lava Dan, Rod Pinnock & Kemikal on Orize'n Global & earn +$0.05 USDC royalties per play + every 30s airtime!",
+    text: "OG RADIO LIVE 24/7: Stream Niarbym, Trapaneur, Yungg Muta, Triple D Lava Dan, Rod Pinnock & Kemikal on BezzlePulse & earn +$0.05 USDC royalties per play + every 30s airtime!",
     time: 'ON AIR',
   },
   {

@@ -40,7 +40,7 @@ const SPONSORED_YOUTUBE_SPOTS: NeuraAdSpot[] = [
     videoId: '6ejSatN-X1I',
     mp4Url: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
     title: 'ARU — The Face of ARUENGO · The Neura Legacy Reveal Film',
-    channelName: 'Orize’n Global · ARUENGO',
+    channelName: 'BezzlePulse · ARUENGO',
     durationLabel: 'Official MP4',
     campaignTag: 'NEW IDENTITY · ARUENGO',
     caption:
@@ -51,44 +51,44 @@ const SPONSORED_YOUTUBE_SPOTS: NeuraAdSpot[] = [
     id: 'neura-caribbean-unity',
     videoId: '6ejSatN-X1I',
     title: 'Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World',
-    channelName: 'TRAPANEUR · Orize’n Global',
+    channelName: 'TRAPANEUR · BezzlePulse',
     durationLabel: '0:19',
     campaignTag: 'Lead YouTube Commercial',
     caption:
-      'Classic Neura AI carries the Caribbean Unity Flag as Orize’n Global’s digital brand ambassador, welcoming viewers to orizenglobal.com.',
+      'Classic Neura AI carries the Caribbean Unity Flag as BezzlePulse’s digital brand ambassador, welcoming viewers to orizenglobal.com.',
     posterUrl: 'https://i.ytimg.com/vi/6ejSatN-X1I/hq720.jpg',
   },
   {
     id: 'orizen-hustling-promo',
     videoId: 'XlVpuqh2IBU',
-    title: 'Trapaneur Hustling Promo · Official Orize’n Global Spot',
-    channelName: 'Orize’n Global',
+    title: 'Trapaneur Hustling Promo · Official BezzlePulse Spot',
+    channelName: 'BezzlePulse',
     durationLabel: '1:03',
     campaignTag: 'Ecosystem Promo',
     caption:
-      'Official YouTube promotional cut spotlighting Trapaneur and the Orize’n Global creative movement from Kingston to the world.',
+      'Official YouTube promotional cut spotlighting Trapaneur and the BezzlePulse creative movement from Kingston to the world.',
     posterUrl: 'https://i.ytimg.com/vi/XlVpuqh2IBU/hq720.jpg',
   },
   {
     id: 'orizen-your-grace',
     videoId: '9C1zTyhceyQ',
     title: 'Trapaneur – Your Grace (Official Music Video)',
-    channelName: 'Orize’n Global',
+    channelName: 'BezzlePulse',
     durationLabel: '2:49',
     campaignTag: 'Flagship Showcase',
     caption:
-      'Latest flagship Orize’n Global visual streaming alongside OG Radio and artist ventures on orizenglobal.com.',
+      'Latest flagship BezzlePulse visual streaming alongside OG Radio and artist ventures on orizenglobal.com.',
     posterUrl: 'https://i.ytimg.com/vi/9C1zTyhceyQ/hq720.jpg',
   },
   {
     id: 'orizen-flip-mi-chip',
     videoId: 'bc1PNb5wdzE',
-    title: 'Flip Mi Chip — Trapaneur (Orize’n Global)',
-    channelName: 'Orize’n Global',
+    title: 'Flip Mi Chip — Trapaneur (BezzlePulse)',
+    channelName: 'BezzlePulse',
     durationLabel: 'HD Visual',
     campaignTag: 'Label Spotlight',
     caption:
-      'High-energy visual release from the Orize’n Global catalog featured in the ecosystem storefront.',
+      'High-energy visual release from the BezzlePulse catalog featured in the ecosystem storefront.',
     posterUrl: 'https://i.ytimg.com/vi/bc1PNb5wdzE/hq720.jpg',
   },
 ];
@@ -128,7 +128,7 @@ export function NeuraAiSponsoredAd({
   const handleSelectSpot = (spot: NeuraAdSpot) => {
     setActiveSpotId(spot.id);
     setIsPlayingEmbed(true);
-    onTrackAdInteraction?.(`ad_switch_${spot.videoId}`, `Orize'n Global Spot · ${spot.title}`, 1);
+    onTrackAdInteraction?.(`ad_switch_${spot.videoId}`, `BezzlePulse Spot · ${spot.title}`, 1);
   };
 
   const handleRefreshYouTubeSpots = async () => {
@@ -153,10 +153,10 @@ export function NeuraAiSponsoredAd({
             id: `live-${item.videoId}`,
             videoId: item.videoId,
             title: item.title,
-            channelName: item.channelName || 'Orize’n Global',
+            channelName: item.channelName || 'BezzlePulse',
             durationLabel: item.durationLabel || 'YouTube',
             campaignTag: 'Live YouTube Match',
-            caption: `Verified live YouTube stream from ${item.channelName || 'Orize’n Global'}.`,
+            caption: `Verified live YouTube stream from ${item.channelName || 'BezzlePulse'}.`,
             posterUrl: item.posterUrl || `https://i.ytimg.com/vi/${item.videoId}/hq720.jpg`,
           });
         }
@@ -175,7 +175,7 @@ export function NeuraAiSponsoredAd({
       const nextList = Array.from(merged.values()).slice(0, 6);
       setSpots(nextList);
       onToast?.(
-        `Synced ${nextList.length} verified Neura AI & Orize'n Global YouTube ads.`,
+        `Synced ${nextList.length} verified Neura AI & BezzlePulse YouTube ads.`,
       );
       onTrackAdInteraction?.('neura_ai_refresh', 'Refreshed Neura AI YouTube Spots', nextList.length);
     } catch {
@@ -191,15 +191,15 @@ export function NeuraAiSponsoredAd({
       : `https://www.youtube.com/watch?v=${activeSpot.videoId}`;
     const result = await sharePulsingLogoLink(
       shareUrl,
-      `ARU · ARUENGO × Orize’n Global — ${activeSpot.title}`,
+      `ARU · ARUENGO × BezzlePulse — ${activeSpot.title}`,
     );
     setSharedCopied(true);
     setTimeout(() => setSharedCopied(false), 2400);
     onTrackAdInteraction?.(`ad_share_${activeSpot.id}`, `Shared Neura / ARUENGO Ad`, 1);
     onToast?.(
       result === 'shared'
-        ? 'Shared ARUENGO × Orize’n Global campaign.'
-        : 'Copied ARUENGO × Orize’n Global campaign link.',
+        ? 'Shared ARUENGO × BezzlePulse campaign.'
+        : 'Copied ARUENGO × BezzlePulse campaign link.',
     );
   };
 
@@ -207,7 +207,7 @@ export function NeuraAiSponsoredAd({
     <div id="neura-ai-sponsored-feature" className="relative scroll-mt-24">
       <TropicalLeafCorners variant="dark" size="md" />
       <section
-        aria-label="Sponsored Feature and Advertisement: Neura AI for Orize'n Global"
+        aria-label="Sponsored Feature and Advertisement: Neura AI for BezzlePulse"
         className="panel-watermark relative overflow-hidden rounded-3xl border border-[#2DD4BF]/40 bg-gradient-to-br from-[#041418] via-[#09242E] to-[#051014] text-white shadow-[0_24px_64px_-24px_rgba(4,20,24,0.85)]"
       >
         <div
@@ -238,7 +238,7 @@ export function NeuraAiSponsoredAd({
               </h2>
 
               <p className="text-xs sm:text-sm text-teal-100/85 max-w-2xl leading-relaxed">
-                Born from Caribbean creativity, built for the world — watch Neura’s official evolution into <strong className="text-amber-300">ARU, the face of ARUENGO</strong> for Orize’n Global, OG Radio, and entrepreneurs worldwide.
+                Born from Caribbean creativity, built for the world — watch Neura’s official evolution into <strong className="text-amber-300">ARU, the face of ARUENGO</strong> for BezzlePulse, OG Radio, and entrepreneurs worldwide.
               </p>
             </div>
 
@@ -353,7 +353,7 @@ export function NeuraAiSponsoredAd({
               {/* Multi-Spot Campaign Switcher Strip */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs text-teal-100/70">
-                  <span className="font-medium">Campaign Reels &amp; Orize’n Global Features</span>
+                  <span className="font-medium">Campaign Reels &amp; BezzlePulse Features</span>
                   <span className="font-mono tabular-nums">{spots.length} YouTube Spots</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -403,7 +403,7 @@ export function NeuraAiSponsoredAd({
               </div>
             </div>
 
-            {/* Right: Orize'n Global Sponsor Card & Direct Ecosystem Actions */}
+            {/* Right: BezzlePulse Sponsor Card & Direct Ecosystem Actions */}
             <div className="lg:col-span-5 flex flex-col justify-between gap-5 rounded-2xl border border-white/12 bg-black/35 p-5 sm:p-6">
               <div className="space-y-4">
                 <div className="space-y-1.5">
@@ -430,7 +430,7 @@ export function NeuraAiSponsoredAd({
                   <div className="py-2.5 flex items-center justify-between gap-3">
                     <span className="text-white/60">Brand Sponsor</span>
                     <span className="font-semibold text-teal-300 text-right">
-                      Orize’n Global · We Create Opportunity
+                      BezzlePulse · We Create Opportunity
                     </span>
                   </div>
                   <div className="py-2.5 flex items-center justify-between gap-3">
@@ -459,12 +459,12 @@ export function NeuraAiSponsoredAd({
                       'Visited orizenglobal.com via Neura AI Ad',
                       1,
                     );
-                    onToast?.('Opening Orize’n Global official portal.');
+                    onToast?.('Opening BezzlePulse official portal.');
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-teal-400 hover:bg-teal-300 text-[#03141F] text-sm font-extrabold shadow-[0_10px_28px_-6px_rgba(45,212,191,0.55)] transition-transform hover:scale-[1.01] whitespace-nowrap"
                 >
                   <Globe className="w-4 h-4 shrink-0" />
-                  Visit Orize’n Global
+                  Visit BezzlePulse
                   <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </a>
 
@@ -483,7 +483,7 @@ export function NeuraAiSponsoredAd({
                     onClick={() => {
                       onTrackAdInteraction?.(
                         'orizenglobal_artist_page',
-                        'Opened Trapaneur · Orize’n Global Page',
+                        'Opened Trapaneur · BezzlePulse Page',
                         1,
                       );
                       onOpenOrizonPage();
@@ -491,7 +491,7 @@ export function NeuraAiSponsoredAd({
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/18 text-white text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-teal-300 shrink-0" />
-                    Orize’n Global Hub
+                    BezzlePulse Hub
                   </button>
                 </div>
 

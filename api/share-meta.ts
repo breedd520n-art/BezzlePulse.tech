@@ -50,9 +50,9 @@ const ARTIST_META: Record<string, { title: string; description: string }> = {
       'Stream Kemikal official Dancehall videos ("Rattatat", "Dallaz", "Not A Program") & playable Sound System tracks on BezzlePulse.',
   },
   'orizon-global': {
-    title: "Trapaneur · Orize'n Global — Official BezzlePulse Label Page",
+    title: "Trapaneur · BezzlePulse — Official BezzlePulse Label Page",
     description:
-      "Explore Trapaneur & Orize'n Global featured artists, music videos & Sound System catalog on BezzlePulse.",
+      "Explore Trapaneur & BezzlePulse featured artists, music videos & Sound System catalog on BezzlePulse.",
   },
   'triple-d-lava-don': {
     title: 'Triple D Lava Don — Official BezzlePulse Label Page',
@@ -106,7 +106,7 @@ const ITEM_META: Record<
   'pulse-documentary-14-shots': {
     title: '14 SHOTS AND BACK!!! — SPVZO / SPAZZO: BEYOND THE BULLET HOLES',
     description:
-      "From Franklyn Town, Kingston to the world. Survived 14 gunshots and chose FAITH & MUSIC. Watch now on Orize'n Global × BezzlePulse TV.",
+      "From Franklyn Town, Kingston to the world. Survived 14 gunshots and chose FAITH & MUSIC. Watch now on BezzlePulse TV.",
     imagePath: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
     imageType: 'image/jpeg',
   },
@@ -118,9 +118,9 @@ const ITEM_META: Record<
     imageType: 'image/webp',
   },
   'aruengo-neura-legacy': {
-    title: "ARU — THE FACE OF ARUENGO | The Neura Legacy × Orize'n Global",
+    title: "ARU — THE FACE OF ARUENGO | The Neura Legacy × BezzlePulse",
     description:
-      "Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity. Watch the official reveal now on BezzlePulse.",
+      "Neura was the beginning. ARUENGO is the evolution. BezzlePulse — We Create Opportunity. Watch the official reveal now on BezzlePulse.",
     imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
     imageType: 'image/png',
   },

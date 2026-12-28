@@ -323,9 +323,9 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   },
   {
     id: 'viral-00-aru-aruengo-identity',
-    title: 'ARU — The Face of ARUENGO · The Neura Legacy (Orize’n Global Official Reveal)',
-    creatorName: 'ARU · ARUENGO × Orize’n Global',
-    channelName: 'Orize’n Global · BezzlePulse',
+    title: 'ARU — The Face of ARUENGO · The Neura Legacy (BezzlePulse Official Reveal)',
+    creatorName: 'ARU · ARUENGO × BezzlePulse',
+    channelName: 'BezzlePulse · BezzlePulse',
     viewsCount: 5420000,
     sharesCount: 186000,
     velocityLabel: '✨ NEW IDENTITY · #1 Trending Worldwide',
@@ -380,7 +380,7 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
     id: 'viral-01-neura-caribbean',
     title: 'Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World',
-    creatorName: 'Orize’n Global',
+    creatorName: 'BezzlePulse',
     channelName: 'TRAPANEUR',
     viewsCount: 4850000,
     sharesCount: 142000,
@@ -409,7 +409,7 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
     id: 'viral-03-two-creators',
     title: 'Two Creators. One Pulse · Bishmeezy x Trapaneur & Neura AI',
     creatorName: 'Joel Oakley & Creator Alliance',
-    channelName: 'Orize’n Global',
+    channelName: 'BezzlePulse',
     viewsCount: 2950000,
     sharesCount: 84000,
     velocityLabel: 'Trending #2 in Caribbean',
@@ -421,9 +421,9 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   },
   {
     id: 'viral-04-orizen-product',
-    title: 'Orize’n Global Product Pulse · Lumis Book Series & SKCOR Wine',
+    title: 'BezzlePulse Product Pulse · Lumis Book Series & SKCOR Wine',
     creatorName: 'Rockcliffe Garth Pinnock',
-    channelName: 'Orize’n Global',
+    channelName: 'BezzlePulse',
     viewsCount: 1840000,
     sharesCount: 52000,
     velocityLabel: 'Fastest Rising E-Commerce Ad',
@@ -716,11 +716,11 @@ const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
     id: 'viral-19-trapaneur-your-grace',
     title: 'Trapaneur — Your Grace (Official Music Video)',
-    creatorName: 'Trapaneur (Orize’n Global)',
-    channelName: 'Orize’n Global',
+    creatorName: 'Trapaneur (BezzlePulse)',
+    channelName: 'BezzlePulse',
     viewsCount: 2340000,
     sharesCount: 129000,
-    velocityLabel: 'Orize’n Global Viral Surge',
+    velocityLabel: 'BezzlePulse Viral Surge',
     durationLabel: '3:36',
     youtubeId: '9C1zTyhceyQ',
     posterUrl: 'https://i.ytimg.com/vi/9C1zTyhceyQ/hqdefault.jpg',
@@ -1084,7 +1084,7 @@ export function ViralVideosHub({
             </h1>
 
             <p className="text-sm sm:text-base text-red-100/85 leading-relaxed">
-              Discover the highest-velocity viral videos on BezzlePulse and Orize’n Global — from Neura AI Caribbean Unity campaigns and master commercial anthems to global Dancehall smash hits.
+              Discover the highest-velocity viral videos on BezzlePulse and BezzlePulse — from Neura AI Caribbean Unity campaigns and master commercial anthems to global Dancehall smash hits.
             </p>
           </div>
 

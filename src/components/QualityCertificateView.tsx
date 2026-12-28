@@ -54,7 +54,7 @@ export function QualityCertificateView({
               Certificate of Quality Check &amp; Monetization
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100/80 max-w-2xl leading-relaxed">
-              Official verification certificate issued by BezzlePulse Core &amp; Orize’n Global AI Systems confirming 100% operational integrity, active AdSense 50/50 revenue splits, and Web3 USDC payout readiness.
+              Official verification certificate issued by BezzlePulse Core &amp; BezzlePulse AI Systems confirming 100% operational integrity, active AdSense 50/50 revenue splits, and Web3 USDC payout readiness.
             </p>
           </div>
 
@@ -97,7 +97,7 @@ export function QualityCertificateView({
                 Official ISO-Grade Verification
               </p>
               <h2 className="font-display text-2xl font-black text-[#0B2523]">
-                BEZZLEPULSE &amp; ORIZE’N GLOBAL
+                BEZZLEPULSE &amp; BezzlePulse
               </h2>
               <p className="text-xs font-semibold text-[#526562]">
                 Kingston, Jamaica · Worldwide Digital Hub

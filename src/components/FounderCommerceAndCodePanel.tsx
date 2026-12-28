@@ -278,7 +278,7 @@ export function FounderCommerceAndCodePanel({ onToast }: FounderCommerceAndCodeP
       // ignore
     }
     setCopiedCode(true);
-    onToast?.('Copied Orize’n Global backend source code to clipboard.');
+    onToast?.('Copied BezzlePulse backend source code to clipboard.');
     window.setTimeout(() => setCopiedCode(false), 2500);
   };
 
@@ -502,7 +502,7 @@ export function FounderCommerceAndCodePanel({ onToast }: FounderCommerceAndCodeP
         )}
       </div>
 
-      {/* 2. Orize'n Global Standalone Backend Source Code Viewer (No External Link Required) */}
+      {/* 2. BezzlePulse Standalone Backend Source Code Viewer (No External Link Required) */}
       <div className="panel-watermark bg-[#071A18] text-[#FAF7F0] border border-[#0F766E]/40 rounded-3xl p-6 sm:p-8 shadow-lg space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -569,7 +569,7 @@ export function FounderCommerceAndCodePanel({ onToast }: FounderCommerceAndCodeP
 
         {isCodeExpanded && (
           <pre className="w-full max-h-[420px] overflow-auto rounded-2xl bg-[#04100E] border border-white/10 p-4 text-[11px] leading-relaxed font-mono text-emerald-200">
-            <code>{sourceCode || 'Loading Orize’n Global backend modules...'}</code>
+            <code>{sourceCode || 'Loading BezzlePulse backend modules...'}</code>
           </pre>
         )}
       </div>

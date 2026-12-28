@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * BezzlePulse & Orize'n Global — High-Speed Progressive Service Worker
+ * BezzlePulse — High-Speed Progressive Service Worker
  * ----------------------------------------------------------------------------
  * Lightning-fast caching for Smart TVs, Puffin, Mobile, Car Browsers & Tablets.
  * ============================================================================

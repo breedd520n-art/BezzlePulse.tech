@@ -54,14 +54,14 @@ export function GrowthPullInModal({
       : 'https://bezzlepulse.tech';
   const referralUrl = `${shareOrigin}?ref=OrizenGlobal`;
   const waShareHref = `https://wa.me/?text=${encodeURIComponent(
-    `Orize'n Global — What's Happening Right Now | BezzlePulse Music, Movies, Fashion, Trade & Earn! Join free: ${referralUrl}`,
+    `BezzlePulse — What's Happening Right Now | BezzlePulse Music, Movies, Fashion, Trade & Earn! Join free: ${referralUrl}`,
   )}`;
 
   const handleCopyInvite = async () => {
     try {
       await navigator.clipboard?.writeText(referralUrl);
       setCopiedRef(true);
-      onToast('Copied your Orize’n Global referral invite link!');
+      onToast('Copied your BezzlePulse referral invite link!');
       window.setTimeout(() => setCopiedRef(false), 2200);
     } catch {
       onToast(`Share link: ${referralUrl}`);

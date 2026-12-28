@@ -1,12 +1,12 @@
 /**
  * ============================================================================
- * Orize'n Global — Monetization, Clearinghouse, Reconciliation & Payout Backend
+ * BezzlePulse — Monetization, Clearinghouse, Reconciliation & Payout Backend
  * ----------------------------------------------------------------------------
- * Organization             : Orize'n Global / BEZZLE BEZZLE ENT.
+ * Organization             : BezzlePulse / BEZZLE BEZZLE ENT.
  * Founder & Creator Credit : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  * Origin                   : Saint Thomas, Jamaica
  * Founder Contact          : uglyhead777@gmail.com
- * Ownership & Rights       : © Orize'n Global · Created for Joel Samuel Oakley
+ * Ownership & Rights       : © BezzlePulse · Created for Joel Samuel Oakley
  * ============================================================================
  */
 
@@ -16,16 +16,16 @@ import path from 'node:path';
 import express from 'express';
 
 export const ORIZEN_MONETIZATION_CREDITS = {
-  platform: "Orize'n Global & BezzlePulse",
+  platform: "BezzlePulse",
   label: 'BEZZLE BEZZLE ENT.',
-  ecosystem: 'Orize’n Global × BezzlePulse',
+  ecosystem: 'BezzlePulse',
   creatorName: 'Joel Samuel Oakley',
   creatorAlias: 'Bishmeezy Bezzle Bezzle',
   creatorRole: 'Founder, Creator & Executive Producer',
   founderEmail: 'uglyhead777@gmail.com',
   location: 'Saint Thomas, Jamaica',
   adsensePublisherId: 'ca-pub-8228982942202142',
-  copyright: `© ${new Date().getFullYear()} Orize'n Global & BezzlePulse · BEZZLE BEZZLE ENT. — Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle). All rights reserved.`,
+  copyright: `© ${new Date().getFullYear()} BezzlePulse · BEZZLE BEZZLE ENT. — Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle). All rights reserved.`,
 } as const;
 
 export function getPublicOrizenCredits() {
@@ -563,7 +563,7 @@ function createInitialOrizenState(): OrizenMonetizationState {
     stream: 'adsense_adx',
     eventType: 'REVENUE_INFLOW',
     description:
-      "Initialized Orize'n Global SHA-256 Monetization Ledger · Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)",
+      "Initialized BezzlePulse SHA-256 Monetization Ledger · Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)",
     grossCents: 0,
     gatewayFeeCents: 0,
     netCents: 0,
@@ -907,7 +907,7 @@ export async function recordOrizenConfirmedInflow(params: {
 
 export function registerOrizenMonetizationRoutes(app: express.Express): void {
   const attachCreditHeaders: express.RequestHandler = (_req, res, next) => {
-    res.setHeader('X-Orizen-Organization', "Orize'n Global / BEZZLE BEZZLE ENT.");
+    res.setHeader('X-Orizen-Organization', "BezzlePulse / BEZZLE BEZZLE ENT.");
     res.setHeader(
       'X-Orizen-Creator-Credit',
       'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle) - Founder',
@@ -1015,7 +1015,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
       destinationHash,
       rail,
       amountCents,
-      source: String(body.source || "Orize'n Global Rewards").trim().slice(0, 80),
+      source: String(body.source || "BezzlePulse Rewards").trim().slice(0, 80),
       status: 'Queued',
     };
 
@@ -1036,7 +1036,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
         ...sanitizePayoutRequestForView(record),
         amountUsd: Number((amountCents / 100).toFixed(2)),
       },
-      message: `Payout request ${requestRef} for $${(amountCents / 100).toFixed(2)} USD via ${rail} (${destinationMasked}) queued for Orize'n Global owner review.`,
+      message: `Payout request ${requestRef} for $${(amountCents / 100).toFixed(2)} USD via ${rail} (${destinationMasked}) queued for BezzlePulse owner review.`,
     });
   });
 
@@ -1123,7 +1123,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
       externalRef: String(body.externalRef || '').trim().slice(0, 120),
       description:
         String(body.description || '').trim() ||
-        `Orize'n Global inflow $${((grossCents - gatewayFeeCents) / 100).toFixed(2)} via ${stream}`,
+        `BezzlePulse inflow $${((grossCents - gatewayFeeCents) / 100).toFixed(2)} via ${stream}`,
     });
 
     res.json({
@@ -1197,7 +1197,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
     });
 
     if (phase1.status === 'duplicate') {
-      res.json({ ok: true, duplicate: true, message: 'Payout already settled in Orize’n Global ledger.' });
+      res.json({ ok: true, duplicate: true, message: 'Payout already settled in BezzlePulse ledger.' });
       return;
     }
     if (phase1.status === 'processing') {
@@ -1252,15 +1252,15 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
               body: JSON.stringify({
                 sender_batch_header: {
                   sender_batch_id: `orizen_${requestId.slice(0, 24)}_${Date.now()}`,
-                  email_subject: "Orize'n Global Royalty & Creator Payout",
+                  email_subject: "BezzlePulse Royalty & Creator Payout",
                   email_message:
-                    "You received a payout from Orize'n Global (Founder: Joel Samuel Oakley).",
+                    "You received a payout from BezzlePulse (Founder: Joel Samuel Oakley).",
                 },
                 items: [
                   {
                     recipient_type: 'EMAIL',
                     amount: { value: (payoutCents / 100).toFixed(2), currency: 'USD' },
-                    note: `Orize'n Global settlement (${maskPrivateDestination(phase1.paypalSenderEmail)})`,
+                    note: `BezzlePulse settlement (${maskPrivateDestination(phase1.paypalSenderEmail)})`,
                     sender_item_id: requestId.slice(0, 60),
                     receiver: destination,
                   },
@@ -1336,7 +1336,7 @@ export function registerOrizenMonetizationRoutes(app: express.Express): void {
     });
   });
 
-  // Founder-only: Verified Revenue Statement Reconciliation Engine (ARUENGO × Orize'n Global)
+  // Founder-only: Verified Revenue Statement Reconciliation Engine (ARUENGO × BezzlePulse)
   app.post('/api/orizen/reconciliation/statements', attachCreditHeaders, requireFounder, async (req, res) => {
     const body = (req.body || {}) as {
       provider?: string;
@@ -1651,7 +1651,7 @@ export function createOrizenMonetizationApp(): express.Express {
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      service: "Orize'n Global Monetization Backend",
+      service: "BezzlePulse Monetization Backend",
       founder: ORIZEN_MONETIZATION_CREDITS.creatorName,
       alias: ORIZEN_MONETIZATION_CREDITS.creatorAlias,
     });

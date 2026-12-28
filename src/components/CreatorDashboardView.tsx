@@ -211,7 +211,7 @@ export function CreatorDashboardView({
         </div>
       </div>
 
-      {/* Orize'n Global × ARU 777 Read-Only Reconciliation Package (Ref: OG-BP-20261227-01) */}
+      {/* BezzlePulse × ARU 777 Read-Only Reconciliation Package (Ref: OG-BP-20261227-01) */}
       <div className="panel-watermark bg-white border-2 border-[#D97706]/35 rounded-3xl p-6 sm:p-7 shadow-[0_4px_20px_-6px_rgba(217,119,6,0.12)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-1.5 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold uppercase tracking-wider">
@@ -277,7 +277,7 @@ export function CreatorDashboardView({
         onToast={onToast}
       />
 
-      {/* 10-Stream Marketplace Orders & Orize'n Global Standalone Backend Source */}
+      {/* 10-Stream Marketplace Orders & BezzlePulse Standalone Backend Source */}
       <FounderCommerceAndCodePanel onToast={onToast} />
 
       {/* Google SEO, Merchant Feeds, Buyer Broadcast & Ads Readiness Engine */}

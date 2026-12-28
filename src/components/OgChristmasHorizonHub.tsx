@@ -40,38 +40,38 @@ interface OgChristmasHorizonHubProps {
 const ORIZEN_CHRISTMAS_TRACKS = [
   {
     id: 'orizen-og-christmas-2026-mix',
-    artist: 'Orize’n Global & OG Radio Sound System',
+    artist: 'BezzlePulse & OG Radio Sound System',
     title: 'OG Christmas 2026 (Global Caribbean Holiday Anthem)',
-    parishOrCity: 'Kingston, Jamaica · Orize’n Global',
+    parishOrCity: 'Kingston, Jamaica · BezzlePulse',
     genre: 'Festive Reggae & Dancehall Christmas · OG Radio',
     musicCategory: 'reggae' as const,
     bpm: 96,
     riddimStyle: 'one_drop_roots' as const,
     featuredSpot: true,
     pairedEnvironment: 'both' as const,
-    vibeNote: 'Official OG Christmas 2026 holiday special broadcasted live from Orize’n Global & OG Radio worldwide.',
+    vibeNote: 'Official OG Christmas 2026 holiday special broadcasted live from BezzlePulse & OG Radio worldwide.',
     listenUrl: 'https://www.youtube.com/results?search_query=Reggae+Christmas+Dancehall+Mix+2026',
   },
   {
     id: 'orizen-neura-caribbean-snow',
-    artist: 'Neura AI x Trapaneur (Orize’n Global)',
-    title: 'Christmas in Kingston (Neura AI & Orize’n Global Dub)',
+    artist: 'Neura AI x Trapaneur (BezzlePulse)',
+    title: 'Christmas in Kingston (Neura AI & BezzlePulse Dub)',
     parishOrCity: 'Kingston, Jamaica',
-    genre: 'Orize’n Global AI Holiday Remix',
+    genre: 'BezzlePulse AI Holiday Remix',
     musicCategory: 'dancehall' as const,
     bpm: 102,
     riddimStyle: 'bashment_pulse' as const,
     featuredSpot: true,
     pairedEnvironment: 'both' as const,
-    vibeNote: 'Produced by Orize’n Global and narrated by Neura AI for the global holiday season.',
+    vibeNote: 'Produced by BezzlePulse and narrated by Neura AI for the global holiday season.',
     listenUrl: 'https://www.youtube.com/watch?v=6ejSatN-X1I',
   },
   {
     id: 'orizen-silent-night-bashment',
-    artist: 'DJ Fresh Air x Orize’n Global Sounds',
-    title: 'Silent Night (Orize’n Global Bashment Sound System Dub)',
+    artist: 'DJ Fresh Air x BezzlePulse Sounds',
+    title: 'Silent Night (BezzlePulse Bashment Sound System Dub)',
     parishOrCity: 'Kingston Sound Clash Arena',
-    genre: 'Festive Sound Clash Dubplate · Orize’n Global',
+    genre: 'Festive Sound Clash Dubplate · BezzlePulse',
     musicCategory: 'dancehall' as const,
     bpm: 105,
     riddimStyle: 'bashment_pulse' as const,
@@ -122,14 +122,14 @@ export function OgChristmasHorizonHub({
     try {
       if (navigator.share) {
         await navigator.share({
-          title: 'OG Christmas 2026 · Orize’n Global & BezzlePulse',
+          title: 'OG Christmas 2026 · BezzlePulse',
           url: shareUrl,
         });
       } else {
         await navigator.clipboard.writeText(shareUrl);
       }
       onToast?.('Ready to share! Link shared or copied to your clipboard.');
-      onTrackAnalytics?.('global_algorithm_blast', 'Shared Orize’n Global link', 1);
+      onTrackAnalytics?.('global_algorithm_blast', 'Shared BezzlePulse link', 1);
     } catch {
       onToast?.('Share cancelled.');
     }
@@ -139,7 +139,7 @@ export function OgChristmasHorizonHub({
     <div id="og-christmas-horizon-hub" className="relative scroll-mt-24">
       <TropicalLeafCorners variant="dark" size="lg" />
       <section
-        aria-label="Orize'n Global & OG Christmas 2026 Vibration Hub"
+        aria-label="BezzlePulse & OG Christmas 2026 Vibration Hub"
         className="panel-watermark relative overflow-hidden rounded-3xl border border-red-500/40 bg-gradient-to-br from-[#061816] via-[#102422] to-[#040D12] text-white shadow-[0_32px_80px_-24px_rgba(239,68,68,0.35)]"
       >
         {/* Festive Holiday & Tropical Glows */}
@@ -161,7 +161,7 @@ export function OgChristmasHorizonHub({
                 <span className="inline-flex items-center gap-2">
                   <Radio className="w-4 h-4 text-red-400 shrink-0 animate-bounce" />
                   <span className="text-red-400 uppercase tracking-widest font-extrabold">
-                    Orize’n Global · The Christmas Vibration
+                    BezzlePulse · The Christmas Vibration
                   </span>
                 </span>
               </div>
@@ -171,7 +171,7 @@ export function OgChristmasHorizonHub({
               </h2>
 
               <p className="text-sm sm:text-base text-emerald-100/85 max-w-2xl leading-relaxed">
-                Experience the full Christmas vibration from the Orize’n Global interface. OG Christmas 2026 Anthems, festive dubplates, and round-the-clock Caribbean holiday sound system streams.
+                Experience the full Christmas vibration from the BezzlePulse interface. OG Christmas 2026 Anthems, festive dubplates, and round-the-clock Caribbean holiday sound system streams.
               </p>
             </div>
 
@@ -224,7 +224,7 @@ export function OgChristmasHorizonHub({
               <div className="flex items-center justify-between text-xs text-red-200 font-bold">
                 <span className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-red-400 animate-pulse" />
-                  Broadcasting Orize’n Global across worldwide algorithms...
+                  Broadcasting BezzlePulse across worldwide algorithms...
                 </span>
                 <span className="font-mono">{blastProgress}%</span>
               </div>
@@ -245,7 +245,7 @@ export function OgChristmasHorizonHub({
                   Global Algorithm Blast Successful!
                 </div>
                 <p className="text-sm sm:text-base font-bold text-white">
-                  Orize’n Global is now trending live on screens across {blastStats.regions} countries worldwide.
+                  BezzlePulse is now trending live on screens across {blastStats.regions} countries worldwide.
                 </p>
               </div>
               <div className="flex items-center gap-4 text-xs font-mono tabular-nums bg-black/40 px-4 py-3 rounded-xl border border-emerald-500/30">
@@ -266,12 +266,12 @@ export function OgChristmasHorizonHub({
             </div>
           )}
 
-          {/* Orize'n Global Christmas Track Grid */}
+          {/* BezzlePulse Christmas Track Grid */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
                 <Headphones className="w-5 h-5 text-red-400" />
-                OG Christmas 2026 &amp; Orize’n Global Radio Playlist
+                OG Christmas 2026 &amp; BezzlePulse Radio Playlist
               </h3>
               <span className="text-xs font-mono text-emerald-300/80">
                 {displayTracks.length} Holiday Tracks Streaming

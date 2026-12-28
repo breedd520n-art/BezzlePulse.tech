@@ -552,7 +552,7 @@ export function SmartTrackerV8Hub({
           <UniversalShareBar
             title="Smart Tracker V8 — Official BezzlePulse Sponsor (Live Markets, Signals & GPS Tracking)"
             url={PRIMARY_PARTNER_URL}
-            text={`Check out Smart Tracker V8 via BezzlePulse & Orize'n Global! Use official partner ref ${PRIMARY_REF_CODE}.`}
+            text={`Check out Smart Tracker V8 via BezzlePulse! Use official partner ref ${PRIMARY_REF_CODE}.`}
             imageUrl={SMART_TRACKER_ARTWORK}
             targetId="smart-tracker-v8-billboard"
             variant="compact-dark"

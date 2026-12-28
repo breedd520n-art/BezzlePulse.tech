@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Orize'n Global × BezzlePulse — 10-Stream Commerce & Revenue Engine
+ * BezzlePulse — 10-Stream Commerce & Revenue Engine
  * ----------------------------------------------------------------------------
- * Platforms    : Orize'n Global & BezzlePulse
+ * Platforms    : BezzlePulse
  * Organization : BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder      : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  * ============================================================================
@@ -155,10 +155,10 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     id: 'merch-orizen-tee',
     category: 'merch_pod',
     categoryLabel: '1. Brand Merch Capsule',
-    title: "Orize'n Global × BezzlePulse Tropical Studio Tee & Cap Set",
+    title: "BezzlePulse Tropical Studio Tee & Cap Set",
     subtitle: 'Combed Ring-Spun Cotton · Limited Batch Drop',
     description:
-      'Breathable Saint Thomas island tee paired with the embroidered emerald crest cap celebrating Orize’n Global & BezzlePulse.',
+      'Breathable Saint Thomas island tee paired with the embroidered emerald crest cap celebrating BezzlePulse.',
     priceCents: 4200,
     serviceFeePct: 0,
     billingCycle: 'one_time',
@@ -378,7 +378,7 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     ledgerStream: 'paypal_direct',
     codePrefix: 'ORZ-TRV',
     visualSlot: 'hero',
-    commissionNote: '12% partner referral commission routed via Orize’n ledger',
+    commissionNote: '12% partner referral commission routed via BezzlePulse ledger',
   },
   {
     id: 'travel-ocho-excursion',
@@ -398,7 +398,7 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     ledgerStream: 'paypal_direct',
     codePrefix: 'ORZ-TRV',
     visualSlot: 'none',
-    commissionNote: '15% partner referral commission routed via Orize’n ledger',
+    commissionNote: '15% partner referral commission routed via BezzlePulse ledger',
   },
   {
     id: 'clash-power-boost',
@@ -466,10 +466,10 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     id: 'vip-club-monthly',
     category: 'vip_memberships',
     categoryLabel: '10. VIP Fan & DJ Club',
-    title: "Orize'n Global × BezzlePulse VIP Fan & DJ Crate Membership",
+    title: "BezzlePulse VIP Fan & DJ Crate Membership",
     subtitle: '$9.99/mo · Lossless Dub Crates, Unreleased Edits & Ad-Free Perks',
     description:
-      'Monthly working-DJ & superfan pass unlocking exclusive 320kbps/WAV sound system drops across Orize’n Global & BezzlePulse, backstage event priority, and 15% merch discount.',
+      'Monthly working-DJ & superfan pass unlocking exclusive 320kbps/WAV sound system drops across BezzlePulse, backstage event priority, and 15% merch discount.',
     priceCents: 999,
     serviceFeePct: 0,
     billingCycle: 'monthly',
@@ -484,8 +484,8 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
 ];
 
 export const STANDALONE_ORIZEN_CODE = `/**
- * Orize'n Global × BezzlePulse — Standalone Monetization, Reconciliation & Ledger Backend
- * Entity: Orize'n Global & BezzlePulse / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
+ * BezzlePulse — Standalone Monetization, Reconciliation & Ledger Backend
+ * Entity: BezzlePulse / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder Credit: Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  */
 import crypto from 'node:crypto';
@@ -494,8 +494,8 @@ import path from 'node:path';
 import express from 'express';
 
 const CREDITS = {
-  platform: "Orize'n Global & BezzlePulse",
-  ecosystem: "Orize'n Global × BezzlePulse × BEZZLE BEZZLE ENT.",
+  platform: "BezzlePulse",
+  ecosystem: "BezzlePulse × BEZZLE BEZZLE ENT.",
   label: 'BEZZLE BEZZLE ENT.',
   founder: 'Joel Samuel Oakley',
   alias: 'Bishmeezy Bezzle Bezzle',
@@ -709,7 +709,7 @@ export function createOrizenApp() {
 
 if (process.env.NODE_ENV !== 'test') {
   const port = Number(process.env.PORT || 3000);
-  createOrizenApp().listen(port, () => console.log(\`Orize'n Global listening on :\${port}\`));
+  createOrizenApp().listen(port, () => console.log(\`BezzlePulse listening on :\${port}\`));
 }
 `;
 
@@ -791,7 +791,7 @@ function createInitialCommerceState(): CommerceStoreState {
       {
         id: 'clash-spvzo-trapaneur',
         name: 'Spvzo & Trapaneur',
-        crewOrSound: 'Orize’n Global Flagship',
+        crewOrSound: 'BezzlePulse Flagship',
         parish: 'Kingston & UK',
         riddimTitle: 'Wicked And Bad (Dubplate Mix)',
         votes: 129,
@@ -1160,7 +1160,7 @@ export function registerCommerceRoutes(app: express.Express): void {
     });
   });
 
-  // Founder-only: confirm payment on an order & atomically credit Orize'n Global 50/50 SHA-256 ledger
+  // Founder-only: confirm payment on an order & atomically credit BezzlePulse 50/50 SHA-256 ledger
   app.post('/api/commerce/orders/:orderId/confirm', async (req, res) => {
     const founder = await verifyFounderRequest(req);
     if (!founder) {
@@ -1225,7 +1225,7 @@ export function registerCommerceRoutes(app: express.Express): void {
         ok: true,
         duplicate: true,
         order: outcome.order,
-        message: `Order ${outcome.order.orderNumber} was already confirmed & credited to the Orize'n ledger.`,
+        message: `Order ${outcome.order.orderNumber} was already confirmed & credited to the BezzlePulse ledger.`,
       });
       return;
     }
@@ -1235,11 +1235,11 @@ export function registerCommerceRoutes(app: express.Express): void {
       order: outcome.order,
       ledgerEntry: outcome.ledgerRes.entry,
       integrity: outcome.ledgerRes.integrity,
-      message: `Confirmed ${outcome.order.orderNumber} ($${(outcome.order.totalCents / 100).toFixed(2)}) & credited 50/50 split to Orize'n Global ledger.`,
+      message: `Confirmed ${outcome.order.orderNumber} ($${(outcome.order.totalCents / 100).toFixed(2)}) & credited 50/50 split to BezzlePulse ledger.`,
     });
   });
 
-  // In-app clean Orize'n Global source & all live backend modules (complete, never truncated)
+  // In-app clean BezzlePulse source & all live backend modules (complete, never truncated)
   app.get('/api/orizen/source-code', (_req, res) => {
     const projectRoot = path.resolve(process.cwd());
     const allowedRelativeModules = [

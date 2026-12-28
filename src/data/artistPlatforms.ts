@@ -1148,17 +1148,17 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
   },
   {
     id: 'orizon-global',
-    name: "Trapaneur · Orize'n Global",
+    name: "Trapaneur · BezzlePulse",
     akaLabel: 'Rockcliffe Garth Pinnock · Kingston Label & Music Ecosystem',
     roleLabel: 'Artist & Record Label · Official Spotlight',
-    labelName: "Orize'n Global",
+    labelName: "BezzlePulse",
     origin: 'Kingston, Jamaica',
     badgeText: 'Artist & Label',
     heroImage: ytHd('bc1PNb5wdzE'),
-    heroAlt: "Trapaneur — Flip Mi Chip on Orize'n Global",
+    heroAlt: "Trapaneur — Flip Mi Chip on BezzlePulse",
     tagline:
-      "Flagship artist Trapaneur, AI ambassador Neura AI, and the Orize'n Global ecosystem — featuring Vybz Kartel, Sizzla, Di Genius, Sustane & OG Radio.",
-    bio: "Trapaneur (Rockcliffe Garth Pinnock) is a Jamaican recording artist, songwriter, and entrepreneur leading the Orize'n Global entertainment ecosystem alongside AI digital brand ambassador Neura AI and Kairo. Home to the viral Caribbean Unity YouTube campaign and flagship releases including \"More Money\" ft. Vybz Kartel, \"Your Grace\", the Dark EP, \"Disco Light\" (prod. DJ Fresh Air), \"World Peace\" ft. Sustane, \"SKCOR Pon Table\" (prod. Stephen \"Di Genius\" McGregor), Right Time Riddim, and OG Radio.",
+      "Flagship artist Trapaneur, AI ambassador Neura AI, and the BezzlePulse ecosystem — featuring Vybz Kartel, Sizzla, Di Genius, Sustane & OG Radio.",
+    bio: "Trapaneur (Rockcliffe Garth Pinnock) is a Jamaican recording artist, songwriter, and entrepreneur leading the BezzlePulse entertainment ecosystem alongside AI digital brand ambassador Neura AI and Kairo. Home to the viral Caribbean Unity YouTube campaign and flagship releases including \"More Money\" ft. Vybz Kartel, \"Your Grace\", the Dark EP, \"Disco Light\" (prod. DJ Fresh Air), \"World Peace\" ft. Sustane, \"SKCOR Pon Table\" (prod. Stephen \"Di Genius\" McGregor), Right Time Riddim, and OG Radio.",
     highlights: [
       'Neura AI · Caribbean Unity Ad',
       'More Money ft. Vybz Kartel',
@@ -1174,7 +1174,7 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
     accentBg: 'from-[#061826] via-[#0A2538] to-[#040D14]',
     glowColor: 'shadow-[0_24px_64px_-20px_rgba(45,212,191,0.4)]',
     ctaClass: 'bg-teal-400 hover:bg-teal-300 text-[#03141F]',
-    searchQuery: "Trapaneur Orize'n Global Neura AI official video",
+    searchQuery: "Trapaneur BezzlePulse Neura AI official video",
     socialLinks: [
       {
         label: 'orizenglobal.com & OG Radio',
@@ -1211,19 +1211,19 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       {
         videoId: '6ejSatN-X1I',
         title: "Neura AI | Caribbean Unity – Born from Caribbean Creativity, Built for the World (Official Ad)",
-        channelName: "TRAPANEUR · Orize'n Global",
+        channelName: "TRAPANEUR · BezzlePulse",
         posterUrl: ytHd('6ejSatN-X1I'),
       },
       {
         videoId: 'XlVpuqh2IBU',
-        title: "Trapaneur Hustling Promo (Orize'n Global)",
-        channelName: "Orize'n Global",
+        title: "Trapaneur Hustling Promo (BezzlePulse)",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('XlVpuqh2IBU'),
       },
       {
         videoId: '9C1zTyhceyQ',
         title: "Trapaneur – Your Grace (Official Music Video)",
-        channelName: "Orize'n Global",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('9C1zTyhceyQ'),
       },
       {
@@ -1234,26 +1234,26 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
       },
       {
         videoId: 'bc1PNb5wdzE',
-        title: "Flip Mi Chip — Trapaneur (Orize'n Global)",
-        channelName: "Orize'n Global",
+        title: "Flip Mi Chip — Trapaneur (BezzlePulse)",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('bc1PNb5wdzE'),
       },
       {
         videoId: '9zBaY7S3Tak',
         title: 'Trapaneur — Right Time (Official Audio)',
-        channelName: "Orize'n Global",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('9zBaY7S3Tak'),
       },
       {
         videoId: 'Av1uNsjEFKg',
         title: 'SJ WeedSeed Endorses Right Time Riddim Live on Suncity Radio',
-        channelName: "Orize'n Global",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('Av1uNsjEFKg'),
       },
       {
         videoId: 'YIA9sAxA5so',
         title: 'Sizzla Recording This Dawning (Right Time Riddim)',
-        channelName: "Orize'n Global",
+        channelName: "BezzlePulse",
         posterUrl: ytHd('YIA9sAxA5so'),
       },
       {

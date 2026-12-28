@@ -1110,10 +1110,10 @@ const TRIVIA_BANK: TriviaQ[] = [
     note: 'Founded by Tony Rebel, Rebel Salute celebrates conscious roots reggae every January.',
   },
   {
-    q: 'Who is the artist & entrepreneur leading the Orize’n Global entertainment ecosystem?',
+    q: 'Who is the artist & entrepreneur leading the BezzlePulse entertainment ecosystem?',
     options: ['Trapaneur', 'RajahWild', 'Govana', 'Intence'],
     answer: 0,
-    note: 'Rockcliffe Garth Pinnock (Trapaneur) leads Orize’n Global and OG Radio.',
+    note: 'Rockcliffe Garth Pinnock (Trapaneur) leads BezzlePulse and OG Radio.',
   },
 ];
 

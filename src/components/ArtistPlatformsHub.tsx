@@ -40,7 +40,7 @@ interface ArtistSpotlightsStripProps {
 /**
  * Gallery showcase mounted on the front page featuring dedicated pages for
  * Bishmeezy, Money Pallet, Short Ghad, Prap King, Vybrant, Howie D, Bosey D,
- * Dizzle JA, Kemikal, Squash, Chronic Law, King Swagah, Trapaneur · Orize'n Global, and Triple D Lava Don.
+ * Dizzle JA, Kemikal, Squash, Chronic Law, King Swagah, Trapaneur · BezzlePulse, and Triple D Lava Don.
  */
 export function ArtistSpotlightsStrip({ onOpenPlatform }: ArtistSpotlightsStripProps) {
   const rosterLead = ARTIST_PLATFORMS.filter(

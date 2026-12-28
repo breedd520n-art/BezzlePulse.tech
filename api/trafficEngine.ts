@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Orize'n Global × BezzlePulse — Traffic & Cultural Data Engine
+ * BezzlePulse — Traffic & Cultural Data Engine
  * ----------------------------------------------------------------------------
- * Platforms    : Orize'n Global & BezzlePulse
+ * Platform     : BezzlePulse
  * Organization : BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder      : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  *
@@ -265,7 +265,7 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     id: 'track-08-negril-sunset-dub',
     rank: 8,
     title: 'Negril Sunset Session Ambient Dub',
-    artist: 'Orize’n Global Sound Lab',
+    artist: 'BezzlePulse Sound Lab',
     producer: 'BEZZLE BEZZLE ENT.',
     genre: 'Reggae',
     bpm: 72,

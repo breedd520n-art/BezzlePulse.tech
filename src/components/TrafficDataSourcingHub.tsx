@@ -311,11 +311,11 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
   };
 
   const shareTextWhatsApp = encodeURIComponent(
-    `🇯🇲 Tune in to Orize'n Global & BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/`
+    `🇯🇲 Tune in to BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/`
   );
 
   const shareTextX = encodeURIComponent(
-    `Stream authentic Dancehall, Reggae & sound clash culture live on Orize'n Global & BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy`
+    `Stream authentic Dancehall, Reggae & sound clash culture live on BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy`
   );
 
   return (
@@ -979,7 +979,7 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                   onClick={() => {
                     copyToClipboard(
                       'wa-text',
-                      "🇯🇲 Tune in to Orize'n Global & BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/",
+                      "🇯🇲 Tune in to BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/",
                       'WhatsApp broadcast message'
                     );
                     void handleLaunchWorldBlast(
@@ -1022,7 +1022,7 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                   onClick={() => {
                     copyToClipboard(
                       'x-text',
-                      "Stream authentic Dancehall, Reggae & sound clash culture live on Orize'n Global & BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy",
+                      "Stream authentic Dancehall, Reggae & sound clash culture live on BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy",
                       'X broadcast message'
                     );
                     void handleLaunchWorldBlast(

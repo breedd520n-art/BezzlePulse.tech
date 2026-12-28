@@ -335,7 +335,7 @@ function createInitialState(): ClearinghouseState {
       dspStreamsRecorded: 0,
       grossRoyaltiesCents: 0,
       splits: [
-        { role: 'Master Owner / Label', name: 'Orize’n Global / OG Music', basisPoints: 5000 },
+        { role: 'Master Owner / Label', name: 'BezzlePulse / OG Music', basisPoints: 5000 },
         { role: 'Community Pool', name: 'BezzlePulse Listener Pool', basisPoints: 5000 },
       ],
       updatedAtIso: nowIso,
@@ -1420,7 +1420,7 @@ export function registerClearinghouseRoutes(app: express.Express): void {
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      distributor: "Orize'n Global · BEZZLE BEZZLE ENT. / BezzlePulse Autopilot",
+      distributor: "BezzlePulse · BEZZLE BEZZLE ENT. / BezzlePulse Autopilot",
       creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
       updatedAtIso: new Date().toISOString(),
       targetPlatforms: DISTRIBUTION_TARGET_PLATFORMS.map((p) => p.name),

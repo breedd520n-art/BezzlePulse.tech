@@ -501,7 +501,7 @@ export function ViralAutoRadarBillboard({
             <span>Share the Automated Exciting Virals Radar Worldwide</span>
           </div>
           <UniversalShareBar
-            title="Live Exciting Virals Auto-Radar — BezzlePulse & Orize'n Global"
+            title="Live Exciting Virals Auto-Radar — BezzlePulse"
             text="Watch automatically discovered trending dancehall, shorts, comedy, DJ sets, and street culture virals live!"
             targetId="viral-auto-radar-billboard"
             variant="compact-dark"

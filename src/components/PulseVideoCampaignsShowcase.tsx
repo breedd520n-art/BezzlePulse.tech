@@ -71,16 +71,16 @@ const MASTER_COMMERCIALS: MasterCommercialItem[] = [
   {
     id: 'campaign-00-aruengo-neura-legacy',
     title: 'ARU — The Face of ARUENGO · The Neura Legacy',
-    subtitle: '“Neura was the beginning. ARUENGO is the evolution.” · Orize’n Global',
+    subtitle: '“Neura was the beginning. ARUENGO is the evolution.” · BezzlePulse',
     badge: '★ World Premiere · New Identity',
     videoUrl: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
     duration: '1:05',
     aspect: '16:9',
     description:
-      'From July 2026 and Caribbean Unity to ARUENGO: ARU steps forward as the new face of Orize’n Global — helping creators, entrepreneurs, and businesses turn ideas into opportunity.',
+      'From July 2026 and Caribbean Unity to ARUENGO: ARU steps forward as the new face of BezzlePulse — helping creators, entrepreneurs, and businesses turn ideas into opportunity.',
     socialCaption:
-      'Neura was the beginning. ARUENGO is the evolution. Meet ARU — The Face of ARUENGO by Orize’n Global (We Create Opportunity). Watch now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy #ARUENGO #OrizenGlobal #NeuraLegacy #BezzlePulse',
-    highlights: ['ARU · Face of ARUENGO', 'Orize’n Global', 'We Create Opportunity'],
+      'Neura was the beginning. ARUENGO is the evolution. Meet ARU — The Face of ARUENGO by BezzlePulse (We Create Opportunity). Watch now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy #ARUENGO #OrizenGlobal #NeuraLegacy #BezzlePulse',
+    highlights: ['ARU · Face of ARUENGO', 'BezzlePulse', 'We Create Opportunity'],
   },
   {
     id: 'campaign-01-feel-the-pulse',
@@ -108,11 +108,11 @@ const MASTER_COMMERCIALS: MasterCommercialItem[] = [
       'Introducing Neura AI as the voice of opportunity and digital brand ambassador alongside co-founder Joel Oakley and creator visionaries.',
     socialCaption:
       'Two creators, one pulse. Experience the future of Caribbean entertainment and AI storytelling on BezzlePulse and orizenglobal.com! https://bezzlepulse.tech #NeuraAI #OrizeNGlobal #BezzlePulse',
-    highlights: ['Neura AI & Kairo', 'Joel Oakley · Opportunity Architect', 'Orize’n Global Roster'],
+    highlights: ['Neura AI & Kairo', 'Joel Oakley · Opportunity Architect', 'BezzlePulse Roster'],
   },
   {
     id: 'campaign-03-orizen-product-pulse',
-    title: 'Orize’n Global Product Pulse · Lumis & SKCOR Virgin Wine',
+    title: 'BezzlePulse Product Pulse · Lumis & SKCOR Virgin Wine',
     subtitle: 'Give the gift of LUMIS book series & Pure Jamaican character',
     badge: '★ Product Spotlight',
     videoUrl: '/assets/aistudio/03-Orizen-Product-Pulse_bf3dc655.mp4',
@@ -169,7 +169,7 @@ export function PulseVideoCampaignsShowcase({
     <div id="pulse-video-campaigns" className="relative scroll-mt-24">
       <TropicalLeafCorners variant="dark" size="lg" />
       <section
-        aria-label="BezzlePulse & Orize'n Global Master Video Campaigns"
+        aria-label="BezzlePulse Master Video Campaigns"
         className="panel-watermark relative overflow-hidden rounded-3xl border border-[#2DD4BF]/50 bg-gradient-to-br from-[#031418] via-[#07242D] to-[#040D12] text-white shadow-[0_28px_72px_-24px_rgba(3,20,24,0.9)]"
       >
         <div
@@ -211,7 +211,7 @@ export function PulseVideoCampaignsShowcase({
                 onClick={onOpenOrizonPage}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-400 hover:bg-teal-300 text-[#03141F] font-bold text-xs transition-transform hover:scale-[1.02] cursor-pointer whitespace-nowrap"
               >
-                Orize’n Global Hub
+                BezzlePulse Hub
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
             </div>

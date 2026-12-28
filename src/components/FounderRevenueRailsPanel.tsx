@@ -66,9 +66,9 @@ const DEFAULT_SITES: ManagedSite[] = [
   {
     id: 'site-orizen',
     domain: 'https://orizenglobal.com',
-    label: 'Orize’n Global',
+    label: 'BezzlePulse',
     rail: 'OG Radio & Catalog',
-    notes: 'Music streams & covers hosted on Orize’n Global. Link distributor CSVs for master royalties.',
+    notes: 'Music streams & covers hosted on BezzlePulse. Link distributor CSVs for master royalties.',
   },
 ];
 

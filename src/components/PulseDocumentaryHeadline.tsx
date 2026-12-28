@@ -40,7 +40,7 @@ const DOCUMENTARY_FACTS: Array<{ label: string; value: string }> = [
   { label: 'Subject & Artist', value: 'Spvzo / Spazzo · Franklyn Town, Kingston' },
   { label: 'Film Title', value: 'Beyond the Bullet Holes · Field Documentary' },
   { label: 'Soundtrack', value: 'Spvzo × Trapaneur — "Wicked and Bad" (Prod. DJ Fresh Air)' },
-  { label: 'Broadcast Partners', value: "Orize'n Global × BezzlePulse TV · Produced with ARU CORE" },
+  { label: 'Broadcast Partners', value: "BezzlePulse TV · Produced with ARU CORE" },
   { label: 'Core Message', value: 'Survival · Faith · Music Over Revenge · Support Recovery' },
 ];
 
@@ -105,10 +105,10 @@ export function PulseDocumentaryHeadline({
   const shareTitle =
     '14 SHOTS AND BACK!!! — SPVZO / SPAZZO: BEYOND THE BULLET HOLES';
   const shareText =
-    "From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. Watch it now on Orize'n Global × BezzlePulse TV!";
+    "From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. Watch it now on BezzlePulse TV!";
   const copyPostText = `14 Shots and Back!!! — Spvzo / Spazzo: Beyond the Bullet Holes
 From Franklyn Town to the world. He survived 14 shots and chose FAITH & MUSIC. 🙏🏾🎤
-Watch it now on Orize'n Global × BezzlePulse TV
+Watch it now on BezzlePulse TV
 https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
 
   const handleCopyWorldwidePost = async () => {
@@ -369,7 +369,7 @@ https://bezzlepulse.tech/?ref=BezzlePulse&item=pulse-documentary-14-shots`;
                   The world knows 50 Cent’s survival story — now meet Jamaica’s own testament
                   of grit and grace. Filmed raw on the streets of{' '}
                   <strong className="text-white font-semibold">Franklyn Town, Kingston</strong>{' '}
-                  with zero reconstruction, this Orize’n Global and BezzlePulse TV field
+                  with zero reconstruction, this BezzlePulse and BezzlePulse TV field
                   documentary follows recording artist{' '}
                   <strong className="text-amber-200 font-semibold">Spvzo (Spazzo)</strong>{' '}
                   past the bullet scars still etched into concrete walls as he shares what it

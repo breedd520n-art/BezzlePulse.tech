@@ -39,7 +39,7 @@ export function OrizenGlobalLogo({
       {!imgFailed ? (
         <img
           src={ORIZEN_OFFICIAL_LOGO_SRC}
-          alt="Orize’n Global Official Logo"
+          alt="BezzlePulse Official Logo"
           onError={() => setImgFailed(true)}
           className={`${SIZE_CLASSES[size]} w-auto object-contain block`}
         />
@@ -63,7 +63,7 @@ export function OrizenGlobalLogo({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        title="Orize’n Global — We Create Opportunity (orizenglobal.com)"
+        title="BezzlePulse — We Create Opportunity (orizenglobal.com)"
         className="inline-flex items-center transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 rounded-xl shrink-0"
       >
         {inner}

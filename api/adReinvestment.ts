@@ -1,8 +1,8 @@
 /**
  * ============================================================================
- * Orize'n Global × BezzlePulse — Automated Ad Reinvestment & Campaign Engine
+ * BezzlePulse — Automated Ad Reinvestment & Campaign Engine
  * ----------------------------------------------------------------------------
- * Organization : Orize'n Global / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
+ * Organization : BezzlePulse / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder      : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  *
  * Automatically earmarks a configurable percentage of the verified Founder
@@ -249,13 +249,13 @@ function createCampaignPackageFromReserve(
     metaCatalogCsvUrl: `${origin}/feeds/meta-catalog.csv`,
     sitemapUrl: `${origin}/feeds/sitemap-products.xml`,
     headlines: [
-      `Shop ${picked[0]?.categoryLabel.replace(/^\d+\.\s*/, '') || "Orize'n Global"}`,
-      "Orize'n Global Official Store",
+      `Shop ${picked[0]?.categoryLabel.replace(/^\d+\.\s*/, '') || "BezzlePulse"}`,
+      "BezzlePulse Official Store",
       'Custom Dubplates & Beat Leases',
       'Jamaica VIP Passes Worldwide',
     ],
     descriptions: [
-      `${picked.map((p) => p.title).slice(0, 2).join(' · ')} — direct from Orize'n Global & BEZZLE BEZZLE ENT.`,
+      `${picked.map((p) => p.title).slice(0, 2).join(' · ')} — direct from BezzlePulse & BEZZLE BEZZLE ENT.`,
       'Auto-funded from verified platform revenue reserves. Ready for Google Shopping, Search & Meta Ads.',
     ],
     keywords: [...DEFAULT_KEYWORDS],

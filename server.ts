@@ -177,7 +177,7 @@ async function startServer() {
       },
       {
         id: 'official-smart-tracker-v8-pinned',
-        title: 'Smart Tracker V8 × Orize’n Global — Pinned Global Tracker (Ref: ST-PLGRPB-JOX2)',
+        title: 'Smart Tracker V8 × BezzlePulse — Pinned Global Tracker (Ref: ST-PLGRPB-JOX2)',
         author: 'Smart Tracker V8 Partner Network',
         category: 'Pinned Partner & Tools',
         url: 'https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2',
@@ -218,7 +218,7 @@ async function startServer() {
       {
         id: 'official-god-save-my-soul',
         title: 'Niarbym — God Save My Soul (Won’t Let Go Riddim)',
-        author: 'Orize’n Global Official',
+        author: 'BezzlePulse Official',
         category: 'Official Single & Video',
         url: 'https://bezzlepulse.tech/?tab=soundtrack',
         description:
@@ -286,7 +286,7 @@ ${itemsXml}
     res.json({
       ok: true,
       feedTitle: 'BezzlePulse Official Feed',
-      brand: 'BEZZLE BEZZLE ENT. & Orize’n Global',
+      brand: 'BEZZLE BEZZLE ENT. & BezzlePulse',
       items: buildOfficialFeedItems(),
     });
   });
@@ -343,7 +343,7 @@ ${itemsXml}
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      organization: "BezzlePulse · BEZZLE BEZZLE ENT.",
       creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
       stripe: Boolean(process.env.STRIPE_SECRET_KEY),
       paypal: Boolean(process.env.PAYPAL_CLIENT_ID && process.env.PAYPAL_CLIENT_SECRET),
@@ -373,7 +373,7 @@ ${itemsXml}
     res.json({
       ok: true,
       installed: true,
-      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      organization: "BezzlePulse · BEZZLE BEZZLE ENT.",
       creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
       usdtBep20Masked: maskPrivateDestination('0x1be1F6Cb57a9d6DA8a616A6680F6386f45E15746'),
       paypalMasked: maskPrivateDestination('bottletorch@yahoo.com'),
@@ -388,9 +388,9 @@ ${itemsXml}
     res.setHeader('Cache-Control', 'no-store');
     res.json({
       ok: true,
-      organization: "Orize'n Global · BEZZLE BEZZLE ENT.",
+      organization: "BezzlePulse · BEZZLE BEZZLE ENT.",
       creatorCredit: 'Joel Samuel Oakley (Bishmeezy Bezzle Bezzle)',
-      autopilotEngine: "Orize'n Global × BezzlePulse 24/7 Autonomous Split & Disbursement Engine",
+      autopilotEngine: "BezzlePulse 24/7 Autonomous Split & Disbursement Engine",
       status: 'Active',
       adsensePayoutTarget: 'Direct Bank Wire / EFT (Google does NOT accept crypto wallet addresses)',
       splitPolicy: '50% Founder Treasury / 50% Community Pool',

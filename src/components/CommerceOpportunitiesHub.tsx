@@ -433,7 +433,7 @@ export function CommerceOpportunitiesHub({
           <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full bg-[#0B2523]">
             <img
               src={heroMarketImg}
-              alt="Orize'n Global & BezzlePulse Marketplace Merch & Studio Session"
+              alt="BezzlePulse Marketplace Merch & Studio Session"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />

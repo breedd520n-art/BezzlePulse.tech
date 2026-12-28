@@ -37,7 +37,7 @@ export const OG_RADIO_CHANNELS: OgRadioChannelMeta[] = [
   {
     id: 'all',
     label: '24/7 Main Rotation',
-    tagline: 'Full Orize’n Global & OG Radio Continuous Broadcast',
+    tagline: 'Full BezzlePulse & OG Radio Continuous Broadcast',
     badge: 'ON AIR 24/7',
   },
   {
@@ -61,7 +61,7 @@ export const OG_RADIO_CHANNELS: OgRadioChannelMeta[] = [
   {
     id: 'competition',
     label: 'Competition & Originals',
-    tagline: 'Flagship Orize’n Global & Trapaneur showcase cuts',
+    tagline: 'Flagship BezzlePulse & Trapaneur showcase cuts',
     badge: 'SPOTLIGHT',
   },
 ];
@@ -95,7 +95,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     audioUrl: 'https://orizenglobal.com/assets/audio/more-money-competition.mp3',
     artworkUrl: 'https://orizenglobal.com/assets/images/radio/more-money-official-cover.webp',
     rating: 'Clean · Competition Anchor',
-    vibeNote: 'Flagship Orize’n Global Music release anchored in 24/7 OG Radio main rotation.',
+    vibeNote: 'Flagship BezzlePulse Music release anchored in 24/7 OG Radio main rotation.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
     musicCategory: 'dancehall',
     riddimStyle: 'dancehall_bounce',
@@ -137,7 +137,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     artist: 'Triple D Lava Dan',
     title: 'Believe In Your Self',
     stationIds: ['clean', 'reggae-dancehall'],
-    stationLabel: 'Orize’n Global Catalog',
+    stationLabel: 'BezzlePulse Catalog',
     durationSec: 156,
     bpm: 96,
     audioUrl: 'https://orizenglobal.com/assets/audio/triple-d-believe-in-yourself.mp3',
@@ -153,7 +153,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     artist: 'Triple D Lava Dan',
     title: 'Mi Amor',
     stationIds: ['clean', 'reggae-dancehall'],
-    stationLabel: 'Orize’n Global Catalog · Love & Soul',
+    stationLabel: 'BezzlePulse Catalog · Love & Soul',
     durationSec: 225,
     bpm: 94,
     audioUrl: 'https://orizenglobal.com/assets/audio/triple-d-mi-amor.mp3',
@@ -175,7 +175,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     audioUrl: 'https://orizenglobal.com/assets/audio/trapaneur-jamaica-king-david.mp3',
     artworkUrl: 'https://orizenglobal.com/assets/images/releases/jamaica-rp-ntrapaneur-king-dawad-cover.jpg',
     rating: 'Clean · Reggae & Conscious',
-    vibeNote: 'Island pride tribute uniting RP N’Trapaneur and King Dawad on Orize’n Global.',
+    vibeNote: 'Island pride tribute uniting RP N’Trapaneur and King Dawad on BezzlePulse.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
     musicCategory: 'reggae',
     riddimStyle: 'one_drop_roots',
@@ -185,13 +185,13 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     artist: 'Trapaneur',
     title: 'Eyes on Me',
     stationIds: ['clean', 'reggae-dancehall', 'competition'],
-    stationLabel: 'Orize’n Global Originals',
+    stationLabel: 'BezzlePulse Originals',
     durationSec: 154,
     bpm: 101,
     audioUrl: 'https://orizenglobal.com/assets/audio/trapaneur-eyes-on-me.mp3',
     artworkUrl: 'https://orizenglobal.com/assets/images/releases/trapaneur-eyes-on-me-cover.jpeg',
     rating: 'Clean · Dancehall & Lifestyle',
-    vibeNote: 'Sharp modern Dancehall cut from Orize’n Global founder Trapaneur.',
+    vibeNote: 'Sharp modern Dancehall cut from BezzlePulse founder Trapaneur.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
     musicCategory: 'dancehall',
     riddimStyle: 'dancehall_bounce',
@@ -271,7 +271,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     audioUrl: 'https://orizenglobal.com/assets/audio/christmas-2026/ogs-christmas-2026.mp3',
     artworkUrl: 'https://orizenglobal.com/assets/images/christmas-2026/ogs-christmas-2026.png',
     rating: 'Clean · Special Program',
-    vibeNote: 'Complete 49-minute Orize’n Global OG’s Christmas 2026 mix featuring Golden Rama, Teko & Trapaneur.',
+    vibeNote: 'Complete 49-minute BezzlePulse OG’s Christmas 2026 mix featuring Golden Rama, Teko & Trapaneur.',
     listenUrl: 'https://orizenglobal.com/orizen-radio',
     musicCategory: 'reggae',
     riddimStyle: 'one_drop_roots',
@@ -385,7 +385,7 @@ export function OgRadioStationHub({
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
-              {isOgRadioOnAir ? 'ON AIR · PAYING ROYALTIES LIVE' : 'OG RADIO · ORIZE’N GLOBAL'}
+              {isOgRadioOnAir ? 'ON AIR · PAYING ROYALTIES LIVE' : 'OG RADIO · BezzlePulse'}
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-[11px] font-bold bg-emerald-500/20 border border-emerald-400/40 text-emerald-200">
               <Headphones className="w-3.5 h-3.5 text-emerald-300" />
@@ -406,7 +406,7 @@ export function OgRadioStationHub({
             </span>
           </h2>
           <p className="text-sm text-emerald-100/85 leading-relaxed">
-            Official 24/7 Orize’n Global station broadcasting right on your page. Press{' '}
+            Official 24/7 BezzlePulse station broadcasting right on your page. Press{' '}
             <strong className="text-amber-300">Tune In Live</strong> or pick any track below to
             stream Kingston masters and log{' '}
             <strong className="text-emerald-300">+0.05 in-app credit + 10 XP</strong> in your
@@ -713,7 +713,7 @@ export function OgRadioStationHub({
         </div>
 
         <UniversalShareBar
-          title="OG Radio Live 24/7 on BezzlePulse — Stream Orize'n Global & Earn Royalties!"
+          title="OG Radio Live 24/7 on BezzlePulse — Stream BezzlePulse & Earn Royalties!"
           variant="compact-dark"
           showPulseLogoBtn
           onToast={onToast}

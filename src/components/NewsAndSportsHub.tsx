@@ -92,11 +92,11 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   },
   {
     id: 'news-aruengo-neura-evolution',
-    title: 'Meet ARU — The Face of ARUENGO: Neura’s Official Evolution With Orize’n Global (“We Create Opportunity”)',
-    source: "Orize'n Global × BezzlePulse · Official Joint Launch",
-    category: 'Orize’n Global',
-    summary: '"Neura was the beginning. ARUENGO is the evolution." Orize’n Global unveils its official joint-project emblem and introduces ARU — empowering creators, entrepreneurs, and businesses worldwide.',
-    content: 'Kingston, Jamaica · Worldwide — Orize’n Global officially launches ARU, the face of ARUENGO ("The Neura Legacy"). Tracing the journey from July 2026 and Caribbean Unity to passing the torch forward, ARUENGO helps creators, entrepreneurs, and businesses turn ideas into reality across branding, marketing, technology, and global opportunity — united under Orize’n Global’s official sun-arrow logo across all joint ventures.',
+    title: 'Meet ARU — The Face of ARUENGO: Neura’s Official Evolution With BezzlePulse (“We Create Opportunity”)',
+    source: "BezzlePulse · Official Joint Launch",
+    category: 'BezzlePulse',
+    summary: '"Neura was the beginning. ARUENGO is the evolution." BezzlePulse unveils its official joint-project emblem and introduces ARU — empowering creators, entrepreneurs, and businesses worldwide.',
+    content: 'Kingston, Jamaica · Worldwide — BezzlePulse officially launches ARU, the face of ARUENGO ("The Neura Legacy"). Tracing the journey from July 2026 and Caribbean Unity to passing the torch forward, ARUENGO helps creators, entrepreneurs, and businesses turn ideas into reality across branding, marketing, technology, and global opportunity — united under BezzlePulse’s official sun-arrow logo across all joint ventures.',
     imageUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
     mp4Url: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
     externalUrl: 'https://orizenglobal.com',
@@ -109,10 +109,10 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'news-pulse-doc-spvzo-14-shots-and-back',
     title: '14 Shots and Back!!! Story That Touches Our Hearts — Spvzo / Spazzo: Beyond the Bullet Holes (Franklyn Town, Kingston)',
-    source: "Orize'n Global × BezzlePulse TV · Viral News Documentary",
+    source: "BezzlePulse TV · Viral News Documentary",
     category: 'Breaking',
     summary: 'Like 50 Cent, but the Jamaican artist from Franklyn Town, Kingston — Spvzo / Spazzo survives 14 gunshots, chooses faith & music over revenge, and uplifts his community.',
-    content: 'Franklyn Town, Kingston — Filmed on location with zero reconstruction, Orize’n Global × BezzlePulse TV present "14 Shots and Back!!!" featuring Jamaican artist Spvzo / Spazzo. After surviving fourteen gunshots, Spvzo puts revenge aside ("Music is life. Just don’t give up"), teaming with Trapaneur and DJ Fresh Air on "Wicked and Bad" alongside ARU CORE support toward medical care for his foot.',
+    content: 'Franklyn Town, Kingston — Filmed on location with zero reconstruction, BezzlePulse TV present "14 Shots and Back!!!" featuring Jamaican artist Spvzo / Spazzo. After surviving fourteen gunshots, Spvzo puts revenge aside ("Music is life. Just don’t give up"), teaming with Trapaneur and DJ Fresh Air on "Wicked and Bad" alongside ARU CORE support toward medical care for his foot.',
     imageUrl: '/assets/aistudio/IMG-20261222-WA0012_4b26bd8c.jpg',
     mp4Url: '/assets/aistudio/VID-20261222-WA0000_38a83ccf.mp4',
     publishedAtLabel: 'PULSE DOCUMENTARY HEADLINE · VIRAL NEWS TV',
@@ -138,11 +138,11 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   },
   {
     id: 'news-og-radio-live-royalties',
-    title: 'OG Radio Live 24/7 on BezzlePulse — Stream Orize’n Global & Earn Instant USDC Royalties',
-    source: 'OG Radio · Orize’n Global',
-    category: 'Orize’n Global',
+    title: 'OG Radio Live 24/7 on BezzlePulse — Stream BezzlePulse & Earn Instant USDC Royalties',
+    source: 'OG Radio · BezzlePulse',
+    category: 'BezzlePulse',
     summary: 'Tune into Clean & Positive, Reggae & Dancehall, Gospel & Inspirational, and Competition Spotlight directly on the front page to earn +$0.05 USDC + 10 XP every stream and every 30s of airtime.',
-    content: 'Kingston, Jamaica · Orize’n Global — OG Radio is now live right on the BezzlePulse front page with verified audio rotations from Trapaneur, Niarbym, Yungg Muta, Triple D Lava Dan, Rod Pinnock, Mr. Gallimore, and Kemikal — paying automated streaming royalties directly into user wallets.',
+    content: 'Kingston, Jamaica · BezzlePulse — OG Radio is now live right on the BezzlePulse front page with verified audio rotations from Trapaneur, Niarbym, Yungg Muta, Triple D Lava Dan, Rod Pinnock, Mr. Gallimore, and Kemikal — paying automated streaming royalties directly into user wallets.',
     imageUrl: 'https://orizenglobal.com/assets/images/radio/more-money-official-cover.webp',
     externalUrl: 'https://orizenglobal.com/orizen-radio',
     publishedAtLabel: 'ON AIR · Royalties Live',
@@ -155,9 +155,9 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     id: 'news-orizen-college-classroom-002',
     title: 'Orize’n College Classroom 002: Dr. Elvis Paisley (King Swagah), Rockcliffe Pinnock, Bishmeezy & Kemikal Lead Business & AI Session',
     source: 'Orize’n College · Classroom 002',
-    category: 'Orize’n Global',
+    category: 'BezzlePulse',
     summary: 'Completed Dec 20, 2026 founding session on self-development, financial literacy, discipline, and responsible AI — "Your attitude is your altitude."',
-    content: 'Orize’n College Founding Classroom 002 — Lead presenter Dr. Elvis Paisley (King Swagah) led an uplifting session on spiritual, mental, and financial self-development, joined by Orize’n Global founder Rockcliffe Pinnock (Trapaneur), Bishmeezy (BeZzle Pulse Entertainment), and recording artist Kemikal, with documentation compiled by Neura.',
+    content: 'Orize’n College Founding Classroom 002 — Lead presenter Dr. Elvis Paisley (King Swagah) led an uplifting session on spiritual, mental, and financial self-development, joined by BezzlePulse founder Rockcliffe Pinnock (Trapaneur), Bishmeezy (BeZzle Pulse Entertainment), and recording artist Kemikal, with documentation compiled by Neura.',
     imageUrl: 'https://static.wixstatic.com/media/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg/v1/fit/w_2500,h_1330,al_c/978aa7_c549381032794e738b7786e7734cac2d~mv2_d_4267_2842_s_4_2.jpg',
     externalUrl: 'https://orizen-global-app.skcorock.chatgpt.site/college/classroom-002?utm_source=chatgpt.com',
     publishedAtLabel: 'Dec 20, 2026 · Completed Archive',
@@ -172,7 +172,7 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     source: 'BezzlePulse Flagship Wire',
     category: 'Jamaica & Diaspora',
     summary: 'Kingston & St. Thomas leaders Bishmeezy ("Lights On"), Trapaneur ("God Save Mi Soul" & "Your Grace"), Short Ghad ("Reason"), and Money Pallet ("Street Safety") explode across playlists and shares.',
-    content: 'Kingston & St. Thomas, Jamaica — Flagship BezzlePulse and Orize’n Global voices Bishmeezy, Trapaneur, Short Ghad, and Money Pallet are trending worldwide with unified VEVO visuals, Sound System rotations, and global algorithm blasts.',
+    content: 'Kingston & St. Thomas, Jamaica — Flagship BezzlePulse and BezzlePulse voices Bishmeezy, Trapaneur, Short Ghad, and Money Pallet are trending worldwide with unified VEVO visuals, Sound System rotations, and global algorithm blasts.',
     imageUrl: 'https://i.ytimg.com/vi/phea8V55l4c/hqdefault.jpg',
     youtubeId: 'phea8V55l4c',
     publishedAtLabel: 'Just Now · Viral Spotlight',
@@ -215,7 +215,7 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     id: 'news-benable-trading-brokers-sponsors',
     title: '28 Trading Brokers & Apps Listed as Official BezzlePulse Sponsors via @NerdRus Benable Hub',
     source: 'BezzlePulse Partners & Markets',
-    category: 'Orize’n Global',
+    category: 'BezzlePulse',
     summary: 'BlackBull Markets, Exness, PU Prime, LivvFX, Bybit, Binance, BloFin, CEX.IO, Lune.fi, Headway, Smart Tracker V8, SolFarmer & Honeygain join as official verified sponsors.',
     content: 'Global Partner Network — Curated directly from Joel Oakley’s (@NerdRus) Benable Trading Brokers and Apps storefront, 28 top Forex brokers, crypto exchanges, mining utilities, and passive-income platforms are now showcased live as official BezzlePulse sponsors.',
     imageUrl: 'https://assets.benable.com/rec_object_photos/90560571/full_size/0b7cb32bbdf7d3efff2e.jpeg',
@@ -306,8 +306,8 @@ const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
     id: 'news-01-orizen-global-viral',
     title: 'Orize’n OG Music & Niarbym’s "God Save My Soul" Surges Across OG Radio & Global Streams',
     source: 'Orize’n OG Music · BezzlePulse Wire',
-    category: 'Orize’n Global',
-    summary: 'Young Orize’n Global / OG Music standout Niarbym shines with "God Save My Soul" on the Won’t Let Go Riddim across OG Radio & YouTube.',
+    category: 'BezzlePulse',
+    summary: 'Young BezzlePulse / OG Music standout Niarbym shines with "God Save My Soul" on the Won’t Let Go Riddim across OG Radio & YouTube.',
     content: 'Kingston, Jamaica — Orize’n OG Music recording artist Niarbym is captivating listeners worldwide with "God Save My Soul" on the Won’t Let Go Riddim, spinning live on OG Radio and featured on the BezzlePulse Billboard.',
     imageUrl: 'https://i.ytimg.com/vi/bX8A-bEwQLk/hqdefault.jpg',
     youtubeId: 'bX8A-bEwQLk',
@@ -503,7 +503,7 @@ export function NewsAndSportsHub({
             </h1>
 
             <p className="text-sm sm:text-base text-teal-100/85 leading-relaxed">
-              Real-time headlines, Reggae Boyz football updates, track &amp; field records, and Orize’n Global announcements — updating automatically on autopilot every minute.
+              Real-time headlines, Reggae Boyz football updates, track &amp; field records, and BezzlePulse announcements — updating automatically on autopilot every minute.
             </p>
           </div>
 
@@ -566,7 +566,7 @@ export function NewsAndSportsHub({
           'Football & Reggae Boyz',
           'Track & Field',
           'Cricket',
-          'Orize’n Global',
+          'BezzlePulse',
           'World & Markets',
         ].map((cat) => (
           <button

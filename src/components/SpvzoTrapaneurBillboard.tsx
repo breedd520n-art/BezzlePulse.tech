@@ -146,7 +146,7 @@ export function SpvzoTrapaneurBillboard({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-400">Label / Publisher:</span>
-              <span className="font-bold text-emerald-400">BEZZLE BEZZLE ENT. &amp; Orize’n Global</span>
+              <span className="font-bold text-emerald-400">BEZZLE BEZZLE ENT. &amp; BezzlePulse</span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-gray-400">Network URL:</span>

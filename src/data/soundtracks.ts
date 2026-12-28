@@ -21,7 +21,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     id: 'trapaneur-god-save-mi-soul',
     artist: 'Niarbym · Orize’n OG Music',
     title: 'God Save My Soul (Full Song)',
-    parishOrCity: 'Kingston, Jamaica · Orize’n Global / OG Music',
+    parishOrCity: 'Kingston, Jamaica · BezzlePulse / OG Music',
     genre: 'Conscious Reggae & Inspirational · Won’t Let Go Riddim',
     musicCategory: 'reggae',
     bpm: 92,
@@ -2047,7 +2047,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     artist: 'Trapaneur ft. Vybz Kartel',
     title: 'More Money (OG Radio)',
     parishOrCity: 'Kingston, Jamaica · OG Radio',
-    genre: 'OG Radio Main Rotation · Orize’n Global',
+    genre: 'OG Radio Main Rotation · BezzlePulse',
     musicCategory: 'dancehall',
     bpm: 98,
     riddimStyle: 'dancehall_bounce',
@@ -2060,7 +2060,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     previewUrl:
       'https://orizenglobal.com/assets/audio/more-money-competition.mp3',
     vibeNote:
-      'Flagship Orize’n Global Music release anchored in 24/7 OG Radio main rotation.',
+      'Flagship BezzlePulse Music release anchored in 24/7 OG Radio main rotation.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=clean',
   },
   {
@@ -2165,7 +2165,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     previewUrl:
       'https://orizenglobal.com/assets/audio/trapaneur-jamaica-king-david.mp3',
     vibeNote:
-      'Island pride tribute uniting RP N’Trapaneur and King Dawad on Orize’n Global.',
+      'Island pride tribute uniting RP N’Trapaneur and King Dawad on BezzlePulse.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
   },
   {
@@ -2186,7 +2186,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     previewUrl:
       'https://orizenglobal.com/assets/audio/trapaneur-eyes-on-me.mp3',
     vibeNote:
-      'Sharp modern Dancehall cut from Orize’n Global founder Trapaneur.',
+      'Sharp modern Dancehall cut from BezzlePulse founder Trapaneur.',
     listenUrl: 'https://orizenglobal.com/orizen-radio?station=reggae-dancehall',
   },
   {
@@ -2289,7 +2289,7 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     previewUrl:
       'https://orizenglobal.com/assets/audio/christmas-2026/ogs-christmas-2026.mp3',
     vibeNote:
-      'Complete 49-minute Orize’n Global OG’s Christmas 2026 mix featuring Golden Rama, Teko & Trapaneur.',
+      'Complete 49-minute BezzlePulse OG’s Christmas 2026 mix featuring Golden Rama, Teko & Trapaneur.',
     listenUrl: 'https://orizenglobal.com/orizen-radio',
   },
 ];

@@ -626,7 +626,7 @@ export type NewsCategory =
   | 'Football & Reggae Boyz'
   | 'Track & Field'
   | 'Cricket'
-  | 'Orize’n Global'
+  | 'BezzlePulse'
   | 'World & Markets';
 
 export interface NewsArticle {

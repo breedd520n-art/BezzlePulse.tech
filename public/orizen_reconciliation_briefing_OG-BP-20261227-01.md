@@ -1,16 +1,16 @@
-# Orize’n Global × BezzlePulse — Read-Only Revenue Reconciliation Package
+# BezzlePulse Global × BezzlePulse — Read-Only Revenue Reconciliation Package
 
 **Reference:** `OG-BP-20261227-01`  
 **Prepared For:** ARU 777 × Trapaneur (Read-Only Reconciliation Pilot)  
 **Founder & Creator Credit:** Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")  
-**Entity / Publisher:** Orize’n Global / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)  
+**Entity / Publisher:** BezzlePulse Global / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)  
 **Mode:** Read-Only Verification & Reconciliation (No live payouts or production changes authorized)
 
 ---
 
 ## Companion Archive
 - **Sanitized Full Source & Synthetic Samples ZIP (0 secrets, 0 raw PII):** `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip` (also served at `/api/orizen/reconciliation-pilot.zip`)
-- **Live Full Backend Module Reader:** `GET /api/orizen/source-code` returns the standalone Orize’n Global backend file plus all 4 complete live backend modules (`api/orizenMonetization.ts`, `api/commerce.ts`, `api/clearinghouse.ts`, `server.ts`) without truncation.
+- **Live Full Backend Module Reader:** `GET /api/orizen/source-code` returns the standalone BezzlePulse Global backend file plus all 4 complete live backend modules (`api/orizenMonetization.ts`, `api/commerce.ts`, `api/clearinghouse.ts`, `server.ts`) without truncation.
 
 ---
 
@@ -40,7 +40,7 @@
 
 All monetization, commerce, clearinghouse, ledger hash-chain, idempotency, waterfall, payout, and server entry source files are packaged under `backend/` inside `/orizen_reconciliation_pilot_OG-BP-20261227-01.zip` (with all emails, bank accounts, wallet addresses, publisher IDs, and key placeholders redacted):
 
-- `backend/api/orizenMonetization.ts` — Standalone & mountable Orize’n Global monetization engine (path-traversal guard, timing-safe founder auth, serialized mutex, read-only GET loaders, full SHA-256 hash-chain verifier, payout destination masking, two-phase payout settlement, and statement reconciliation engine).
+- `backend/api/orizenMonetization.ts` — Standalone & mountable BezzlePulse Global monetization engine (path-traversal guard, timing-safe founder auth, serialized mutex, read-only GET loaders, full SHA-256 hash-chain verifier, payout destination masking, two-phase payout settlement, and statement reconciliation engine).
 - `backend/api/commerce.ts` — 10-stream Marketplace engine (server-authoritative integer-cents pricing, QR/license code issuance, Sound Clash leaderboard, Diaspora Business directory, Founder order confirmation desk, and complete `/api/orizen/source-code` module server).
 - `backend/api/clearinghouse.ts` — 10-subsystem clearinghouse, DDEX ERN 4.3 XML generator, ISO 3901 ISRC / GS1 UPC allocator, CSV statement parser, read-only GET routes, locked POST mutations, masked payout state, full hash-chain audit, and 24/7 autopilot cycle daemon.
 - `backend/api/payouts/process.ts` — Payout handler returning masked destination strings only.
@@ -80,7 +80,7 @@ All monetization, commerce, clearinghouse, ledger hash-chain, idempotency, water
    - Full schema and rules are included in `schema/firebase-blueprint.json`, `schema/firestore.rules`, and `schema/ledger-json-schema.md`.
 
 ### API Base Path & Route/Method Inventory
-- **Orize’n Global Monetization & Reconciliation (`/api/orizen`):**
+- **BezzlePulse Global Monetization & Reconciliation (`/api/orizen`):**
   - `GET /api/orizen/credits` (Public creator/entity attribution)
   - `GET /api/orizen/source-code` (Full standalone backend + 4 live backend modules)
   - `GET /api/orizen/reconciliation-pilot.zip` (Sanitized archive download)
@@ -143,8 +143,8 @@ Includes test rows covering `MATCHED`, `DUPLICATE_STATEMENT`, `AMOUNT_MISMATCH`,
 
 ## 6. Rights, Attribution, Governance & Existing Approved Split Policy
 
-- **Proposed Pilot Attribution:** Joint read-only reconciliation between **Orize’n Global × BezzlePulse** and **ARU 777 / Trapaneur** under Ref `OG-BP-20261227-01`.
-- **Merchant / Publisher Entity Name:** `Orize'n Global / BEZZLE BEZZLE ENT.` (Saint Thomas, Jamaica; Founder Credit: Joel Samuel Oakley / "Bishmeezy Bezzle Bezzle").
+- **Proposed Pilot Attribution:** Joint read-only reconciliation between **BezzlePulse Global × BezzlePulse** and **ARU 777 / Trapaneur** under Ref `OG-BP-20261227-01`.
+- **Merchant / Publisher Entity Name:** `BezzlePulse Global / BEZZLE BEZZLE ENT.` (Saint Thomas, Jamaica; Founder Credit: Joel Samuel Oakley / "Bishmeezy Bezzle Bezzle").
 - **Authorized Finance Roles:**
   - **Founder / Admin:** Verified admin via `ORIZEN_FOUNDER_API_KEY` or verified Firebase founder account / `/admins/{uid}` (full read/ingest/settle/reconcile/export).
   - **Authorized Producer:** Upload-scoped role via `/producerConfig/djfreshair` (no treasury/payout access).

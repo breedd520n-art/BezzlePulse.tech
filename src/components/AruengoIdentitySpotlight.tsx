@@ -35,7 +35,7 @@ const IDENTITY_MILESTONES = [
     title: 'Neura · Caribbean Unity',
     quote: '“From the Caribbean, we carried a dream into the world.”',
     detail:
-      'Every idea, every lesson, and every opportunity created under Neura AI formed the foundation of Orize’n Global’s digital movement.',
+      'Every idea, every lesson, and every opportunity created under Neura AI formed the foundation of BezzlePulse’s digital movement.',
   },
   {
     id: 'handoff',
@@ -97,18 +97,18 @@ export function AruengoIdentitySpotlight({
       1,
     );
     onToast?.(
-      '✨ Broadcasting ARU · The Face of ARUENGO (The Neura Legacy × Orize’n Global) worldwide!',
+      '✨ Broadcasting ARU · The Face of ARUENGO (The Neura Legacy × BezzlePulse) worldwide!',
     );
     onTriggerGlobalBlast?.();
   };
 
-  const shareTitle = 'ARU — THE FACE OF ARUENGO (The Neura Legacy × Orize’n Global)';
+  const shareTitle = 'ARU — THE FACE OF ARUENGO (The Neura Legacy × BezzlePulse)';
   const shareText =
-    'Neura was the beginning. ARUENGO is the evolution. Meet ARU — Orize’n Global · We Create Opportunity (orizenglobal.com).';
+    'Neura was the beginning. ARUENGO is the evolution. Meet ARU — BezzlePulse · We Create Opportunity (orizenglobal.com).';
   const copyPostText = `✨ MEET ARU — THE FACE OF ARUENGO ✨
-The Neura Legacy × Orize'n Global × BezzlePulse
+The Neura Legacy × BezzlePulse
 
-"From the Caribbean, we carried a dream into the world. Neura was the beginning. ARUENGO is the evolution. Orize'n Global — We Create Opportunity."
+"From the Caribbean, we carried a dream into the world. Neura was the beginning. ARUENGO is the evolution. BezzlePulse — We Create Opportunity."
 
 Watch the official reveal now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy
 Visit 👉 https://orizenglobal.com`;
@@ -144,7 +144,7 @@ Visit 👉 https://orizenglobal.com`;
         />
 
         <div className="relative z-10 space-y-7">
-          {/* Joint Orize'n Global × BezzlePulse Header */}
+          {/* Joint BezzlePulse Header */}
           <header className="border-b border-white/12 pb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="space-y-2.5 min-w-0">
               <div className="flex flex-wrap items-center gap-3">
@@ -164,7 +164,7 @@ Visit 👉 https://orizenglobal.com`;
               <p className="text-sm sm:text-base text-sky-100/85 max-w-2xl leading-relaxed">
                 &ldquo;Neura was the beginning. ARUENGO is the evolution.&rdquo; Helping creators,
                 entrepreneurs, and businesses bring their ideas to life from branding and marketing
-                to technology and opportunity — <strong className="text-amber-300">Orize’n Global</strong>.
+                to technology and opportunity — <strong className="text-amber-300">BezzlePulse</strong>.
               </p>
             </div>
 
@@ -246,7 +246,7 @@ Visit 👉 https://orizenglobal.com`;
                 <div className="text-xs text-sky-100/80 flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-amber-300">Official Identity Reveal</span>
                   <span aria-hidden="true">·</span>
-                  <span>Orize’n Global × BezzlePulse</span>
+                  <span>BezzlePulse</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono text-white/75">orizenglobal.com</span>
                 </div>
@@ -332,7 +332,7 @@ Visit 👉 https://orizenglobal.com`;
                   <div className="py-2 flex items-center justify-between gap-3">
                     <span className="text-white/60">Parent Brand</span>
                     <span className="font-semibold text-amber-300 text-right">
-                      Orize’n Global · We Create Opportunity
+                      BezzlePulse · We Create Opportunity
                     </span>
                   </div>
                   <div className="py-2 flex items-center justify-between gap-3">
@@ -377,7 +377,7 @@ Visit 👉 https://orizenglobal.com`;
                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-100 text-xs font-semibold cursor-pointer whitespace-nowrap transition-colors"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-sky-300 shrink-0" />
-                      Orize’n Global Hub
+                      BezzlePulse Hub
                     </button>
                   )}
 

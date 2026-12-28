@@ -59,7 +59,7 @@ export function GoogleDriveBackupHub({ onToast, targetEmail = 'breedd520n@gmail.
       setBackupStatus('Packaging codebase & assets...');
       
       const backupPayload = {
-        appName: "Orize'n Global · BezzlePulse · SmartTracker v8",
+        appName: "BezzlePulse · BezzlePulse · SmartTracker v8",
         timestamp: new Date().toISOString(),
         founder: "Bishmeezy Bezzle Bezzle",
         userEmail: activeEmail,

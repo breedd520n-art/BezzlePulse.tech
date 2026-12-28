@@ -110,7 +110,7 @@ const JOURNEY_CHAPTERS = [
   },
   {
     id: 'torch-forward',
-    era: 'Chapter 04 · Orize’n Global · Worldwide Rotation',
+    era: 'Chapter 04 · BezzlePulse · Worldwide Rotation',
     heading: 'Two Generations, One Sound: "Omnipresent" to Worldwide Stages',
     copy: 'Now streaming on OG Radio with "Omnipresent" and lighting up YunggMutaVEVO and Reggaeville with "Thank You Jah", "Feelings" (with Imeru Tafari), and "H.I.M", Young Muta carries his grandfather’s prophetic discipline into a fresh modern singjay wave.',
   },

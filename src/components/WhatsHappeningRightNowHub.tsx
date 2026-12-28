@@ -129,10 +129,10 @@ const WHN_TABS: Array<{ id: WhnCategory; label: string }> = [
 const WHN_FALLBACK_ITEMS: WhnFeedItem[] = [
   {
     id: 'whn-fallback-orizen',
-    title: 'Live Jamaica & Diaspora Wire — Orize’n Global',
+    title: 'Live Jamaica & Diaspora Wire — BezzlePulse',
     summary:
       'Real-time headlines across Jamaica Gleaner, Jamaica Observer, Loop Jamaica, and BBC Caribbean synced straight inside BezzlePulse.',
-    source: "Orize'n Global Live Desk",
+    source: "BezzlePulse Live Desk",
     category: 'Jamaica & Diaspora',
     whnCat: 'news',
     externalUrl: 'https://jamaica-gleaner.com',

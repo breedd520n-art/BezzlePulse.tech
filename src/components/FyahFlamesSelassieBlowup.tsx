@@ -47,10 +47,10 @@ const TRIBUTE_PHOTOS: TributePhoto[] = [
     id: 'liv-role-out-qr-pass',
     src: LIV_ROLE_OUT_QR_PASS,
     title: '"L.I.V" Role Out...!!!! L.I.V — Sound On',
-    subtitle: 'BezzlePulse QR Pass · Orize’n Global',
+    subtitle: 'BezzlePulse QR Pass · BezzlePulse',
     tag: 'QR FLYER · "L.I.V" ROLE OUT',
     caption:
-      'Yuh a Pulse? If na Pulse Yuh — official "L.I.V" Role Out flyer connecting Bezzle Bezzle ENT. & Orize’n Global across Jamaica and the diaspora.',
+      'Yuh a Pulse? If na Pulse Yuh — official "L.I.V" Role Out flyer connecting Bezzle Bezzle ENT. & BezzlePulse across Jamaica and the diaspora.',
   },
   {
     id: 'fyah-flames-prayer',
