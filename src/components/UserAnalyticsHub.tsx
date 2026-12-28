@@ -13,8 +13,10 @@ import {
   Tablet,
   Trash2,
   Users,
+  Zap,
 } from 'lucide-react';
 import type { AnalyticsEventType, UserAnalyticsEvent } from '../types';
+import { TrafficDataSourcingHub } from './TrafficDataSourcingHub';
 
 interface UserAnalyticsHubProps {
   events: UserAnalyticsEvent[];
@@ -25,6 +27,8 @@ interface UserAnalyticsHubProps {
   onOpenArcade: () => void;
   onOpenKemikal: () => void;
   onBackToHome?: () => void;
+  onToast?: (msg: string) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const EVENT_LABELS: Record<AnalyticsEventType, string> = {
@@ -54,7 +58,10 @@ export function UserAnalyticsHub({
   onOpenArcade,
   onOpenKemikal,
   onBackToHome,
+  onToast,
+  onNavigateTab,
 }: UserAnalyticsHubProps) {
+  const [hubView, setHubView] = useState<'sourcing' | 'telemetry'>('sourcing');
   const [filterType, setFilterType] = useState<'all' | AnalyticsEventType>('all');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -220,13 +227,45 @@ export function UserAnalyticsHub({
         </div>
       </div>
 
-      {/* Primary KPI Grid (Single-Elevation Cards + Tabular Figures) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-[#E3DAC9] rounded-2xl p-5 space-y-2">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#526562]">
-            <span>Tracked Events</span>
-            <Activity className="w-4 h-4 text-[#0F766E]" />
-          </div>
+      {/* Top View Selector: Traffic Sourcing Hub vs. Raw Telemetry */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#E3DAC9] pb-3">
+        <button
+          type="button"
+          onClick={() => setHubView('sourcing')}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            hubView === 'sourcing'
+              ? 'bg-[#0B2523] text-white shadow-md'
+              : 'bg-[#F2ECE1] hover:bg-[#EAE2D5] text-[#526562]'
+          }`}
+        >
+          <Zap className="w-4 h-4 text-amber-400" />
+          <span>Traffic &amp; Cultural Data Engine</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setHubView('telemetry')}
+          className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            hubView === 'telemetry'
+              ? 'bg-[#0B2523] text-white shadow-md'
+              : 'bg-[#F2ECE1] hover:bg-[#EAE2D5] text-[#526562]'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4 text-teal-400" />
+          <span>Detailed Session Telemetry ({metrics.totalEvents})</span>
+        </button>
+      </div>
+
+      {hubView === 'sourcing' ? (
+        <TrafficDataSourcingHub onToast={onToast} onNavigateTab={onNavigateTab} />
+      ) : (
+        <>
+          {/* Primary KPI Grid (Single-Elevation Cards + Tabular Figures) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white border border-[#E3DAC9] rounded-2xl p-5 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#526562]">
+                <span>Tracked Events</span>
+                <Activity className="w-4 h-4 text-[#0F766E]" />
+              </div>
           <p className="font-mono-num text-3xl font-extrabold text-[#0B2523]">
             {metrics.totalEvents.toLocaleString()}
           </p>
@@ -482,6 +521,8 @@ export function UserAnalyticsHub({
           </table>
         </div>
       </div>
+        </>
+      )}
     </section>
   );
 }

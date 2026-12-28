@@ -42,7 +42,7 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'social', label: 'Social & Calls', highlight: true },
   { id: 'soundtrack', label: 'Sound System' },
   { id: 'arcade', label: 'GTA & Arcade' },
-  { id: 'analytics', label: 'Analytics' },
+  { id: 'analytics', label: '📊 Traffic & Data', highlight: true },
   { id: 'shuttles', label: 'Shuttles' },
   { id: 'quests', label: 'VIP Passes' },
   { id: 'referrals', label: '🎁 Referrals', highlight: true },
@@ -79,7 +79,7 @@ export function Navbar({
       : 'Sign In & Wallet';
 
   const visibleItems = NAV_ITEMS.filter(
-    (item) => (item.id !== 'creator' && item.id !== 'analytics') || isFounderVerified,
+    (item) => item.id !== 'creator' || isFounderVerified,
   );
 
   return (

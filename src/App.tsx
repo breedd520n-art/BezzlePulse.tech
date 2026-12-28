@@ -239,6 +239,9 @@ import { UniversalShareBar } from './components/UniversalShareBar';
 const UserAnalyticsHub = lazy(() =>
   import('./components/UserAnalyticsHub').then((m) => ({ default: m.UserAnalyticsHub })),
 );
+const TrafficDataSourcingHub = lazy(() =>
+  import('./components/TrafficDataSourcingHub').then((m) => ({ default: m.TrafficDataSourcingHub })),
+);
 const Web3PayoutsView = lazy(() =>
   import('./components/Web3PayoutsView').then((m) => ({ default: m.Web3PayoutsView })),
 );
@@ -792,6 +795,18 @@ function TerraPulseApp() {
       marketplace: 'Orize’n Global 10-Stream Marketplace',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
+    try {
+      fetch('/api/traffic/track-visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          path: `/?tab=${activeTab}`,
+          referrer: document.referrer || '',
+        }),
+      }).catch(() => {});
+    } catch {
+      // non-blocking
+    }
   }, [activeTab]);
 
   const openArtistPlatform = (artistId: ArtistPlatformId) => {
@@ -7828,26 +7843,25 @@ function TerraPulseApp() {
                 setActiveTab('scenes');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
+              onToast={showToast}
+              onNavigateTab={(tab) => {
+                setActiveTab(tab as NavTab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           ) : (
-            <section className="max-w-lg mx-auto bg-white border border-[#E3DAC9] rounded-3xl p-8 text-center space-y-4 shadow-sm my-12">
-              <h2 className="font-display text-2xl font-bold text-[#0B2523]">
-                Creator-Only Analytics Portal
-              </h2>
-              <p className="text-sm text-[#526562]">
-                Detailed user analytics and telemetry are restricted to verified creators and owners. Regular visitors can explore live feeds, music, riddims, and games across the site.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('scenes');
+            <div className="space-y-6">
+              <div className="bg-amber-400/10 border border-amber-400/20 rounded-2xl p-4 text-xs text-amber-200 text-center">
+                Creator telemetry is restricted to verified owners. Live Sourced Cultural Data, Radio Streams &amp; Caribbean Feeds are active below.
+              </div>
+              <TrafficDataSourcingHub
+                onToast={showToast}
+                onNavigateTab={(tab) => {
+                  setActiveTab(tab as NavTab);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-5 py-2.5 text-sm font-semibold bg-[#0B2523] text-white rounded-xl hover:bg-[#133B37] transition-colors cursor-pointer"
-              >
-                Return to Live Feeds
-              </button>
-            </section>
+              />
+            </div>
           )
         )}
 
