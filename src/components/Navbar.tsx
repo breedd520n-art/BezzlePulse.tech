@@ -88,17 +88,18 @@ export function Navbar({
         {/* Brand Home Button */}
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
+            e.preventDefault();
             onSelectTab('scenes');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'auto' });
           }}
           aria-label="BezzlePulse Home"
-          className="group whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] rounded-xl p-1 -m-1 transition-transform active:scale-98"
+          className="group whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F766E] rounded-xl p-1 -m-1 transition-none"
         >
           <BrandLogo size="md" subtitle="Jamaica & Diaspora Hub" />
         </button>
 
-        {/* Scrollable Primary Desktop Nav — never clips Social & Calls or Payouts */}
+        {/* Instant-Response Desktop Nav — zero delay, immediate tab switch & top jump */}
         <nav
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-1 lg:gap-1.5 min-w-0 overflow-x-auto no-scrollbar py-1"
@@ -111,11 +112,12 @@ export function Navbar({
               <div key={item.id} className="inline-flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
                     onSelectTab(item.id);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    window.scrollTo({ top: 0, behavior: 'auto' });
                   }}
-                  className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-100 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
                     isActive
                       ? 'bg-[#0B2523] text-white font-semibold shadow-xs'
                       : item.highlight
@@ -146,11 +148,12 @@ export function Navbar({
                   )}
                 </button>
 
-                {/* Dedicated OG Radio Icon & Button placed right on top beside TV with 1-Click Instant Play */}
+                {/* Dedicated OG Radio Instant Play Button */}
                 {item.id === 'tv' && (
                   <button
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
                       if (onJumpToOgRadio) {
                         onJumpToOgRadio();
                       } else {
@@ -158,8 +161,8 @@ export function Navbar({
                         window.setTimeout(() => {
                           document
                             .getElementById('og-radio-live-station')
-                            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }, 120);
+                            ?.scrollIntoView({ behavior: 'auto', block: 'start' });
+                        }, 50);
                       }
                     }}
                     title={
@@ -167,7 +170,7 @@ export function Navbar({
                         ? 'Pause OG Radio 24/7'
                         : '1-Click Play OG Radio 24/7 (Instant Audio & Royalties)'
                     }
-                    className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-100 active:scale-95 cursor-pointer shadow-xs border ${
+                    className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-none cursor-pointer shadow-xs border ${
                       isOgRadioPlaying
                         ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white border-red-400 animate-pulse font-extrabold shadow-[0_0_15px_rgba(239,68,68,0.5)]'
                         : 'bg-gradient-to-r from-amber-400/25 via-yellow-300/20 to-emerald-400/20 text-[#0B2523] border-amber-400/60 hover:bg-amber-400/35'
@@ -198,12 +201,13 @@ export function Navbar({
         <div className="shrink-0 flex items-center gap-1 sm:gap-2">
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.preventDefault();
               onSelectTab('distribution');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              window.scrollTo({ top: 0, behavior: 'auto' });
             }}
             title="Upload Music Free (85% Artist / 15% Distribution)"
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white rounded-xl text-[11px] sm:text-xs font-black shadow-[0_0_18px_rgba(255,45,85,0.45)] cursor-pointer whitespace-nowrap active:scale-98 transition-all"
+            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white rounded-xl text-[11px] sm:text-xs font-black shadow-[0_0_18px_rgba(255,45,85,0.45)] cursor-pointer whitespace-nowrap transition-none"
           >
             <span>💓 85/15 Distro</span>
           </button>
@@ -211,9 +215,12 @@ export function Navbar({
           {onOpenSharePost && (
             <button
               type="button"
-              onClick={onOpenSharePost}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenSharePost();
+              }}
               title="Share & Post free or boost into Paid Pulse with Card, Coins, or Wallets"
-              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-[11px] sm:text-xs font-black transition-all shadow-[0_0_18px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-[11px] sm:text-xs font-black transition-none shadow-[0_0_18px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
             >
               <Megaphone className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Share &amp; Post</span>
@@ -224,9 +231,12 @@ export function Navbar({
           {onInstallApp && (
             <button
               type="button"
-              onClick={onInstallApp}
+              onClick={(e) => {
+                e.preventDefault();
+                onInstallApp();
+              }}
               title="Download or install BezzlePulse on your phone or computer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0B2523] hover:bg-[#0F766E] text-white border border-[#0F766E]/50 rounded-xl text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0B2523] hover:bg-[#0F766E] text-white border border-[#0F766E]/50 rounded-xl text-xs font-semibold transition-none shadow-xs cursor-pointer whitespace-nowrap"
             >
               <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
               <span className="hidden sm:inline">Download App</span>
@@ -237,10 +247,13 @@ export function Navbar({
           {onOpenGemiPulseGallery && (
             <button
               type="button"
-              onClick={onOpenGemiPulseGallery}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenGemiPulseGallery();
+              }}
               title="View & Download GemiPulse Official Cartoon Pictures"
               aria-label="Download GemiPulse Cartoon Picture"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-gradient-to-r from-amber-400/25 via-rose-500/15 to-teal-400/20 hover:brightness-105 text-[#0B2523] border border-amber-400/60 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-gradient-to-r from-amber-400/25 via-rose-500/15 to-teal-400/20 hover:brightness-105 text-[#0B2523] border border-amber-400/60 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <ImageIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span className="hidden sm:inline">Cartoon Pic</span>
@@ -251,10 +264,13 @@ export function Navbar({
           {onOpenThemeSelector && (
             <button
               type="button"
-              onClick={onOpenThemeSelector}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenThemeSelector();
+              }}
               title="Switch across 24 extra Caribbean & Web3 themes"
               aria-label="Open 24 Themes"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#00F5D4]/20 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#00F5D4]/20 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <Palette className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
               <span className="hidden sm:inline">24 Themes</span>
@@ -264,10 +280,13 @@ export function Navbar({
           {onOpenQrModal && (
             <button
               type="button"
-              onClick={onOpenQrModal}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenQrModal();
+              }}
               title="Create & Share QR Code"
               aria-label="Create QR Code"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#f5c542]/25 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#f5c542]/25 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <QrCode className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
               <span className="hidden lg:inline">QR Code</span>
@@ -277,10 +296,13 @@ export function Navbar({
           {onOpenTvFamilyModal && (
             <button
               type="button"
-              onClick={onOpenTvFamilyModal}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenTvFamilyModal();
+              }}
               title="Pin BezzlePulse to your Smart TV Recommendation Shelf beside YouTube & Netflix"
               aria-label="TV Family Icon Guide"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#071c14] hover:bg-[#0d3322] text-[#f5c542] border border-[#f5c542]/70 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#071c14] hover:bg-[#0d3322] text-[#f5c542] border border-[#f5c542]/70 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <Star className="w-3.5 h-3.5 fill-[#f5c542] text-[#f5c542] shrink-0" />
               <span className="hidden xl:inline">TV Family</span>
@@ -290,10 +312,13 @@ export function Navbar({
           {onOpenAdPopup && (
             <button
               type="button"
-              onClick={onOpenAdPopup}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenAdPopup();
+              }}
               title="Open Holiday Special Pop-Up & Claim +25 BP"
               aria-label="Open Holiday Special Pop-Up"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-105 text-white border border-amber-300 rounded-xl text-xs font-black transition-all shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-105 text-white border border-amber-300 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
             >
               <Gift className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
               <span className="hidden xl:inline">Holiday Pop-Up</span>
@@ -303,10 +328,13 @@ export function Navbar({
           {onOpenNotifications && (
             <button
               type="button"
-              onClick={onOpenNotifications}
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenNotifications();
+              }}
               title="Notifications & Live Alerts"
               aria-label="Open notifications"
-              className="relative inline-flex items-center justify-center p-2 bg-white hover:bg-[#FAF7F0] text-[#0B2523] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+              className="relative inline-flex items-center justify-center p-2 bg-white hover:bg-[#FAF7F0] text-[#0B2523] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-none cursor-pointer shrink-0"
             >
               <Bell className="w-4 h-4" />
               {unreadNotificationsCount > 0 && (
@@ -320,9 +348,13 @@ export function Navbar({
           {/* Live Earnings & Streaming Payout Badge */}
           <button
             type="button"
-            onClick={() => onSelectTab('payouts')}
+            onClick={(e) => {
+              e.preventDefault();
+              onSelectTab('payouts');
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }}
             title="Click to view and withdraw your song streaming and explorer rewards"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-all cursor-pointer group shrink-0"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-none cursor-pointer group shrink-0"
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <div className="text-left font-mono-num text-[11px] sm:text-xs whitespace-nowrap">
@@ -338,8 +370,11 @@ export function Navbar({
 
           <button
             type="button"
-            onClick={onOpenConnect}
-            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 text-xs font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-100 active:scale-95 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenConnect();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 text-xs font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-none shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
             <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
             {ctaLabel}
@@ -348,10 +383,13 @@ export function Navbar({
           {isSignedIn && onSignOut && (
             <button
               type="button"
-              onClick={() => void onSignOut()}
+              onClick={(e) => {
+                e.preventDefault();
+                void onSignOut();
+              }}
               title="Log out"
               aria-label="Log out"
-              className="inline-flex items-center justify-center p-2 text-[#526562] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E3DAC9] hover:border-red-300 rounded-xl shadow-xs transition-all cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
+              className="inline-flex items-center justify-center p-2 text-[#526562] hover:text-red-700 bg-white hover:bg-red-50 border border-[#E3DAC9] hover:border-red-300 rounded-xl shadow-xs transition-none cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
             >
               <LogOut className="w-4 h-4" />
             </button>
