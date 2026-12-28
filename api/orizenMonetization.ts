@@ -16,7 +16,7 @@ import path from 'node:path';
 import express from 'express';
 
 export const ORIZEN_MONETIZATION_CREDITS = {
-  platform: "Orize'n Global",
+  platform: "Orize'n Global & BezzlePulse",
   label: 'BEZZLE BEZZLE ENT.',
   ecosystem: 'Orize’n Global × BezzlePulse',
   creatorName: 'Joel Samuel Oakley',
@@ -25,7 +25,7 @@ export const ORIZEN_MONETIZATION_CREDITS = {
   founderEmail: 'uglyhead777@gmail.com',
   location: 'Saint Thomas, Jamaica',
   adsensePublisherId: 'ca-pub-8228982942202142',
-  copyright: `© ${new Date().getFullYear()} Orize'n Global & BEZZLE BEZZLE ENT. — Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle). All rights reserved.`,
+  copyright: `© ${new Date().getFullYear()} Orize'n Global & BezzlePulse · BEZZLE BEZZLE ENT. — Credited to Joel Samuel Oakley (Bishmeezy Bezzle Bezzle). All rights reserved.`,
 } as const;
 
 export function getPublicOrizenCredits() {

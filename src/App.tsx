@@ -792,7 +792,7 @@ function TerraPulseApp() {
       community: 'BezzlePulse Community',
       bulletin: 'BezzlePulse Bulletin',
       referrals: 'Referral Programs',
-      marketplace: 'Orize’n Global 10-Stream Marketplace',
+      marketplace: 'Orize’n Global & BezzlePulse 10-Stream Marketplace',
     };
     trackUserAnalytics('page_view', activeTab, labelMap[activeTab] || activeTab, 1);
     try {
@@ -8188,7 +8188,7 @@ function TerraPulseApp() {
                 community: 'Community & WhatsApp Hub',
                 bulletin: 'Community Bulletin Board',
                 referrals: 'Referral Programs & Partner Rewards',
-                marketplace: 'Orize’n Global Marketplace & 10 Revenue Opportunities',
+                marketplace: 'Orize’n Global & BezzlePulse 10-Stream Marketplace',
               }[activeTab] || 'Live Global Hub'
             }`}
             targetId={activeTab}

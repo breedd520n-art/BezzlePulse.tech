@@ -277,7 +277,7 @@ export function AdReinvestmentPanel({ onToast }: AdReinvestmentPanelProps) {
           </div>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#0F766E]">
-              Auto-Funded Growth Reserve (Founder Treasury Only)
+              Orize&apos;n Global &amp; BezzlePulse · Auto-Funded Growth Reserve
             </p>
             <h3 className="text-xl sm:text-2xl font-bold text-[#0F2421]">
               Automated Ad Budget &amp; Campaign Trigger System

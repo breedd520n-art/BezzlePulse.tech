@@ -2,7 +2,8 @@
  * ============================================================================
  * Orize'n Global × BezzlePulse — 10-Stream Commerce & Revenue Engine
  * ----------------------------------------------------------------------------
- * Organization : Orize'n Global / BEZZLE BEZZLE ENT.
+ * Platforms    : Orize'n Global & BezzlePulse
+ * Organization : BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder      : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  * ============================================================================
  */
@@ -154,10 +155,10 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     id: 'merch-orizen-tee',
     category: 'merch_pod',
     categoryLabel: '1. Brand Merch Capsule',
-    title: "Orize'n Global Tropical Studio Tee & Cap Set",
+    title: "Orize'n Global × BezzlePulse Tropical Studio Tee & Cap Set",
     subtitle: 'Combed Ring-Spun Cotton · Limited Batch Drop',
     description:
-      'Breathable Saint Thomas island tee paired with the embroidered emerald crest cap.',
+      'Breathable Saint Thomas island tee paired with the embroidered emerald crest cap celebrating Orize’n Global & BezzlePulse.',
     priceCents: 4200,
     serviceFeePct: 0,
     billingCycle: 'one_time',
@@ -465,10 +466,10 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
     id: 'vip-club-monthly',
     category: 'vip_memberships',
     categoryLabel: '10. VIP Fan & DJ Club',
-    title: "Orize'n VIP Fan & Working DJ Crate Membership",
+    title: "Orize'n Global × BezzlePulse VIP Fan & DJ Crate Membership",
     subtitle: '$9.99/mo · Lossless Dub Crates, Unreleased Edits & Ad-Free Perks',
     description:
-      'Monthly working-DJ & superfan pass unlocking exclusive 320kbps/WAV sound system drops, backstage event priority, and 15% merch discount.',
+      'Monthly working-DJ & superfan pass unlocking exclusive 320kbps/WAV sound system drops across Orize’n Global & BezzlePulse, backstage event priority, and 15% merch discount.',
     priceCents: 999,
     serviceFeePct: 0,
     billingCycle: 'monthly',
@@ -483,8 +484,8 @@ export const COMMERCE_CATALOG: CommerceCatalogItem[] = [
 ];
 
 export const STANDALONE_ORIZEN_CODE = `/**
- * Orize'n Global — Standalone Monetization, Reconciliation & Ledger Backend
- * Entity: Orize'n Global / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
+ * Orize'n Global × BezzlePulse — Standalone Monetization, Reconciliation & Ledger Backend
+ * Entity: Orize'n Global & BezzlePulse / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder Credit: Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  */
 import crypto from 'node:crypto';
@@ -493,7 +494,8 @@ import path from 'node:path';
 import express from 'express';
 
 const CREDITS = {
-  platform: "Orize'n Global",
+  platform: "Orize'n Global & BezzlePulse",
+  ecosystem: "Orize'n Global × BezzlePulse × BEZZLE BEZZLE ENT.",
   label: 'BEZZLE BEZZLE ENT.',
   founder: 'Joel Samuel Oakley',
   alias: 'Bishmeezy Bezzle Bezzle',

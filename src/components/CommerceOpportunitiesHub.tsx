@@ -374,14 +374,14 @@ export function CommerceOpportunitiesHub({
           <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-between space-y-6">
             <div className="space-y-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#F59E0B]">
-                Orize&apos;n Global · BEZZLE BEZZLE ENT. · 10 Monetization Rails
+                Orize&apos;n Global &amp; BezzlePulse · BEZZLE BEZZLE ENT. · 10 Monetization Rails
               </p>
               <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-[1.12]">
                 Creative Commerce, Dubplates, Passes &amp; Licensing
               </h1>
               <p className="text-sm sm:text-base text-[#D3DEDB] max-w-2xl leading-relaxed">
                 Every order, QR VIP ticket, WAV beat lease, sync clearance, sponsored sound clash boost, and travel reservation connects directly into the{' '}
-                <strong className="text-white">Orize&apos;n Global SHA-256 50/50 ledger</strong> credited to Joel Samuel Oakley.
+                <strong className="text-white">Orize&apos;n Global &amp; BezzlePulse SHA-256 50/50 ledger</strong> credited to Joel Samuel Oakley.
               </p>
             </div>
 
@@ -433,7 +433,7 @@ export function CommerceOpportunitiesHub({
           <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full bg-[#0B2523]">
             <img
               src={heroMarketImg}
-              alt="Orize'n Global Marketplace Merch & Studio Session"
+              alt="Orize'n Global & BezzlePulse Marketplace Merch & Studio Session"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"
             />
@@ -1076,7 +1076,7 @@ export function CommerceOpportunitiesHub({
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <span className="inline-flex items-center gap-1 text-[11px] text-[#526562]">
                     <Lock className="w-3.5 h-3.5 text-[#0F766E]" />
-                    Server-verified total · Credits Orize&apos;n ledger
+                    Server-verified total · Credits Orize&apos;n Global &amp; BezzlePulse ledger
                   </span>
                   <button
                     type="submit"

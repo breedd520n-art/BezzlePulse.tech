@@ -109,7 +109,7 @@ function buildStructuredData(origin: string) {
       sku: item.id,
       brand: {
         '@type': 'Brand',
-        name: "Orize'n Global · BEZZLE BEZZLE ENT.",
+        name: "Orize'n Global & BezzlePulse · BEZZLE BEZZLE ENT.",
       },
       offers: {
         '@type': 'Offer',
@@ -128,7 +128,7 @@ function buildStructuredData(origin: string) {
       {
         '@type': 'Organization',
         '@id': `${origin}/#organization`,
-        name: "Orize'n Global · BEZZLE BEZZLE ENT.",
+        name: "Orize'n Global & BezzlePulse · BEZZLE BEZZLE ENT.",
         alternateName: ['Orize’n Global', 'BezzlePulse'],
         url: origin,
         logo: {
@@ -151,7 +151,7 @@ function buildStructuredData(origin: string) {
       {
         '@type': 'WebSite',
         '@id': `${origin}/#website`,
-        name: "Orize'n Global | BezzlePulse",
+        name: "Orize'n Global & BezzlePulse",
         url: origin,
         publisher: { '@id': `${origin}/#organization` },
         potentialAction: {
@@ -163,7 +163,7 @@ function buildStructuredData(origin: string) {
       {
         '@type': 'ItemList',
         '@id': `${origin}/#marketplace`,
-        name: "Orize'n Global 10-Stream Marketplace",
+        name: "Orize'n Global & BezzlePulse 10-Stream Marketplace",
         itemListElement: offerItems,
       },
       {
@@ -194,25 +194,25 @@ function buildStructuredData(origin: string) {
 function buildCopyPasteSeoHtml(origin: string): string {
   const jsonLd = JSON.stringify(buildStructuredData(origin), null, 2);
   const gscPlaceholder = String(process.env.GOOGLE_SITE_VERIFICATION || '').trim() || 'YOUR_GOOGLE_SEARCH_CONSOLE_TOKEN';
-  return `<!-- Orize'n Global | BezzlePulse — Google SEO & Rich Product Markup -->
-<title>Orize'n Global | BezzlePulse — Music, Merch &amp; Diaspora Hub</title>
-<meta name="description" content="Shop Orize'n Global merch, VIP event passes, custom dubplates, beat leases, sync licensing, and live Jamaican &amp; Diaspora music on BezzlePulse." />
+  return `<!-- Orize'n Global & BezzlePulse — Google SEO & Rich Product Markup -->
+<title>Orize'n Global &amp; BezzlePulse — Music, Merch &amp; Diaspora Hub</title>
+<meta name="description" content="Shop Orize'n Global &amp; BezzlePulse merch, VIP event passes, custom dubplates, beat leases, sync licensing, and live Jamaican &amp; Diaspora music." />
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
 <meta name="google-site-verification" content="${escapeXml(gscPlaceholder)}" />
 <link rel="canonical" href="${escapeXml(origin)}" />
-<link rel="alternate" type="application/rss+xml" title="Orize'n Global Google Merchant Feed" href="${escapeXml(origin)}/feeds/google-merchant.xml" />
+<link rel="alternate" type="application/rss+xml" title="Orize'n Global &amp; BezzlePulse Google Merchant Feed" href="${escapeXml(origin)}/feeds/google-merchant.xml" />
 
 <!-- OpenGraph / Social Cards -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Orize'n Global · BezzlePulse" />
-<meta property="og:title" content="Orize'n Global | BezzlePulse — Music, Merch &amp; Diaspora Hub" />
+<meta property="og:title" content="Orize'n Global &amp; BezzlePulse — Music, Merch &amp; Diaspora Hub" />
 <meta property="og:description" content="Shop official streetwear, VIP passes, dubplates, beat leases, sync rights, and live Jamaican entertainment." />
 <meta property="og:url" content="${escapeXml(origin)}" />
 <meta property="og:image" content="${escapeXml(origin)}/assets/aistudio/logo_whatsapp_card.jpg" />
 
 <!-- Twitter / X Card -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Orize'n Global | BezzlePulse — Music, Merch &amp; Diaspora Hub" />
+<meta name="twitter:title" content="Orize'n Global &amp; BezzlePulse — Music, Merch &amp; Diaspora Hub" />
 <meta name="twitter:description" content="Official merch, VIP event QR passes, custom dubplates, beat leases &amp; live Diaspora entertainment." />
 <meta name="twitter:image" content="${escapeXml(origin)}/assets/aistudio/logo_whatsapp_card.jpg" />
 
@@ -236,7 +236,7 @@ function buildCampaignKit(origin: string) {
   ];
 
   const googleAdsHeadlines = [
-    "Orize'n Global Official Store",
+    "Orize'n Global × BezzlePulse",
     'Custom Dubplates in 48 Hours',
     'Dancehall Beat Leases From $39',
     'Jamaica VIP Event QR Passes',
@@ -345,7 +345,7 @@ export function buildGoogleMerchantFeedXml(origin: string): string {
       <g:condition>new</g:condition>
       <g:availability>in_stock</g:availability>
       <g:price>${escapeXml(price)}</g:price>
-      <g:brand>${escapeXml("Orize'n Global")}</g:brand>
+      <g:brand>${escapeXml("Orize'n Global & BezzlePulse")}</g:brand>
       <g:product_type>${escapeXml(item.categoryLabel)}</g:product_type>
       <g:google_product_category>${escapeXml(buildGoogleCategory(item))}</g:google_product_category>
       <g:identifier_exists>false</g:identifier_exists>
@@ -357,9 +357,9 @@ export function buildGoogleMerchantFeedXml(origin: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>${escapeXml("Orize'n Global | BezzlePulse Product & Offer Feed")}</title>
+    <title>${escapeXml("Orize'n Global & BezzlePulse Product Feed")}</title>
     <link>${escapeXml(origin)}</link>
-    <description>${escapeXml("Official product feed for Orize'n Global & BEZZLE BEZZLE ENT. — merch, VIP passes, dubplates, beat leases, sync licensing, ads, and memberships.")}</description>
+    <description>${escapeXml("Official product feed for Orize'n Global, BezzlePulse & BEZZLE BEZZLE ENT. — merch, VIP passes, dubplates, beat leases, sync licensing, ads, and memberships.")}</description>
 ${itemsXml}
   </channel>
 </rss>
@@ -391,7 +391,7 @@ export function buildMetaCatalogCsv(origin: string): string {
       escapeCsvCell(`${(item.priceCents / 100).toFixed(2)} USD`),
       escapeCsvCell(buildProductUrl(item, origin, 'meta_catalog', 'paid_social')),
       escapeCsvCell(resolveProductImage(item, origin)),
-      escapeCsvCell("Orize'n Global"),
+      escapeCsvCell("Orize'n Global & BezzlePulse"),
       escapeCsvCell(item.categoryLabel),
       escapeCsvCell(item.category),
     ].join(','),

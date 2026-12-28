@@ -243,11 +243,11 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
   };
 
   const shareTextWhatsApp = encodeURIComponent(
-    `🇯🇲 Tune in to BezzlePulse & Orize'n Global! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/`
+    `🇯🇲 Tune in to Orize'n Global & BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/`
   );
 
   const shareTextX = encodeURIComponent(
-    `Stream authentic Dancehall, Reggae & sound clash culture live on BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy`
+    `Stream authentic Dancehall, Reggae & sound clash culture live on Orize'n Global & BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy`
   );
 
   return (
@@ -272,7 +272,7 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/25 text-amber-300 text-xs font-semibold">
               <Zap className="w-3.5 h-3.5 animate-pulse text-amber-400" />
-              <span>Orize'n Global × BezzlePulse Traffic &amp; Data Sourcing Engine</span>
+              <span>Orize&apos;n Global × BezzlePulse Traffic &amp; Data Sourcing Engine</span>
             </div>
             <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               Traffic &amp; Cultural Data Hub

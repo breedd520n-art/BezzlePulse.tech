@@ -1,8 +1,9 @@
 /**
  * ============================================================================
- * Orize'n Global × BezzlePulse — Traffic & Cultural Data Sourcing Engine
+ * Orize'n Global × BezzlePulse — Traffic & Cultural Data Engine
  * ----------------------------------------------------------------------------
- * Organization : Orize'n Global / BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
+ * Platforms    : Orize'n Global & BezzlePulse
+ * Organization : BEZZLE BEZZLE ENT. (Saint Thomas, Jamaica)
  * Founder      : Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")
  *
  * Provides real-time traffic sourcing, search engine ping broadcasts (Google,

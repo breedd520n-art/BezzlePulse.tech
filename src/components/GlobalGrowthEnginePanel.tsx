@@ -149,7 +149,7 @@ export function GlobalGrowthEnginePanel({ onToast }: GlobalGrowthEnginePanelProp
           </div>
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B45309]">
-              Global Distribution &amp; Google Ads Readiness
+              Orize&apos;n Global &amp; BezzlePulse · BEZZLE BEZZLE ENT.
             </p>
             <h3 className="text-xl sm:text-2xl font-bold text-[#0F2421]">
               Buyer Broadcast, Google SEO &amp; Product Feeds Engine
