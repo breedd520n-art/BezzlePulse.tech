@@ -8562,7 +8562,7 @@ function TerraPulseApp() {
         </Suspense>
       )}
 
-      {activeTab !== 'social' && (
+      {activeTab !== 'social' && !isGemiChatOpen && (
         <button
           type="button"
           onClick={() => {

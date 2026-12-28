@@ -94,7 +94,7 @@ const ARU_STARTER_PROMPTS = [
 ];
 
 function renderFormattedInline(line: string, keyPrefix: string, isAru: boolean) {
-  const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  const parts = line.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
@@ -104,6 +104,13 @@ function renderFormattedInline(line: string, keyPrefix: string, isAru: boolean) 
         >
           {part.slice(2, -2)}
         </strong>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={`${keyPrefix}-i-${idx}`} className="italic text-white/95">
+          {part.slice(1, -1)}
+        </em>
       );
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
@@ -337,17 +344,22 @@ export function GemiPulseAgentAssistant({
           }),
         });
 
-        const data = (await res.json().catch(() => ({}))) as {
-          reply?: string;
-          sources?: GroundedSource[];
-          suggestedAction?: SuggestedAction;
-          error?: string;
-        };
+        const contentType = res.headers.get('content-type') || '';
+        const data = contentType.includes('application/json')
+          ? ((await res.json().catch(() => ({}))) as {
+              reply?: string;
+              sources?: GroundedSource[];
+              suggestedAction?: SuggestedAction;
+              error?: string;
+            })
+          : {};
 
         if (!res.ok || !data.reply) {
-          throw new Error(
-            data.error || `Unable to reach ${speaker === 'aru' ? 'ARU' : 'GemiPulse'} right now.`,
-          );
+          const fallbackMsg =
+            res.status === 404
+              ? `${speaker === 'aru' ? 'ARU' : 'GemiPulse'}'s live server route isn't deployed yet on this domain. Publish/redeploy to activate live replies.`
+              : `Unable to reach ${speaker === 'aru' ? 'ARU' : 'GemiPulse'} right now (HTTP ${res.status}).`;
+          throw new Error(data.error || fallbackMsg);
         }
 
         const msgId = `${speaker}_${Date.now()}`;
@@ -518,7 +530,7 @@ export function GemiPulseAgentAssistant({
       {/* Live Dual-Host Brain & Voice Chat Panel */}
       {isOpen && (
         <div
-          className={`fixed bottom-20 right-3 sm:right-5 z-50 w-[94vw] sm:w-[448px] max-h-[84vh] rounded-3xl shadow-[0_14px_60px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden text-white border-2 ${
+          className={`fixed inset-x-2.5 sm:inset-x-auto sm:right-5 top-[max(0.5rem,env(safe-area-inset-top))] sm:top-auto bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-20 z-50 sm:w-[448px] sm:h-[min(82dvh,680px)] rounded-3xl shadow-[0_14px_60px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden text-white border-2 ${
             isAruActive ? 'bg-[#0a1630] border-[#f5c542]/80' : 'bg-[#0b2523] border-[#00F5D4]/75'
           }`}
         >
@@ -708,7 +720,7 @@ export function GemiPulseAgentAssistant({
 
           {/* Chat Messages */}
           <div
-            className={`flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[410px] min-h-[250px] ${
+            className={`flex-1 min-h-0 p-3.5 overflow-y-auto space-y-3 ${
               isAruActive ? 'bg-[#050c1d]' : 'bg-[#04140e]'
             }`}
           >

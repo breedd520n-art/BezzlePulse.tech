@@ -460,7 +460,9 @@ export function GemiPulseWalkerGuide({
   return (
     <div
       aria-label="BezzlePulse walking AI hosts"
-      className="fixed inset-x-0 bottom-[max(0.5rem,env(safe-area-inset-bottom))] h-[142px] sm:h-[158px] z-[38] pointer-events-none select-none overflow-visible"
+      className={`fixed inset-x-0 bottom-[max(0.5rem,env(safe-area-inset-bottom))] h-[142px] sm:h-[158px] z-[38] pointer-events-none select-none overflow-visible transition-opacity duration-150 ${
+        isChatOpen ? 'opacity-0 invisible' : 'opacity-100 visible'
+      }`}
     >
       {/* ===================== GEMIPULSE (Crystal DJ Walking Host) ===================== */}
       {isVisible && (

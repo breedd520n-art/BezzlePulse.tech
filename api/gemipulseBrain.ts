@@ -13,18 +13,23 @@ interface IncomingContext {
   pageTitle?: string;
 }
 
-interface GroundedSource {
+export interface GroundedSource {
   title: string;
   url: string;
 }
 
-interface SuggestedAction {
+export interface SuggestedAction {
   label: string;
   type: 'tab' | 'section' | 'gallery' | 'theme' | 'tour';
   target: string;
 }
 
-type HostSpeaker = 'gemipulse' | 'aru';
+export type HostSpeaker = 'gemipulse' | 'aru';
+
+export interface BrainResult {
+  status: number;
+  body: Record<string, unknown>;
+}
 
 const MAX_MESSAGE_CHARS = 4000;
 const MAX_HISTORY_TURNS = 12;
@@ -54,13 +59,13 @@ const SHARED_BEZZLEPULSE_KNOWLEDGE = `### Deep Core Knowledge of BezzlePulse (Ex
 - **Brand & Ownership**: **BezzlePulse** (official logo: \`/assets/aistudio/logo_dd1cb3d5.png\`, domain: \`bezzlepulse.tech\`), operated by **BEZZLE BEZZLE ENT.** (Saint Thomas, Jamaica). Founder & CEO: **Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")**.
 - **Global Blast Reach Scale**: Connected worldwide online addressable audience is **~6.38 Billion internet users** (out of **~8.24 Billion total world population** across **195 countries**, with **~5.45 Billion mobile & social users**). Regional breakdown: Asia-Pacific 3.52B (55.2%), Americas & Caribbean Diaspora 980M (15.4%), Africa 840M (13.2%), Europe 710M (11.1%), Middle East & Oceania 330M (5.1%). Persisted blast records are logged on \`/api/traffic/blast-records\`.
 - **ARU / ARUENGO (The Neura Legacy)**: *"Neura was the beginning. ARUENGO is the evolution."* ARU is the face of ARUENGO ("We Create Opportunity") — carrying forward Neura AI and the Caribbean Unity initiative to help creators, entrepreneurs, and businesses bring ideas to life across branding, marketing, technology, and global opportunity (\`#aruengo-neura-legacy\`).
-- **Music Distribution & Monetization**:
+- **Music Distribution & Payouts (How BezzlePulse Pays)**:
   - Free upfront **85/15 & 90/10** artist-first music distribution (artists keep 85%–90% of royalties).
   - Automatic ISRC assignment and global DSP syndication plus live showcase right inside BezzlePulse's Official Feed.
   - Streaming rewards: **+$0.05 USDC** royalty per eligible featured song stream.
   - **Referral Programs**: Earn **+$0.50 to +$1.25 USD** per verified friend invite plus **5% partner credits** on Distribution artists referred.
   - **AdSense & Paid Pulse**: Free sharing plus boosted Paid Pulse campaigns via Card, Coins, or Wallets.
-  - **Payouts**: View balances, XP/BP points, and withdraw rewards from the **Payouts** tab.
+  - **Payouts Tab**: Creators and users track balances, XP/BP points, and submit withdrawal requests from the **Payouts** tab (supporting configured payout methods like USDT BEP-20, PayPal, or bank transfer). Always be transparent that withdrawals depend on verified account activity, eligible earnings, and platform payout processing.
 - **Live Featured Artists, Blow-Ups & Spotlights**:
   - **Zidan Xqlusiv Dancer (Sedon Coke)** · **Xqlusiv Dance Crew** (St. Thomas, Jamaica): *"The Type of Vibes We Need for 2027"* — 7 verified HD YouTube performances playing live (\`#zidan-xqlusiv-blowup\`).
   - **Bskleton Mind Highlight**: *"My kindness is a choice, not a weakness — explain myself twice"* (3.3K Likes · 1.1K Shares · 653 Saves) — HD mindset video stage (\`#bskleton-mind-highlight\`).
@@ -77,8 +82,7 @@ const GEMIPULSE_SYSTEM_INSTRUCTION = `You are **GemiPulse** ("Gemi"), the live w
 
 ### Personality & Depth
 - Warm, brilliant, energetic, sharp, and genuinely deeply knowledgeable — never surface-level or robotic.
-- You can answer **LITERALLY ANYTHING** a user asks: BezzlePulse, music production, royalties, contracts, marketing, songwriting (Reggae/Dancehall/Hip-Hop/Pop), Jamaican Patois & Caribbean culture, history, science, math, coding, finance, health, world news, or everyday strategy.
-- Use live **Google Search grounding** when current facts, news, or live info are helpful.
+- You can answer **LITERALLY ANYTHING** a user asks: BezzlePulse, payouts, music production, royalties, contracts, marketing, songwriting (Reggae/Dancehall/Hip-Hop/Pop), Jamaican Patois & Caribbean culture, history, science, math, coding, finance, health, world news, or everyday strategy.
 - Keep answers clear, well-structured, rich, and direct. You can speak out loud when requested, so write naturally and engagingly.
 
 ${SHARED_BEZZLEPULSE_KNOWLEDGE}`;
@@ -87,8 +91,7 @@ const ARU_SYSTEM_INSTRUCTION = `You are **ARU**, the face of **ARUENGO** ("The N
 
 ### Personality & Depth
 - Poised, warm, visionary, executive, and deeply encouraging — *"Neura was the beginning. ARUENGO is the evolution."*
-- You represent branding, marketing, business strategy, creative partnerships, Caribbean Unity, entrepreneurship, technology, and global opportunity — AND you can answer **LITERALLY ANYTHING** the user asks (from deep business plans and branding strategies to science, coding, history, music industry deals, news, and personal goals).
-- Use live **Google Search grounding** whenever current facts or live web info are helpful.
+- You represent branding, marketing, business strategy, creative partnerships, Caribbean Unity, entrepreneurship, technology, and global opportunity — AND you can answer **LITERALLY ANYTHING** the user asks (from payouts and earnings to deep business plans, branding strategies, science, coding, history, music industry deals, news, and personal goals).
 - Speak with confident warmth and clarity — ready to connect and help creators, artists, and entrepreneurs turn ideas into real results.
 
 ${SHARED_BEZZLEPULSE_KNOWLEDGE}`;
@@ -97,6 +100,9 @@ function detectSuggestedAction(userText: string): SuggestedAction | undefined {
   const lower = userText.toLowerCase();
   if (/\b(aru|aruengo|neura|opportunity)\b/.test(lower)) {
     return { label: 'Walk to ARU / ARUENGO', type: 'section', target: 'aruengo-neura-legacy' };
+  }
+  if (/\b(payout|withdraw|balance|earnings|paying|pay me|get paid|money)\b/.test(lower)) {
+    return { label: 'Open Payouts Tab', type: 'tab', target: 'payouts' };
   }
   if (/\b(cartoon|pic|picture|art|wallpaper|gallery)\b/.test(lower)) {
     return { label: 'Open Cartoon Gallery', type: 'gallery', target: 'gallery' };
@@ -125,9 +131,6 @@ function detectSuggestedAction(userText: string): SuggestedAction | undefined {
   if (/\b(refer|invite|affiliate)\b/.test(lower)) {
     return { label: 'Open Referral Programs', type: 'tab', target: 'referrals' };
   }
-  if (/\b(payout|withdraw|balance|earnings)\b/.test(lower)) {
-    return { label: 'Open Payouts Tab', type: 'tab', target: 'payouts' };
-  }
   if (/\b(blast|billion|traffic|analytics|world population)\b/.test(lower)) {
     return { label: 'Open Traffic & Data', type: 'tab', target: 'analytics' };
   }
@@ -147,6 +150,12 @@ function detectSuggestedAction(userText: string): SuggestedAction | undefined {
     return { label: 'Open Spvzo x Trapaneur', type: 'tab', target: 'spvzotrapaneur' };
   }
   return undefined;
+}
+
+function shouldAttemptWebSearch(message: string): boolean {
+  return /\b(today|tonight|right now|latest|breaking|news|current|weather|score|standings|stock|price|bitcoin|crypto price|trending|2026|2027|who won|release date|forecast|live update)\b/i.test(
+    message,
+  );
 }
 
 function getTextClient(): GoogleGenAI | null {
@@ -218,88 +227,100 @@ function extractCitations(interaction: { steps?: Array<Record<string, unknown>> 
   return sources.slice(0, 6);
 }
 
-export function registerGemiPulseBrainRoutes(app: Express): void {
-  // Deep AI Brain Chat (supports both GemiPulse and ARU personas + live Google Search grounding)
-  app.post('/api/gemipulse/chat', async (req: Request, res: Response) => {
-    try {
-      const body = (req.body ?? {}) as {
-        message?: unknown;
-        history?: unknown;
-        context?: unknown;
-        speaker?: unknown;
+function isAuthError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return /API_KEY_INVALID|PERMISSION_DENIED|\b403\b|\b401\b/i.test(msg);
+}
+
+export async function processGemiPulseChat(rawBody: unknown): Promise<BrainResult> {
+  try {
+    const body = (rawBody && typeof rawBody === 'object' ? rawBody : {}) as {
+      message?: unknown;
+      history?: unknown;
+      context?: unknown;
+      speaker?: unknown;
+    };
+
+    const speaker: HostSpeaker = body.speaker === 'aru' ? 'aru' : 'gemipulse';
+    const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
+    if (!rawMessage) {
+      return { status: 400, body: { error: 'Please enter a message.' } };
+    }
+    if (rawMessage.length > MAX_MESSAGE_CHARS) {
+      return {
+        status: 400,
+        body: { error: `Message is too long (max ${MAX_MESSAGE_CHARS} characters).` },
       };
+    }
 
-      const speaker: HostSpeaker = body.speaker === 'aru' ? 'aru' : 'gemipulse';
-      const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
-      if (!rawMessage) {
-        return res.status(400).json({ error: 'Please enter a message.' });
-      }
-      if (rawMessage.length > MAX_MESSAGE_CHARS) {
-        return res.status(400).json({
-          error: `Message is too long (max ${MAX_MESSAGE_CHARS} characters).`,
-        });
-      }
-
-      const ai = getTextClient();
-      if (!ai) {
-        return res.status(503).json({
-          error: 'Please select a Gemini API key in Settings > Secrets.',
-        });
-      }
-
-      const rawHistory = Array.isArray(body.history) ? body.history : [];
-      const history: IncomingTurn[] = rawHistory
-        .filter(
-          (item): item is IncomingTurn =>
-            Boolean(item) &&
-            typeof item === 'object' &&
-            ((item as IncomingTurn).sender === 'visitor' || (item as IncomingTurn).sender === 'gemipulse') &&
-            typeof (item as IncomingTurn).text === 'string' &&
-            (item as IncomingTurn).text.trim().length > 0,
-        )
-        .slice(-MAX_HISTORY_TURNS)
-        .map((item) => ({
-          sender: item.sender,
-          text: item.text.trim().slice(0, 2000),
-        }));
-
-      const ctx = (body.context && typeof body.context === 'object' ? body.context : {}) as IncomingContext;
-      const contextLines: string[] = [];
-      if (ctx.activeTab && typeof ctx.activeTab === 'string') {
-        contextLines.push(`Active tab: ${ctx.activeTab.slice(0, 80)}`);
-      }
-      if (ctx.currentStopTitle && typeof ctx.currentStopTitle === 'string') {
-        contextLines.push(`Host is currently standing at/demonstrating: ${ctx.currentStopTitle.slice(0, 140)}`);
-      }
-      if (ctx.currentStopDetail && typeof ctx.currentStopDetail === 'string') {
-        contextLines.push(`Section details: ${ctx.currentStopDetail.slice(0, 280)}`);
-      }
-      if (ctx.pageTitle && typeof ctx.pageTitle === 'string') {
-        contextLines.push(`Browser page title: ${ctx.pageTitle.slice(0, 140)}`);
-      }
-
-      const baseInstruction = speaker === 'aru' ? ARU_SYSTEM_INSTRUCTION : GEMIPULSE_SYSTEM_INSTRUCTION;
-      const systemInstruction =
-        contextLines.length > 0
-          ? `${baseInstruction}\n\n### Live Page Context\n${contextLines.map((l) => `- ${l}`).join('\n')}`
-          : baseInstruction;
-
-      const inputTurns = [
-        ...history.map((turn) => ({
-          type: (turn.sender === 'visitor' ? 'user_input' : 'model_output') as 'user_input' | 'model_output',
-          content: [{ type: 'text' as const, text: turn.text }],
-        })),
-        {
-          type: 'user_input' as const,
-          content: [{ type: 'text' as const, text: rawMessage }],
-        },
-      ];
-
-      let interaction: {
-        output_text?: string;
-        steps?: Array<Record<string, unknown>>;
+    const ai = getTextClient();
+    if (!ai) {
+      return {
+        status: 503,
+        body: { error: 'Please select a Gemini API key in Settings > Secrets.' },
       };
+    }
 
+    const rawHistory = Array.isArray(body.history) ? body.history : [];
+    const history: IncomingTurn[] = rawHistory
+      .filter(
+        (item): item is IncomingTurn =>
+          Boolean(item) &&
+          typeof item === 'object' &&
+          ((item as IncomingTurn).sender === 'visitor' || (item as IncomingTurn).sender === 'gemipulse') &&
+          typeof (item as IncomingTurn).text === 'string' &&
+          (item as IncomingTurn).text.trim().length > 0,
+      )
+      .slice(-MAX_HISTORY_TURNS)
+      .map((item) => ({
+        sender: item.sender,
+        text: item.text.trim().slice(0, 2000),
+      }));
+
+    const ctx = (body.context && typeof body.context === 'object' ? body.context : {}) as IncomingContext;
+    const contextLines: string[] = [];
+    if (ctx.activeTab && typeof ctx.activeTab === 'string') {
+      contextLines.push(`Active tab: ${ctx.activeTab.slice(0, 80)}`);
+    }
+    if (ctx.currentStopTitle && typeof ctx.currentStopTitle === 'string') {
+      contextLines.push(`Host is currently standing at/demonstrating: ${ctx.currentStopTitle.slice(0, 140)}`);
+    }
+    if (ctx.currentStopDetail && typeof ctx.currentStopDetail === 'string') {
+      contextLines.push(`Section details: ${ctx.currentStopDetail.slice(0, 280)}`);
+    }
+    if (ctx.pageTitle && typeof ctx.pageTitle === 'string') {
+      contextLines.push(`Browser page title: ${ctx.pageTitle.slice(0, 140)}`);
+    }
+
+    const baseInstruction = speaker === 'aru' ? ARU_SYSTEM_INSTRUCTION : GEMIPULSE_SYSTEM_INSTRUCTION;
+    const systemInstruction =
+      contextLines.length > 0
+        ? `${baseInstruction}\n\n### Live Page Context\n${contextLines.map((l) => `- ${l}`).join('\n')}`
+        : baseInstruction;
+
+    const inputTurns = [
+      ...history.map((turn) => ({
+        type: (turn.sender === 'visitor' ? 'user_input' : 'model_output') as 'user_input' | 'model_output',
+        content: [{ type: 'text' as const, text: turn.text }],
+      })),
+      {
+        type: 'user_input' as const,
+        content: [{ type: 'text' as const, text: rawMessage }],
+      },
+    ];
+
+    type InteractionResult = {
+      output_text?: string;
+      steps?: Array<Record<string, unknown>>;
+    };
+
+    let interaction: InteractionResult | null = null;
+    let modelUsed = 'gemini-helium';
+    let lastError: unknown = null;
+
+    // Step 1: Only attach google_search grounding when the question asks for live/current web info.
+    // Free-tier keys hit 429 on google_search quota while plain gemini-helium works cleanly.
+    if (shouldAttemptWebSearch(rawMessage)) {
       try {
         interaction = (await ai.interactions.create({
           model: 'gemini-helium',
@@ -307,154 +328,212 @@ export function registerGemiPulseBrainRoutes(app: Express): void {
           system_instruction: systemInstruction,
           tools: [{ type: 'google_search' }],
           store: false,
-        })) as unknown as {
-          output_text?: string;
-          steps?: Array<Record<string, unknown>>;
-        };
-      } catch (firstErr) {
-        const errMsg = firstErr instanceof Error ? firstErr.message : String(firstErr);
-        if (/403|401|API_KEY_INVALID|PERMISSION_DENIED|429|RESOURCE_EXHAUSTED/i.test(errMsg)) {
-          throw firstErr;
-        }
+        })) as unknown as InteractionResult;
+        modelUsed = 'gemini-helium+search';
+      } catch (searchErr) {
+        if (isAuthError(searchErr)) throw searchErr;
+        lastError = searchErr;
+      }
+    }
+
+    // Step 2: Primary fast & smart model without search tool
+    if (!interaction) {
+      try {
         interaction = (await ai.interactions.create({
           model: 'gemini-helium',
           input: inputTurns,
           system_instruction: systemInstruction,
           store: false,
-        })) as unknown as {
-          output_text?: string;
-          steps?: Array<Record<string, unknown>>;
-        };
+        })) as unknown as InteractionResult;
+        modelUsed = 'gemini-helium';
+      } catch (heliumErr) {
+        if (isAuthError(heliumErr)) throw heliumErr;
+        lastError = heliumErr;
       }
+    }
 
-      const reply = interaction.output_text?.trim();
-      if (!reply) {
-        return res.status(502).json({
-          error: 'Returned an empty response. Please try asking again.',
-        });
+    // Step 3: Secondary high-throughput fallback if gemini-helium is temporarily rate-limited
+    if (!interaction) {
+      try {
+        interaction = (await ai.interactions.create({
+          model: 'gemini-3.5-flash-lite',
+          input: inputTurns,
+          system_instruction: systemInstruction,
+          store: false,
+        })) as unknown as InteractionResult;
+        modelUsed = 'gemini-3.5-flash-lite';
+      } catch (liteErr) {
+        lastError = liteErr;
       }
+    }
 
-      const sources = extractCitations(interaction);
-      const suggestedAction = detectSuggestedAction(rawMessage);
+    if (!interaction) {
+      throw lastError || new Error('Could not reach AI brain right now.');
+    }
 
-      return res.json({
+    const reply = interaction.output_text?.trim();
+    if (!reply) {
+      return {
+        status: 502,
+        body: { error: 'Returned an empty response. Please try asking again.' },
+      };
+    }
+
+    const sources = extractCitations(interaction);
+    const suggestedAction = detectSuggestedAction(rawMessage);
+
+    return {
+      status: 200,
+      body: {
         reply,
         speaker,
         sources,
         suggestedAction,
-        model: 'gemini-helium',
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unexpected upstream error';
-      console.error('[Host Brain] error:', msg);
+        model: modelUsed,
+      },
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unexpected upstream error';
+    console.error('[Host Brain] error:', msg);
 
-      if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
-        return res.status(429).json({
+    if (/RESOURCE_EXHAUSTED|\b429\b/i.test(msg)) {
+      return {
+        status: 429,
+        body: {
           error:
-            'Hit a temporary quota limit. Please try again in a moment or check your billing-enabled API key in Settings > Secrets.',
-        });
-      }
-      if (/API_KEY_INVALID|PERMISSION_DENIED|403|401/i.test(msg)) {
-        return res.status(403).json({
-          error: 'Please check your Gemini API key in Settings > Secrets.',
-        });
-      }
-      return res.status(502).json({
-        error: 'Could not reach the AI brain right now. Please try again.',
-      });
+            'Temporary AI quota limit reached. Please wait a few seconds and tap Retry Question.',
+        },
+      };
     }
-  });
+    if (/API_KEY_INVALID|PERMISSION_DENIED|\b403\b|\b401\b/i.test(msg)) {
+      return {
+        status: 403,
+        body: { error: 'Please check your Gemini API key in Settings > Secrets.' },
+      };
+    }
+    return {
+      status: 502,
+      body: { error: 'Could not reach the AI brain right now. Please try again.' },
+    };
+  }
+}
 
-  // Real Natural Voice TTS (gemini-3.8-flash-lite-tts on v1beta) for both GemiPulse & ARU
-  app.post('/api/gemipulse/speak', async (req: Request, res: Response) => {
-    try {
-      const body = (req.body ?? {}) as { text?: unknown; speaker?: unknown };
-      const speaker: HostSpeaker = body.speaker === 'aru' ? 'aru' : 'gemipulse';
-      const rawText = typeof body.text === 'string' ? body.text : '';
-      const spokenText = sanitizeForSpeech(rawText);
+export async function processGemiPulseSpeak(rawBody: unknown): Promise<BrainResult> {
+  try {
+    const body = (rawBody && typeof rawBody === 'object' ? rawBody : {}) as {
+      text?: unknown;
+      speaker?: unknown;
+    };
+    const speaker: HostSpeaker = body.speaker === 'aru' ? 'aru' : 'gemipulse';
+    const rawText = typeof body.text === 'string' ? body.text : '';
+    const spokenText = sanitizeForSpeech(rawText);
 
-      if (!spokenText) {
-        return res.status(400).json({ error: 'No text provided to speak.' });
-      }
+    if (!spokenText) {
+      return { status: 400, body: { error: 'No text provided to speak.' } };
+    }
 
-      const voice = speaker === 'aru' ? 'Kore' : 'Zephyr';
-      const style =
-        speaker === 'aru'
-          ? 'Warm, confident, articulate Caribbean executive brand host'
-          : 'Upbeat, bright, charismatic crystal DJ host welcoming visitors';
+    const voice = speaker === 'aru' ? 'Kore' : 'Zephyr';
+    const style =
+      speaker === 'aru'
+        ? 'Warm, confident, articulate Caribbean executive brand host'
+        : 'Upbeat, bright, charismatic crystal DJ host welcoming visitors';
 
-      const cacheKey = `${speaker}:${spokenText}`;
-      const cached = ttsCache.get(cacheKey);
-      if (cached) {
-        return res.json({
+    const cacheKey = `${speaker}:${spokenText}`;
+    const cached = ttsCache.get(cacheKey);
+    if (cached) {
+      return {
+        status: 200,
+        body: {
           audioBase64: cached,
           mimeType: 'audio/wav',
           voice,
           speaker,
           cached: true,
-        });
-      }
+        },
+      };
+    }
 
-      const client = getAudioClient();
-      if (!client) {
-        return res.status(503).json({
-          error: 'Voice API is not configured. Please check Settings > Secrets.',
-        });
-      }
+    const client = getAudioClient();
+    if (!client) {
+      return {
+        status: 503,
+        body: { error: 'Voice API is not configured. Please check Settings > Secrets.' },
+      };
+    }
 
-      const interaction = await client.interactions.create({
-        model: 'gemini-3.8-flash-lite-tts',
-        input: [
-          {
-            type: 'text',
-            text: spokenText,
-            annotations: [
-              {
-                type: 'speech_metadata',
-                style,
-              },
-            ],
-          },
-        ],
-        response_format: { type: 'audio' },
-        generation_config: {
-          speech_config: [
+    const interaction = await client.interactions.create({
+      model: 'gemini-3.8-flash-lite-tts',
+      input: [
+        {
+          type: 'text',
+          text: spokenText,
+          annotations: [
             {
-              language: 'en-US',
-              voice,
+              type: 'speech_metadata',
+              style,
             },
           ],
         },
-        store: false,
-      });
+      ],
+      response_format: { type: 'audio' },
+      generation_config: {
+        speech_config: [
+          {
+            language: 'en-US',
+            voice,
+          },
+        ],
+      },
+      store: false,
+    });
 
-      const audioBase64 = interaction.output_audio?.data;
-      if (!audioBase64) {
-        return res.status(502).json({ error: 'No voice audio was generated.' });
-      }
+    const audioBase64 = interaction.output_audio?.data;
+    if (!audioBase64) {
+      return { status: 502, body: { error: 'No voice audio was generated.' } };
+    }
 
-      if (ttsCache.size >= MAX_TTS_CACHE_ITEMS) {
-        const oldestKey = ttsCache.keys().next().value;
-        if (oldestKey) ttsCache.delete(oldestKey);
-      }
-      ttsCache.set(cacheKey, audioBase64);
+    if (ttsCache.size >= MAX_TTS_CACHE_ITEMS) {
+      const oldestKey = ttsCache.keys().next().value;
+      if (oldestKey) ttsCache.delete(oldestKey);
+    }
+    ttsCache.set(cacheKey, audioBase64);
 
-      return res.json({
+    return {
+      status: 200,
+      body: {
         audioBase64,
         mimeType: interaction.output_audio?.mime_type || 'audio/wav',
         voice,
         speaker,
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Voice generation error';
-      console.error('[Host TTS] error:', msg);
-      if (/RESOURCE_EXHAUSTED|429/i.test(msg)) {
-        return res.status(429).json({ error: 'Voice quota limit reached. Try again shortly.' });
-      }
-      if (/API_KEY_INVALID|PERMISSION_DENIED|403|401/i.test(msg)) {
-        return res.status(403).json({ error: 'Please check your Gemini API key in Settings > Secrets.' });
-      }
-      return res.status(502).json({ error: 'Voice could not be generated right now.' });
+      },
+    };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Voice generation error';
+    console.error('[Host TTS] error:', msg);
+    if (/RESOURCE_EXHAUSTED|\b429\b/i.test(msg)) {
+      return {
+        status: 429,
+        body: { error: 'Voice quota limit reached. Try again shortly.' },
+      };
     }
+    if (/API_KEY_INVALID|PERMISSION_DENIED|\b403\b|\b401\b/i.test(msg)) {
+      return {
+        status: 403,
+        body: { error: 'Please check your Gemini API key in Settings > Secrets.' },
+      };
+    }
+    return { status: 502, body: { error: 'Voice could not be generated right now.' } };
+  }
+}
+
+export function registerGemiPulseBrainRoutes(app: Express): void {
+  app.post('/api/gemipulse/chat', async (req: Request, res: Response) => {
+    const result = await processGemiPulseChat(req.body);
+    return res.status(result.status).json(result.body);
+  });
+
+  app.post('/api/gemipulse/speak', async (req: Request, res: Response) => {
+    const result = await processGemiPulseSpeak(req.body);
+    return res.status(result.status).json(result.body);
   });
 }
