@@ -43,7 +43,7 @@ interface SourcedTrack {
   key: string;
   releaseDate: string;
   streamsEstimated: number;
-  youtubeId: string;
+  youtubeId?: string;
   highlightTag: string;
   verifiedOfficial: boolean;
 }

@@ -30,8 +30,8 @@ export const JAMAICAN_SOUNDTRACKS: SoundtrackItem[] = [
     pairedEnvironment: 'both',
     vibeNote:
       'Official Orize’n OG Music full song "God Save My Soul" by Niarbym on the Won’t Let Go Riddim — featured on Smile Jamaica, OG Radio, and the Pulse Billboard!',
-    listenUrl: 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ',
-    artworkUrl: 'https://i.ytimg.com/vi/bX8A-bEwQLk/hqdefault.jpg',
+    listenUrl: 'https://bezzlepulse.tech/?tab=soundtrack',
+    artworkUrl: '/assets/aistudio/logo_dd1cb3d5.png',
     customAudioUrl:
       'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3',
     previewUrl:

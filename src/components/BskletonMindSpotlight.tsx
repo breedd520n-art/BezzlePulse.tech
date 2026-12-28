@@ -5,8 +5,7 @@ import {
   Download,
   ExternalLink,
   Facebook,
-  Flame,
-  Maximize2,
+  Image as ImageIcon,
   Play,
   Quote,
   ShieldCheck,
@@ -47,7 +46,7 @@ const COMPANION_MINDSET_VIDEOS = [
     youtubeId: 'Rjbfek5zsj4',
     title: 'Kindness Is Strength, Not Weakness',
     channelName: 'Life in Lines Diary',
-    tag: 'COMPANION QUOTE REEL',
+    tag: 'FEATURED QUOTE REEL',
   },
   {
     youtubeId: '5Uh6DsucCTE',
@@ -123,7 +122,7 @@ export function BskletonMindSpotlight({
 
       <section
         aria-labelledby="bskleton-mind-heading"
-        className="modern-shell relative overflow-hidden rounded-3xl border-2 border-red-500/65 bg-gradient-to-br from-[#23060A] via-[#0B0B10] to-[#1A0D07] text-white p-5 sm:p-8 lg:p-10 shadow-[0_28px_80px_-20px_rgba(220,38,38,0.38)] space-y-7"
+        className="modern-shell relative overflow-hidden rounded-3xl border-2 border-red-500/65 bg-gradient-to-br from-[#23060A] via-[#0B0B10] to-[#1A0D07] text-white p-5 sm:p-8 lg:p-10 shadow-[0_28px_80px_-20px_rgba(220,38,38,0.38)] space-y-6"
       >
         {/* Crimson & Gold Accent Line */}
         <div
@@ -132,12 +131,12 @@ export function BskletonMindSpotlight({
         />
 
         {/* Header */}
-        <header className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/15 pb-6">
+        <header className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-5 border-b border-white/15 pb-5">
           <div className="space-y-2.5 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-extrabold uppercase tracking-[0.16em] text-amber-300">
-              <OrizenGlobalLogo size="xs" jointLabel="Highlighted Reel" href="" />
+              <OrizenGlobalLogo size="xs" jointLabel="Highlighted Video" href="" />
               <span aria-hidden="true" className="text-white/35">·</span>
-              <span className="text-red-300">Bskleton Mind · AI Content</span>
+              <span className="text-red-300">Bskleton Mind · Mindset Video Stage</span>
               <span aria-hidden="true" className="text-white/35">·</span>
               <span className="text-amber-300">3.3K Likes · 1.1K Shares</span>
             </div>
@@ -151,7 +150,7 @@ export function BskletonMindSpotlight({
             </h2>
 
             <p className="text-sm sm:text-base text-rose-50/90 leading-relaxed">
-              Spotlighted straight from your reel: <strong className="text-white">Bskleton Mind</strong> delivers the unfiltered executive mindset — <strong className="text-amber-300">&ldquo;Explain myself twice&rdquo;</strong> backed by <strong className="text-emerald-300">3.3K Likes · 58 Comments · 1.1K Shares · 653 Saves</strong>.
+              Watch live HD mindset videos highlighting <strong className="text-white">Bskleton Mind</strong>&rsquo;s statement — <strong className="text-amber-300">&ldquo;Explain myself twice&rdquo;</strong> backed by <strong className="text-emerald-300">3.3K Likes · 58 Comments · 1.1K Shares · 653 Saves</strong>.
             </p>
           </div>
 
@@ -159,7 +158,7 @@ export function BskletonMindSpotlight({
             <button
               type="button"
               onClick={() => void handleCopyQuote()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold cursor-pointer whitespace-nowrap transition-all duration-100 active:scale-95"
             >
               {copiedQuote ? (
                 <Check className="w-3.5 h-3.5 text-emerald-300" />
@@ -171,8 +170,17 @@ export function BskletonMindSpotlight({
 
             <button
               type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap transition-all duration-100 active:scale-95"
+            >
+              <ImageIcon className="w-3.5 h-3.5" />
+              <span>View Reel Card</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleHighlightBlast}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#DC2626] via-[#F59E0B] to-[#B91C1C] hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-lg cursor-pointer whitespace-nowrap transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#DC2626] via-[#F59E0B] to-[#B91C1C] hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-lg cursor-pointer whitespace-nowrap transition-all duration-100 active:scale-95"
             >
               <Zap className="w-4 h-4 fill-current shrink-0" />
               <span>Blast Highlight Worldwide</span>
@@ -180,78 +188,117 @@ export function BskletonMindSpotlight({
           </div>
         </header>
 
-        {/* Main Showcase Grid */}
+        {/* Primary Showcase: Playable HD Video Stage First */}
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left: Bskleton Mind Reel Screenshot */}
-          <article className="lg:col-span-5 rounded-2xl bg-black/60 border border-red-500/45 p-4 flex flex-col justify-between gap-4">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold uppercase tracking-[0.14em] text-red-300 flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-amber-400" />
-                <span>Bskleton Mind · Featured Reel</span>
+          {/* Primary Column: Live HD Video Stage */}
+          <article className="lg:col-span-8 rounded-2xl bg-black/65 border border-red-500/45 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold uppercase tracking-[0.14em] text-amber-300 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-red-400" />
+                <span>{activeCompanion.tag} · {activeCompanion.title}</span>
               </span>
-              <span className="font-mono text-amber-300">3.3K Likes · 653 Saves</span>
+              <span className="text-white/70">
+                Channel: <strong className="text-white">{activeCompanion.channelName}</strong>
+              </span>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsLightboxOpen(true)}
-              aria-label="Expand Bskleton Mind reel screenshot"
-              className="relative rounded-2xl overflow-hidden bg-black border border-white/15 aspect-[9/16] max-h-[470px] w-full mx-auto cursor-pointer group block"
-            >
-              <img
-                src={BSKLETON_MIND_SCREENSHOT}
-                alt="Bskleton Mind — Red suit skeleton executive saying Explain Myself Twice — My kindness is a choice, not a weakness"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+            <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
+              <iframe
+                key={activeCompanion.youtubeId}
+                src={`https://www.youtube.com/embed/${activeCompanion.youtubeId}?rel=0&modestbranding=1`}
+                title={activeCompanion.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
               />
-              <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/80 border border-amber-400/50 text-amber-300 text-[11px] font-bold">
-                <Maximize2 className="w-3 h-3" />
-                <span>Full Size</span>
-              </span>
-            </button>
+            </div>
+
+            {/* Video Switcher Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              {COMPANION_MINDSET_VIDEOS.map((vid, idx) => {
+                const selected = idx === activeVideoIdx;
+                return (
+                  <button
+                    key={vid.youtubeId}
+                    type="button"
+                    onClick={() => setActiveVideoIdx(idx)}
+                    className={`rounded-xl p-2 border text-left transition-all duration-100 active:scale-95 cursor-pointer flex items-center gap-2 ${
+                      selected
+                        ? 'bg-red-500/25 border-red-400 text-white'
+                        : 'bg-white/5 border-white/10 hover:bg-white/15 text-white/80'
+                    }`}
+                  >
+                    <div className="w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-black">
+                      <HighResYtImage
+                        src={`https://i.ytimg.com/vi/${vid.youtubeId}/hqdefault.jpg`}
+                        alt={vid.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold leading-tight line-clamp-1 text-white">
+                        {vid.title}
+                      </p>
+                      <p className="text-[10px] text-amber-300 truncate">{vid.channelName}</p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`https://www.youtube.com/watch?v=${activeCompanion.youtubeId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600/85 hover:bg-red-600 text-white text-xs font-bold transition-all duration-100 active:scale-95"
+                >
+                  <Play className="w-3 h-3 fill-current" />
+                  <span>Open on YouTube</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://www.facebook.com/search/top?q=Bskleton%20Mind"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/85 hover:bg-blue-600 text-white text-xs font-bold transition-all duration-100 active:scale-95"
+                >
+                  <Facebook className="w-3.5 h-3.5" />
+                  <span>Find Bskleton Mind</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+
               <a
                 href={BSKLETON_MIND_SCREENSHOT}
                 download="Bskleton_Mind_Kindness_Choice_Highlight.png"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all duration-100 active:scale-95"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Save Reel Card</span>
               </a>
-
-              <a
-                href="https://www.facebook.com/search/top?q=Bskleton%20Mind"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600/85 hover:bg-blue-600 text-white text-xs font-bold"
-              >
-                <Facebook className="w-3.5 h-3.5" />
-                <span>Find Bskleton Mind</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
             </div>
           </article>
 
-          {/* Right: Highlighted Mindset Quote + Pillars + Companion Mindset Player */}
-          <article className="lg:col-span-7 rounded-2xl bg-black/60 border border-amber-400/35 p-4 sm:p-5 flex flex-col justify-between gap-5">
-            {/* Quote Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-red-950/75 via-black/70 to-amber-950/40 border border-red-400/40 p-5 space-y-3">
+          {/* Side Column: Featured Quote + Stats + 3 Mindset Pillars */}
+          <article className="lg:col-span-4 rounded-2xl bg-black/60 border border-amber-400/35 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl bg-gradient-to-br from-red-950/75 via-black/70 to-amber-950/40 border border-red-400/40 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
                   <Quote className="w-3.5 h-3.5 text-red-400" />
                   <span>Featured Reel Statement</span>
                 </span>
                 <span className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/35 text-[10px] font-bold text-red-200">
-                  AI Content · Original Audio
+                  Original Audio
                 </span>
               </div>
 
-              <blockquote className="font-display text-xl sm:text-2xl font-black text-white leading-snug">
+              <blockquote className="font-display text-lg sm:text-xl font-black text-white leading-snug">
                 &ldquo;My kindness is a choice, not a weakness &mdash; and I don&rsquo;t explain myself twice.&rdquo;
               </blockquote>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-center font-mono">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-center font-mono">
                 <div className="rounded-lg bg-black/45 border border-white/10 py-2 px-2">
                   <div className="text-sm font-black text-amber-300">3.3K</div>
                   <div className="text-[10px] text-white/60">Likes</div>
@@ -271,8 +318,7 @@ export function BskletonMindSpotlight({
               </div>
             </div>
 
-            {/* 3 Mindset Pillars */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="space-y-2.5">
               {MINDSET_PILLARS.map((pillar) => (
                 <div
                   key={pillar.title}
@@ -286,75 +332,6 @@ export function BskletonMindSpotlight({
                 </div>
               ))}
             </div>
-
-            {/* Companion Mindset Reels Player */}
-            <div className="space-y-3 pt-2 border-t border-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold uppercase tracking-[0.14em] text-amber-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-red-400" />
-                  <span>{activeCompanion.tag} · {activeCompanion.title}</span>
-                </span>
-                <span className="text-white/60">
-                  Channel: <strong className="text-white">{activeCompanion.channelName}</strong>
-                </span>
-              </div>
-
-              <div className="aspect-video w-full rounded-2xl overflow-hidden bg-black border border-white/15 shadow-2xl">
-                <iframe
-                  key={activeCompanion.youtubeId}
-                  src={`https://www.youtube.com/embed/${activeCompanion.youtubeId}?rel=0&modestbranding=1`}
-                  title={activeCompanion.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {COMPANION_MINDSET_VIDEOS.map((vid, idx) => {
-                  const selected = idx === activeVideoIdx;
-                  return (
-                    <button
-                      key={vid.youtubeId}
-                      type="button"
-                      onClick={() => setActiveVideoIdx(idx)}
-                      className={`rounded-xl p-2 border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
-                        selected
-                          ? 'bg-red-500/20 border-red-400 text-white'
-                          : 'bg-white/5 border-white/10 hover:bg-white/12 text-white/80'
-                      }`}
-                    >
-                      <div className="w-12 h-9 rounded-lg overflow-hidden shrink-0 bg-black">
-                        <HighResYtImage
-                          src={`https://i.ytimg.com/vi/${vid.youtubeId}/hqdefault.jpg`}
-                          alt={vid.title}
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-bold leading-tight line-clamp-1 text-white">
-                          {vid.title}
-                        </p>
-                        <p className="text-[10px] text-amber-300 truncate">{vid.channelName}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex justify-end">
-                <a
-                  href={`https://www.youtube.com/watch?v=${activeCompanion.youtubeId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold"
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>Open on YouTube</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-            </div>
           </article>
         </div>
 
@@ -365,7 +342,7 @@ export function BskletonMindSpotlight({
           </div>
           <UniversalShareBar
             title='Bskleton Mind — "My Kindness Is a Choice, Not a Weakness"'
-            url="https://bezzlepulse.tech/?item=bskleton-mind-highlight"
+            url={`https://www.youtube.com/watch?v=${activeCompanion.youtubeId}`}
             text='Highlighted on BezzlePulse: "My kindness is a choice, not a weakness — explain myself twice." — Bskleton Mind'
             imageUrl={BSKLETON_MIND_SCREENSHOT}
             targetId="bskleton-mind-highlight"
@@ -376,7 +353,7 @@ export function BskletonMindSpotlight({
         </div>
       </section>
 
-      {/* Fullscreen Lightbox */}
+      {/* Secondary Lightbox for Original Reel Card */}
       {isLightboxOpen && (
         <div
           role="dialog"
@@ -392,7 +369,7 @@ export function BskletonMindSpotlight({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h4 className="font-display text-lg font-extrabold text-white">
-                  Bskleton Mind — Highlighted Reel
+                  Bskleton Mind — Reel Snapshot
                 </h4>
                 <p className="text-xs text-amber-300">
                   &ldquo;My kindness is a choice, not a weakness — explain myself twice&rdquo;
@@ -402,7 +379,7 @@ export function BskletonMindSpotlight({
                 type="button"
                 onClick={() => setIsLightboxOpen(false)}
                 aria-label="Close expanded view"
-                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-all duration-100 active:scale-95"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -421,7 +398,7 @@ export function BskletonMindSpotlight({
               <a
                 href={BSKLETON_MIND_SCREENSHOT}
                 download="Bskleton_Mind_Kindness_Choice_Highlight.png"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all duration-100 active:scale-95"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Save Reel Card</span>
@@ -432,7 +409,7 @@ export function BskletonMindSpotlight({
                   setIsLightboxOpen(false);
                   handleHighlightBlast();
                 }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black cursor-pointer transition-all duration-100 active:scale-95"
               >
                 <Zap className="w-3.5 h-3.5 fill-current" />
                 <span>Blast Worldwide</span>

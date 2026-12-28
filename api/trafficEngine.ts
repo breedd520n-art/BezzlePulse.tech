@@ -29,7 +29,7 @@ export interface SourcedMusicTrack {
   key: string;
   releaseDate: string;
   streamsEstimated: number;
-  youtubeId: string;
+  youtubeId?: string;
   isrc?: string;
   verifiedOfficial: boolean;
   highlightTag: string;
@@ -163,7 +163,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'F# Minor',
     releaseDate: '2026-12-15',
     streamsEstimated: 145000,
-    youtubeId: 'dQw4w9WgXcQ',
     isrc: 'JMBZE2600009',
     verifiedOfficial: true,
     highlightTag: 'Official Label Anthem',
@@ -179,7 +178,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'G Minor',
     releaseDate: '2026-11-20',
     streamsEstimated: 320000,
-    youtubeId: 'dQw4w9WgXcQ',
     isrc: 'JMBZE2600001',
     verifiedOfficial: true,
     highlightTag: '10-Artist Talent Series',
@@ -195,7 +193,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'A Minor',
     releaseDate: '2026-10-12',
     streamsEstimated: 89000,
-    youtubeId: 'dQw4w9WgXcQ',
     isrc: 'JMOGM2600003',
     verifiedOfficial: true,
     highlightTag: 'Cultural Conscious Anthem',
@@ -211,7 +208,7 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'E Minor',
     releaseDate: '2026-12-01',
     streamsEstimated: 540000,
-    youtubeId: 'dQw4w9WgXcQ',
+    youtubeId: '7MxSSzpMSUo',
     verifiedOfficial: true,
     highlightTag: 'Viral TikTok Dance Trend',
   },
@@ -226,7 +223,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'C Minor',
     releaseDate: '2026-11-28',
     streamsEstimated: 275000,
-    youtubeId: 'dQw4w9WgXcQ',
     verifiedOfficial: true,
     highlightTag: 'Street Dance Spotlight',
   },
@@ -241,7 +237,7 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'B Minor',
     releaseDate: '2026-09-30',
     streamsEstimated: 610000,
-    youtubeId: 'dQw4w9WgXcQ',
+    youtubeId: '9hrugGblpz0',
     verifiedOfficial: true,
     highlightTag: 'Full Label Catalog Release',
   },
@@ -256,7 +252,7 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'D Minor',
     releaseDate: '2026-10-18',
     streamsEstimated: 198000,
-    youtubeId: 'dQw4w9WgXcQ',
+    youtubeId: 'S2j24mPvULc',
     isrc: 'JMDMS2600014',
     verifiedOfficial: true,
     highlightTag: 'All-Star Sound Clash Cut',
@@ -272,7 +268,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'F Major',
     releaseDate: '2026-12-10',
     streamsEstimated: 64000,
-    youtubeId: 'dQw4w9WgXcQ',
     verifiedOfficial: true,
     highlightTag: 'Sunset Beach Soundtrack',
   },
@@ -287,7 +282,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'G# Minor',
     releaseDate: '2026-11-15',
     streamsEstimated: 112000,
-    youtubeId: 'dQw4w9WgXcQ',
     verifiedOfficial: true,
     highlightTag: 'Founder Signature Track',
   },
@@ -302,7 +296,6 @@ export const SOURCED_TRENDING_CHART: SourcedMusicTrack[] = [
     key: 'E Major',
     releaseDate: '2026-12-05',
     streamsEstimated: 83000,
-    youtubeId: 'dQw4w9WgXcQ',
     verifiedOfficial: true,
     highlightTag: 'Diaspora Dancehall Crate',
   },

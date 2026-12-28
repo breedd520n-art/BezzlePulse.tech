@@ -48,6 +48,43 @@
     outline-offset: 3px !important;
     box-shadow: 0 0 24px rgba(245, 197, 66, 0.9) !important;
   }
+
+  /* Snappy, zero-delay interactions for every clickable icon, button & link */
+  button,
+  a,
+  [role="button"],
+  summary,
+  label[for],
+  [tabindex="0"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition-duration: 100ms !important;
+  }
+
+  button:not(:disabled),
+  a[href],
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active,
+  [role="button"]:active {
+    transform: scale(0.96);
+  }
+
+  button svg,
+  a svg,
+  [role="button"] svg {
+    pointer-events: none;
+  }
+
+  .bezzle-backdrop-halo,
+  .bezzle-backdrop-watermark,
+  .pulse-celebration-sweep,
+  .bp-falling-coin {
+    pointer-events: none !important;
+  }
 }
 
 @keyframes subtlePan {

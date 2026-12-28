@@ -66,7 +66,7 @@ export function UniversalShareBar({
   const btnSize = isCompact ? 'w-7 h-7 rounded-lg' : 'w-8 h-8 rounded-xl';
   const iconSize = isCompact ? 'w-3.5 h-3.5' : 'w-4 h-4';
 
-  const baseBtn = `inline-flex items-center justify-center ${btnSize} transition-transform hover:scale-110 active:scale-95 cursor-pointer shrink-0 shadow-xs`;
+  const baseBtn = `inline-flex items-center justify-center ${btnSize} transition-transform duration-75 hover:scale-110 active:scale-90 cursor-pointer shrink-0 shadow-xs touch-manipulation select-none`;
 
   const copyToClipboard = (message: string, platform: string) => {
     try {

@@ -1227,12 +1227,6 @@ export const ARTIST_PLATFORMS: ArtistPlatformProfile[] = [
         posterUrl: ytHd('9C1zTyhceyQ'),
       },
       {
-        videoId: 'bX8A-bEwQLk',
-        title: 'Niarbym – “God Save My Soul” (Full Song)',
-        channelName: 'Orize’n OG Music',
-        posterUrl: ytHd('bX8A-bEwQLk'),
-      },
-      {
         videoId: 'bc1PNb5wdzE',
         title: "Flip Mi Chip — Trapaneur (BezzlePulse)",
         channelName: "BezzlePulse",

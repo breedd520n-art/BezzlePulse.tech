@@ -112,7 +112,7 @@ export const OG_RADIO_VERIFIED_TRACKS: OgRadioTrackMeta[] = [
     artworkUrl: 'https://orizenglobal.com/assets/images/niarbym/god-save-my-soul-promo.jpg',
     rating: 'Clean · Gospel & Conscious',
     vibeNote: 'Uplifting debut on the Won’t Let Go Riddim spotlighted across Smile Jamaica & OG Radio.',
-    listenUrl: 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ',
+    listenUrl: 'https://bezzlepulse.tech/?tab=soundtrack',
     musicCategory: 'reggae',
     riddimStyle: 'one_drop_roots',
   },

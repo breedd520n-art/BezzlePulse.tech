@@ -115,7 +115,7 @@ export function Navbar({
                     onSelectTab(item.id);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                  className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-100 active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
                     isActive
                       ? 'bg-[#0B2523] text-white font-semibold shadow-xs'
                       : item.highlight
@@ -167,7 +167,7 @@ export function Navbar({
                         ? 'Pause OG Radio 24/7'
                         : '1-Click Play OG Radio 24/7 (Instant Audio & Royalties)'
                     }
-                    className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer shadow-xs border ${
+                    className={`relative inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition-all duration-100 active:scale-95 cursor-pointer shadow-xs border ${
                       isOgRadioPlaying
                         ? 'bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 text-white border-red-400 animate-pulse font-extrabold shadow-[0_0_15px_rgba(239,68,68,0.5)]'
                         : 'bg-gradient-to-r from-amber-400/25 via-yellow-300/20 to-emerald-400/20 text-[#0B2523] border-amber-400/60 hover:bg-amber-400/35'
@@ -339,7 +339,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenConnect}
-            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 text-xs font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-200 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+            className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 text-xs font-semibold bg-gradient-to-r from-[#0B2523] to-[#0F3530] text-[#FAF7F0] rounded-xl hover:from-[#0F766E] hover:to-[#0D625B] transition-all duration-100 active:scale-95 shadow-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
           >
             <span className="w-2 h-2 rounded-full bg-[#F59E0B] shrink-0" />
             {ctaLabel}

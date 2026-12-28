@@ -1,13 +1,10 @@
 import { useState } from 'react';
 import {
   Check,
-  ExternalLink,
   Flame,
   Play,
   Share2,
   Sparkles,
-  Youtube,
-  X,
 } from 'lucide-react';
 import { TropicalLeafCorners } from './TropicalLeafCorners';
 import { OrizenGlobalLogo } from './OrizenGlobalLogo';
@@ -24,8 +21,8 @@ interface GodSaveMiSoulBillboardProps {
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
 }
 
-const OFFICIAL_VIDEO_ID = 'bX8A-bEwQLk';
-const OFFICIAL_YOUTUBE_URL = 'https://youtube.com/shorts/bX8A-bEwQLk?si=MthsIjg77YFR4kBQ';
+const OFFICIAL_SHARE_URL = 'https://bezzlepulse.tech/?tab=soundtrack';
+const OFFICIAL_ARTWORK_URL = '/assets/aistudio/logo_dd1cb3d5.png';
 const OFFICIAL_MP3_URL = 'https://orizenglobal.com/assets/audio/niarbym-god-save-my-soul.mp3';
 
 export function GodSaveMiSoulBillboard({
@@ -38,7 +35,6 @@ export function GodSaveMiSoulBillboard({
   onTrackAnalytics,
 }: GodSaveMiSoulBillboardProps) {
   const [sharedCopied, setSharedCopied] = useState<boolean>(false);
-  const [showVideoPlayer, setShowVideoPlayer] = useState<boolean>(false);
 
   const matched =
     tracks.find((t) => t.id === 'og-radio-niarbym-god-save-my-soul') ||
@@ -57,8 +53,8 @@ export function GodSaveMiSoulBillboard({
     pairedEnvironment: 'both',
     vibeNote:
       'Official BezzlePulse OG Music full song "God Save My Soul" by Niarbym on the Won’t Let Go Riddim — featured on Smile Jamaica, OG Radio, and the Pulse Billboard!',
-    listenUrl: OFFICIAL_YOUTUBE_URL,
-    artworkUrl: `https://i.ytimg.com/vi/${OFFICIAL_VIDEO_ID}/hqdefault.jpg`,
+    listenUrl: OFFICIAL_SHARE_URL,
+    artworkUrl: OFFICIAL_ARTWORK_URL,
     customAudioUrl: OFFICIAL_MP3_URL,
     previewUrl: OFFICIAL_MP3_URL,
   };
@@ -71,7 +67,7 @@ export function GodSaveMiSoulBillboard({
 
   const handleShareBillboard = async () => {
     const result = await sharePulsingLogoLink(
-      OFFICIAL_YOUTUBE_URL,
+      OFFICIAL_SHARE_URL,
       'Niarbym – "God Save My Soul" (Full Song) · BezzlePulse OG Music Billboard',
     );
     setSharedCopied(true);
@@ -101,78 +97,55 @@ export function GodSaveMiSoulBillboard({
         />
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Left Column: Official Artwork / Toggleable YouTube Video & Play */}
+          {/* Left Column: Official Artwork & Instant Play */}
           <div className="lg:col-span-5 flex flex-col items-center justify-center">
-            <div className="group relative w-full aspect-[4/3] rounded-3xl overflow-hidden border-2 border-teal-400/60 bg-black shadow-2xl">
-              {showVideoPlayer ? (
-                <>
-                  <iframe
-                    src={`https://www.youtube.com/embed/${OFFICIAL_VIDEO_ID}?autoplay=1&rel=0`}
-                    title='Niarbym – "God Save My Soul" (Full Song)'
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="w-full h-full border-0"
+            <div className="group relative w-full aspect-[4/3] rounded-3xl overflow-hidden border-2 border-teal-400/60 bg-[#04140e] shadow-2xl">
+              <img
+                src={track.artworkUrl || OFFICIAL_ARTWORK_URL}
+                alt='Niarbym – "God Save My Soul" (Full Song)'
+                className="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-150"
+                referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.src = OFFICIAL_ARTWORK_URL;
+                }}
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+              <span className="pointer-events-none absolute top-4 left-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-teal-400 text-[#03141F] text-xs font-black uppercase tracking-wider shadow-lg">
+                  <Sparkles className="w-3.5 h-3.5 fill-current" />
+                  Pulse Billboard Spotlight
+                </span>
+              </span>
+
+              <div className="absolute inset-0 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onPlayTrack(track);
+                    onTrackAnalytics?.(
+                      'billboard_play_god_save',
+                      'Played Niarbym - God Save My Soul',
+                      1,
+                    );
+                  }}
+                  aria-label={isPlaying ? 'Pause God Save My Soul' : 'Play God Save My Soul'}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-teal-400 hover:bg-teal-300 text-[#03141F] flex items-center justify-center shadow-[0_0_40px_rgba(45,212,191,0.7)] transition-transform duration-100 hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <Play
+                    className={`w-8 h-8 ml-1 fill-current ${isPlaying ? 'animate-pulse' : ''}`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowVideoPlayer(false)}
-                    aria-label="Close video player"
-                    className="absolute top-3 right-3 z-20 p-1.5 rounded-full bg-black/80 text-white hover:bg-black cursor-pointer border border-white/20"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <img
-                    src={`https://i.ytimg.com/vi/${OFFICIAL_VIDEO_ID}/hqdefault.jpg`}
-                    alt='Niarbym – "God Save My Soul" (Full Song)'
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      e.currentTarget.src =
-                        'https://orizenglobal.com/assets/images/niarbym/god-save-my-soul-promo.jpg';
-                    }}
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+                </button>
+              </div>
 
-                  <span className="absolute top-4 left-4">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-teal-400 text-[#03141F] text-xs font-black uppercase tracking-wider shadow-lg">
-                      <Sparkles className="w-3.5 h-3.5 fill-current" />
-                      Pulse Billboard Spotlight
-                    </span>
-                  </span>
-
-                  <div className="absolute inset-0 flex items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onPlayTrack(track);
-                        onTrackAnalytics?.(
-                          'billboard_play_god_save',
-                          'Played Niarbym - God Save My Soul',
-                          1,
-                        );
-                      }}
-                      aria-label={isPlaying ? 'Pause God Save My Soul' : 'Play God Save My Soul'}
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-teal-400 hover:bg-teal-300 text-[#03141F] flex items-center justify-center shadow-[0_0_40px_rgba(45,212,191,0.7)] transition-transform hover:scale-110 cursor-pointer"
-                    >
-                      <Play
-                        className={`w-8 h-8 ml-1 fill-current ${isPlaying ? 'animate-pulse' : ''}`}
-                      />
-                    </button>
-                  </div>
-
-                  <div className="pointer-events-none absolute bottom-4 left-4 right-4 space-y-0.5">
-                    <p className="text-xs font-bold text-teal-300">
-                      {track.parishOrCity}
-                    </p>
-                    <p className="text-sm font-extrabold text-white line-clamp-1">
-                      Niarbym · BezzlePulse OG Music (@OGMusickids)
-                    </p>
-                  </div>
-                </>
-              )}
+              <div className="pointer-events-none absolute bottom-4 left-4 right-4 space-y-0.5">
+                <p className="text-xs font-bold text-teal-300">
+                  {track.parishOrCity}
+                </p>
+                <p className="text-sm font-extrabold text-white line-clamp-1">
+                  Niarbym · BezzlePulse OG Music (@OGMusickids)
+                </p>
+              </div>
             </div>
           </div>
 
@@ -200,7 +173,7 @@ export function GodSaveMiSoulBillboard({
               <p className="text-sm sm:text-base text-white/85 leading-relaxed max-w-xl">
                 Official BezzlePulse / OG Music inspirational Reggae anthem by young recording
                 star <strong className="text-amber-300">Niarbym</strong> on the Won’t Let Go
-                Riddim. Stream live here to earn <strong className="text-emerald-300">+$0.05 USDC</strong> royalties or watch the full official release video directly!
+                Riddim. Stream live here to earn <strong className="text-emerald-300">+$0.05 USDC</strong> royalties directly inside BezzlePulse!
               </p>
             </div>
 
@@ -233,7 +206,7 @@ export function GodSaveMiSoulBillboard({
                     '🎶 Streaming Niarbym – "God Save My Soul" live & earning royalties!',
                   );
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-teal-400 hover:bg-teal-300 text-[#03141F] font-black text-sm shadow-[0_0_28px_rgba(45,212,191,0.55)] transition-transform hover:scale-105 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-teal-400 hover:bg-teal-300 text-[#03141F] font-black text-sm shadow-[0_0_28px_rgba(45,212,191,0.55)] transition-transform duration-100 hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap"
               >
                 <Play className="w-4 h-4 fill-current shrink-0" />
                 {isPlaying ? 'Pause Song' : 'Play Full Song'}
@@ -241,34 +214,8 @@ export function GodSaveMiSoulBillboard({
 
               <button
                 type="button"
-                onClick={() => {
-                  setShowVideoPlayer((v) => !v);
-                  onTrackAnalytics?.(
-                    'billboard_video_god_save',
-                    'Watched Niarbym God Save My Soul Video',
-                    1,
-                  );
-                }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-black transition-colors cursor-pointer whitespace-nowrap shadow-md"
-              >
-                <Youtube className="w-4 h-4 shrink-0" />
-                {showVideoPlayer ? 'Show Cover' : 'Watch Official Video'}
-              </button>
-
-              <a
-                href={OFFICIAL_YOUTUBE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors whitespace-nowrap"
-              >
-                <ExternalLink className="w-4 h-4 text-amber-300" />
-                YouTube
-              </a>
-
-              <button
-                type="button"
                 onClick={() => void handleShareBillboard()}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs sm:text-sm font-bold text-white transition-all duration-100 active:scale-95 cursor-pointer whitespace-nowrap"
               >
                 {sharedCopied ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -281,7 +228,7 @@ export function GodSaveMiSoulBillboard({
               <button
                 type="button"
                 onClick={onOpenOrizonPage}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] text-xs sm:text-sm font-black transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#1A0D02] text-xs sm:text-sm font-black transition-all duration-100 active:scale-95 cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4 shrink-0" />
                 BezzlePulse Hub
