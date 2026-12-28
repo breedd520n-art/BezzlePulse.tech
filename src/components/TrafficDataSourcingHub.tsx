@@ -29,6 +29,7 @@ import {
   QrCode,
   Flame,
   Search,
+  History,
 } from 'lucide-react';
 
 interface SourcedTrack {
@@ -101,6 +102,31 @@ interface TrafficStatus {
     timestampIso: string;
     message: string;
   }>;
+  totalBlastsLaunched?: number;
+  worldPopulationReach?: {
+    totalWorldPopulation: number;
+    connectedOnlineAudience: number;
+    mobileSocialUsers: number;
+    countriesCovered: number;
+    scaleNote: string;
+    regions: Array<{
+      region: string;
+      onlinePeople: number;
+      sharePct: number;
+    }>;
+  };
+  recentBlastRecords?: Array<{
+    id: string;
+    timestampIso: string;
+    channel: string;
+    actionLabel: string;
+    shareUrl: string;
+    addressableOnlinePopulation: number;
+    worldPopulationTotal: number;
+    countriesCovered: number;
+    searchPingsTriggered: boolean;
+    status: string;
+  }>;
   recentSessions: Array<{
     id: string;
     timestampIso: string;
@@ -132,6 +158,7 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
   const [isLoading, setIsLoading] = useState(false);
   const [isPinging, setIsPinging] = useState(false);
   const [isSourcingTraffic, setIsSourcingTraffic] = useState(false);
+  const [isBlastingWorld, setIsBlastingWorld] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   // Live Audio Tuner
@@ -228,6 +255,47 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
       onToast?.('Network error during traffic sourcing.');
     } finally {
       setIsSourcingTraffic(false);
+    }
+  };
+
+  const handleLaunchWorldBlast = async (
+    channel: string = 'Worldwide Discovery Blast',
+    actionLabel: string = 'Global Search, WebSub & Social Blast (6.38B Online Audience Scope)',
+    triggerSearchPings: boolean = true,
+  ) => {
+    if (triggerSearchPings) {
+      setIsBlastingWorld(true);
+    }
+    try {
+      const shareUrl =
+        typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.tech/';
+      const res = await fetch('/api/traffic/blast-records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          channel,
+          actionLabel,
+          shareUrl,
+          triggerSearchPings,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        if (triggerSearchPings) {
+          onToast?.(
+            'Worldwide Blast recorded & broadcasted across search/WebSub hubs (6.38B connected world audience scope)!',
+          );
+        }
+        void loadData();
+      }
+    } catch {
+      if (triggerSearchPings) {
+        onToast?.('Failed to log worldwide blast record.');
+      }
+    } finally {
+      if (triggerSearchPings) {
+        setIsBlastingWorld(false);
+      }
     }
   };
 
@@ -807,13 +875,76 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
       {/* =================================================================== */}
       {activeSubTab === 'viral' && (
         <div className="space-y-6">
+          {/* Global 6.38B Online Population & Blast Scope Card */}
+          <div className="bg-gradient-to-br from-[#0B2523]/95 via-[#091F1D] to-[#0D2E2A] border border-emerald-400/25 rounded-2xl p-6 space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold mb-2">
+                  <Globe2 className="w-3.5 h-3.5" />
+                  <span>World Population Reach Calibration · 195 Countries</span>
+                </div>
+                <h3 className="text-xl font-extrabold text-white">
+                  Global Addressable Audience: 6.38 Billion Online (8.24 Billion World Population)
+                </h3>
+                <p className="text-xs text-emerald-100/80 mt-1 max-w-2xl leading-relaxed">
+                  {trafficStatus?.worldPopulationReach?.scaleNote ||
+                    'Global online connected population is ~6.38 Billion people (out of ~8.24 Billion total world population across 195 countries). Any earlier 6.x million figure understated global reach by 1,000x (millions vs. billions).'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void handleLaunchWorldBlast(
+                    'Worldwide Discovery Blast',
+                    'Full Sitemap, WebSub & Global Social Blast (6.38B Online Scope)',
+                    true,
+                  )
+                }
+                disabled={isBlastingWorld}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-black text-xs font-black cursor-pointer transition-all shadow-lg shadow-amber-400/20 shrink-0 disabled:opacity-60"
+              >
+                <Zap className={`w-4 h-4 ${isBlastingWorld ? 'animate-spin' : ''}`} />
+                <span>
+                  {isBlastingWorld ? 'Dispatching Blast...' : 'Launch & Log Worldwide Blast'}
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              {(
+                trafficStatus?.worldPopulationReach?.regions || [
+                  { region: 'Asia-Pacific', onlinePeople: 3_520_000_000, sharePct: 55.2 },
+                  { region: 'Americas & Caribbean Diaspora', onlinePeople: 980_000_000, sharePct: 15.4 },
+                  { region: 'Africa', onlinePeople: 840_000_000, sharePct: 13.2 },
+                  { region: 'Europe', onlinePeople: 710_000_000, sharePct: 11.1 },
+                  { region: 'Middle East & Oceania', onlinePeople: 330_000_000, sharePct: 5.1 },
+                ]
+              ).map((r) => (
+                <div
+                  key={r.region}
+                  className="bg-black/35 border border-white/10 rounded-xl p-3 space-y-1"
+                >
+                  <div className="text-[11px] text-white/65 truncate" title={r.region}>
+                    {r.region}
+                  </div>
+                  <div className="text-base font-black font-mono text-emerald-300">
+                    {r.onlinePeople >= 1_000_000_000
+                      ? `${(r.onlinePeople / 1_000_000_000).toFixed(2)}B`
+                      : `${Math.round(r.onlinePeople / 1_000_000)}M`}
+                  </div>
+                  <div className="text-[10px] text-amber-300/80 font-mono">{r.sharePct}% online share</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="bg-[#0B2523]/80 border border-white/10 rounded-2xl p-6">
             <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
               <Share2 className="w-5 h-5 text-amber-400" />
               <span>Viral Social Traffic Blaster &amp; Broadcast Packs</span>
             </h3>
             <p className="text-sm text-emerald-100/80 mb-6">
-              One-click share kits designed to drive immediate viral traffic from WhatsApp dancehall groups, TikTok, Instagram, and Caribbean community hubs.
+              One-click share kits designed to drive immediate viral traffic from WhatsApp dancehall groups, TikTok, Instagram, and Caribbean community hubs. Every dispatch is saved to your Blast Records below.
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -828,23 +959,35 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                     href={`https://api.whatsapp.com/send?text=${shareTextWhatsApp}`}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() =>
+                      void handleLaunchWorldBlast(
+                        'WhatsApp',
+                        'WhatsApp Caribbean Groups Blast',
+                        false,
+                      )
+                    }
                     className="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold cursor-pointer"
                   >
                     Open WhatsApp
                   </a>
                 </div>
                 <div className="bg-black/40 p-3 rounded-xl text-xs font-mono text-white/80 leading-relaxed border border-white/5">
-                  🇯🇲 Tune in to BezzlePulse &amp; Orize'n Global! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/
+                  🇯🇲 Tune in to Orize&apos;n Global &amp; BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     copyToClipboard(
                       'wa-text',
-                      "🇯🇲 Tune in to BezzlePulse & Orize'n Global! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/",
+                      "🇯🇲 Tune in to Orize'n Global & BezzlePulse! Explore live Dancehall music charts, sound clashes, Caribbean events, and 10-stream marketplace: https://bezzlepulse.tech/",
                       'WhatsApp broadcast message'
-                    )
-                  }
+                    );
+                    void handleLaunchWorldBlast(
+                      'Copy WhatsApp Kit',
+                      'Copied WhatsApp Caribbean Broadcast Text',
+                      false,
+                    );
+                  }}
                   className="inline-flex items-center gap-1.5 text-xs text-amber-300 hover:text-amber-200 cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -863,23 +1006,31 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                     href={`https://twitter.com/intent/tweet?text=${shareTextX}`}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() =>
+                      void handleLaunchWorldBlast('X (Twitter)', 'X Viral Worldwide Post', false)
+                    }
                     className="px-3 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold cursor-pointer"
                   >
                     Post to X
                   </a>
                 </div>
                 <div className="bg-black/40 p-3 rounded-xl text-xs font-mono text-white/80 leading-relaxed border border-white/5">
-                  Stream authentic Dancehall, Reggae &amp; sound clash culture live on BezzlePulse · Sourced directly from Saint Thomas &amp; Kingston! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica
+                  Stream authentic Dancehall, Reggae &amp; sound clash culture live on Orize&apos;n Global &amp; BezzlePulse · Sourced directly from Saint Thomas &amp; Kingston! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica
                 </div>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     copyToClipboard(
                       'x-text',
-                      "Stream authentic Dancehall, Reggae & sound clash culture live on BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy",
+                      "Stream authentic Dancehall, Reggae & sound clash culture live on Orize'n Global & BezzlePulse · Sourced directly from Saint Thomas & Kingston, Jamaica! 🔥🇯🇲 https://bezzlepulse.tech/ #Dancehall #Jamaica #Reggae #BezzlePulse #Bishmeezy",
                       'X broadcast message'
-                    )
-                  }
+                    );
+                    void handleLaunchWorldBlast(
+                      'Copy X Kit',
+                      'Copied X Worldwide Blast Text',
+                      false,
+                    );
+                  }}
                   className="inline-flex items-center gap-1.5 text-xs text-amber-300 hover:text-amber-200 cursor-pointer"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -887,6 +1038,58 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                 </button>
               </div>
             </div>
+          </div>
+
+          {/* Persisted Blast Records Table */}
+          <div className="bg-[#0B2523]/80 border border-white/10 rounded-2xl p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-base font-bold text-white flex items-center gap-2">
+                <History className="w-4 h-4 text-emerald-400" />
+                <span>Worldwide Blast Records ({trafficStatus?.totalBlastsLaunched ?? 0})</span>
+              </h4>
+              <span className="text-xs text-emerald-300 font-mono">
+                Addressable Reach: 6.38B Online · 8.24B Total World · 195 Countries
+              </span>
+            </div>
+
+            {!trafficStatus?.recentBlastRecords || trafficStatus.recentBlastRecords.length === 0 ? (
+              <div className="rounded-xl bg-black/30 border border-white/10 p-4 text-xs text-white/70">
+                No blast records logged yet. Click &ldquo;Launch &amp; Log Worldwide Blast&rdquo; or any social share button above to save your first blast dispatch.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-white/85">
+                  <thead>
+                    <tr className="border-b border-white/10 text-white/45 uppercase tracking-wider text-[10px]">
+                      <th className="pb-2.5">Timestamp</th>
+                      <th className="pb-2.5">Channel</th>
+                      <th className="pb-2.5">Dispatch</th>
+                      <th className="pb-2.5">Global Scope</th>
+                      <th className="pb-2.5">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {trafficStatus.recentBlastRecords.slice(0, 20).map((b) => (
+                      <tr key={b.id} className="hover:bg-white/5">
+                        <td className="py-2.5 font-mono text-white/55 whitespace-nowrap pr-3">
+                          {new Date(b.timestampIso).toLocaleString()}
+                        </td>
+                        <td className="py-2.5 font-bold text-amber-300 pr-3">{b.channel}</td>
+                        <td className="py-2.5 text-white/85 pr-3">{b.actionLabel}</td>
+                        <td className="py-2.5 font-mono text-emerald-300 whitespace-nowrap pr-3">
+                          {(b.addressableOnlinePopulation / 1_000_000_000).toFixed(2)}B Online ({b.countriesCovered} countries)
+                        </td>
+                        <td className="py-2.5 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/30 text-[10px] font-semibold text-emerald-300">
+                            {b.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -957,6 +1160,47 @@ export function TrafficDataSourcingHub({ onToast, onNavigateTab }: TrafficDataSo
                   })}
               </div>
             </div>
+          </div>
+
+          {/* Blast Records Summary on Radar Tab */}
+          <div className="bg-[#0B2523]/80 border border-white/10 rounded-2xl p-6 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="text-base font-bold text-white flex items-center gap-2">
+                <History className="w-4 h-4 text-amber-400" />
+                <span>Worldwide Blast Records ({trafficStatus?.totalBlastsLaunched ?? 0})</span>
+              </h4>
+              <span className="text-xs font-mono text-emerald-300">
+                6.38 Billion Connected Online · 8.24 Billion World Population
+              </span>
+            </div>
+            {!trafficStatus?.recentBlastRecords || trafficStatus.recentBlastRecords.length === 0 ? (
+              <p className="text-xs text-white/65">
+                No blast records logged yet. Use the Viral Social Traffic Blaster tab or Global Blast modal to record dispatches.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {trafficStatus.recentBlastRecords.slice(0, 8).map((b) => (
+                  <div
+                    key={b.id}
+                    className="rounded-xl bg-black/25 border border-white/5 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold text-amber-300">{b.channel}</span>
+                      <span className="text-white/60 mx-2">·</span>
+                      <span className="text-white/85">{b.actionLabel}</span>
+                    </div>
+                    <div className="flex items-center gap-3 font-mono text-[11px]">
+                      <span className="text-emerald-300">
+                        {(b.addressableOnlinePopulation / 1_000_000_000).toFixed(2)}B Online Scope
+                      </span>
+                      <span className="text-white/45">
+                        {new Date(b.timestampIso).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Recent Visitor Stream */}

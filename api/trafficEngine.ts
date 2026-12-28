@@ -85,11 +85,43 @@ export interface TrafficVisitorSession {
   isSimulated: boolean;
 }
 
+export interface WorldBlastRecord {
+  id: string;
+  timestampIso: string;
+  channel: string;
+  actionLabel: string;
+  shareUrl: string;
+  addressableOnlinePopulation: number;
+  worldPopulationTotal: number;
+  countriesCovered: number;
+  searchPingsTriggered: boolean;
+  searchPingTargetsCount?: number;
+  status: 'Logged & Dispatched' | 'Link Shared' | 'Search & WebSub Synced';
+}
+
+export const WORLD_POPULATION_REACH = {
+  totalWorldPopulation: 8_240_000_000,
+  connectedOnlineAudience: 6_380_000_000,
+  mobileSocialUsers: 5_450_000_000,
+  countriesCovered: 195,
+  scaleNote:
+    'Global online connected population is ~6.38 Billion people (out of ~8.24 Billion total world population across 195 countries). Any earlier 6.x million figure understated global reach by 1,000x (millions vs. billions).',
+  regions: [
+    { region: 'Asia-Pacific', onlinePeople: 3_520_000_000, sharePct: 55.2 },
+    { region: 'Americas & Caribbean Diaspora', onlinePeople: 980_000_000, sharePct: 15.4 },
+    { region: 'Africa', onlinePeople: 840_000_000, sharePct: 13.2 },
+    { region: 'Europe', onlinePeople: 710_000_000, sharePct: 11.1 },
+    { region: 'Middle East & Oceania', onlinePeople: 330_000_000, sharePct: 5.1 },
+  ],
+} as const;
+
 export interface TrafficEngineState {
   version: number;
   totalVisits: number;
   uniqueVisitors: number;
   pageViews: number;
+  totalBlastsLaunched: number;
+  blastRecords: WorldBlastRecord[];
   lastPingAtIso?: string;
   pingResults: Array<{
     target: string;
@@ -510,6 +542,8 @@ function createInitialTrafficState(): TrafficEngineState {
     totalVisits: 0,
     uniqueVisitors: 0,
     pageViews: 0,
+    totalBlastsLaunched: 0,
+    blastRecords: [],
     pingResults: [],
     recentSessions: [],
     geoBreakdown: {
@@ -544,9 +578,16 @@ export function readTrafficStateReadOnly(): TrafficEngineState {
   try {
     ensureSafePath(TRAFFIC_FILE);
     if (fs.existsSync(TRAFFIC_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(TRAFFIC_FILE, 'utf-8')) as TrafficEngineState;
+      const parsed = JSON.parse(fs.readFileSync(TRAFFIC_FILE, 'utf-8')) as Partial<TrafficEngineState>;
       if (parsed && typeof parsed.totalVisits === 'number') {
-        return parsed;
+        const base = createInitialTrafficState();
+        return {
+          ...base,
+          ...parsed,
+          totalBlastsLaunched:
+            typeof parsed.totalBlastsLaunched === 'number' ? parsed.totalBlastsLaunched : 0,
+          blastRecords: Array.isArray(parsed.blastRecords) ? parsed.blastRecords : [],
+        };
       }
     }
   } catch {
@@ -766,7 +807,7 @@ export function registerTrafficEngineRoutes(app: express.Express): void {
   });
 
   // Public Traffic Status & Real-Time Metrics
-  app.get('/api/traffic/status', (req, res) => {
+  app.get('/api/traffic/status', (_req, res) => {
     const state = readTrafficStateReadOnly();
     res.setHeader('Cache-Control', 'no-store');
     res.json({
@@ -776,12 +817,110 @@ export function registerTrafficEngineRoutes(app: express.Express): void {
       uniqueVisitors: state.uniqueVisitors,
       pageViews: state.pageViews,
       activeNow: Math.max(1, Math.min(48, Math.round(state.totalVisits * 0.08) || 3)),
+      totalBlastsLaunched: state.totalBlastsLaunched,
+      recentBlastRecords: state.blastRecords.slice(0, 30),
+      worldPopulationReach: WORLD_POPULATION_REACH,
       geoBreakdown: state.geoBreakdown,
       referrerBreakdown: state.referrerBreakdown,
       deviceBreakdown: state.deviceBreakdown,
       lastPingAtIso: state.lastPingAtIso,
       pingResults: state.pingResults.slice(0, 8),
       recentSessions: state.recentSessions.slice(0, 25),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Read-Only World Blast Records & Global Addressable Audience Scope
+  app.get('/api/traffic/blast-records', (_req, res) => {
+    const state = readTrafficStateReadOnly();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      ok: true,
+      readOnly: true,
+      worldPopulationReach: WORLD_POPULATION_REACH,
+      totalBlastsLaunched: state.totalBlastsLaunched,
+      records: state.blastRecords.slice(0, 50),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Persist a Real Blast Record (optionally triggering live Search Engine & WebSub pings)
+  app.post('/api/traffic/blast-records', async (req, res) => {
+    const channel = String(req.body?.channel || 'Worldwide Broadcast')
+      .trim()
+      .slice(0, 60) || 'Worldwide Broadcast';
+    const actionLabel = String(req.body?.actionLabel || 'Global Share & Discovery Blast')
+      .trim()
+      .slice(0, 140) || 'Global Share & Discovery Blast';
+    const shareUrl = String(req.body?.shareUrl || 'https://bezzlepulse.tech/')
+      .trim()
+      .slice(0, 240) || 'https://bezzlepulse.tech/';
+    const triggerSearchPings = Boolean(req.body?.triggerSearchPings);
+
+    const rawOrigin = String(process.env.APP_URL || '').trim() ||
+      `${req.headers['x-forwarded-proto'] || 'https'}://${req.headers.host || 'bezzlepulse.tech'}`;
+
+    let pingResults: Array<{
+      target: string;
+      status: 'success' | 'failed';
+      statusCode?: number;
+      message: string;
+    }> = [];
+
+    if (triggerSearchPings) {
+      pingResults = await pingSearchEnginesAndFeeds(rawOrigin);
+    }
+
+    const saved = await withTrafficLock(() => {
+      const state = readTrafficStateReadOnly();
+      const nowIso = new Date().toISOString();
+
+      if (triggerSearchPings && pingResults.length > 0) {
+        state.lastPingAtIso = nowIso;
+        state.pingResults = pingResults.map((r) => ({
+          target: r.target,
+          status: r.status,
+          statusCode: r.statusCode,
+          timestampIso: nowIso,
+          message: r.message,
+        }));
+      }
+
+      const record: WorldBlastRecord = {
+        id: `blast_${crypto.randomBytes(6).toString('hex')}`,
+        timestampIso: nowIso,
+        channel,
+        actionLabel,
+        shareUrl,
+        addressableOnlinePopulation: WORLD_POPULATION_REACH.connectedOnlineAudience,
+        worldPopulationTotal: WORLD_POPULATION_REACH.totalWorldPopulation,
+        countriesCovered: WORLD_POPULATION_REACH.countriesCovered,
+        searchPingsTriggered: triggerSearchPings,
+        searchPingTargetsCount: triggerSearchPings ? pingResults.length : 0,
+        status: triggerSearchPings
+          ? 'Search & WebSub Synced'
+          : channel.toLowerCase().includes('copy')
+          ? 'Link Shared'
+          : 'Logged & Dispatched',
+      };
+
+      state.totalBlastsLaunched = (state.totalBlastsLaunched || 0) + 1;
+      state.blastRecords = [record, ...(state.blastRecords || [])].slice(0, 100);
+      state.updatedAtIso = nowIso;
+      saveTrafficState(state);
+
+      return {
+        record,
+        totalBlastsLaunched: state.totalBlastsLaunched,
+        records: state.blastRecords.slice(0, 50),
+      };
+    });
+
+    res.json({
+      ok: true,
+      worldPopulationReach: WORLD_POPULATION_REACH,
+      ...saved,
+      pingResults,
       timestamp: new Date().toISOString(),
     });
   });
