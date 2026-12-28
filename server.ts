@@ -478,6 +478,18 @@ ${itemsXml}
     sendHostingerArchive('bezzlepulse_hostinger_batch.sh', 'application/x-sh', res);
   });
 
+  app.get(['/sw.js', '/service-worker.js'], (_req, res) => {
+    const swPath = path.resolve(process.cwd(), 'public/sw.js');
+    if (!fs.existsSync(swPath)) {
+      res.status(404).type('text/plain').send('Service worker not found');
+      return;
+    }
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.sendFile(swPath);
+  });
+
   const sendPublicReconciliationFile = (
     filename: string,
     mimeType: string,

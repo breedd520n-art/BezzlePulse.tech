@@ -532,60 +532,95 @@
   }
 }
 
-/* Ultra-Stable Smart TV Mode: eliminates GPU-crashing blurs, blend modes, and infinite animations */
+/* Ultra-Stable & High-Performance Mode (Smart TVs, Puffin Cloud Browser, Car Radios & Low-RAM Devices) */
 html.tv-mode,
-html.tv-mode body {
+html.lite-mode,
+html.puffin-mode,
+html.car-mode,
+html.tv-mode body,
+html.lite-mode body {
   scroll-behavior: auto !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
+  text-rendering: optimizeSpeed !important;
 }
 
 html.tv-mode *,
+html.lite-mode *,
+html.puffin-mode *,
+html.car-mode *,
 html.tv-mode *::before,
-html.tv-mode *::after {
+html.lite-mode *::before,
+html.tv-mode *::after,
+html.lite-mode *::after {
   animation: none !important;
   transition: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   will-change: auto !important;
+  text-shadow: none !important;
 }
 
 html.tv-mode .bezzle-backdrop-halo,
+html.lite-mode .bezzle-backdrop-halo,
 html.tv-mode .bezzle-neon-ring,
+html.lite-mode .bezzle-neon-ring,
 html.tv-mode .bp-falling-coin,
+html.lite-mode .bp-falling-coin,
 html.tv-mode .pulse-celebration-sweep,
-html.tv-mode .panel-watermark::before {
+html.lite-mode .pulse-celebration-sweep,
+html.tv-mode .panel-watermark::before,
+html.lite-mode .panel-watermark::before {
   display: none !important;
 }
 
-html.tv-mode .bezzle-backdrop-watermark {
+html.tv-mode .bezzle-backdrop-watermark,
+html.lite-mode .bezzle-backdrop-watermark {
   mix-blend-mode: normal !important;
   opacity: 0.12 !important;
   filter: none !important;
 }
 
 html.tv-mode .bezzle-neon-emblem,
+html.lite-mode .bezzle-neon-emblem,
 html.tv-mode .panel-watermark::after,
+html.lite-mode .panel-watermark::after,
 html.tv-mode .pulse-celebration-crest,
-html.tv-mode .video-hd-crisp {
+html.lite-mode .pulse-celebration-crest,
+html.tv-mode .video-hd-crisp,
+html.lite-mode .video-hd-crisp {
   filter: none !important;
 }
 
-html.tv-mode .modern-media-card {
+html.tv-mode .modern-media-card,
+html.lite-mode .modern-media-card {
   background: rgba(6, 24, 23, 0.96) !important;
 }
 
-html.tv-mode .modern-light-card {
+html.tv-mode .modern-light-card,
+html.lite-mode .modern-light-card {
   background: rgba(255, 255, 255, 0.97) !important;
 }
 
-html.tv-mode .modern-light-shell {
+html.tv-mode .modern-light-shell,
+html.lite-mode .modern-light-shell {
   background-color: #f0faf8 !important;
 }
 
 html.tv-mode button:focus,
+html.lite-mode button:focus,
 html.tv-mode a:focus,
-html.tv-mode [tabindex="0"]:focus {
+html.lite-mode a:focus,
+html.tv-mode [tabindex="0"]:focus,
+html.lite-mode [tabindex="0"]:focus {
   outline: 4px solid #f5c542 !important;
   outline-offset: 2px !important;
+}
+
+/* Touch targets and media elements on vehicle and tablet touchscreens */
+html.car-mode button,
+html.car-mode a,
+html.lite-mode button,
+html.lite-mode a {
+  touch-action: manipulation;
 }

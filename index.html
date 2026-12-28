@@ -176,6 +176,24 @@
     <meta name="adsense-run-id" content="CB96BF80-2FD3-4ECB-A59E-9DB50BB49D54" />
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8228982942202142"
          crossorigin="anonymous"></script>
+    <script>
+      // Immediate 0.1ms performance bootstrap: detect Puffin cloud browser, Smart TVs,
+      // in-vehicle car radios, and low-RAM devices before the first frame renders.
+      (function() {
+        try {
+          var ua = navigator.userAgent || '';
+          var isSlowDeviceOrCloud = /smart-?tv|googletv|appletv|hbbtv|pov_tv|netcast|web0s|webos|tizen|tcl|bravia|viera|hisense|vizio|philips|roku|aft[a-z]|silk|android tv|crkey|playstation|xbox|nintendo|opera tv|mibrowser|tv safari|puffin|tesla|automotive|carplay|androidauto|car_browser|mbux|qnx|infotainment|polestar|uconnect|sync/i.test(ua);
+          var isLowMem = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+          var search = window.location.search || '';
+          var forceLite = /[?&](tv|lite|fast|puffin|car)=1/i.test(search);
+          var saved = localStorage.getItem('bezzlepulse_tv_mode');
+          if (forceLite || saved === '1' || (saved !== '0' && (isSlowDeviceOrCloud || isLowMem))) {
+            document.documentElement.classList.add('tv-mode');
+            document.documentElement.classList.add('lite-mode');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#04140e] text-white antialiased selection:bg-[#0F766E] selection:text-white">
     <div id="root">

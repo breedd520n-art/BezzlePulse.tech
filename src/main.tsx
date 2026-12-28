@@ -10,44 +10,41 @@ try {
   // ignore
 }
 
-// Detect Smart TV browsers (or user-enabled Ultra-Stable TV Mode) before first paint
-// to disable GPU-heavy blur/animation layers that freeze or crash TV WebViews.
+// Detect Smart TVs, Puffin cloud browser, in-vehicle car radios, and low-RAM devices
+// before first paint to disable GPU-heavy layers that cause lag or freeze WebViews.
 try {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-  const isTvUa =
-    /smart-?tv|googletv|appletv|hbbtv|pov_tv|netcast|web0s|webos|tizen|tcl|bravia|viera|hisense|vizio|philips|roku|aft[a-z]|silk|android tv|crkey|playstation|xbox|nintendo|opera tv|mibrowser|tv safari/i.test(
+  const isTvOrCarOrPuffin =
+    /smart-?tv|googletv|appletv|hbbtv|pov_tv|netcast|web0s|webos|tizen|tcl|bravia|viera|hisense|vizio|philips|roku|aft[a-z]|silk|android tv|crkey|playstation|xbox|nintendo|opera tv|mibrowser|tv safari|puffin|tesla|automotive|carplay|androidauto|car_browser|mbux|qnx|infotainment|polestar|uconnect|sync/i.test(
       ua,
     );
-  const saved = localStorage.getItem('bezzlepulse_tv_mode');
-  if (saved === '1' || (saved !== '0' && isTvUa)) {
+  const isLowMemoryOrCpu =
+    ((navigator as unknown as { deviceMemory?: number }).deviceMemory &&
+      (navigator as unknown as { deviceMemory?: number }).deviceMemory! <= 2) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2);
+  const isSaveData = Boolean(
+    (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData,
+  );
+  const search = typeof window !== 'undefined' ? window.location.search : '';
+  const forceLite = /[?&](tv|lite|fast|puffin|car)=1/i.test(search);
+  const saved = typeof localStorage !== 'undefined' ? localStorage.getItem('bezzlepulse_tv_mode') : null;
+
+  if (forceLite || saved === '1' || (saved !== '0' && (isTvOrCarOrPuffin || isLowMemoryOrCpu || isSaveData))) {
     document.documentElement.classList.add('tv-mode');
+    document.documentElement.classList.add('lite-mode');
   }
 } catch {
-  // ignore storage/UA errors on restricted TV WebViews
+  // ignore storage/UA errors on restricted WebViews
 }
 
-// Clean up any stale service workers from earlier static builds (which referenced
-// a missing service-worker.js and caused offline/stuck loads on some devices).
+// Register high-performance Service Worker on window load for lightning-speed cached launches
 try {
   if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((registrations) => {
-        for (const registration of registrations) {
-          registration.unregister().catch(() => {});
-        }
-      })
-      .catch(() => {});
-  }
-  if (typeof window !== 'undefined' && 'caches' in window) {
-    window.caches
-      .keys()
-      .then((keys) => {
-        for (const key of keys) {
-          window.caches.delete(key).catch(() => {});
-        }
-      })
-      .catch(() => {});
+    window.addEventListener('load', () => {
+      navigator.serviceWorker
+        .register('/sw.js', { scope: '/' })
+        .catch(() => {});
+    });
   }
 } catch {
   // ignore
