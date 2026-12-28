@@ -205,6 +205,7 @@ import { SkullyEuropeTourBillboard } from './components/SkullyEuropeTourBillboar
 import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup';
 import { ActiveDancersBlowup } from './components/ActiveDancersBlowup';
+import { ZidanXqlusivBlowup } from './components/ZidanXqlusivBlowup';
 import { BraggaPhelpsRecordsBlowup } from './components/BraggaPhelpsRecordsBlowup';
 import { YardKingsBlowup } from './components/YardKingsBlowup';
 import { TroyBrownSwagdadBlowup } from './components/TroyBrownSwagdadBlowup';
@@ -5578,6 +5579,21 @@ function TerraPulseApp() {
                     ? 'tv-live2lead-trailblazers-maxwell'
                     : 'tv-live2lead-jamaica-official';
                 handleOpenTv('documentaries', matchId);
+              }}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* ZIDAN XQLUSIV DANCER — "THE TYPE OF VIBES WE NEED FOR 2027" BLOW-UP */}
+            <ZidanXqlusivBlowup
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onOpenWatchTv={(videoCatalogId) => handleOpenTv('dancehall_reggae', videoCatalogId)}
+              onOpenDanceCrews={() => {
+                document
+                  .getElementById('dance-crews-viral-billboard')
+                  ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)

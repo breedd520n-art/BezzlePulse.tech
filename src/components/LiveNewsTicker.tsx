@@ -156,6 +156,12 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
     time: 'BLOW-UP',
   },
   {
+    id: 'n-zidan-xqlusiv-blowup',
+    category: 'Culture',
+    text: 'FOUND & BLOWN UP — ZIDAN XQLUSIV DANCER (St. Thomas, Jamaica): "The Type of Vibes We Need for 2027" street dance reel + 7 verified Xqlusiv Dance Crew videos (Reggae Falls & OverJam) live now on BezzlePulse!',
+    time: 'ST. THOMAS',
+  },
+  {
     id: 'n-active-dancers-blowup',
     category: 'Culture',
     text: 'FOUND & BLOWN UP — ACTIVE DANCERS (Lionel, Gary & Christopher Esty): The Viral Dancing Rastas from Gibbs Hill, St. Mary, Jamaica performing "CRUSH DEM" (#FullyActive · 42K Likes) live now on BezzlePulse!',

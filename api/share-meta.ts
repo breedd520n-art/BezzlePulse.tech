@@ -166,6 +166,20 @@ const ITEM_META: Record<
     imagePath: '/assets/aistudio/logo_dd1cb3d5.png',
     imageType: 'image/png',
   },
+  'zidan-xqlusiv-blowup': {
+    title: 'Zidan Xqlusiv Dancer — "The Type of Vibes We Need for 2027" (St. Thomas, Jamaica)',
+    description:
+      'St. Thomas dancehall choreographer Zidan Xqlusiv (Sedon Coke · Xqlusiv Dance Crew) found & blown up worldwide on BezzlePulse with 7 verified performances!',
+    imagePath: '/assets/aistudio/Screenshot_20261228-083338_c1047b76.png',
+    imageType: 'image/png',
+  },
+  'zidan-xqlusiv-dancer': {
+    title: 'Zidan Xqlusiv Dancer — "The Type of Vibes We Need for 2027" (St. Thomas, Jamaica)',
+    description:
+      'St. Thomas dancehall choreographer Zidan Xqlusiv (Sedon Coke · Xqlusiv Dance Crew) found & blown up worldwide on BezzlePulse with 7 verified performances!',
+    imagePath: '/assets/aistudio/Screenshot_20261228-083338_c1047b76.png',
+    imageType: 'image/png',
+  },
 };
 
 function escapeHtml(value: string): string {
