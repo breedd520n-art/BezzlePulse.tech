@@ -15,6 +15,7 @@ import { registerCommerceRoutes } from './api/commerce.ts';
 import { registerGrowthRoutes } from './api/growth.ts';
 import { registerAdReinvestmentRoutes } from './api/adReinvestment.ts';
 import { registerTrafficEngineRoutes } from './api/trafficEngine.ts';
+import { registerGemiPulseBrainRoutes } from './api/gemipulseBrain.ts';
 
 function escapeXml(val: string): string {
   return val
@@ -121,6 +122,7 @@ async function startServer() {
   registerGrowthRoutes(app);
   registerAdReinvestmentRoutes(app);
   registerTrafficEngineRoutes(app);
+  registerGemiPulseBrainRoutes(app);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'BezzlePulse' });

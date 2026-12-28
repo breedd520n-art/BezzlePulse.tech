@@ -661,3 +661,118 @@ html.lite-mode button,
 html.lite-mode a {
   touch-action: manipulation;
 }
+
+/* ============================================================================
+ * GemiPulse — Walking AI Host & Live Page Demonstrator Animations
+ * ============================================================================ */
+@keyframes gemiBodyWalkBob {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  25% { transform: translateY(-5px) rotate(1deg); }
+  50% { transform: translateY(0px) rotate(1.5deg); }
+  75% { transform: translateY(-5px) rotate(-1deg); }
+}
+
+@keyframes gemiLegStrideA {
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes gemiLegStrideB {
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes gemiArmSwingA {
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(-22deg); }
+}
+
+@keyframes gemiArmSwingB {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(22deg); }
+}
+
+@keyframes gemiPointWave {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(-30deg); }
+}
+
+@keyframes gemiIdleGroove {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-4px) scale(1.02); }
+}
+
+@keyframes gemiSpotlightGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 0 3px rgba(0, 245, 212, 0.9),
+      0 0 28px rgba(0, 245, 212, 0.55),
+      0 0 56px rgba(245, 197, 66, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(245, 197, 66, 0.95),
+      0 0 38px rgba(245, 197, 66, 0.65),
+      0 0 64px rgba(0, 245, 212, 0.45);
+  }
+}
+
+.gemi-walker-bob {
+  animation: gemiBodyWalkBob 0.58s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.gemi-walker-idle {
+  animation: gemiIdleGroove 2.2s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.gemi-leg-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: gemiLegStrideA 0.58s ease-in-out infinite;
+}
+
+.gemi-leg-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: gemiLegStrideB 0.58s ease-in-out infinite;
+}
+
+.gemi-arm-a {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: gemiArmSwingA 0.58s ease-in-out infinite;
+}
+
+.gemi-arm-b {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: gemiArmSwingB 0.58s ease-in-out infinite;
+}
+
+.gemi-arm-point {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: gemiPointWave 1.1s ease-in-out infinite;
+}
+
+[data-gemipulse-spotlight='true'] {
+  border-radius: 1.5rem;
+  animation: gemiSpotlightGlow 1.8s ease-in-out infinite !important;
+  transition: box-shadow 250ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gemi-walker-bob,
+  .gemi-walker-idle,
+  .gemi-leg-a,
+  .gemi-leg-b,
+  .gemi-arm-a,
+  .gemi-arm-b,
+  .gemi-arm-point,
+  [data-gemipulse-spotlight='true'] {
+    animation: none !important;
+  }
+}
+

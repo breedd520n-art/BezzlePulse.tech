@@ -134,6 +134,11 @@ const BezzlePulseScrollFeed = lazy(() =>
   import('./components/BezzlePulseScrollFeed').then((m) => ({ default: m.BezzlePulseScrollFeed })),
 );
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
+import {
+  GEMI_TOUR_STOPS,
+  GemiPulseWalkerGuide,
+  highlightSectionById,
+} from './components/GemiPulseWalkerGuide';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
 import { PinnedChoicesBar } from './components/PinnedChoicesBar';
@@ -1325,6 +1330,11 @@ function TerraPulseApp() {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
   const [isGemiPulseGalleryOpen, setIsGemiPulseGalleryOpen] = useState(false);
+  const [isGemiChatOpen, setIsGemiChatOpen] = useState(false);
+  const [isGemiWalkerVisible, setIsGemiWalkerVisible] = useState(true);
+  const [isGemiWalking, setIsGemiWalking] = useState(true);
+  const [gemiStopIndex, setGemiStopIndex] = useState(0);
+  const [gemiPrefillPrompt, setGemiPrefillPrompt] = useState<string | null>(null);
   const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
 
   useEffect(() => {
@@ -8563,9 +8573,26 @@ function TerraPulseApp() {
         </button>
       )}
 
+      {/* Walking Full-Body GemiPulse Site Demonstrator */}
+      <GemiPulseWalkerGuide
+        activeTab={activeTab}
+        isWalking={isGemiWalking}
+        isVisible={isGemiWalkerVisible}
+        isChatOpen={isGemiChatOpen}
+        stopIndex={gemiStopIndex}
+        onStopChange={setGemiStopIndex}
+        onToggleWalk={() => setIsGemiWalking((v) => !v)}
+        onHide={() => setIsGemiWalkerVisible(false)}
+        onOpenChat={(prefill) => {
+          if (prefill) setGemiPrefillPrompt(prefill);
+          setIsGemiChatOpen(true);
+        }}
+        onNavigateTab={(tab) => setActiveTab(tab)}
+      />
+
       {/* Unified Non-Overlapping Bottom-Right Floating Controls (GemiPulse clear on top, Click-Away TV Remote) */}
       <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-40 flex flex-col items-end gap-2 pointer-events-none">
-        {/* GemiPulse Live AI Agent Avatar Button — always unobstructed */}
+        {/* GemiPulse Deep Brain AI Agent Avatar Button — always unobstructed */}
         <div className="pointer-events-auto">
           <GemiPulseAgentAssistant
             embeddedInDock
@@ -8574,6 +8601,34 @@ function TerraPulseApp() {
             onOpenScrollFeed={() => setActiveTab('scrollfeed')}
             onOpenReferrals={() => setActiveTab('referrals')}
             onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
+            onNavigateTab={(tab) => setActiveTab(tab)}
+            onWalkToSection={(sectionId, tab) => {
+              if (tab && tab !== activeTab) {
+                setActiveTab(tab);
+                window.setTimeout(() => highlightSectionById(sectionId, true), 240);
+              } else {
+                highlightSectionById(sectionId, true);
+              }
+              const idx = GEMI_TOUR_STOPS.findIndex((s) => s.sectionId === sectionId);
+              if (idx >= 0) setGemiStopIndex(idx);
+              setIsGemiWalkerVisible(true);
+            }}
+            onStartWalkingTour={() => {
+              setIsGemiWalkerVisible(true);
+              setIsGemiWalking(true);
+              setActiveTab('scenes');
+              setGemiStopIndex(1);
+              window.setTimeout(() => highlightSectionById('zidan-xqlusiv-blowup', true), 240);
+            }}
+            isWalkerVisible={isGemiWalkerVisible}
+            onToggleWalker={() => setIsGemiWalkerVisible((v) => !v)}
+            activeTab={activeTab}
+            currentStopTitle={GEMI_TOUR_STOPS[gemiStopIndex]?.label}
+            currentStopDetail={GEMI_TOUR_STOPS[gemiStopIndex]?.narration}
+            isOpen={isGemiChatOpen}
+            onOpenChange={setIsGemiChatOpen}
+            prefillPrompt={gemiPrefillPrompt}
+            onClearPrefill={() => setGemiPrefillPrompt(null)}
           />
         </div>
 
