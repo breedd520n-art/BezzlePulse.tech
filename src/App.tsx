@@ -135,10 +135,12 @@ const BezzlePulseScrollFeed = lazy(() =>
 );
 import { GemiPulseAgentAssistant } from './components/GemiPulseAgentAssistant';
 import {
+  ARU_TOUR_STOPS,
   GEMI_TOUR_STOPS,
   GemiPulseWalkerGuide,
   highlightSectionById,
 } from './components/GemiPulseWalkerGuide';
+import type { HostSpeaker } from './utils/hostVoice';
 import { GemiPulseGalleryModal } from './components/GemiPulseGalleryModal';
 import { ThemeSelectorModal } from './components/ThemeSelectorModal';
 import { PinnedChoicesBar } from './components/PinnedChoicesBar';
@@ -1335,6 +1337,10 @@ function TerraPulseApp() {
   const [isGemiWalking, setIsGemiWalking] = useState(true);
   const [gemiStopIndex, setGemiStopIndex] = useState(0);
   const [gemiPrefillPrompt, setGemiPrefillPrompt] = useState<string | null>(null);
+  const [isAruWalkerVisible, setIsAruWalkerVisible] = useState(true);
+  const [isAruWalking, setIsAruWalking] = useState(true);
+  const [aruStopIndex, setAruStopIndex] = useState(0);
+  const [activeHostSpeaker, setActiveHostSpeaker] = useState<HostSpeaker>('gemipulse');
   const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
 
   useEffect(() => {
@@ -8573,7 +8579,7 @@ function TerraPulseApp() {
         </button>
       )}
 
-      {/* Walking Full-Body GemiPulse Site Demonstrator */}
+      {/* Walking Full-Body GemiPulse & ARU Site Demonstrators */}
       <GemiPulseWalkerGuide
         activeTab={activeTab}
         isWalking={isGemiWalking}
@@ -8583,16 +8589,24 @@ function TerraPulseApp() {
         onStopChange={setGemiStopIndex}
         onToggleWalk={() => setIsGemiWalking((v) => !v)}
         onHide={() => setIsGemiWalkerVisible(false)}
-        onOpenChat={(prefill) => {
+        onOpenChat={(prefill, speaker) => {
+          if (speaker) setActiveHostSpeaker(speaker);
           if (prefill) setGemiPrefillPrompt(prefill);
           setIsGemiChatOpen(true);
         }}
         onNavigateTab={(tab) => setActiveTab(tab)}
+        isAruVisible={isAruWalkerVisible}
+        isAruWalking={isAruWalking}
+        aruStopIndex={aruStopIndex}
+        onAruStopChange={setAruStopIndex}
+        onToggleAruWalk={() => setIsAruWalking((v) => !v)}
+        onHideAru={() => setIsAruWalkerVisible(false)}
+        onToast={showToast}
       />
 
-      {/* Unified Non-Overlapping Bottom-Right Floating Controls (GemiPulse clear on top, Click-Away TV Remote) */}
+      {/* Unified Non-Overlapping Bottom-Right Floating Controls (GemiPulse & ARU clear on top, Click-Away TV Remote) */}
       <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 sm:right-5 z-40 flex flex-col items-end gap-2 pointer-events-none">
-        {/* GemiPulse Deep Brain AI Agent Avatar Button — always unobstructed */}
+        {/* GemiPulse & ARU Deep Brain AI Agent Avatar Button — always unobstructed */}
         <div className="pointer-events-auto">
           <GemiPulseAgentAssistant
             embeddedInDock
@@ -8609,22 +8623,44 @@ function TerraPulseApp() {
               } else {
                 highlightSectionById(sectionId, true);
               }
-              const idx = GEMI_TOUR_STOPS.findIndex((s) => s.sectionId === sectionId);
-              if (idx >= 0) setGemiStopIndex(idx);
-              setIsGemiWalkerVisible(true);
+              const gemiIdx = GEMI_TOUR_STOPS.findIndex((s) => s.sectionId === sectionId);
+              if (gemiIdx >= 0) {
+                setGemiStopIndex(gemiIdx);
+                setIsGemiWalkerVisible(true);
+              }
+              const aruIdx = ARU_TOUR_STOPS.findIndex((s) => s.sectionId === sectionId);
+              if (aruIdx >= 0) {
+                setAruStopIndex(aruIdx);
+                setIsAruWalkerVisible(true);
+              }
             }}
             onStartWalkingTour={() => {
               setIsGemiWalkerVisible(true);
               setIsGemiWalking(true);
+              setIsAruWalkerVisible(true);
+              setIsAruWalking(true);
               setActiveTab('scenes');
               setGemiStopIndex(1);
+              setAruStopIndex(0);
               window.setTimeout(() => highlightSectionById('zidan-xqlusiv-blowup', true), 240);
             }}
             isWalkerVisible={isGemiWalkerVisible}
             onToggleWalker={() => setIsGemiWalkerVisible((v) => !v)}
+            isAruWalkerVisible={isAruWalkerVisible}
+            onToggleAruWalker={() => setIsAruWalkerVisible((v) => !v)}
+            activeSpeaker={activeHostSpeaker}
+            onSpeakerChange={setActiveHostSpeaker}
             activeTab={activeTab}
-            currentStopTitle={GEMI_TOUR_STOPS[gemiStopIndex]?.label}
-            currentStopDetail={GEMI_TOUR_STOPS[gemiStopIndex]?.narration}
+            currentStopTitle={
+              activeHostSpeaker === 'aru'
+                ? ARU_TOUR_STOPS[aruStopIndex]?.label
+                : GEMI_TOUR_STOPS[gemiStopIndex]?.label
+            }
+            currentStopDetail={
+              activeHostSpeaker === 'aru'
+                ? ARU_TOUR_STOPS[aruStopIndex]?.narration
+                : GEMI_TOUR_STOPS[gemiStopIndex]?.narration
+            }
             isOpen={isGemiChatOpen}
             onOpenChange={setIsGemiChatOpen}
             prefillPrompt={gemiPrefillPrompt}

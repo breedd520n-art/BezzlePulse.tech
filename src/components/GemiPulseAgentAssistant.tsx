@@ -11,10 +11,19 @@ import {
   RefreshCw,
   Send,
   Sparkles,
+  Square,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
 import type { NavTab } from '../types';
 import { GemiPulseGalleryModal, GEMIPULSE_ARTWORKS } from './GemiPulseGalleryModal';
+import {
+  getActiveSpeechId,
+  speakHostText,
+  stopHostSpeech,
+  type HostSpeaker,
+} from '../utils/hostVoice';
 
 interface GroundedSource {
   title: string;
@@ -29,7 +38,8 @@ interface SuggestedAction {
 
 interface ChatMessage {
   id: string;
-  sender: 'gemipulse' | 'visitor';
+  sender: 'gemipulse' | 'aru' | 'visitor';
+  speaker?: HostSpeaker;
   text: string;
   timestamp: string;
   sources?: GroundedSource[];
@@ -50,6 +60,10 @@ interface GemiPulseAgentAssistantProps {
   onStartWalkingTour?: () => void;
   isWalkerVisible?: boolean;
   onToggleWalker?: () => void;
+  isAruWalkerVisible?: boolean;
+  onToggleAruWalker?: () => void;
+  activeSpeaker?: HostSpeaker;
+  onSpeakerChange?: (speaker: HostSpeaker) => void;
   activeTab?: NavTab;
   currentStopTitle?: string;
   currentStopDetail?: string;
@@ -61,8 +75,9 @@ interface GemiPulseAgentAssistantProps {
 }
 
 const GEMIPULSE_AVATAR = '/assets/gemipulse/gemipulse_girl_cartoon.jpg';
+const ARU_AVATAR = '/assets/aru_avatar.jpg';
 
-const DEEP_STARTER_PROMPTS = [
+const GEMI_STARTER_PROMPTS = [
   'Explain how BezzlePulse 85/15 split compares to traditional labels',
   'Write me a viral Dancehall hook inspired by St. Thomas, Jamaica',
   'What is trending in Jamaican & global music right now?',
@@ -70,12 +85,23 @@ const DEEP_STARTER_PROMPTS = [
   'How does the 6.38 Billion global blast reach system work?',
 ];
 
-function renderFormattedInline(line: string, keyPrefix: string) {
+const ARU_STARTER_PROMPTS = [
+  'Tell me the ARUENGO story & vision',
+  'Build a brand & marketing launch plan for my release',
+  'How can creators turn ideas into steady income?',
+  'Walk me to ARUENGO on the page',
+  'How do referrals & partner credits build passive income?',
+];
+
+function renderFormattedInline(line: string, keyPrefix: string, isAru: boolean) {
   const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <strong key={`${keyPrefix}-b-${idx}`} className="font-extrabold text-amber-200">
+        <strong
+          key={`${keyPrefix}-b-${idx}`}
+          className={isAru ? 'font-extrabold text-[#f5c542]' : 'font-extrabold text-amber-200'}
+        >
           {part.slice(2, -2)}
         </strong>
       );
@@ -84,7 +110,11 @@ function renderFormattedInline(line: string, keyPrefix: string) {
       return (
         <code
           key={`${keyPrefix}-c-${idx}`}
-          className="px-1.5 py-0.5 rounded bg-black/45 border border-emerald-400/30 text-[#00F5D4] text-[11px] font-mono"
+          className={`px-1.5 py-0.5 rounded bg-black/45 text-[11px] font-mono ${
+            isAru
+              ? 'border border-[#f5c542]/40 text-sky-300'
+              : 'border border-emerald-400/30 text-[#00F5D4]'
+          }`}
         >
           {part.slice(1, -1)}
         </code>
@@ -94,7 +124,7 @@ function renderFormattedInline(line: string, keyPrefix: string) {
   });
 }
 
-function FormattedReply({ text }: { text: string }) {
+function FormattedReply({ text, isAru = false }: { text: string; isAru?: boolean }) {
   const lines = text.split('\n');
   return (
     <div className="space-y-1.5 break-words">
@@ -107,18 +137,20 @@ function FormattedReply({ text }: { text: string }) {
           return (
             <p
               key={`hd-${idx}`}
-              className="font-display text-xs sm:text-sm font-black text-[#00F5D4] pt-1"
+              className={`font-display text-xs sm:text-sm font-black pt-1 ${
+                isAru ? 'text-[#f5c542]' : 'text-[#00F5D4]'
+              }`}
             >
-              {renderFormattedInline(line.replace(/^#{1,4}\s+/, ''), `hd-${idx}`)}
+              {renderFormattedInline(line.replace(/^#{1,4}\s+/, ''), `hd-${idx}`, isAru)}
             </p>
           );
         }
         if (/^[-*•]\s+/.test(line)) {
           return (
             <div key={`bl-${idx}`} className="flex items-start gap-1.5 pl-1">
-              <span className="text-[#f5c542] font-black mt-0.5 shrink-0">•</span>
+              <span className={`${isAru ? 'text-sky-400' : 'text-[#f5c542]'} font-black mt-0.5 shrink-0`}>•</span>
               <span className="flex-1">
-                {renderFormattedInline(line.replace(/^[-*•]\s+/, ''), `bl-${idx}`)}
+                {renderFormattedInline(line.replace(/^[-*•]\s+/, ''), `bl-${idx}`, isAru)}
               </span>
             </div>
           );
@@ -127,14 +159,18 @@ function FormattedReply({ text }: { text: string }) {
         if (numMatch) {
           return (
             <div key={`nm-${idx}`} className="flex items-start gap-1.5 pl-1">
-              <span className="text-[#00F5D4] font-mono font-bold text-[11px] mt-0.5 shrink-0">
+              <span
+                className={`font-mono font-bold text-[11px] mt-0.5 shrink-0 ${
+                  isAru ? 'text-[#f5c542]' : 'text-[#00F5D4]'
+                }`}
+              >
                 {numMatch[1]}.
               </span>
-              <span className="flex-1">{renderFormattedInline(numMatch[2], `nm-${idx}`)}</span>
+              <span className="flex-1">{renderFormattedInline(numMatch[2], `nm-${idx}`, isAru)}</span>
             </div>
           );
         }
-        return <p key={`p-${idx}`}>{renderFormattedInline(rawLine, `p-${idx}`)}</p>;
+        return <p key={`p-${idx}`}>{renderFormattedInline(rawLine, `p-${idx}`, isAru)}</p>;
       })}
     </div>
   );
@@ -151,6 +187,10 @@ export function GemiPulseAgentAssistant({
   onStartWalkingTour,
   isWalkerVisible = true,
   onToggleWalker,
+  isAruWalkerVisible = true,
+  onToggleAruWalker,
+  activeSpeaker: controlledSpeaker,
+  onSpeakerChange,
   activeTab,
   currentStopTitle,
   currentStopDetail,
@@ -170,12 +210,25 @@ export function GemiPulseAgentAssistant({
     [onOpenChange],
   );
 
+  const [internalSpeaker, setInternalSpeaker] = useState<HostSpeaker>('gemipulse');
+  const activeSpeaker = controlledSpeaker ?? internalSpeaker;
+  const setActiveSpeaker = useCallback(
+    (next: HostSpeaker) => {
+      if (onSpeakerChange) onSpeakerChange(next);
+      else setInternalSpeaker(next);
+    },
+    [onSpeakerChange],
+  );
+
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'msg-welcome',
       sender: 'gemipulse',
-      text: "Hey! I'm **GemiPulse** — now running on my **full live AI brain with web search**. Ask me *anything at all*: deep BezzlePulse strategy, 85/15 royalties, songwriting, coding, science, business, live news, or Jamaican culture — and I'll walk around the page showing you live!",
+      speaker: 'gemipulse',
+      text: "Hey! I'm **GemiPulse** — and my co-host **ARU** (Face of ARUENGO) is walking the page with me! Switch hosts up top anytime, tap **Talk** to hear our real voices, or ask us *anything in the world*.",
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
@@ -184,6 +237,10 @@ export function GemiPulseAgentAssistant({
   const chatEndRef = useRef<HTMLDivElement>(null);
   const messagesRef = useRef<ChatMessage[]>(messages);
   messagesRef.current = messages;
+  const activeSpeakerRef = useRef<HostSpeaker>(activeSpeaker);
+  activeSpeakerRef.current = activeSpeaker;
+  const autoSpeakRef = useRef<boolean>(autoSpeak);
+  autoSpeakRef.current = autoSpeak;
 
   useEffect(() => {
     if (isOpen) {
@@ -191,11 +248,54 @@ export function GemiPulseAgentAssistant({
     }
   }, [messages, isOpen, isTyping]);
 
-  const askGemiPulseBrain = useCallback(
-    async (rawPrompt: string, appendUserMessage = true) => {
+  // Keep per-message audio icon synced
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const current = getActiveSpeechId();
+      if (!current || !current.startsWith('chat-')) {
+        setSpeakingMsgId(null);
+      } else {
+        setSpeakingMsgId(current.replace(/^chat-/, ''));
+      }
+    }, 350);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    return () => stopHostSpeech();
+  }, []);
+
+  const handleToggleSpeakMessage = useCallback(
+    (msg: ChatMessage) => {
+      const speechId = `chat-${msg.id}`;
+      if (speakingMsgId === msg.id && getActiveSpeechId() === speechId) {
+        stopHostSpeech();
+        setSpeakingMsgId(null);
+        return;
+      }
+      const speaker: HostSpeaker = msg.speaker || (msg.sender === 'aru' ? 'aru' : 'gemipulse');
+      setSpeakingMsgId(msg.id);
+      void speakHostText({
+        text: msg.text,
+        speaker,
+        id: speechId,
+        onStart: () => setSpeakingMsgId(msg.id),
+        onEnd: () => setSpeakingMsgId((prev) => (prev === msg.id ? null : prev)),
+        onError: (err) => {
+          setSpeakingMsgId(null);
+          onToast(err, 'info');
+        },
+      });
+    },
+    [onToast, speakingMsgId],
+  );
+
+  const askHostBrain = useCallback(
+    async (rawPrompt: string, appendUserMessage = true, overrideSpeaker?: HostSpeaker) => {
       const prompt = rawPrompt.trim();
       if (!prompt || isTyping) return;
 
+      const speaker = overrideSpeaker || activeSpeakerRef.current;
       const timeNow = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const wantsCartoonPics = /\b(cartoon|pic|picture|download.*art|gallery|wallpaper)\b/i.test(prompt);
 
@@ -213,12 +313,11 @@ export function GemiPulseAgentAssistant({
       setIsTyping(true);
 
       try {
-        // Send bounded non-error conversation history for rich multi-turn memory
         const historyPayload = messagesRef.current
           .filter((m) => !m.isError && m.id !== 'msg-welcome')
           .slice(-10)
           .map((m) => ({
-            sender: m.sender,
+            sender: m.sender === 'visitor' ? 'visitor' : 'gemipulse',
             text: m.text,
           }));
 
@@ -227,6 +326,7 @@ export function GemiPulseAgentAssistant({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             message: prompt,
+            speaker,
             history: historyPayload,
             context: {
               activeTab: activeTab || 'scenes',
@@ -245,27 +345,46 @@ export function GemiPulseAgentAssistant({
         };
 
         if (!res.ok || !data.reply) {
-          throw new Error(data.error || 'Unable to reach GemiPulse AI brain right now.');
+          throw new Error(
+            data.error || `Unable to reach ${speaker === 'aru' ? 'ARU' : 'GemiPulse'} right now.`,
+          );
         }
 
+        const msgId = `${speaker}_${Date.now()}`;
         const botMsg: ChatMessage = {
-          id: `gem_${Date.now()}`,
-          sender: 'gemipulse',
+          id: msgId,
+          sender: speaker,
+          speaker,
           text: data.reply,
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           sources: Array.isArray(data.sources) ? data.sources : [],
           suggestedAction: data.suggestedAction,
-          showCartoonDownloads: wantsCartoonPics,
+          showCartoonDownloads: speaker === 'gemipulse' && wantsCartoonPics,
         };
 
         setMessages((prev) => [...prev, botMsg]);
+
+        if (autoSpeakRef.current) {
+          setSpeakingMsgId(msgId);
+          void speakHostText({
+            text: data.reply,
+            speaker,
+            id: `chat-${msgId}`,
+            onStart: () => setSpeakingMsgId(msgId),
+            onEnd: () => setSpeakingMsgId((prev) => (prev === msgId ? null : prev)),
+          });
+        }
       } catch (err) {
-        const errText = err instanceof Error ? err.message : 'Something went wrong asking GemiPulse.';
+        const errText =
+          err instanceof Error
+            ? err.message
+            : `Something went wrong asking ${speaker === 'aru' ? 'ARU' : 'GemiPulse'}.`;
         setMessages((prev) => [
           ...prev,
           {
             id: `err_${Date.now()}`,
-            sender: 'gemipulse',
+            sender: speaker,
+            speaker,
             text: errText,
             timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             isError: true,
@@ -280,19 +399,52 @@ export function GemiPulseAgentAssistant({
     [activeTab, currentStopDetail, currentStopTitle, isTyping, onToast],
   );
 
-  // If the walking guide sends a contextual prompt, auto-ask her brain right away
+  // Auto-ask when a walking host sends a contextual prompt
   useEffect(() => {
     if (prefillPrompt && prefillPrompt.trim()) {
       const next = prefillPrompt.trim();
       onClearPrefill?.();
-      void askGemiPulseBrain(next, true);
+      void askHostBrain(next, true, activeSpeakerRef.current);
     }
-  }, [prefillPrompt, onClearPrefill, askGemiPulseBrain]);
+  }, [prefillPrompt, onClearPrefill, askHostBrain]);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim()) return;
-    void askGemiPulseBrain(inputText, true);
+    void askHostBrain(inputText, true);
+  };
+
+  const handleSwitchSpeaker = (next: HostSpeaker) => {
+    if (next === activeSpeaker) return;
+    setActiveSpeaker(next);
+    stopHostSpeech();
+    setSpeakingMsgId(null);
+    const introKey = `intro-${next}`;
+    if (!messagesRef.current.some((m) => m.id === introKey)) {
+      const introText =
+        next === 'aru'
+          ? "Hi, I'm **ARU** — the face of **ARUENGO** (*We Create Opportunity*). I'm connected and ready! Ask me about brand building, creator income, strategy, BezzlePulse, or anything on your mind."
+          : "Back with you — **GemiPulse** live on the decks! Ask me anything or tap Talk to hear me speak.";
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: introKey,
+          sender: next,
+          speaker: next,
+          text: introText,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+      if (autoSpeakRef.current) {
+        void speakHostText({
+          text: introText,
+          speaker: next,
+          id: `chat-${introKey}`,
+          onStart: () => setSpeakingMsgId(introKey),
+          onEnd: () => setSpeakingMsgId((prev) => (prev === introKey ? null : prev)),
+        });
+      }
+    }
   };
 
   const handleRunSuggestedAction = (action: SuggestedAction) => {
@@ -328,9 +480,12 @@ export function GemiPulseAgentAssistant({
     }
   };
 
+  const isAruActive = activeSpeaker === 'aru';
+  const starterPrompts = isAruActive ? ARU_STARTER_PROMPTS : GEMI_STARTER_PROMPTS;
+
   return (
     <>
-      {/* Floating Agent Cartoon Selfie Avatar Button */}
+      {/* Floating Dual-Host Launcher Button */}
       <div
         className={
           embeddedInDock
@@ -342,63 +497,95 @@ export function GemiPulseAgentAssistant({
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2 p-1.5 sm:px-3 sm:py-2 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs shadow-[0_0_24px_rgba(255,45,85,0.55)] border-2 border-amber-300 cursor-pointer transition-transform duration-100 hover:scale-105 active:scale-95 whitespace-nowrap"
-            title="Ask GemiPulse anything — Full Live AI Brain"
+            className="group relative flex items-center gap-1.5 p-1.5 sm:px-3 sm:py-2 rounded-full bg-gradient-to-r from-[#ff2d55] via-rose-600 to-amber-500 hover:brightness-110 text-white font-black text-xs shadow-[0_0_24px_rgba(255,45,85,0.55)] border-2 border-amber-300 cursor-pointer transition-transform duration-100 hover:scale-105 active:scale-95 whitespace-nowrap"
+            title="Talk to GemiPulse & ARU — Full Live AI Brain + Voice"
           >
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#00F5D4] animate-ping" />
             <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#00F5D4]" />
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-white shadow-md shrink-0">
-              <img
-                src={GEMIPULSE_AVATAR}
-                alt="GemiPulse AI Brain"
-                className="w-full h-full object-cover"
-              />
+            <div className="flex -space-x-2.5 shrink-0">
+              <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#00F5D4] shadow-md z-10">
+                <img src={GEMIPULSE_AVATAR} alt="GemiPulse" className="w-full h-full object-cover" />
+              </div>
+              <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#f5c542] shadow-md">
+                <img src={ARU_AVATAR} alt="ARU" className="w-full h-full object-cover object-top" />
+              </div>
             </div>
-            <span className="hidden sm:inline tracking-wide font-black">Ask GemiPulse</span>
+            <span className="hidden sm:inline tracking-wide font-black pl-0.5">Gemi &amp; ARU</span>
           </button>
         )}
       </div>
 
-      {/* Live Deep Brain Chat Panel */}
+      {/* Live Dual-Host Brain & Voice Chat Panel */}
       {isOpen && (
-        <div className="fixed bottom-20 right-3 sm:right-5 z-50 w-[94vw] sm:w-[440px] max-h-[82vh] rounded-3xl bg-[#0b2523] border-2 border-[#00F5D4]/70 shadow-[0_14px_60px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden text-white">
+        <div
+          className={`fixed bottom-20 right-3 sm:right-5 z-50 w-[94vw] sm:w-[448px] max-h-[84vh] rounded-3xl shadow-[0_14px_60px_rgba(0,0,0,0.88)] flex flex-col overflow-hidden text-white border-2 ${
+            isAruActive ? 'bg-[#0a1630] border-[#f5c542]/80' : 'bg-[#0b2523] border-[#00F5D4]/75'
+          }`}
+        >
           {/* Header */}
-          <div className="flex items-center justify-between px-3.5 py-3 bg-gradient-to-r from-[#051816] via-[#0b2523] to-[#051816] border-b border-emerald-500/35 gap-2">
+          <div
+            className={`flex items-center justify-between px-3.5 py-2.5 border-b gap-2 ${
+              isAruActive
+                ? 'bg-gradient-to-r from-[#060e21] via-[#0e2047] to-[#060e21] border-[#f5c542]/35'
+                : 'bg-gradient-to-r from-[#051816] via-[#0b2523] to-[#051816] border-emerald-500/35'
+            }`}
+          >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 rounded-2xl overflow-hidden border-2 border-[#00F5D4] shadow-md shrink-0">
+              <div
+                className={`w-10 h-10 rounded-2xl overflow-hidden border-2 shadow-md shrink-0 ${
+                  isAruActive ? 'border-[#f5c542]' : 'border-[#00F5D4]'
+                }`}
+              >
                 <img
-                  src={GEMIPULSE_AVATAR}
-                  alt="GemiPulse AI Brain"
-                  className="w-full h-full object-cover"
+                  src={isAruActive ? ARU_AVATAR : GEMIPULSE_AVATAR}
+                  alt={isAruActive ? 'ARU — Face of ARUENGO' : 'GemiPulse AI Brain'}
+                  className="w-full h-full object-cover object-top"
                 />
               </div>
               <div className="min-w-0">
                 <h3 className="text-xs sm:text-sm font-black text-white flex items-center gap-1.5 truncate">
-                  <span>GemiPulse Brain</span>
-                  <Brain className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
+                  <span>{isAruActive ? 'ARU · ARUENGO' : 'GemiPulse Brain'}</span>
+                  <Brain
+                    className={`w-3.5 h-3.5 shrink-0 ${isAruActive ? 'text-[#f5c542]' : 'text-[#00F5D4]'}`}
+                  />
                 </h3>
-                <p className="text-[10px] text-[#00F5D4] truncate">
-                  Ask Anything · Live Web Search · Walking Host
+                <p className={`text-[10px] truncate ${isAruActive ? 'text-[#f5c542]' : 'text-[#00F5D4]'}`}>
+                  {isAruActive
+                    ? 'We Create Opportunity · Live Voice & Web'
+                    : 'Ask Anything · Live Voice & Web Search'}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
-              {onToggleWalker && (
-                <button
-                  type="button"
-                  onClick={onToggleWalker}
-                  title={isWalkerVisible ? 'Hide walking GemiPulse' : 'Show walking GemiPulse'}
-                  className={`px-2 py-1 rounded-xl text-[10px] font-black border flex items-center gap-1 cursor-pointer transition-all duration-100 active:scale-95 ${
-                    isWalkerVisible
-                      ? 'bg-[#00F5D4]/20 text-[#00F5D4] border-[#00F5D4]/50'
-                      : 'bg-white/10 text-white/75 border-white/20'
-                  }`}
-                >
-                  <Footprints className="w-3 h-3" />
-                  <span className="hidden sm:inline">{isWalkerVisible ? 'Walking' : 'Walk'}</span>
-                </button>
-              )}
+              {/* Auto-Talk Voice Toggle */}
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !autoSpeak;
+                  setAutoSpeak(next);
+                  if (!next) {
+                    stopHostSpeech();
+                    setSpeakingMsgId(null);
+                  } else {
+                    onToast(
+                      `Auto-voice ON — ${isAruActive ? 'ARU' : 'GemiPulse'} will speak every reply!`,
+                      'success',
+                    );
+                  }
+                }}
+                title={autoSpeak ? 'Auto-voice ON (tap to mute)' : 'Turn ON auto-voice replies'}
+                aria-label={autoSpeak ? 'Mute auto voice' : 'Enable auto voice'}
+                className={`px-2 py-1 rounded-xl text-[10px] font-black border flex items-center gap-1 cursor-pointer ${
+                  autoSpeak
+                    ? 'bg-amber-400 text-[#081226] border-amber-300'
+                    : 'bg-white/10 text-white/80 border-white/20 hover:bg-white/20'
+                }`}
+              >
+                {autoSpeak ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                <span className="hidden sm:inline">{autoSpeak ? 'Voice' : 'Mute'}</span>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setIsGalleryOpen(true)}
@@ -406,26 +593,100 @@ export function GemiPulseAgentAssistant({
                 title="View & Download GemiPulse Cartoon Pictures"
               >
                 <ImageIcon className="w-3 h-3" />
-                <span className="hidden sm:inline">Pics</span>
               </button>
               <button
                 type="button"
-                onClick={() => setIsOpen(false)}
+                onClick={() => {
+                  stopHostSpeech();
+                  setIsOpen(false);
+                }}
                 className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-gray-200 hover:text-white cursor-pointer"
-                aria-label="Close GemiPulse Brain"
+                aria-label="Close AI Host Chat"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
+          {/* Host Switcher + Walk Toggles Bar */}
+          <div className="px-3 py-2 bg-black/35 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => handleSwitchSpeaker('gemipulse')}
+                className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-[11px] font-black border cursor-pointer ${
+                  !isAruActive
+                    ? 'bg-[#00F5D4]/20 border-[#00F5D4] text-[#00F5D4] shadow-[0_0_12px_rgba(0,245,212,0.3)]'
+                    : 'bg-white/5 border-white/15 text-white/75 hover:bg-white/10'
+                }`}
+              >
+                <img
+                  src={GEMIPULSE_AVATAR}
+                  alt="GemiPulse"
+                  className="w-5 h-5 rounded-full object-cover border border-[#00F5D4]"
+                />
+                <span>GemiPulse</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleSwitchSpeaker('aru')}
+                className={`inline-flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full text-[11px] font-black border cursor-pointer ${
+                  isAruActive
+                    ? 'bg-[#f5c542]/20 border-[#f5c542] text-[#f5c542] shadow-[0_0_12px_rgba(245,197,66,0.3)]'
+                    : 'bg-white/5 border-white/15 text-white/75 hover:bg-white/10'
+                }`}
+              >
+                <img
+                  src={ARU_AVATAR}
+                  alt="ARU"
+                  className="w-5 h-5 rounded-full object-cover object-top border border-[#f5c542]"
+                />
+                <span>ARU</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1">
+              {onToggleWalker && (
+                <button
+                  type="button"
+                  onClick={onToggleWalker}
+                  title={isWalkerVisible ? 'Hide walking GemiPulse' : 'Show walking GemiPulse'}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 cursor-pointer ${
+                    isWalkerVisible
+                      ? 'bg-[#00F5D4]/15 text-[#00F5D4] border-[#00F5D4]/40'
+                      : 'bg-white/5 text-white/60 border-white/15'
+                  }`}
+                >
+                  <Footprints className="w-3 h-3" />
+                  <span>Gemi</span>
+                </button>
+              )}
+              {onToggleAruWalker && (
+                <button
+                  type="button"
+                  onClick={onToggleAruWalker}
+                  title={isAruWalkerVisible ? 'Hide walking ARU' : 'Show walking ARU'}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 cursor-pointer ${
+                    isAruWalkerVisible
+                      ? 'bg-[#f5c542]/15 text-[#f5c542] border-[#f5c542]/45'
+                      : 'bg-white/5 text-white/60 border-white/15'
+                  }`}
+                >
+                  <Footprints className="w-3 h-3" />
+                  <span>ARU</span>
+                </button>
+              )}
+            </div>
+          </div>
+
           {/* Current Page Context Bar */}
           {currentStopTitle && (
-            <div className="px-3.5 py-1.5 bg-[#04140e] border-b border-emerald-500/20 flex items-center justify-between gap-2 text-[10px] text-emerald-200">
+            <div className="px-3.5 py-1.5 bg-black/45 border-b border-white/10 flex items-center justify-between gap-2 text-[10px] text-emerald-200">
               <span className="inline-flex items-center gap-1.5 truncate">
                 <Sparkles className="w-3 h-3 text-[#f5c542] shrink-0" />
                 <span className="truncate">
-                  Currently demoing: <strong className="text-white">{currentStopTitle}</strong>
+                  Live stop: <strong className="text-white">{currentStopTitle}</strong>
                 </span>
               </span>
               {onStartWalkingTour && (
@@ -435,7 +696,9 @@ export function GemiPulseAgentAssistant({
                     onStartWalkingTour();
                     setIsOpen(false);
                   }}
-                  className="text-[#00F5D4] font-bold hover:underline whitespace-nowrap cursor-pointer shrink-0"
+                  className={`font-bold hover:underline whitespace-nowrap cursor-pointer shrink-0 ${
+                    isAruActive ? 'text-[#f5c542]' : 'text-[#00F5D4]'
+                  }`}
                 >
                   Tour Page →
                 </button>
@@ -444,23 +707,61 @@ export function GemiPulseAgentAssistant({
           )}
 
           {/* Chat Messages */}
-          <div className="flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[420px] min-h-[260px] bg-[#04140e]">
+          <div
+            className={`flex-1 p-3.5 overflow-y-auto space-y-3 max-h-[410px] min-h-[250px] ${
+              isAruActive ? 'bg-[#050c1d]' : 'bg-[#04140e]'
+            }`}
+          >
             {messages.map((msg) => {
-              const isAgent = msg.sender === 'gemipulse';
+              const isAgent = msg.sender !== 'visitor';
+              const msgIsAru = msg.speaker === 'aru' || msg.sender === 'aru';
+              const isSpeakingThis = speakingMsgId === msg.id;
+
               return (
                 <div
                   key={msg.id}
                   className={`flex flex-col ${isAgent ? 'items-start' : 'items-end'}`}
                 >
-                  <div className="flex items-center gap-1.5 text-[10px] text-emerald-300/80 mb-1 px-1">
+                  <div className="flex items-center gap-1.5 text-[10px] text-white/70 mb-1 px-1">
                     {isAgent && (
-                      <div className="w-4 h-4 rounded-full overflow-hidden border border-[#00F5D4] shrink-0">
-                        <img src={GEMIPULSE_AVATAR} alt="Gemi" className="w-full h-full object-cover" />
+                      <div
+                        className={`w-4 h-4 rounded-full overflow-hidden border shrink-0 ${
+                          msgIsAru ? 'border-[#f5c542]' : 'border-[#00F5D4]'
+                        }`}
+                      >
+                        <img
+                          src={msgIsAru ? ARU_AVATAR : GEMIPULSE_AVATAR}
+                          alt={msgIsAru ? 'ARU' : 'Gemi'}
+                          className="w-full h-full object-cover object-top"
+                        />
                       </div>
                     )}
-                    <span>{isAgent ? 'GemiPulse Brain' : 'You'}</span>
+                    <span className={msgIsAru ? 'text-[#f5c542] font-bold' : isAgent ? 'text-[#00F5D4] font-bold' : ''}>
+                      {isAgent ? (msgIsAru ? 'ARU · ARUENGO' : 'GemiPulse Brain') : 'You'}
+                    </span>
                     <span>·</span>
                     <span>{msg.timestamp}</span>
+                    {isAgent && !msg.isError && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleSpeakMessage(msg)}
+                        title={isSpeakingThis ? 'Stop speaking' : `Hear ${msgIsAru ? 'ARU' : 'GemiPulse'} speak this reply`}
+                        className={`ml-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md border text-[9px] font-black cursor-pointer ${
+                          isSpeakingThis
+                            ? msgIsAru
+                              ? 'bg-[#f5c542] text-[#081226] border-[#f5c542] animate-pulse'
+                              : 'bg-[#00F5D4] text-[#04140e] border-[#00F5D4] animate-pulse'
+                            : 'bg-white/10 hover:bg-white/20 text-white/85 border-white/15'
+                        }`}
+                      >
+                        {isSpeakingThis ? (
+                          <Square className="w-2.5 h-2.5 fill-current" />
+                        ) : (
+                          <Volume2 className="w-2.5 h-2.5" />
+                        )}
+                        <span>{isSpeakingThis ? 'Stop' : 'Talk'}</span>
+                      </button>
+                    )}
                   </div>
 
                   <div
@@ -468,7 +769,9 @@ export function GemiPulseAgentAssistant({
                       msg.isError
                         ? 'bg-red-950/85 border border-red-400/50 text-red-100 rounded-tl-sm'
                         : isAgent
-                          ? 'bg-[#0e322e] border border-[#00F5D4]/30 text-white rounded-tl-sm'
+                          ? msgIsAru
+                            ? 'bg-[#10244d] border border-[#f5c542]/40 text-white rounded-tl-sm'
+                            : 'bg-[#0e322e] border border-[#00F5D4]/30 text-white rounded-tl-sm'
                           : 'bg-gradient-to-r from-[#ff2d55] to-rose-600 text-white rounded-tr-sm font-medium'
                     }`}
                   >
@@ -481,7 +784,7 @@ export function GemiPulseAgentAssistant({
                         {msg.retryPrompt && (
                           <button
                             type="button"
-                            onClick={() => void askGemiPulseBrain(msg.retryPrompt!, false)}
+                            onClick={() => void askHostBrain(msg.retryPrompt!, false, msg.speaker)}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold cursor-pointer"
                           >
                             <RefreshCw className="w-3 h-3" />
@@ -490,18 +793,21 @@ export function GemiPulseAgentAssistant({
                         )}
                       </div>
                     ) : isAgent ? (
-                      <FormattedReply text={msg.text} />
+                      <FormattedReply text={msg.text} isAru={msgIsAru} />
                     ) : (
                       <p>{msg.text}</p>
                     )}
 
-                    {/* Action Button to Walk/Open Feature */}
                     {msg.suggestedAction && !msg.isError && (
                       <div className="mt-2.5 pt-2 border-t border-white/10">
                         <button
                           type="button"
                           onClick={() => handleRunSuggestedAction(msg.suggestedAction!)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-[#2dd4bf] text-[#04140e] text-[11px] font-black cursor-pointer shadow-sm"
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer shadow-sm ${
+                            msgIsAru
+                              ? 'bg-gradient-to-r from-[#f5c542] to-amber-500 text-[#081226]'
+                              : 'bg-gradient-to-r from-[#00F5D4] to-[#2dd4bf] text-[#04140e]'
+                          }`}
                         >
                           <Navigation className="w-3 h-3" />
                           <span>{msg.suggestedAction.label}</span>
@@ -509,9 +815,8 @@ export function GemiPulseAgentAssistant({
                       </div>
                     )}
 
-                    {/* Grounded Live Web Search Citations */}
                     {msg.sources && msg.sources.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-emerald-400/20 space-y-1">
+                      <div className="mt-2.5 pt-2 border-t border-white/15 space-y-1">
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-300">
                           <Globe className="w-3 h-3" />
                           <span>Live Sources</span>
@@ -533,7 +838,6 @@ export function GemiPulseAgentAssistant({
                       </div>
                     )}
 
-                    {/* In-chat Cartoon Download Cards */}
                     {msg.showCartoonDownloads && (
                       <div className="mt-3 pt-3 border-t border-emerald-400/25 space-y-2.5">
                         <div className="grid grid-cols-2 gap-2">
@@ -580,23 +884,35 @@ export function GemiPulseAgentAssistant({
             })}
 
             {isTyping && (
-              <div className="flex items-center gap-2 text-[#00F5D4] text-xs px-2 py-1">
+              <div
+                className={`flex items-center gap-2 text-xs px-2 py-1 ${
+                  isAruActive ? 'text-[#f5c542]' : 'text-[#00F5D4]'
+                }`}
+              >
                 <Brain className="w-3.5 h-3.5 animate-pulse" />
-                <span>GemiPulse is thinking deeply &amp; searching...</span>
+                <span>
+                  {isAruActive
+                    ? 'ARU is thinking & preparing her answer...'
+                    : 'GemiPulse is thinking deeply & searching...'}
+                </span>
               </div>
             )}
             <div ref={chatEndRef} />
           </div>
 
-          {/* Smart Starter Prompts */}
-          <div className="px-3 py-2 bg-[#061c18] border-t border-emerald-500/25 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
-            {DEEP_STARTER_PROMPTS.map((q) => (
+          {/* Starter Prompts */}
+          <div className="px-3 py-2 bg-black/40 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px]">
+            {starterPrompts.map((q) => (
               <button
                 key={q}
                 type="button"
                 disabled={isTyping}
-                onClick={() => void askGemiPulseBrain(q, true)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#00F5D4]/20 border border-white/10 hover:border-[#00F5D4]/40 text-emerald-100 whitespace-nowrap cursor-pointer disabled:opacity-50"
+                onClick={() => void askHostBrain(q, true)}
+                className={`px-2.5 py-1 rounded-lg border whitespace-nowrap cursor-pointer disabled:opacity-50 ${
+                  isAruActive
+                    ? 'bg-white/10 hover:bg-[#f5c542]/20 border-white/10 hover:border-[#f5c542]/45 text-amber-50'
+                    : 'bg-white/10 hover:bg-[#00F5D4]/20 border-white/10 hover:border-[#00F5D4]/40 text-emerald-100'
+                }`}
               >
                 {q.length > 34 ? `${q.slice(0, 32)}…` : q}
               </button>
@@ -604,20 +920,32 @@ export function GemiPulseAgentAssistant({
           </div>
 
           {/* Input Form */}
-          <form onSubmit={handleSend} className="p-3 bg-[#071a17] border-t border-emerald-500/30 flex items-center gap-2">
+          <form onSubmit={handleSend} className="p-3 bg-black/50 border-t border-white/15 flex items-center gap-2">
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               disabled={isTyping}
-              placeholder="Ask GemiPulse literally anything..."
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#041210] border border-emerald-500/35 text-white text-xs sm:text-sm focus:outline-none focus:border-[#00F5D4] disabled:opacity-60"
+              placeholder={
+                isAruActive
+                  ? 'Ask ARU anything about strategy, ARUENGO, or life...'
+                  : 'Ask GemiPulse literally anything...'
+              }
+              className={`flex-1 px-3.5 py-2.5 rounded-xl bg-black/50 border text-white text-xs sm:text-sm focus:outline-none disabled:opacity-60 ${
+                isAruActive
+                  ? 'border-[#f5c542]/40 focus:border-[#f5c542]'
+                  : 'border-emerald-500/35 focus:border-[#00F5D4]'
+              }`}
             />
             <button
               type="submit"
               disabled={isTyping || !inputText.trim()}
-              className="p-2.5 rounded-xl bg-gradient-to-r from-[#00F5D4] to-[#0F766E] hover:brightness-110 text-[#04140e] cursor-pointer shadow-md shrink-0 disabled:opacity-45"
-              aria-label="Send message to GemiPulse"
+              className={`p-2.5 rounded-xl hover:brightness-110 cursor-pointer shadow-md shrink-0 disabled:opacity-45 ${
+                isAruActive
+                  ? 'bg-gradient-to-r from-[#f5c542] to-amber-500 text-[#081226]'
+                  : 'bg-gradient-to-r from-[#00F5D4] to-[#0F766E] text-[#04140e]'
+              }`}
+              aria-label={`Send message to ${isAruActive ? 'ARU' : 'GemiPulse'}`}
             >
               <Send className="w-4 h-4" />
             </button>
