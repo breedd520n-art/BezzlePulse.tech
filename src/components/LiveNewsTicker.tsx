@@ -156,6 +156,12 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
     time: 'BLOW-UP',
   },
   {
+    id: 'n-bskleton-mind-highlight',
+    category: 'Culture',
+    text: 'HIGHLIGHTED REEL — BSKLETON MIND: "My kindness is a choice, not a weakness — and I don’t explain myself twice." (3.3K Likes · 1.1K Shares · 653 Saves) spotlighted live on BezzlePulse!',
+    time: 'HIGHLIGHT',
+  },
+  {
     id: 'n-zidan-xqlusiv-blowup',
     category: 'Culture',
     text: 'FOUND & BLOWN UP — ZIDAN XQLUSIV DANCER (St. Thomas, Jamaica): "The Type of Vibes We Need for 2027" street dance reel + 7 verified Xqlusiv Dance Crew videos (Reggae Falls & OverJam) live now on BezzlePulse!',

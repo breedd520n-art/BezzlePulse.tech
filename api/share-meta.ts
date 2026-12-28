@@ -180,6 +180,13 @@ const ITEM_META: Record<
     imagePath: '/assets/aistudio/Screenshot_20261228-083338_c1047b76.png',
     imageType: 'image/png',
   },
+  'bskleton-mind-highlight': {
+    title: 'Bskleton Mind — "My Kindness Is a Choice, Not a Weakness"',
+    description:
+      'Highlighted on BezzlePulse: "My kindness is a choice, not a weakness — explain myself twice." Executive mindset spotlight.',
+    imagePath: '/assets/aistudio/Screenshot_20261228-091758_761ed627.png',
+    imageType: 'image/png',
+  },
 };
 
 function escapeHtml(value: string): string {

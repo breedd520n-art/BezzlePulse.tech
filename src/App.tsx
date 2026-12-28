@@ -206,6 +206,7 @@ import { SmartTrackerV8Hub } from './components/SmartTrackerV8Hub';
 import { Live2LeadAndFlyersBlowup } from './components/Live2LeadAndFlyersBlowup';
 import { ActiveDancersBlowup } from './components/ActiveDancersBlowup';
 import { ZidanXqlusivBlowup } from './components/ZidanXqlusivBlowup';
+import { BskletonMindSpotlight } from './components/BskletonMindSpotlight';
 import { BraggaPhelpsRecordsBlowup } from './components/BraggaPhelpsRecordsBlowup';
 import { YardKingsBlowup } from './components/YardKingsBlowup';
 import { TroyBrownSwagdadBlowup } from './components/TroyBrownSwagdadBlowup';
@@ -5580,6 +5581,15 @@ function TerraPulseApp() {
                     : 'tv-live2lead-jamaica-official';
                 handleOpenTv('documentaries', matchId);
               }}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* BSKLETON MIND — "MY KINDNESS IS A CHOICE, NOT A WEAKNESS" HIGHLIGHT */}
+            <BskletonMindSpotlight
+              onToast={showToast}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }
