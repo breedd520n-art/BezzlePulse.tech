@@ -175,21 +175,23 @@ export function GlobalAlgorithmBlastModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Share BezzlePulse and BezzlePulse Worldwide"
+      aria-label="Share BezzlePulse Worldwide"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-fadeIn"
     >
       <div className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-[#ff2d55]/60 bg-gradient-to-br from-[#070707] via-[#111] to-[#0B2523] p-5 sm:p-7 text-white shadow-[0_0_60px_rgba(255,45,85,0.28)]">
-        <TropicalLeafCorners variant="dark" size="md" />
+        <TropicalLeafCorners variant="dark" size="sm" />
 
         <div className="relative z-10 space-y-5">
           {/* Header */}
-          <div className="flex items-center justify-between gap-3 border-b border-white/12 pb-4">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <Share2 className="w-5 h-5 text-[#ff2d55] shrink-0" />
-              <OrizenGlobalLogo size="xs" />
-              <h3 className="font-display text-lg sm:text-xl font-extrabold text-white">
-                Worldwide Blast &amp; Audience Records
-              </h3>
+          <div className="flex items-start sm:items-center justify-between gap-3 border-b border-white/12 pb-4 pt-2 sm:pt-0 pl-2 sm:pl-1">
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+              <OrizenGlobalLogo size="xs" href="" />
+              <div className="flex items-center gap-2">
+                <Share2 className="w-4 h-4 text-[#ff2d55] shrink-0" />
+                <h3 className="font-display text-base sm:text-xl font-extrabold text-white leading-tight">
+                  Worldwide Blast &amp; Audience Records
+                </h3>
+              </div>
             </div>
             <button
               type="button"

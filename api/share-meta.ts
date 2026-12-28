@@ -121,7 +121,7 @@ const ITEM_META: Record<
     title: "ARU — THE FACE OF ARUENGO | The Neura Legacy × BezzlePulse",
     description:
       "Neura was the beginning. ARUENGO is the evolution. BezzlePulse — We Create Opportunity. Watch the official reveal now on BezzlePulse.",
-    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imagePath: '/assets/aistudio/logo_dd1cb3d5.png',
     imageType: 'image/png',
   },
   'mutabaruka-young-muta': {
@@ -156,14 +156,14 @@ const ITEM_META: Record<
     title: 'Smart Tracker V8 — Official BezzlePulse Sponsor (Ref: ST-PLGRPB-JOX2)',
     description:
       'Live market tracking, trading signals, funding pathways & real-time GPS fleet protection at smarttrackerv8.com via @NerdRus Benable.',
-    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imagePath: '/assets/aistudio/logo_dd1cb3d5.png',
     imageType: 'image/png',
   },
   'smart-tracker-v8-billboard': {
     title: 'Smart Tracker V8 — Official BezzlePulse Sponsor (Ref: ST-PLGRPB-JOX2)',
     description:
       'Live market tracking, trading signals, funding pathways & real-time GPS fleet protection at smarttrackerv8.com via @NerdRus Benable.',
-    imagePath: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imagePath: '/assets/aistudio/logo_dd1cb3d5.png',
     imageType: 'image/png',
   },
 };

@@ -597,7 +597,7 @@ export const TV_CATALOG: TvVideoItem[] = [
       'Caribbean Unity',
     ],
     videoUrl: '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4',
-    posterUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    posterUrl: '/assets/aistudio/logo_dd1cb3d5.png',
     durationLabel: '1:05',
     viewsCount: 215000,
     viewsLabel: '215K',

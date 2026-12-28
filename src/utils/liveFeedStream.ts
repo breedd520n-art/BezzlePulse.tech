@@ -125,14 +125,14 @@ const CHECKIN_TEMPLATES: Omit<LiveFeedPost, 'id' | 'createdAtMs' | 'likes' | 'sh
   {
     kind: 'announcement',
     author: 'BezzlePulse × ARUENGO · Official Joint Launch',
-    handle: '@orizenglobal',
+    handle: '@bezzlepulse',
     verified: true,
     location: 'Kingston, Jamaica · Worldwide',
-    avatarInitials: 'OG',
+    avatarInitials: 'BP',
     avatarAccent: 'from-[#F59E0B] to-[#071D49]',
     message:
       '✨🌍 MEET ARU — THE FACE OF ARUENGO (The Neura Legacy × BezzlePulse). "Neura was the beginning. ARUENGO is the evolution. We Create Opportunity — helping creators, entrepreneurs & businesses bring their ideas to life." Watch now 👉 https://bezzlepulse.tech/?ref=BezzlePulse&item=aruengo-neura-legacy',
-    imageUrl: '/assets/aistudio/Orizen-Global-Official-Logo_bba5b238.png',
+    imageUrl: '/assets/aistudio/logo_dd1cb3d5.png',
     isOfficial: true,
   },
   {
