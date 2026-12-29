@@ -439,7 +439,7 @@ export function CreatorDashboardView({
               onClick={async () => {
                 const res = await sharePulsingLogoLink(
                   'https://bezzlepulse.tech/?ref=BezzlePulse&utm_source=neon_clip_share',
-                  'BezzlePulse — Tropical Live Events, Sound Systems & TV',
+                  'BezzlePulse — Music, TV, Radio & Diaspora Hub',
                 );
                 if (res === 'downloaded') {
                   handleCopy(

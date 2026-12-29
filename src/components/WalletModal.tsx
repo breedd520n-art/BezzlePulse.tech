@@ -299,7 +299,7 @@ export function WalletModal({
               onClick={async () => {
                 const res = await sharePulsingLogoLink(
                   'https://bezzlepulse.tech/?ref=BezzlePulse',
-                  'BezzlePulse — Tropical Live Events, TV & Music',
+                  'BezzlePulse — Music, TV, Radio & Diaspora Hub',
                 );
                 setPulseShareHint(
                   res === 'shared'

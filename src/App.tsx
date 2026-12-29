@@ -8326,7 +8326,7 @@ function TerraPulseApp() {
               Follow &amp; Share Across All Networks
             </span>
             <UniversalShareBar
-              title="BezzlePulse — Tropical Live Events, Music, Fashion & Viral Hub"
+              title="BezzlePulse — Music, Merch, Radio & Diaspora Hub"
               variant="compact-light"
               showPulseLogoBtn
               onToast={showToast}

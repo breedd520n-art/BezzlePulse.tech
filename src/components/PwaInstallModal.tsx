@@ -90,7 +90,7 @@ export function PwaInstallModal({
     try {
       const res = await sharePulsingLogoLink(
         window.location.origin || 'https://bezzlepulse.tech',
-        'BezzlePulse — Tropical Live Events, Sound Systems & TV',
+        'BezzlePulse — Music, TV, Radio & Diaspora Hub',
       );
       if (res === 'shared') {
         onToast?.('Glowing logo clip shared.');

@@ -12,43 +12,43 @@
   "theme_color": "#070707",
   "icons": [
     {
-      "src": "/favicon-48.png?v=20261224",
+      "src": "/favicon-48.png?v=20261229",
       "sizes": "48x48",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-96.png?v=20261224",
+      "src": "/favicon-96.png?v=20261229",
       "sizes": "96x96",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-192.png?v=20261224",
+      "src": "/favicon-192.png?v=20261229",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-512.png?v=20261224",
+      "src": "/favicon-512.png?v=20261229",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/favicon-maskable-512.png?v=20261224",
+      "src": "/favicon-maskable-512.png?v=20261229",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/assets/tv-tile-wide.png?v=20261224",
+      "src": "/assets/tv-tile-wide.png?v=20261229",
       "sizes": "640x360",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/tv-recommendation-card.png?v=20261224",
+      "src": "/assets/tv-recommendation-card.png?v=20261229",
       "sizes": "1280x720",
       "type": "image/png",
       "purpose": "any"
@@ -56,7 +56,7 @@
   ],
   "screenshots": [
     {
-      "src": "/assets/tv-recommendation-card.png?v=20261224",
+      "src": "/assets/tv-recommendation-card.png?v=20261229",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
@@ -69,28 +69,28 @@
       "short_name": "TV Stream",
       "description": "Watch live Jamaican sound systems, music videos and cultural documentaries",
       "url": "/?tab=tv",
-      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+      "icons": [{ "src": "/favicon-96.png?v=20261229", "sizes": "96x96" }]
     },
     {
       "name": "Fresh Air Riddims",
       "short_name": "Fresh Air",
       "description": "Stream Jamaican riddims and earn while you listen",
       "url": "/?tab=freshair",
-      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+      "icons": [{ "src": "/favicon-96.png?v=20261229", "sizes": "96x96" }]
     },
     {
       "name": "Community",
       "short_name": "Community",
       "description": "Join BezzlePulse community, shoutouts, and promotions",
       "url": "/?tab=community",
-      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+      "icons": [{ "src": "/favicon-96.png?v=20261229", "sizes": "96x96" }]
     },
     {
       "name": "Bulletin",
       "short_name": "Bulletin",
       "description": "View approved bulletins or submit one for owner approval",
       "url": "/?tab=bulletin",
-      "icons": [{ "src": "/favicon-96.png?v=20261224", "sizes": "96x96" }]
+      "icons": [{ "src": "/favicon-96.png?v=20261229", "sizes": "96x96" }]
     }
   ]
 }

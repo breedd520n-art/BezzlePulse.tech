@@ -224,12 +224,12 @@ export function buildFacebookShareHtml(options: {
     itemMeta?.title ||
     adMeta?.title ||
     artistMeta?.title ||
-    'BezzlePulse — Tropical Live Events, Parties & Island Vacations';
+    'BezzlePulse — Music, Merch & Diaspora Hub';
   const description =
     itemMeta?.description ||
     adMeta?.description ||
     artistMeta?.description ||
-    'Live feeds of upcoming tropical events, beachfront parties, and island vacations with Jamaican Sound System tracks, Web3 payouts, and 50/50 AdSense revenue sharing.';
+    'Stream Jamaican & Diaspora music, radio, and TV, distribute tracks with 85/15 royalties, and shop BezzlePulse merch and VIP passes.';
 
   const fbGifUrl = itemMeta
     ? `${origin}${itemMeta.imagePath}`
@@ -237,7 +237,7 @@ export function buildFacebookShareHtml(options: {
   const primaryImageType = itemMeta?.imageType || 'image/gif';
   const mp4Url = `${origin}/assets/aistudio/logo_neon_pulse.mp4`;
   const cardFallbackUrl = `${origin}/assets/aistudio/logo_whatsapp_card.jpg`;
-  const logoPngUrl = `${origin}/favicon-512.png`;
+  const logoPngUrl = `${origin}/favicon-512.png?v=20261229`;
 
   return `<!doctype html>
 <html lang="en">
