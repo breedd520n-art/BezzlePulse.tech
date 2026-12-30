@@ -20,8 +20,22 @@ interface YardKingsBlowupProps {
   onToast: (msg: string, type?: 'success' | 'info' | 'error') => void;
   onTriggerGlobalBlast?: () => void;
   onOpenTvFamilyModal?: () => void;
+  onOpenWatchTv?: (videoCatalogId: string) => void;
   onTrackAnalytics?: (targetId: string, label: string, val?: number) => void;
 }
+
+export const NORA_VS_ARU_EP002 = {
+  youtubeId: 'kAwQE48WAGk',
+  tvCatalogId: 'tv-nora-vs-aru-ep-002',
+  title: 'Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲 #Shorts',
+  channelName: 'OG Circle Originals',
+  channelHandle: '@OGCircleOriginals',
+  channelUrl: 'https://www.youtube.com/@OGCircleOriginals',
+  shortsUrl: 'https://www.youtube.com/shorts/kAwQE48WAGk',
+  watchUrl: 'https://www.youtube.com/watch?v=kAwQE48WAGk',
+  screenshotUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+  screenshotFilename: 'Nora-vs-ARU-Ep-002-OG-Circle-Originals.png',
+} as const;
 
 interface YardKingsReel {
   id: string;
@@ -97,6 +111,7 @@ export function YardKingsBlowup({
   onToast,
   onTriggerGlobalBlast,
   onOpenTvFamilyModal,
+  onOpenWatchTv,
   onTrackAnalytics,
 }: YardKingsBlowupProps) {
   const [featuredId, setFeaturedId] = useState<string>(YARD_KINGS_REELS[0].id);
@@ -148,10 +163,13 @@ export function YardKingsBlowup({
               <span className="text-emerald-300">Premiere Pack</span>
             </h2>
             <p className="text-sm sm:text-base text-emerald-100/85 max-w-2xl">
-              Watch <strong>Di Kartel Chase (Part 1)</strong>, Singer J&apos;s{' '}
+              Now blowing up on YouTube Shorts:{' '}
+              <strong>Nora vs ARU Ep. 002 (&ldquo;A Who Tief Mi Name?&rdquo;)</strong> from{' '}
+              <strong>@OGCircleOriginals</strong> — plus{' '}
+              <strong>Di Kartel Chase (Part 1)</strong>, Singer J&apos;s{' '}
               <strong>Christmas Voice Note</strong>, the{' '}
               <strong>DJ January Mix</strong> preview, and real{' '}
-              <strong>TCL Smart TV</strong> living-room footage of BezzlePulse × Smart Tracker V8.
+              <strong>TCL Smart TV</strong> living-room footage.
             </p>
           </div>
 
@@ -161,7 +179,7 @@ export function YardKingsBlowup({
               <button
                 type="button"
                 onClick={() => {
-                  onTrackAnalytics?.('yard_kings_blast', 'Yard Kings Global Blast', 1);
+                  onTrackAnalytics?.('yard_kings_blast', 'Yard Kings & Nora vs ARU Ep 002 Global Blast', 1);
                   onTriggerGlobalBlast();
                 }}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-red-600 via-rose-500 to-amber-500 hover:brightness-110 text-white text-xs sm:text-sm font-black shadow-lg cursor-pointer transition-transform active:scale-95"
@@ -172,6 +190,190 @@ export function YardKingsBlowup({
             )}
           </div>
         </div>
+
+        {/* FEATURED YOUTUBE SHORTS BLOW-UP: NORA vs ARU EP. 002 */}
+        <article
+          id="nora-vs-aru-ep-002"
+          aria-label="Nora vs ARU Episode 002 YouTube Shorts Blow-Up"
+          className="scroll-mt-24 rounded-2xl overflow-hidden bg-gradient-to-br from-[#0e1b14] via-[#131105] to-[#1e0a0e] border-2 border-amber-400 shadow-[0_0_36px_rgba(245,197,66,0.28)] p-4 sm:p-6"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
+            {/* Live 9:16 YouTube Shorts Player */}
+            <div className="lg:col-span-5 flex flex-col items-center gap-2.5">
+              <div className="relative w-full max-w-[310px] aspect-[9/16] rounded-2xl overflow-hidden bg-black border-2 border-amber-400/70 shadow-2xl">
+                <iframe
+                  src={`https://www.youtube.com/embed/${NORA_VS_ARU_EP002.youtubeId}?rel=0&modestbranding=1&playsinline=1`}
+                  title={NORA_VS_ARU_EP002.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  loading="lazy"
+                  className="w-full h-full border-0"
+                />
+              </div>
+              <span className="text-[11px] font-mono text-amber-300/90">
+                YouTube Shorts · {NORA_VS_ARU_EP002.channelHandle} · ID: {NORA_VS_ARU_EP002.youtubeId}
+              </span>
+            </div>
+
+            {/* Editorial Spotlight Details & Screenshot */}
+            <div className="lg:col-span-7 space-y-4">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-600 text-white shadow-sm">
+                  <Flame className="w-3.5 h-3.5 fill-amber-200 text-amber-200 shrink-0" />
+                  <span>Out Now on YouTube Shorts</span>
+                </span>
+                <span className="text-amber-300">Yard Kings · Episode 002 · 777</span>
+                <span aria-hidden="true" className="text-white/30">·</span>
+                <span className="text-emerald-300">{NORA_VS_ARU_EP002.channelName}</span>
+              </div>
+
+              <h3 className="font-display text-2xl sm:text-3xl font-black text-white leading-tight [text-wrap:balance]">
+                Nora vs ARU Ep. 002:{' '}
+                <span className="text-amber-300">A Who Tief Mi Name?</span> 😂{' '}
+                <span className="text-emerald-300">| Meet Meta Trap</span> 🇯🇲
+              </h3>
+
+              <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
+                <strong className="text-amber-200">&ldquo;First mi name Nora Meta…&rdquo;</strong> —{' '}
+                OG Circle Originals drops Episode 002 of the comic-book showdown in the Yard Kings 777 universe, pitting Nora against ARU (ARUENGO) over who really owns the name.
+              </p>
+
+              {/* Attached YouTube Frame Card */}
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-black/50 border border-white/15">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxMedia({
+                      kind: 'photo',
+                      src: NORA_VS_ARU_EP002.screenshotUrl,
+                      title: NORA_VS_ARU_EP002.title,
+                      filename: NORA_VS_ARU_EP002.screenshotFilename,
+                    })
+                  }
+                  className="group relative w-16 sm:w-20 aspect-[9/16] rounded-xl overflow-hidden border border-amber-400/50 bg-black shrink-0 cursor-pointer"
+                  aria-label="Expand Nora vs ARU Ep. 002 screenshot"
+                >
+                  <img
+                    src={NORA_VS_ARU_EP002.screenshotUrl}
+                    alt="Nora vs ARU Ep. 002 A Who Tief Mi Name YouTube Shorts screenshot"
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <span className="absolute inset-0 bg-black/25 group-hover:bg-black/10 flex items-center justify-center transition-colors">
+                    <Maximize2 className="w-4 h-4 text-amber-300" />
+                  </span>
+                </button>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-xs font-extrabold text-white">
+                    OG Circle Originals · {NORA_VS_ARU_EP002.channelHandle}
+                  </p>
+                  <p className="text-[11px] text-emerald-100/80 line-clamp-2">
+                    Tap the YouTube capture to inspect in full HD or save &amp; repost across WhatsApp, Instagram, TikTok, and Facebook.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxMedia({
+                          kind: 'photo',
+                          src: NORA_VS_ARU_EP002.screenshotUrl,
+                          title: NORA_VS_ARU_EP002.title,
+                          filename: NORA_VS_ARU_EP002.screenshotFilename,
+                        })
+                      }
+                      className="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer"
+                    >
+                      Expand Shot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDownload(
+                          NORA_VS_ARU_EP002.screenshotUrl,
+                          NORA_VS_ARU_EP002.screenshotFilename,
+                          'Nora vs ARU Ep. 002 Screenshot',
+                        )
+                      }
+                      className="text-[11px] font-bold text-emerald-300 hover:text-emerald-200 underline cursor-pointer"
+                    >
+                      Save Image
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onTrackAnalytics?.(
+                      'blowup_nora_vs_aru_ep_002',
+                      'Blow Up Nora vs ARU Ep. 002 Worldwide',
+                      1,
+                    );
+                    onToast(
+                      'Blasting Nora vs ARU Ep. 002 ("A Who Tief Mi Name?") from @OGCircleOriginals worldwide!',
+                      'success',
+                    );
+                    onTriggerGlobalBlast?.();
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#16A34A] via-[#FACC15] to-[#DC2626] hover:brightness-110 text-[#051810] text-xs sm:text-sm font-black shadow-lg cursor-pointer whitespace-nowrap transition-transform active:scale-95"
+                >
+                  <Zap className="w-4 h-4 fill-current shrink-0" />
+                  <span>Blow Up Ep. 002 Worldwide</span>
+                </button>
+
+                <a
+                  href={NORA_VS_ARU_EP002.shortsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    onTrackAnalytics?.('nora_vs_aru_yt_open', 'Opened Nora vs ARU Ep 002 on YouTube Shorts', 1)
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-extrabold shadow-md whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5 fill-white shrink-0" />
+                  <span>Watch on YouTube Shorts</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+
+                <a
+                  href={NORA_VS_ARU_EP002.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold whitespace-nowrap"
+                >
+                  <span>Subscribe @OGCircleOriginals</span>
+                  <ExternalLink className="w-3 h-3 shrink-0" />
+                </a>
+
+                {onOpenWatchTv && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenWatchTv(NORA_VS_ARU_EP002.tvCatalogId)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
+                  >
+                    <Tv className="w-3.5 h-3.5 shrink-0" />
+                    <span>Pulse TV</span>
+                  </button>
+                )}
+              </div>
+
+              <UniversalShareBar
+                title={NORA_VS_ARU_EP002.title}
+                url={NORA_VS_ARU_EP002.shortsUrl}
+                text='Found on YouTube & blown up on BezzlePulse! Watch "Nora vs ARU Ep. 002: A Who Tief Mi Name? | Meet Meta Trap" by @OGCircleOriginals (Yard Kings · Episode 002 · 777)!'
+                imageUrl={NORA_VS_ARU_EP002.screenshotUrl}
+                targetId="nora-vs-aru-ep-002"
+                variant="compact-dark"
+                showPulseLogoBtn
+                onToast={(msg) => onToast(msg, 'success')}
+              />
+            </div>
+          </div>
+        </article>
 
         {/* 3 Vertical HD Yard Kings Reels Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

@@ -73,6 +73,35 @@ const ytWatch = (id: string) => `https://www.youtube.com/watch?v=${id}`;
  */
 export const TV_CATALOG: TvVideoItem[] = [
   // ========================
+  // OG CIRCLE ORIGINALS — NORA vs ARU EP. 002 (YOUTUBE SHORTS BLOW-UP)
+  // ========================
+  {
+    id: 'tv-nora-vs-aru-ep-002',
+    title: 'Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲 #Shorts',
+    channelId: 'ch-og-circle-originals',
+    channelName: 'OG Circle Originals (@OGCircleOriginals)',
+    channelInitials: 'OG',
+    channelAccent: 'from-amber-400 via-emerald-500 to-teal-500',
+    verified: true,
+    baseSubscribers: 12400,
+    category: 'shorts',
+    description:
+      'Yard Kings · Episode 002 · 777 — "First mi name Nora Meta..." Nora faces off with ARU (ARUENGO) in OG Circle Originals\' viral comic-book Jamaican comedy Short!',
+    tags: ['NoraVsARU', 'OGCircleOriginals', 'YardKings', 'ARUENGO', 'MetaTrap', 'Jamaica', 'Shorts'],
+    youtubeId: 'kAwQE48WAGk',
+    posterUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+    durationLabel: 'SHORT',
+    viewsCount: 18500,
+    viewsLabel: '18.5K',
+    publishedLabel: 'Out Now',
+    baseLikes: 1420,
+    baseShares: 390,
+    rewardXp: 35,
+    rewardUsd: 0.15,
+    externalUrl: 'https://www.youtube.com/shorts/kAwQE48WAGk',
+    isShort: true,
+  },
+  // ========================
   // BRAGGA PHELPS RECORDS — FULL ROSTER BLOW-UP
   // ========================
   {

@@ -7,6 +7,30 @@ import type { PulseReelItem } from '../types';
  */
 export const PULSE_REELS_CATALOG: PulseReelItem[] = [
   {
+    id: 'pulse-nora-vs-aru-ep-002',
+    title: 'Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲 #Shorts',
+    authorName: 'OG Circle Originals (@OGCircleOriginals)',
+    authorHandle: 'OGCircleOriginals',
+    authorAvatarUrl: '/assets/aru_avatar.jpg',
+    verified: true,
+    youtubeId: 'kAwQE48WAGk',
+    posterUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+    caption:
+      '“First mi name Nora Meta…” — OG Circle Originals presents Yard Kings · Episode 002 · 777! Nora faces off with ARU in this viral Jamaican comic showdown. Out now on YouTube Shorts!',
+    hashtags: ['#NoraVsARU', '#OGCircleOriginals', '#YardKings', '#ARUENGO', '#MetaTrap', '#Jamaica', '#Shorts'],
+    soundTrackTitle: 'Nora vs ARU Ep. 002 Original Dialogue',
+    soundTrackArtist: 'OG Circle Originals · Yard Kings 777',
+    likesCount: 1420,
+    commentsCount: 184,
+    sharesCount: 390,
+    viewsCount: 18500,
+    viewsLabel: '18.5K',
+    recommendationReason: 'New YouTube Short · Yard Kings Ep. 002',
+    pairedCategory: 'island_vibe',
+    rewardUsd: 0.12,
+    rewardXp: 25,
+  },
+  {
     id: 'pulse-aruengo-777-dark-bloodline',
     title: 'ARUENGO 777 — Management for Trapaneur × DARK: Bloodline 777',
     authorName: 'ARUENGO 777 · Orize’n Global',

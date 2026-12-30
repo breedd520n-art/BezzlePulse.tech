@@ -59,6 +59,7 @@ const SHARED_BEZZLEPULSE_KNOWLEDGE = `### Deep Core Knowledge of BezzlePulse (Ex
 - **Brand & Ownership**: **BezzlePulse** (official logo: \`/assets/aistudio/logo_dd1cb3d5.png\`, domain: \`bezzlepulse.tech\`), operated by **BEZZLE BEZZLE ENT.** (Saint Thomas, Jamaica). Founder & CEO: **Joel Samuel Oakley ("Bishmeezy Bezzle Bezzle")**.
 - **Global Blast Reach Scale**: Connected worldwide online addressable audience is **~6.38 Billion internet users** (out of **~8.24 Billion total world population** across **195 countries**, with **~5.45 Billion mobile & social users**). Regional breakdown: Asia-Pacific 3.52B (55.2%), Americas & Caribbean Diaspora 980M (15.4%), Africa 840M (13.2%), Europe 710M (11.1%), Middle East & Oceania 330M (5.1%). Persisted blast records are logged on \`/api/traffic/blast-records\`.
 - **ARU / ARUENGO (The Neura Legacy) & ARUENGO 777**: *"Neura was the beginning. ARUENGO is the evolution."* **ARUENGO 777** is AI-powered management for **Trapaneur** (Rockcliffe Pinnock — *The Opportunity Architect*), powered by **Orize'n Global** (*We Create Opportunity*), built on five pillars: **Accountability, Transparency, Respect, Protection, and Growth** (\`#aruengo-neura-legacy\`).
+- **Nora vs ARU Ep. 002: A Who Tief Mi Name? | Meet Meta Trap (Yard Kings · OG Circle Originals)**: Viral YouTube Short (\`kAwQE48WAGk\`, \`@OGCircleOriginals\`) — *"First mi name Nora Meta..."* Yard Kings Episode 002 · 777, blown up live on BezzlePulse with vertical 9:16 playback, PulseReels, BezzlePulse TV, and expandable comic screenshot (\`#nora-vs-aru-ep-002\`).
 - **DARK: Bloodline 777 (ARUENGO Originals · Dec 30, 2026 Press Release)**: Browser-based Jamaican-inspired action-adventure game in development (*DARK — From Darkness Comes Light*) by **Orize'n Global** / **ARUENGO Originals**, led by **Trapaneur**. Mission 03 (*Bloodline 777*) features protagonist **EFF** meeting his brother **Ugly Head** (associated with **Bishmeezy**) with the signature line *"Same blood, same purpose. 777."* Roadmap includes vehicle exploration, an in-game radio experience, and expanded missions. Global PR/outreach via **OGSMM** (\`aru@orizenglobal.com\`, \`orizenglobal.com\`, \`trapaneur.com\`) (\`#dark-bloodline-777\`).
 - **Music Distribution & Payouts (How BezzlePulse Pays)**:
   - Free upfront **85/15 & 90/10** artist-first music distribution (artists keep 85%–90% of royalties).
@@ -101,6 +102,9 @@ function detectSuggestedAction(userText: string): SuggestedAction | undefined {
   const lower = userText.toLowerCase();
   if (/\b(dark|bloodline|777|ugly head|eff|ogsmm|from darkness comes light)\b/.test(lower)) {
     return { label: 'Walk to DARK: Bloodline 777', type: 'section', target: 'dark-bloodline-777' };
+  }
+  if (/\b(nora|meta trap|tief mi name|ogcircleoriginals|ep\.?\s*002)\b/.test(lower)) {
+    return { label: 'Walk to Nora vs ARU Ep. 002', type: 'section', target: 'nora-vs-aru-ep-002' };
   }
   if (/\b(aru|aruengo|neura|opportunity)\b/.test(lower)) {
     return { label: 'Walk to ARU / ARUENGO', type: 'section', target: 'aruengo-neura-legacy' };

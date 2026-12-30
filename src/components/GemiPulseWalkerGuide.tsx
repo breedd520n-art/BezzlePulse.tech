@@ -38,6 +38,16 @@ export const GEMI_TOUR_STOPS: GemiTourStop[] = [
     ctaLabel: 'Show Me Zidan',
   },
   {
+    id: 'nora-vs-aru-ep-002',
+    label: 'Nora vs ARU · Ep. 002',
+    narration:
+      "Blowing up worldwide from OG Circle Originals: Nora vs ARU Episode 002 — 'A Who Tief Mi Name? Meet Meta Trap'! Watch the live YouTube Short right here on Yard Kings 777.",
+    sectionId: 'nora-vs-aru-ep-002',
+    tab: 'scenes',
+    xPct: 20,
+    ctaLabel: 'Watch Ep. 002',
+  },
+  {
     id: 'zidan-xqlusiv-blowup',
     label: 'Zidan Xqlusiv · FREE FLOW',
     narration:

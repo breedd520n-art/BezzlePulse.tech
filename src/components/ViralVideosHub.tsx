@@ -28,6 +28,20 @@ interface ViralVideosHubProps {
 
 const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
+    id: 'viral-nora-vs-aru-ep-002',
+    title: 'Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲 #Shorts',
+    creatorName: 'OG Circle Originals (@OGCircleOriginals)',
+    channelName: 'OG Circle Originals · Yard Kings 777',
+    viewsCount: 18500,
+    sharesCount: 1420,
+    velocityLabel: 'NEW ON YOUTUBE SHORTS · NORA vs ARU EP. 002',
+    durationLabel: 'SHORT',
+    youtubeId: 'kAwQE48WAGk',
+    posterUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+    category: 'Master Commercial',
+    createdAtMs: Date.now(),
+  },
+  {
     id: 'viral-aruengo-777-dark-bloodline',
     title: 'ARUENGO 777 — AI-Powered Management for Trapaneur × DARK: Bloodline 777 World Premiere',
     creatorName: 'ARUENGO Originals · Orize’n Global × Trapaneur',

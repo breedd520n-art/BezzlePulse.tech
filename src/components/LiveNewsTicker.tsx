@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-nora-vs-aru-ep-002',
+    category: 'Culture',
+    text: 'OUT NOW ON YOUTUBE SHORTS — @OGCircleOriginals drops "Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲" (Yard Kings · Episode 002 · 777)! Watch & blast live on BezzlePulse!',
+    time: 'YT SHORTS',
+  },
+  {
     id: 'n-dark-bloodline-777-press-release',
     category: 'Culture',
     text: 'KINGSTON PRESS RELEASE (DEC 30, 2026): ARUENGO Originals & Orize’n Global unveil DARK: Bloodline 777 led by Trapaneur — first-look Mission 03 unites EFF & brother Ugly Head (Bishmeezy): "Same blood, same purpose. 777." Watch ARUENGO 777 live now!',

@@ -5780,6 +5780,7 @@ function TerraPulseApp() {
               onToast={showToast}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
+              onOpenWatchTv={(videoCatalogId) => handleOpenTv('shorts', videoCatalogId)}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }
@@ -6126,6 +6127,16 @@ function TerraPulseApp() {
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#f5c542]" />
                   OG Circle .Space · Yard Kings
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('nora-vs-aru-ep-002')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 text-[#051814] shadow-[0_0_18px_rgba(16,185,129,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Flame className="w-3.5 h-3.5 text-[#051814]" />
+                  Nora vs ARU Ep. 002
                 </button>
                 <button
                   type="button"
