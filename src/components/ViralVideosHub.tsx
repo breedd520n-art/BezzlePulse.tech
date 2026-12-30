@@ -28,6 +28,20 @@ interface ViralVideosHubProps {
 
 const VIRAL_VIDEOS_CATALOG: ViralVideoItem[] = [
   {
+    id: 'viral-aruengo-777-dark-bloodline',
+    title: 'ARUENGO 777 — AI-Powered Management for Trapaneur × DARK: Bloodline 777 World Premiere',
+    creatorName: 'ARUENGO Originals · Orize’n Global × Trapaneur',
+    channelName: 'Orize’n Global · OGSMM',
+    viewsCount: 248000,
+    sharesCount: 19400,
+    velocityLabel: 'NEW · DARK: BLOODLINE 777 · ARUENGO 777',
+    durationLabel: '1:11',
+    videoUrl: '/assets/aistudio/VID-20261230-WA0021_1__79a0c453.mp4',
+    posterUrl: '/assets/aistudio/IMG-20261230-WA0020_c8a5fa32.jpg',
+    category: 'Master Commercial',
+    createdAtMs: Date.now(),
+  },
+  {
     id: 'viral-sting-classic-clash',
     title: 'STING ARCHIVE — Vybz Kartel vs Mavado @ Reggae Sting Jamaica (2008)',
     creatorName: 'Sting Jamaica Classic Archive',

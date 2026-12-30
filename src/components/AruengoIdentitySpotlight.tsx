@@ -18,6 +18,7 @@ import { UniversalShareBar } from './UniversalShareBar';
 import { ORIZEN_OFFICIAL_LOGO_SRC, OrizenGlobalLogo } from './OrizenGlobalLogo';
 
 export const ARUENGO_REVEAL_VIDEO_SRC = '/assets/aistudio/VID-20261222-WA0024_9ff4e784.mp4';
+export const ARUENGO_777_VIDEO_SRC = '/assets/aistudio/VID-20261230-WA0021_1__79a0c453.mp4';
 
 interface AruengoIdentitySpotlightProps {
   onToast?: (msg: string) => void;
@@ -53,6 +54,14 @@ const IDENTITY_MILESTONES = [
     detail:
       'Helping creators, entrepreneurs, and businesses bring their ideas to life across branding, marketing, technology, and opportunity.',
   },
+  {
+    id: 'dark777',
+    dateLabel: 'Dec 30, 2026 · ARUENGO 777 & DARK',
+    title: 'ARUENGO 777 & DARK: Bloodline 777',
+    quote: '“Same blood, same purpose. 777. Jamaica to the world.”',
+    detail:
+      'AI-powered management for Trapaneur built on Accountability, Transparency, Respect, Protection & Growth — plus ARUENGO Originals’ action-adventure game DARK: Bloodline 777 (EFF & Ugly Head / Bishmeezy).',
+  },
 ];
 
 export function AruengoIdentitySpotlight({
@@ -67,10 +76,14 @@ export function AruengoIdentitySpotlight({
   const [isPlaying, setIsPlaying] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [copiedPost, setCopiedPost] = useState(false);
-  const [activeMilestoneId, setActiveMilestoneId] = useState<string>('aruengo');
+  const [activeMilestoneId, setActiveMilestoneId] = useState<string>('dark777');
+  const [activeFilm, setActiveFilm] = useState<'reveal' | 'aruengo777'>('aruengo777');
+
+  const activeVideoSrc =
+    activeFilm === 'aruengo777' ? ARUENGO_777_VIDEO_SRC : ARUENGO_REVEAL_VIDEO_SRC;
 
   const activeMilestone =
-    IDENTITY_MILESTONES.find((m) => m.id === activeMilestoneId) || IDENTITY_MILESTONES[2];
+    IDENTITY_MILESTONES.find((m) => m.id === activeMilestoneId) || IDENTITY_MILESTONES[3];
 
   const handleToggleVideo = () => {
     const vid = videoRef.current;
@@ -198,11 +211,44 @@ Visit 👉 https://orizenglobal.com`;
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
             {/* Left: Official ARU / ARUENGO Reveal Video */}
             <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilm('aruengo777');
+                    setVideoError(false);
+                    setIsPlaying(false);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeFilm === 'aruengo777'
+                      ? 'bg-amber-400 text-[#071D49]'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
+                  }`}
+                >
+                  ARUENGO 777 · Management Film
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveFilm('reveal');
+                    setVideoError(false);
+                    setIsPlaying(false);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeFilm === 'reveal'
+                      ? 'bg-amber-400 text-[#071D49]'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
+                  }`}
+                >
+                  ARU · Neura Legacy Reveal
+                </button>
+              </div>
               <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-amber-300/40 bg-black shadow-2xl">
                 {!videoError ? (
                   <video
+                    key={activeVideoSrc}
                     ref={videoRef}
-                    src={`${ARUENGO_REVEAL_VIDEO_SRC}#t=0.001`}
+                    src={`${activeVideoSrc}#t=0.001`}
                     poster={ORIZEN_OFFICIAL_LOGO_SRC}
                     controls
                     playsInline
@@ -211,7 +257,11 @@ Visit 👉 https://orizenglobal.com`;
                     onPause={() => setIsPlaying(false)}
                     onEnded={() => setIsPlaying(false)}
                     onError={() => setVideoError(true)}
-                    aria-label="ARU — The Face of ARUENGO Official Reveal Video"
+                    aria-label={
+                      activeFilm === 'aruengo777'
+                        ? 'ARUENGO 777 — AI-Powered Management for Trapaneur Official Film'
+                        : 'ARU — The Face of ARUENGO Official Reveal Video'
+                    }
                     className="w-full h-full object-contain bg-black"
                   />
                 ) : (
@@ -230,8 +280,12 @@ Visit 👉 https://orizenglobal.com`;
                         Retry Video
                       </button>
                       <a
-                        href={ARUENGO_REVEAL_VIDEO_SRC}
-                        download="ARUENGO-The-Neura-Legacy-Orizen-Global.mp4"
+                        href={activeVideoSrc}
+                        download={
+                          activeFilm === 'aruengo777'
+                            ? 'ARUENGO-777-Management-Trapaneur-Orizen-Global.mp4'
+                            : 'ARUENGO-The-Neura-Legacy-Orizen-Global.mp4'
+                        }
                         className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20"
                       >
                         <Download className="w-3.5 h-3.5" />
@@ -261,8 +315,12 @@ Visit 👉 https://orizenglobal.com`;
                     {isPlaying ? 'Pause Film' : 'Play Reveal Film'}
                   </button>
                   <a
-                    href={ARUENGO_REVEAL_VIDEO_SRC}
-                    download="ARUENGO-The-Neura-Legacy-Orizen-Global.mp4"
+                    href={activeVideoSrc}
+                    download={
+                      activeFilm === 'aruengo777'
+                        ? 'ARUENGO-777-Management-Trapaneur-Orizen-Global.mp4'
+                        : 'ARUENGO-The-Neura-Legacy-Orizen-Global.mp4'
+                    }
                     onClick={() =>
                       onToast?.('Downloading ARU / ARUENGO Official Reveal Video (MP4)...')
                     }
@@ -287,7 +345,7 @@ Visit 👉 https://orizenglobal.com`;
                 </div>
 
                 {/* Segmented Chapter Selector */}
-                <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/8 border border-white/10">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 rounded-xl bg-white/8 border border-white/10">
                   {IDENTITY_MILESTONES.map((m, idx) => {
                     const active = m.id === activeMilestone.id;
                     return (
@@ -295,13 +353,19 @@ Visit 👉 https://orizenglobal.com`;
                         key={m.id}
                         type="button"
                         onClick={() => setActiveMilestoneId(m.id)}
-                        className={`px-2.5 py-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                        className={`px-2 py-2 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           active
                             ? 'bg-amber-400 text-[#071D49] font-bold shadow-sm'
                             : 'text-white/75 hover:text-white hover:bg-white/5'
                         }`}
                       >
-                        {idx === 0 ? '01. Neura' : idx === 1 ? '02. Portal' : '03. ARUENGO'}
+                        {idx === 0
+                          ? '01. Neura'
+                          : idx === 1
+                            ? '02. Portal'
+                            : idx === 2
+                              ? '03. ARUENGO'
+                              : '04. DARK 777'}
                       </button>
                     );
                   })}

@@ -96,8 +96,7 @@ export function PinnedChoicesBar({
     <section
       id="pinnedChoices"
       aria-label="Choose Your Game Pinned Choices"
-      className="sticky z-[25] w-full bg-[#111111] border-b-[3px] border-b-[var(--main)] px-3 sm:px-4 py-2.5 sm:py-3 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
-      style={{ top: `${stickyTop}px` }}
+      className="relative z-[25] w-full bg-[#111111] border-b-[3px] border-b-[var(--main)] px-3 sm:px-4 py-2.5 sm:py-3 shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
     >
       <div className="max-w-[1440px] mx-auto">
         <div className="relative flex items-center justify-center mb-2">

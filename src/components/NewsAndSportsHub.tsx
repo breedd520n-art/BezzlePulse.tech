@@ -31,6 +31,22 @@ interface NewsAndSportsHubProps {
 
 const INITIAL_NEWS_ARTICLES: NewsArticle[] = [
   {
+    id: 'news-dark-bloodline-777-press-release',
+    title: 'Jamaican-led ARUENGO Originals unveils first look at DARK: Bloodline 777 (Trapaneur × Orize’n Global)',
+    source: 'OGSMM | Orize’n Global · FOR IMMEDIATE RELEASE',
+    category: 'BezzlePulse',
+    summary: 'Orize’n Global introduces DARK — From Darkness Comes Light, a browser-based action-adventure game led by Rockcliffe Pinnock (Trapaneur), featuring Mission 03: Bloodline 777 with EFF and brother Ugly Head (Bishmeezy).',
+    content: 'KINGSTON, JAMAICA — December 30, 2026 — Orize’n Global, through its ARUENGO Originals creative division, has revealed a first look at DARK — From Darkness Comes Light, an original action-adventure game in development led by Jamaican recording artist and entrepreneur Rockcliffe Pinnock (Trapaneur — The Opportunity Architect). The development-build screenshot introduces Bloodline 777, a story mission in which EFF encounters his brother, Ugly Head, associated with Bishmeezy: "Same blood, same purpose. 777." Roadmap includes vehicle exploration, in-game radio, and expanded missions, with global outreach led by OGSMM (aru@orizenglobal.com · orizenglobal.com · trapaneur.com).',
+    imageUrl: '/assets/aistudio/IMG-20261230-WA0020_c8a5fa32.jpg',
+    mp4Url: '/assets/aistudio/VID-20261230-WA0021_1__79a0c453.mp4',
+    externalUrl: 'https://orizenglobal.com',
+    publishedAtLabel: 'DEC 30, 2026 · PRESS RELEASE',
+    likesCount: 12450,
+    sharesCount: 5180,
+    isAutopilotLive: true,
+    createdAtMs: Date.now() + 9000,
+  },
+  {
     id: 'news-orbital-ai-spacex-silicon-valley',
     title: 'Computers in Space: SpaceX Starmind, NVIDIA Kyber Galaxy, Starcloud & Google Suncatcher Lead the Orbital AI Shift',
     source: 'BezzlePulse World, Space & Silicon Valley Desk',

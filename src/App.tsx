@@ -27,6 +27,7 @@ import {
   ArrowDown,
   ArrowUp,
   BarChart3,
+  Bell,
   BookOpen,
   Bus,
   Car,
@@ -41,13 +42,17 @@ import {
   Gift,
   Globe,
   Heart,
+  Image as ImageIcon,
+  LayoutGrid,
   Megaphone,
   MessageCircle,
   Music2,
+  Palette,
   Pause,
   Phone,
   Pin,
   Play,
+  QrCode,
   Radio,
   RefreshCw,
   Smartphone,
@@ -76,6 +81,7 @@ import {
   type ArtistPlatformId,
 } from './components/ArtistPlatformsHub';
 import { AruengoIdentitySpotlight } from './components/AruengoIdentitySpotlight';
+import { DarkBloodline777Spotlight } from './components/DarkBloodline777Spotlight';
 import { BishmeezySuperstarBlowup } from './components/BishmeezySuperstarBlowup';
 import { BezzlePulseBrandNewFlowPromo } from './components/BezzlePulseBrandNewFlowPromo';
 import { IOctaneBlowupSpotlight } from './components/IOctaneBlowupSpotlight';
@@ -848,6 +854,24 @@ function TerraPulseApp() {
     new Date().toISOString(),
   );
   const [isMp4UploaderOpen, setIsMp4UploaderOpen] = useState(false);
+  const [isTopHubOpen, setIsTopHubOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('bezzlepulse_top_hub_open_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const handleToggleTopHub = () => {
+    setIsTopHubOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('bezzlepulse_top_hub_open_v1', String(next));
+      } catch {
+        // ignore storage restrictions
+      }
+      return next;
+    });
+  };
   const [activeHotspot, setActiveHotspot] = useState<SceneHotspot | null>(
     LIVE_SCENES[0].hotspots[0],
   );
@@ -5232,151 +5256,285 @@ function TerraPulseApp() {
         onJumpToOgRadio={handleJumpToOgRadio}
         isOgRadioPlaying={isPlayingOgRadioNow}
         unreadNotificationsCount={notifications.filter((n) => !n.read).length}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
-        onOpenAdPopup={() => setIsAdPopupOpen(true)}
-        onOpenQrModal={() =>
-          setQrModalState({
-            isOpen: true,
-            url: typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.tech/',
-            title: 'BezzlePulse — Jamaica & Diaspora Hub',
-          })
-        }
-        onOpenTvFamilyModal={() => setIsTvFamilyModalOpen(true)}
-        onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
-        onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
+        isTopHubOpen={isTopHubOpen}
+        onToggleTopHub={handleToggleTopHub}
       />
 
-      <PinnedChoicesBar
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onJumpToOgRadio={handleJumpToOgRadio}
-        onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
-        onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
-        onToast={showToast}
-      />
+      {isTopHubOpen && (
+        <div
+          id="top-pretty-hub-panel"
+          className="relative z-20 border-b-2 border-amber-400/50 shadow-[0_14px_34px_-12px_rgba(11,37,35,0.45)]"
+        >
+          {/* All Top Pretty Quick Icons Grouped in One Clean Strip */}
+          <div className="bg-gradient-to-r from-[#071A18] via-[#0B2523] to-[#113B37] border-b border-white/15 px-3 sm:px-6 py-2.5">
+            <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('distribution');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }}
+                  title="Upload Music Free (85% Artist / 15% Distribution)"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white rounded-xl text-xs font-black shadow-xs cursor-pointer whitespace-nowrap"
+                >
+                  <span>💓 85/15 Distro</span>
+                </button>
 
-      <LiveNewsTicker
-        markets={realtimePulse.markets}
-        liveNews={realtimePulse.news}
-        activeUsersCount={liveUsersCount}
-        isSseConnected={realtimePulse.isSseConnected}
-      />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSharePostUpgradeTarget(null);
+                    setSharePostModalMode('free');
+                    setIsSharePostModalOpen(true);
+                  }}
+                  title="Share & Post free or boost into Paid Pulse"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-xs font-black cursor-pointer whitespace-nowrap"
+                >
+                  <Megaphone className="w-3.5 h-3.5 shrink-0" />
+                  <span>Share &amp; Post</span>
+                </button>
 
-      {/* Global Scroll & Earn Bar — Visible & Linked on EVERY Page/Tab */}
-      <GlobalScrollEarnBar
-        bpPoints={effectiveXp}
-        rewardBalanceUsd={effectiveRewardBalance}
-        scrollProgressPct={scrollEarnProgress}
-        recentScrollBonusAt={recentScrollBonusAt}
-        wallet={wallet}
-        unreadNotificationsCount={notifications.filter((n) => !n.read).length}
-        onClaimScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
-        onOpenWallet={() => setIsWalletModalOpen(true)}
-        onOpenPayouts={() => {
-          setActiveTab('payouts');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onJumpToScrollHero={handleJumpToScrollHero}
-        onSelectTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onOpenAdPopup={() => setIsAdPopupOpen(true)}
-        onOpenNotifications={() => setIsNotificationsOpen(true)}
-        scrollSoundEnabled={scrollSoundEnabled}
-        onToggleScrollSound={handleToggleScrollSound}
-      />
+                <button
+                  type="button"
+                  onClick={handleInstallApp}
+                  title="Download or install BezzlePulse on your phone or computer"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0F766E] hover:bg-[#0D625B] text-white border border-emerald-400/40 rounded-xl text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
+                  <span>Download App</span>
+                </button>
 
-      {/* PINNED GLOBAL PARTNER BANNER — Smart Tracker V8 visible on EVERY tab */}
-      <div className="relative z-10 bg-gradient-to-r from-[#041815] via-[#072622] to-[#111909] border-b border-amber-400/40 text-white px-3 sm:px-6 py-2.5">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 min-w-0">
-            <img
-              src="/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg"
-              alt="Smart Tracker V8 Shield Emblem"
-              referrerPolicy="no-referrer"
-              className="w-10 h-10 rounded-xl object-cover border border-amber-400/60 shrink-0 bg-black"
-            />
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
-                <Pin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span>Pinned Global Partner · Smart Tracker V8</span>
-                <span aria-hidden="true" className="text-white/30">·</span>
-                <span className="font-mono text-emerald-300">REF: ST-PLGRPB-JOX2</span>
+                <button
+                  type="button"
+                  onClick={() => setIsGemiPulseGalleryOpen(true)}
+                  title="View & Download GemiPulse Official Cartoon Pictures"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 border border-amber-400/50 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Cartoon Pic</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsThemeSelectorOpen(true)}
+                  title="Switch across 24 extra Caribbean & Web3 themes"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <Palette className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                  <span>24 Themes</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQrModalState({
+                      isOpen: true,
+                      url: typeof window !== 'undefined' ? window.location.href : 'https://bezzlepulse.tech/',
+                      title: 'BezzlePulse — Jamaica & Diaspora Hub',
+                    })
+                  }
+                  title="Create & Share QR Code"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <QrCode className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                  <span>QR Code</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsTvFamilyModalOpen(true)}
+                  title="Pin BezzlePulse to your Smart TV Recommendation Shelf"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#071c14] hover:bg-[#0d3322] text-[#f5c542] border border-[#f5c542]/60 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap"
+                >
+                  <Star className="w-3.5 h-3.5 fill-[#f5c542] text-[#f5c542] shrink-0" />
+                  <span>TV Family</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsAdPopupOpen(true)}
+                  title="Open Holiday Special Pop-Up & Claim +25 BP"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-105 text-white border border-amber-300 rounded-xl text-xs font-black cursor-pointer whitespace-nowrap"
+                >
+                  <Gift className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
+                  <span>Holiday Pop-Up</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsNotificationsOpen(true)}
+                  title="Notifications & Live Alerts"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <Bell className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                  <span>Alerts</span>
+                  {notifications.filter((n) => !n.read).length > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black tabular-nums">
+                      {notifications.filter((n) => !n.read).length}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('payouts');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }}
+                  title="Click to view and withdraw your song streaming and explorer rewards"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-white hover:bg-[#FAF7F0] text-[#0B2523] rounded-xl text-xs font-bold cursor-pointer whitespace-nowrap font-mono-num"
+                >
+                  <span className="text-[#0F766E]">${effectiveRewardBalance.toFixed(2)}</span>
+                  <span className="text-[#526562]">·</span>
+                  <span className="text-[#D97706]">{effectiveXp.toLocaleString()} BP</span>
+                </button>
               </div>
-              <p className="text-xs text-emerald-50/85 truncate">
-                Live market signals, passive partner income, funding pathways &amp; GPS fleet protection —{' '}
-                <span className="font-mono text-amber-200">smarttrackerv8.com/?tab=tracker</span>
-              </p>
+
+              <button
+                type="button"
+                onClick={handleToggleTopHub}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Hide All</span>
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <a
-              href="https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                trackUserAnalytics('ad_action', 'pinned_smart_tracker_v8_open', 'Opened Pinned Smart Tracker V8 Link', 1);
-                showToast('Opening Smart Tracker V8 Tracker (Ref: ST-PLGRPB-JOX2)...');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-[#041815] text-xs font-black whitespace-nowrap shadow-sm"
-            >
-              <span>Open Smart Tracker V8</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-            </a>
+          <PinnedChoicesBar
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            onJumpToOgRadio={handleJumpToOgRadio}
+            onOpenThemeSelector={() => setIsThemeSelectorOpen(true)}
+            onOpenGemiPulseGallery={() => setIsGemiPulseGalleryOpen(true)}
+            onToast={showToast}
+          />
 
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard?.writeText('https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2').catch(() => {});
-                showToast('Copied Smart Tracker V8 link (Ref: ST-PLGRPB-JOX2)!');
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span>Copy Link</span>
-            </button>
+          <LiveNewsTicker
+            markets={realtimePulse.markets}
+            liveNews={realtimePulse.news}
+            activeUsersCount={liveUsersCount}
+            isSseConnected={realtimePulse.isSseConnected}
+          />
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('scenes');
-                window.setTimeout(() => {
-                  document
-                    .getElementById('smart-tracker-v8-billboard')
-                    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }, 120);
-              }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
-            >
-              <span>Hub Details</span>
-            </button>
+          {/* Global Scroll & Earn Bar — Visible & Linked on EVERY Page/Tab when expanded */}
+          <GlobalScrollEarnBar
+            bpPoints={effectiveXp}
+            rewardBalanceUsd={effectiveRewardBalance}
+            scrollProgressPct={scrollEarnProgress}
+            recentScrollBonusAt={recentScrollBonusAt}
+            wallet={wallet}
+            unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+            onClaimScrollBp={() => handleClaimScrollBp('Holiday 2X Scroll & Earn')}
+            onOpenWallet={() => setIsWalletModalOpen(true)}
+            onOpenPayouts={() => {
+              setActiveTab('payouts');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onJumpToScrollHero={handleJumpToScrollHero}
+            onSelectTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onOpenAdPopup={() => setIsAdPopupOpen(true)}
+            onOpenNotifications={() => setIsNotificationsOpen(true)}
+            scrollSoundEnabled={scrollSoundEnabled}
+            onToggleScrollSound={handleToggleScrollSound}
+          />
 
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('referrals');
+          {/* PINNED GLOBAL PARTNER BANNER — Smart Tracker V8 */}
+          <div className="relative z-10 bg-gradient-to-r from-[#041815] via-[#072622] to-[#111909] border-b border-amber-400/40 text-white px-3 sm:px-6 py-2.5">
+            <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src="/assets/aistudio/IMG-20261212-WA0006_1__13625853.jpg"
+                  alt="Smart Tracker V8 Shield Emblem"
+                  referrerPolicy="no-referrer"
+                  className="w-10 h-10 rounded-xl object-cover border border-amber-400/60 shrink-0 bg-black"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-300">
+                    <Pin className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                    <span>Pinned Global Partner · Smart Tracker V8</span>
+                    <span aria-hidden="true" className="text-white/30">·</span>
+                    <span className="font-mono text-emerald-300">REF: ST-PLGRPB-JOX2</span>
+                  </div>
+                  <p className="text-xs text-emerald-50/85 truncate">
+                    Live market signals, passive partner income, funding pathways &amp; GPS fleet protection —{' '}
+                    <span className="font-mono text-amber-200">smarttrackerv8.com/?tab=tracker</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <a
+                  href="https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    trackUserAnalytics('ad_action', 'pinned_smart_tracker_v8_open', 'Opened Pinned Smart Tracker V8 Link', 1);
+                    showToast('Opening Smart Tracker V8 Tracker (Ref: ST-PLGRPB-JOX2)...');
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 hover:brightness-110 text-[#041815] text-xs font-black whitespace-nowrap shadow-sm"
+                >
+                  <span>Open Smart Tracker V8</span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText('https://smarttrackerv8.com/?tab=tracker&ref=ST-PLGRPB-JOX2').catch(() => {});
+                    showToast('Copied Smart Tracker V8 link (Ref: ST-PLGRPB-JOX2)!');
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-emerald-200 text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy Link</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('scenes');
+                    window.setTimeout(() => {
+                      document
+                        .getElementById('smart-tracker-v8-billboard')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 120);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  <span>Hub Details</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab('referrals');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <Gift className="w-3.5 h-3.5" />
+                  <span>Referrals</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Universal Campaign Banner for Owna Gun Riddim Talent Search */}
+          {activeTab !== 'scenes' && activeTab !== 'freshair' && (
+            <TalentSearchBanner
+              onNavigateTab={(tab) => {
+                setActiveTab(tab);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 text-xs font-bold cursor-pointer whitespace-nowrap"
-            >
-              <Gift className="w-3.5 h-3.5" />
-              <span>Referrals</span>
-            </button>
-          </div>
+              onOpenAuditionModal={handleOpenAuditionModal}
+            />
+          )}
         </div>
-      </div>
-
-      {/* Universal Campaign Banner for Owna Gun Riddim Talent Search (shown above content on secondary tabs so it never sits above Stardom Spotlight on Live Feeds) */}
-      {activeTab !== 'scenes' && activeTab !== 'freshair' && (
-        <TalentSearchBanner
-          onNavigateTab={(tab) => {
-            setActiveTab(tab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onOpenAuditionModal={handleOpenAuditionModal}
-        />
       )}
 
       {/* Mobile Tab Bar (compact, non-overflowing) */}
@@ -5987,6 +6145,16 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
+                    document.getElementById('dark-bloodline-777')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-400 via-yellow-300 to-sky-300 text-[#071426] shadow-[0_0_18px_rgba(251,191,36,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Gamepad2 className="w-3.5 h-3.5 text-[#071426]" />
+                  DARK: Bloodline 777 · ARUENGO 777
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     document.getElementById('aruengo-neura-legacy')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-300 via-sky-300 to-teal-300 text-[#041427] shadow-[0_0_18px_rgba(251,191,36,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
@@ -6356,6 +6524,20 @@ function TerraPulseApp() {
               }}
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onToast={showToast}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
+            {/* ARUENGO ORIGINALS WORLD PREMIERE: DARK — BLOODLINE 777 & ARUENGO 777 */}
+            <DarkBloodline777Spotlight
+              onToast={showToast}
+              onOpenArcade={() => {
+                setActiveTab('arcade');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenTv={() => handleOpenTv('documentaries', 'tv-aruengo-777-trapaneur-management')}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onTrackAnalytics={(targetId, label, val) =>
                 trackUserAnalytics('ad_action', targetId, label, val)
               }

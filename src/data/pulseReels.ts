@@ -7,6 +7,30 @@ import type { PulseReelItem } from '../types';
  */
 export const PULSE_REELS_CATALOG: PulseReelItem[] = [
   {
+    id: 'pulse-aruengo-777-dark-bloodline',
+    title: 'ARUENGO 777 — Management for Trapaneur × DARK: Bloodline 777',
+    authorName: 'ARUENGO 777 · Orize’n Global',
+    authorHandle: 'orizenglobal',
+    authorAvatarUrl: '/assets/aru_avatar.jpg',
+    verified: true,
+    videoUrl: '/assets/aistudio/VID-20261230-WA0021_1__79a0c453.mp4',
+    posterUrl: '/assets/aistudio/IMG-20261230-WA0020_c8a5fa32.jpg',
+    caption:
+      '“Greetings world. I am ARUENGO 777 — AI-powered management for Trapaneur.” Accountability, Transparency, Respect, Protection & Growth — alongside DARK: Bloodline 777 (EFF & Ugly Head / Bishmeezy). Same blood, same purpose. 777.',
+    hashtags: ['#DARK777', '#Bloodline777', '#ARUENGO', '#OGSMM', '#Trapaneur', '#Bishmeezy', '#JamaicanGaming'],
+    soundTrackTitle: 'More Money (ARUENGO 777 Anthem)',
+    soundTrackArtist: 'Trapaneur · Orize’n Global',
+    likesCount: 94200,
+    commentsCount: 4120,
+    sharesCount: 18500,
+    viewsCount: 248000,
+    viewsLabel: '248K',
+    recommendationReason: 'DARK: Bloodline 777 · ARUENGO 777',
+    pairedCategory: 'island_vibe',
+    rewardUsd: 0.15,
+    rewardXp: 25,
+  },
+  {
     id: 'pulse-bp-chronic-law',
     title: 'Chronic Law — Nah Kill Up Mi Self (Bragga Phelps Records)',
     authorName: 'Bragga Phelps Records (@BraggaPhelpsTv)',

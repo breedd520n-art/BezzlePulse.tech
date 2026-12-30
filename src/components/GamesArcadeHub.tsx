@@ -2664,6 +2664,71 @@ export function GamesArcadeHub({
         </div>
       </div>
 
+      {/* Featured Action-Adventure In Development: DARK: Bloodline 777 (ARUENGO Originals) */}
+      <div className="rounded-3xl border border-amber-400/40 bg-gradient-to-br from-[#070B12] via-[#0B1726] to-[#0B2523] p-5 sm:p-6 text-white shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-3 flex justify-center">
+          <img
+            src="/assets/aistudio/IMG-20261230-WA0020_c8a5fa32.jpg"
+            alt="DARK: Bloodline 777 development build first look screenshot"
+            referrerPolicy="no-referrer"
+            className="h-56 w-auto rounded-2xl border border-sky-400/40 object-contain bg-[#060C16]"
+          />
+        </div>
+        <div className="lg:col-span-9 space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-amber-300 font-semibold">
+            <span>ARUENGO Originals · In Development</span>
+            <span aria-hidden="true">·</span>
+            <span>Orize’n Global</span>
+            <span aria-hidden="true">·</span>
+            <span>Kingston, Jamaica · Dec 30, 2026</span>
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight [text-wrap:balance]">
+            DARK: Bloodline 777 — “Same blood, same purpose. 777.”
+          </h2>
+          <p className="text-sm text-slate-200 leading-relaxed max-w-3xl">
+            Led by Rockcliffe Pinnock (<strong className="text-white">Trapaneur</strong> — The Opportunity Architect), <em>DARK — From Darkness Comes Light</em> brings Jamaican-inspired characters, dialogue, vehicle exploration, an in-game radio, and Mission 03 (<strong className="text-amber-300">Bloodline 777</strong>: <strong className="text-white">EFF</strong> meets brother <strong className="text-white">Ugly Head</strong> / Bishmeezy) into a browser action-adventure experience.
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            {onBackToHome && (
+              <button
+                type="button"
+                onClick={() => {
+                  onBackToHome();
+                  window.setTimeout(() => {
+                    document.getElementById('dark-bloodline-777')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }, 120);
+                }}
+                className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#071426] text-xs font-extrabold cursor-pointer whitespace-nowrap transition-colors"
+              >
+                Watch ARUENGO 777 &amp; Full Release
+              </button>
+            )}
+            <a
+              href="https://orizenglobal.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold whitespace-nowrap transition-colors"
+            >
+              orizenglobal.com
+            </a>
+            <a
+              href="https://trapaneur.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold whitespace-nowrap transition-colors"
+            >
+              trapaneur.com
+            </a>
+            <a
+              href="mailto:aru@orizenglobal.com?subject=DARK%3A%20Bloodline%20777%20Playtest%20Enquiry"
+              className="px-4 py-2 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/40 text-sky-100 text-xs font-semibold whitespace-nowrap transition-colors"
+            >
+              Playtest / Media: aru@orizenglobal.com
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* 3x3 Balanced Game Selector Grid (9 Playable Games) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {games.map((g) => {

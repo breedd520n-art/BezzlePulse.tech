@@ -86,10 +86,10 @@ const GEMI_STARTER_PROMPTS = [
 ];
 
 const ARU_STARTER_PROMPTS = [
-  'Tell me the ARUENGO story & vision',
+  'Tell me about DARK: Bloodline 777 & ARUENGO 777',
+  'Tell me the ARUENGO story & 5 management pillars',
   'Build a brand & marketing launch plan for my release',
   'How can creators turn ideas into steady income?',
-  'Walk me to ARUENGO on the page',
   'How do referrals & partner credits build passive income?',
 ];
 

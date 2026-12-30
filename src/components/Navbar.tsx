@@ -1,4 +1,4 @@
-import { Bell, Download, Flame, Gift, Image as ImageIcon, LogOut, Megaphone, MessageCircle, Palette, Pause, Play, QrCode, Radio, Smartphone, Star, Tv, Video } from 'lucide-react';
+import { Flame, LayoutGrid, LogOut, MessageCircle, Pause, Play, Radio, Tv, Video, X } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -18,12 +18,8 @@ interface NavbarProps {
   isOgRadioPlaying?: boolean;
   isFounderVerified?: boolean;
   unreadNotificationsCount?: number;
-  onOpenNotifications?: () => void;
-  onOpenAdPopup?: () => void;
-  onOpenQrModal?: () => void;
-  onOpenTvFamilyModal?: () => void;
-  onOpenGemiPulseGallery?: () => void;
-  onOpenThemeSelector?: () => void;
+  isTopHubOpen: boolean;
+  onToggleTopHub: () => void;
 }
 
 const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highlight?: boolean }[] = [
@@ -65,12 +61,8 @@ export function Navbar({
   isOgRadioPlaying = false,
   isFounderVerified = false,
   unreadNotificationsCount = 0,
-  onOpenNotifications,
-  onOpenAdPopup,
-  onOpenQrModal,
-  onOpenTvFamilyModal,
-  onOpenGemiPulseGallery,
-  onOpenThemeSelector,
+  isTopHubOpen,
+  onToggleTopHub,
 }: NavbarProps) {
   const ctaLabel = wallet
     ? formatShortAddress(wallet.address)
@@ -197,175 +189,36 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Right Controls */}
-        <div className="shrink-0 flex items-center gap-1 sm:gap-2">
+        {/* Clean Right Controls: Single All-in-One Hub Icon + Sign In & Wallet */}
+        <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={(e) => {
               e.preventDefault();
-              onSelectTab('distribution');
-              window.scrollTo({ top: 0, behavior: 'auto' });
+              onToggleTopHub();
             }}
-            title="Upload Music Free (85% Artist / 15% Distribution)"
-            className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-gradient-to-r from-[#ff2d55] to-[#f5c542] hover:brightness-110 text-white rounded-xl text-[11px] sm:text-xs font-black shadow-[0_0_18px_rgba(255,45,85,0.45)] cursor-pointer whitespace-nowrap transition-none"
+            aria-expanded={isTopHubOpen}
+            aria-label={isTopHubOpen ? 'Hide top pretty icons & bars' : 'Open all top pretty icons & bars'}
+            title={isTopHubOpen ? 'Hide all top icons & live bars' : 'Open all quick icons, Radio, Themes, Alerts & Rewards'}
+            className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+              isTopHubOpen
+                ? 'bg-[#0B2523] text-amber-300 border-amber-400 ring-2 ring-amber-400/55 shadow-[0_0_18px_rgba(245,158,11,0.4)]'
+                : 'bg-white hover:bg-[#FAF7F0] text-[#0B2523] border-[#E3DAC9] hover:border-[#0F766E] shadow-xs'
+            }`}
           >
-            <span>💓 85/15 Distro</span>
-          </button>
-
-          {onOpenSharePost && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenSharePost();
-              }}
-              title="Share & Post free or boost into Paid Pulse with Card, Coins, or Wallets"
-              className="inline-flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 bg-gradient-to-r from-[#F59E0B] via-[#FBBF24] to-[#00F5D4] hover:brightness-105 text-[#041816] rounded-xl text-[11px] sm:text-xs font-black transition-none shadow-[0_0_18px_rgba(245,158,11,0.4)] cursor-pointer whitespace-nowrap"
-            >
-              <Megaphone className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Share &amp; Post</span>
-              <span className="sm:hidden">Post</span>
-            </button>
-          )}
-
-          {onInstallApp && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onInstallApp();
-              }}
-              title="Download or install BezzlePulse on your phone or computer"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-[#0B2523] hover:bg-[#0F766E] text-white border border-[#0F766E]/50 rounded-xl text-xs font-semibold transition-none shadow-xs cursor-pointer whitespace-nowrap"
-            >
-              <Smartphone className="w-3.5 h-3.5 text-[#00F5D4] shrink-0" />
-              <span className="hidden sm:inline">Download App</span>
-              <span className="sm:hidden">Install</span>
-            </button>
-          )}
-
-          {onOpenGemiPulseGallery && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenGemiPulseGallery();
-              }}
-              title="View & Download GemiPulse Official Cartoon Pictures"
-              aria-label="Download GemiPulse Cartoon Picture"
-              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-gradient-to-r from-amber-400/25 via-rose-500/15 to-teal-400/20 hover:brightness-105 text-[#0B2523] border border-amber-400/60 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <ImageIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-              <span className="hidden sm:inline">Cartoon Pic</span>
-              <span className="sm:hidden">Pic</span>
-            </button>
-          )}
-
-          {onOpenThemeSelector && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenThemeSelector();
-              }}
-              title="Switch across 24 extra Caribbean & Web3 themes"
-              aria-label="Open 24 Themes"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#00F5D4]/20 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Palette className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-              <span className="hidden sm:inline">24 Themes</span>
-            </button>
-          )}
-
-          {onOpenQrModal && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenQrModal();
-              }}
-              title="Create & Share QR Code"
-              aria-label="Create QR Code"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#FAF7F0] hover:bg-[#f5c542]/25 text-[#0B2523] border border-[#0F766E]/35 rounded-xl text-xs font-bold transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <QrCode className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-              <span className="hidden lg:inline">QR Code</span>
-            </button>
-          )}
-
-          {onOpenTvFamilyModal && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenTvFamilyModal();
-              }}
-              title="Pin BezzlePulse to your Smart TV Recommendation Shelf beside YouTube & Netflix"
-              aria-label="TV Family Icon Guide"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-[#071c14] hover:bg-[#0d3322] text-[#f5c542] border border-[#f5c542]/70 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Star className="w-3.5 h-3.5 fill-[#f5c542] text-[#f5c542] shrink-0" />
-              <span className="hidden xl:inline">TV Family</span>
-            </button>
-          )}
-
-          {onOpenAdPopup && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenAdPopup();
-              }}
-              title="Open Holiday Special Pop-Up & Claim +25 BP"
-              aria-label="Open Holiday Special Pop-Up"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 bg-gradient-to-r from-red-600 to-amber-500 hover:brightness-105 text-white border border-amber-300 rounded-xl text-xs font-black transition-none shadow-xs cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <Gift className="w-3.5 h-3.5 text-[#f5c542] shrink-0" />
-              <span className="hidden xl:inline">Holiday Pop-Up</span>
-            </button>
-          )}
-
-          {onOpenNotifications && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                onOpenNotifications();
-              }}
-              title="Notifications & Live Alerts"
-              aria-label="Open notifications"
-              className="relative inline-flex items-center justify-center p-2 bg-white hover:bg-[#FAF7F0] text-[#0B2523] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-none cursor-pointer shrink-0"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center shadow-sm">
-                  {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                </span>
-              )}
-            </button>
-          )}
-
-          {/* Live Earnings & Streaming Payout Badge */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              onSelectTab('payouts');
-              window.scrollTo({ top: 0, behavior: 'auto' });
-            }}
-            title="Click to view and withdraw your song streaming and explorer rewards"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 bg-white hover:bg-[#FAF7F0] border border-[#E3DAC9] hover:border-[#0F766E] rounded-xl shadow-xs transition-none cursor-pointer group shrink-0"
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <div className="text-left font-mono-num text-[11px] sm:text-xs whitespace-nowrap">
-              <span className="font-bold text-[#0F766E] group-hover:underline">
-                ${rewardBalanceUsd.toFixed(2)}
+            {isTopHubOpen ? (
+              <X className="w-4 h-4 text-amber-300 shrink-0" />
+            ) : (
+              <LayoutGrid className="w-4 h-4 text-[#0F766E] shrink-0" />
+            )}
+            <span className="hidden sm:inline">
+              {isTopHubOpen ? 'Hide Hub' : 'Pulse Hub'}
+            </span>
+            {!isTopHubOpen && unreadNotificationsCount > 0 && (
+              <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center tabular-nums">
+                {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
               </span>
-              <span className="hidden sm:inline text-[#526562] mx-1">·</span>
-              <span className="hidden sm:inline text-[#D97706] font-semibold">
-                {xp.toLocaleString()} BP
-              </span>
-            </div>
+            )}
           </button>
 
           <button

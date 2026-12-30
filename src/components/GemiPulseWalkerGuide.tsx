@@ -129,10 +129,20 @@ export const GEMI_TOUR_STOPS: GemiTourStop[] = [
 
 export const ARU_TOUR_STOPS: GemiTourStop[] = [
   {
+    id: 'dark-bloodline-777',
+    label: 'DARK: Bloodline 777 · ARUENGO 777',
+    narration:
+      "Breaking from Kingston: ARUENGO Originals just unveiled DARK: Bloodline 777 led by Trapaneur — EFF & Ugly Head! Accountability, transparency, and opportunity. Same blood, same purpose. 777!",
+    sectionId: 'dark-bloodline-777',
+    tab: 'scenes',
+    xPct: 62,
+    ctaLabel: 'See Bloodline 777',
+  },
+  {
     id: 'aruengo-neura-legacy',
     label: 'ARU · Face of ARUENGO',
     narration:
-      "Hey, I'm ARU — the face of ARUENGO. We create opportunity! I'm ready to connect, walk this page with you, and talk strategy live.",
+      "Hey, I'm ARU — the face of ARUENGO 777. We create opportunity! I'm ready to connect, walk this page with you, and talk strategy live.",
     sectionId: 'aruengo-neura-legacy',
     tab: 'scenes',
     xPct: 68,

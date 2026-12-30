@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-dark-bloodline-777-press-release',
+    category: 'Culture',
+    text: 'KINGSTON PRESS RELEASE (DEC 30, 2026): ARUENGO Originals & Orize’n Global unveil DARK: Bloodline 777 led by Trapaneur — first-look Mission 03 unites EFF & brother Ugly Head (Bishmeezy): "Same blood, same purpose. 777." Watch ARUENGO 777 live now!',
+    time: 'PRESS WIRE',
+  },
+  {
     id: 'n-troy-brown-swagdad-blowup-2026',
     category: 'Culture',
     text: 'WORLDWIDE BLOW-UP: TROY BROWN "SWAGDAD" — TikTok dancer spotlight now live on BezzlePulse! View HD photos, launch one-tap TikTok / YouTube / IG / FB dance searches, pin his official clip & blast worldwide!',
