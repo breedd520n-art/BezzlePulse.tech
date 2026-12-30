@@ -24,7 +24,6 @@ export function PinnedChoicesBar({
   const [choices] = useState<GameChoice[]>(() => showChoices());
   const [mainColor, setMainColor] = useState<string>(() => getCurrentTheme().main);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [stickyTop, setStickyTop] = useState<number>(65);
 
   useEffect(() => {
     const syncTheme = (event?: Event) => {
@@ -41,29 +40,6 @@ export function PinnedChoicesBar({
     return () => {
       window.removeEventListener('bezzlepulse:theme-changed', syncTheme);
     };
-  }, []);
-
-  useEffect(() => {
-    const header = document.querySelector('header');
-    if (!header) return;
-
-    const updateOffset = () => {
-      const rect = header.getBoundingClientRect();
-      if (rect.height > 0) {
-        setStickyTop(Math.round(rect.height));
-      }
-    };
-
-    updateOffset();
-
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(updateOffset);
-      observer.observe(header);
-      return () => observer.disconnect();
-    }
-
-    window.addEventListener('resize', updateOffset);
-    return () => window.removeEventListener('resize', updateOffset);
   }, []);
 
   const contrastText = getReadableTextOnColor(mainColor);

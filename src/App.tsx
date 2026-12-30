@@ -5242,16 +5242,8 @@ function TerraPulseApp() {
         onSelectTab={setActiveTab}
         wallet={wallet}
         isSignedIn={Boolean(activeUser)}
-        rewardBalanceUsd={effectiveRewardBalance}
-        xp={effectiveXp}
         onOpenConnect={() => setIsWalletModalOpen(true)}
         onSignOut={handleSignOut}
-        onInstallApp={handleInstallApp}
-        onOpenSharePost={() => {
-          setSharePostUpgradeTarget(null);
-          setSharePostModalMode('free');
-          setIsSharePostModalOpen(true);
-        }}
         isFounderVerified={isFounderVerified}
         onJumpToOgRadio={handleJumpToOgRadio}
         isOgRadioPlaying={isPlayingOgRadioNow}

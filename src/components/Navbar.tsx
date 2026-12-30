@@ -1,4 +1,4 @@
-import { Flame, LayoutGrid, LogOut, MessageCircle, Pause, Play, Radio, Tv, Video, X } from 'lucide-react';
+import { Flame, LayoutGrid, LogOut, MessageCircle, Pause, Play, Radio, Sparkles, Tv, Video, X } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -8,12 +8,8 @@ interface NavbarProps {
   onSelectTab: (tab: NavTab) => void;
   wallet: WalletConnection | null;
   isSignedIn: boolean;
-  rewardBalanceUsd: number;
-  xp: number;
   onOpenConnect: () => void;
   onSignOut?: () => void | Promise<void>;
-  onInstallApp?: () => void;
-  onOpenSharePost?: () => void;
   onJumpToOgRadio?: () => void;
   isOgRadioPlaying?: boolean;
   isFounderVerified?: boolean;
@@ -51,12 +47,8 @@ export function Navbar({
   onSelectTab,
   wallet,
   isSignedIn,
-  rewardBalanceUsd,
-  xp,
   onOpenConnect,
   onSignOut,
-  onInstallApp,
-  onOpenSharePost,
   onJumpToOgRadio,
   isOgRadioPlaying = false,
   isFounderVerified = false,
@@ -199,18 +191,24 @@ export function Navbar({
             }}
             aria-expanded={isTopHubOpen}
             aria-label={isTopHubOpen ? 'Hide top pretty icons & bars' : 'Open all top pretty icons & bars'}
-            title={isTopHubOpen ? 'Hide all top icons & live bars' : 'Open all quick icons, Radio, Themes, Alerts & Rewards'}
+            title={isTopHubOpen ? 'Hide all top icons & live bars' : 'Open all quick icons, Games, Live News, Rewards & Partner'}
             className={`relative inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
               isTopHubOpen
-                ? 'bg-[#0B2523] text-amber-300 border-amber-400 ring-2 ring-amber-400/55 shadow-[0_0_18px_rgba(245,158,11,0.4)]'
-                : 'bg-white hover:bg-[#FAF7F0] text-[#0B2523] border-[#E3DAC9] hover:border-[#0F766E] shadow-xs'
+                ? 'bg-[#0B2523] text-amber-300 border-amber-400 ring-2 ring-amber-400/60 shadow-[0_0_18px_rgba(245,158,11,0.45)]'
+                : 'bg-gradient-to-r from-[#FFFDF7] via-amber-50/80 to-emerald-50/80 hover:from-amber-50 hover:to-emerald-50 text-[#0B2523] border-amber-400/60 hover:border-[#0F766E] shadow-xs'
             }`}
           >
             {isTopHubOpen ? (
               <X className="w-4 h-4 text-amber-300 shrink-0" />
             ) : (
-              <LayoutGrid className="w-4 h-4 text-[#0F766E] shrink-0" />
+              <span className="relative inline-flex items-center justify-center shrink-0">
+                <LayoutGrid className="w-4 h-4 text-[#0F766E]" />
+                <Sparkles className="w-2.5 h-2.5 text-amber-500 absolute -top-1 -right-1" />
+              </span>
             )}
+            <span className="sm:hidden">
+              {isTopHubOpen ? 'Hide' : 'Hub'}
+            </span>
             <span className="hidden sm:inline">
               {isTopHubOpen ? 'Hide Hub' : 'Pulse Hub'}
             </span>
