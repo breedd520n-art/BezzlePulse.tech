@@ -5648,7 +5648,15 @@ function TerraPulseApp() {
 
         {activeTab === 'scenes' && (
           <>
-            {/* BEZZLEPULSE - ORIGINAL QUICK COMMAND HUB (Search · Shop · ISRC · Web3 Core · TV/Radio Bass Visualizer · Dropdown) */}
+            {/* ========================================================================
+                LOCKED TOP EDITORIAL FLOW (DO NOT INSERT ANY SECTIONS ABOVE SPOTLIGHT)
+                1. Introduction Stuff (<BezzlePulseCommandHub />)
+                2. Locked #1 Top Spotlight (<StardomSpotlight /> — Bezzle Bezzle Ent. AI)
+                3. BezzlePulse Promotion Stuff (Brand New Flow Promo, Bishmeezy x Bezzle Bezzle ENT, Commercials & Ads)
+                4. Everything Else Flows Underneath
+               ======================================================================== */}
+
+            {/* 1. INTRODUCTION STUFF: BEZZLEPULSE QUICK COMMAND HUB */}
             <BezzlePulseCommandHub
               onSelectTab={(tab) => {
                 setActiveTab(tab);
@@ -5666,7 +5674,7 @@ function TerraPulseApp() {
               onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
               onJumpToSpotlight={() =>
                 document
-                  .getElementById('bezzlepulse-magazine-issue-01')
+                  .getElementById('stardom-spotlight')
                   ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }
               onJumpToShops={() =>
@@ -5687,6 +5695,69 @@ function TerraPulseApp() {
               onToast={showToast}
             />
 
+            {/* 2. LOCKED #1 TOP SPOTLIGHT: BEZZLE BEZZLE ENT. AI STARDOM SPOTLIGHT (NEVER MOVE — ALWAYS DIRECTLY BELOW INTRODUCTION) */}
+            <div id="locked-bezzle-ent-spotlight" data-locked-position="top-spotlight">
+              <StardomSpotlight
+                onToast={showToast}
+                onOpenUploader={() => setIsMp4UploaderOpen(true)}
+                onOpenSocial={() => {
+                  setSocialInitialSubTab('chats');
+                  setActiveTab('social');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            </div>
+
+            {/* 3. DIRECTLY UNDERNEATH SPOTLIGHT: BEZZLEPULSE PROMOTION STUFF */}
+            <div id="locked-bezzlepulse-promotions" data-locked-position="under-spotlight" className="space-y-10">
+              {/* BEZZLEPULSE PROMO VIDEOS: BRAND NEW FLOW & MONEY TREE (DIZZLE JA & BISH MEEZY) */}
+              <BezzlePulseBrandNewFlowPromo
+                onOpenViralHub={() => {
+                  setActiveTab('viral');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
+                onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+                onClaimPromoBonus={handleClaimBrandNewFlowBonus}
+                onToast={showToast}
+              />
+
+              {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
+              <BishmeezySuperstarBlowup
+                onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
+                onOpenFashion={() => {
+                  setActiveTab('fashion');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenAdPopup={() => setIsAdPopupOpen(true)}
+                onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+                onClaimSuperstarBonus={handleClaimSuperstarBonus}
+                onToast={showToast}
+              />
+
+              {/* BezzlePulse Social Commercials & Ads Studio (16:9 Facebook & 9:16 Instagram/TikTok) */}
+              <PulseCommercialsStudio onToast={showToast} />
+
+              {/* MASTER VIDEO COMMERCIALS CAMPAIGN: Feel the Pulse, Two Creators One Pulse, BezzlePulse Product Pulse */}
+              <PulseVideoCampaignsShowcase
+                onToast={showToast}
+                onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+                onTrackInteraction={(targetId, targetLabel, metricValue) =>
+                  trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
+                }
+              />
+
+              {/* SPONSORED FEATURE & OFFICIAL YOUTUBE ADVERTISEMENT: Classic Neura AI for BezzlePulse */}
+              <NeuraAiSponsoredAd
+                onToast={showToast}
+                onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
+                onTrackAdInteraction={(targetId, targetLabel, metricValue) =>
+                  trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
+                }
+              />
+            </div>
+
+            {/* 4. EVERYTHING ELSE FLOWS UNDERNEATH */}
             {/* SMARTTRACKER V8 · BEZZLEPULSE · WHAT'S HAPPENING RIGHT NOW LIVE CONSOLE */}
             <WhatsHappeningRightNowHub
               bpPoints={effectiveXp}
@@ -5809,31 +5880,6 @@ function TerraPulseApp() {
                 targetEmail={firebaseUser?.email || 'breedd520n@gmail.com'}
               />
             )}
-
-            {/* BISHMEEZY x BEZZLE BEZZLE ENT WORLDWIDE SUPERSTAR BLOW-UP */}
-            <BishmeezySuperstarBlowup
-              onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
-              onOpenFashion={() => {
-                setActiveTab('fashion');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenAdPopup={() => setIsAdPopupOpen(true)}
-              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
-              onClaimSuperstarBonus={handleClaimSuperstarBonus}
-              onToast={showToast}
-            />
-
-            {/* BEZZLEPULSE PROMO VIDEOS: BRAND NEW FLOW & MONEY TREE (DIZZLE JA & BISH MEEZY) */}
-            <BezzlePulseBrandNewFlowPromo
-              onOpenViralHub={() => {
-                setActiveTab('viral');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onOpenArtistPage={() => openArtistPlatform('bishmeezy')}
-              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
-              onClaimPromoBonus={handleClaimBrandNewFlowBonus}
-              onToast={showToast}
-            />
 
             {/* REAL I-OCTANE (@REALIOCTANE) WORLDWIDE BLOW-UP — CONQUER THE GLOBE */}
             <IOctaneBlowupSpotlight
@@ -6475,17 +6521,6 @@ function TerraPulseApp() {
               </div>
             </div>
 
-            {/* PERMANENT #1 TOP SPOTLIGHT: Bezzle Bezzle Ent. AI Stardom Spotlight — keep all promos and monthly spotlights underneath this */}
-            <StardomSpotlight
-              onToast={showToast}
-              onOpenUploader={() => setIsMp4UploaderOpen(true)}
-              onOpenSocial={() => {
-                setSocialInitialSubTab('chats');
-                setActiveTab('social');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-
             {/* OG CIRCLE .SPACE × YARD KINGS: THE MONSTER YEARS & DJ FRESH AIR CARTOON PERSONA */}
             <YardKingsOgCircleShowcase
               onSelectTab={(tab) => {
@@ -6770,24 +6805,6 @@ function TerraPulseApp() {
               }
             />
 
-            {/* SPONSORED FEATURE & OFFICIAL YOUTUBE ADVERTISEMENT: Classic Neura AI for BezzlePulse */}
-            <NeuraAiSponsoredAd
-              onToast={showToast}
-              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
-              onTrackAdInteraction={(targetId, targetLabel, metricValue) =>
-                trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
-              }
-            />
-
-            {/* MASTER VIDEO COMMERCIALS CAMPAIGN: Feel the Pulse, Two Creators One Pulse, BezzlePulse Product Pulse */}
-            <PulseVideoCampaignsShowcase
-              onToast={showToast}
-              onOpenOrizonPage={() => openArtistPlatform('orizon-global')}
-              onTrackInteraction={(targetId, targetLabel, metricValue) =>
-                trackUserAnalytics('ad_action', targetId, targetLabel, metricValue)
-              }
-            />
-
             {/* HORIZON GLOBAL & OG CHRISTMAS 2026 VIBRATION HUB */}
             <OgChristmasHorizonHub
               onToast={showToast}
@@ -6850,9 +6867,6 @@ function TerraPulseApp() {
               onCountShare={(id) => void handleCountPulseShare(id)}
               onToast={showToast}
             />
-
-            {/* BezzlePulse Social Commercials & Ads Studio (16:9 Facebook & 9:16 Instagram/TikTok) */}
-            <PulseCommercialsStudio onToast={showToast} />
 
             {/* Dedicated Artist & Label Spotlights Strip (Opens Separate Pages) */}
             <ArtistSpotlightsStrip onOpenPlatform={openArtistPlatform} />

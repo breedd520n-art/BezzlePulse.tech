@@ -490,7 +490,7 @@ export function StardomSpotlight({
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#6BFF3E]/15 border border-[#6BFF3E]/50 text-[#8CFF66] text-[11px] font-bold uppercase tracking-wider">
               <span className="w-2 h-2 rounded-full bg-[#6BFF3E] animate-ping" />
               <span className="w-2 h-2 -ml-3.5 rounded-full bg-[#6BFF3E]" />
-              Headline Feature
+              Locked #1 Spotlight
             </span>
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[11px] font-semibold">
               <Mic2 className="w-3 h-3" />
