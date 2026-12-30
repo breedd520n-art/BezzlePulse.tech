@@ -170,7 +170,7 @@ const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
     id: 'n-zidan-xqlusiv-blowup',
     category: 'Culture',
-    text: 'FOUND & BLOWN UP — ZIDAN XQLUSIV DANCER (St. Thomas, Jamaica): "The Type of Vibes We Need for 2027" street dance reel + 7 verified Xqlusiv Dance Crew videos (Reggae Falls & OverJam) live now on BezzlePulse!',
+    text: 'FOUND & BLOWN UP — ZIDAN XQLUSIV DANCER (Xckusiv / Xclusiv, St. Thomas, Jamaica): "FREE FLOW" (Hits Not Myths) + "The Type of Vibes We Need for 2027" viral reels + 10 verified Xqlusiv Dance Crew performances live now on BezzlePulse!',
     time: 'ST. THOMAS',
   },
   {

@@ -68,7 +68,7 @@ const SHARED_BEZZLEPULSE_KNOWLEDGE = `### Deep Core Knowledge of BezzlePulse (Ex
   - **AdSense & Paid Pulse**: Free sharing plus boosted Paid Pulse campaigns via Card, Coins, or Wallets.
   - **Payouts Tab**: Creators and users track balances, XP/BP points, and submit withdrawal requests from the **Payouts** tab (supporting configured payout methods like USDT BEP-20, PayPal, or bank transfer). Always be transparent that withdrawals depend on verified account activity, eligible earnings, and platform payout processing.
 - **Live Featured Artists, Blow-Ups & Spotlights**:
-  - **Zidan Xqlusiv Dancer (Sedon Coke)** · **Xqlusiv Dance Crew** (St. Thomas, Jamaica): *"The Type of Vibes We Need for 2027"* — 7 verified HD YouTube performances playing live (\`#zidan-xqlusiv-blowup\`).
+  - **Zidan Xqlusiv Dancer (Sedon Coke)** · **Xckusiv / Xqlusiv Dance Crew** (St. Thomas, Jamaica): *"FREE FLOW" (Hits Not Myths)* & *"The Type of Vibes We Need for 2027"* — 10 verified HD YouTube performances and dual viral reels blown up live (\`#zidan-xqlusiv-blowup\`).
   - **Bskleton Mind Highlight**: *"My kindness is a choice, not a weakness — explain myself twice"* (3.3K Likes · 1.1K Shares · 653 Saves) — HD mindset video stage (\`#bskleton-mind-highlight\`).
   - **Active Dancers (Lionel, Gary & Christopher Esty)** — *"The Viral Dancing Rastas"* (Gibbs Hill, St. Mary): **"CRUSH DEM" (#FullyActive)** with 6 verified HD routines (\`#active-dancers-blowup\`).
   - **Niarbym · BezzlePulse OG Music (@OGMusickids)**: *"God Save My Soul"* on the *Won't Let Go Riddim* — Clean rotation on **OG Radio 24/7** (\`#god-save-mi-soul-billboard\`, \`#og-radio-live-station\`).

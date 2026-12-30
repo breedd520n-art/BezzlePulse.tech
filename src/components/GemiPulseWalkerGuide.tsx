@@ -39,9 +39,9 @@ export const GEMI_TOUR_STOPS: GemiTourStop[] = [
   },
   {
     id: 'zidan-xqlusiv-blowup',
-    label: 'Zidan Xqlusiv · 2027 Vibes',
+    label: 'Zidan Xqlusiv · FREE FLOW',
     narration:
-      "Here's Zidan Xqlusiv Dancer from St. Thomas! 7 verified HD videos are loaded right on top — auto-cycling and ready to blast worldwide.",
+      "Here's Zidan Xqlusiv Dancer (Xckusiv) from St. Thomas! 'FREE FLOW' (Hits Not Myths) and '2027 Vibes' dual reels with 10 verified HD videos are blowing up worldwide.",
     sectionId: 'zidan-xqlusiv-blowup',
     tab: 'scenes',
     xPct: 26,

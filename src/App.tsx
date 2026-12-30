@@ -6079,6 +6079,18 @@ function TerraPulseApp() {
                 </button>
                 <button
                   type="button"
+                  onClick={() => {
+                    document
+                      .getElementById('zidan-xqlusiv-blowup')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-400 via-amber-300 to-yellow-400 text-[#041910] shadow-[0_0_18px_rgba(245,158,11,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer animate-pulse"
+                >
+                  <Flame className="w-3.5 h-3.5 text-black fill-black" />
+                  ⚡ Zidan Xqlusiv · FREE FLOW
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsAdPopupOpen(true)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-red-600 via-rose-500 to-amber-400 text-white shadow-sm hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >

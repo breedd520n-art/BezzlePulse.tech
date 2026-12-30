@@ -359,6 +359,32 @@ export const TV_CATALOG: TvVideoItem[] = [
   // ZIDAN XQLUSIV DANCER (SEDON COKE · XQLUSIV DANCE CREW · ST. THOMAS, JAMAICA)
   // ========================
   {
+    id: 'tv-zidan-xqlusiv-freeflow',
+    title: 'Zidan Xqlusiv Dancer — "FREE FLOW" (Hits Not Myths · Xqlusiv Dancers)',
+    channelId: 'ch-zidan-xqlusiv',
+    channelName: 'Xqlusiv Dance Crew · Zidan Xqlusiv',
+    channelInitials: 'ZX',
+    channelAccent: 'from-amber-500 via-yellow-400 to-emerald-500',
+    verified: true,
+    baseSubscribers: 185000,
+    category: 'dancehall_reggae',
+    description:
+      'Zidan Xqlusiv Dancer (Sedon Coke) from St. Thomas, Jamaica demonstrating his signature "FREE FLOW" dance move — "Hits Not Myths" midnight street session!',
+    tags: ['ZidanXqlusiv', 'FreeFlow', 'HitsNotMyths', 'XqlusivDancers', 'StThomas', 'Jamaica'],
+    youtubeId: 'ylZc_TWy3Xk',
+    posterUrl: '/assets/aistudio/Screenshot_20261230-085008_4e7dab93.png',
+    durationLabel: '06:09',
+    viewsCount: 780000,
+    viewsLabel: '780K',
+    publishedLabel: 'Free Flow Premiere',
+    baseLikes: 34200,
+    baseShares: 5800,
+    rewardXp: 50,
+    rewardUsd: 0.25,
+    externalUrl: ytWatch('ylZc_TWy3Xk'),
+    isFullFeature: true,
+  },
+  {
     id: 'tv-zidan-xqlusiv-group',
     title: 'Zidan Xqlusiv & Xqlusiv Dancers — Top Jamaican Dancehall Group',
     channelId: 'ch-zidan-xqlusiv',
