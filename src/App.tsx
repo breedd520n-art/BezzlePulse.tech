@@ -249,6 +249,7 @@ const SocialConnectHub = lazy(() =>
 const BeZzleWaveApp = lazy(() =>
   import('./components/BeZzleWaveApp').then((m) => ({ default: m.BeZzleWaveApp })),
 );
+import { BezzleWaveBlowup } from './components/BezzleWaveBlowup';
 import type { TransportSubMode } from './components/TransportHubView';
 const TransportHubView = lazy(() =>
   import('./components/TransportHubView').then((m) => ({ default: m.TransportHubView })),
@@ -5763,6 +5764,24 @@ function TerraPulseApp() {
             </div>
 
             {/* 4. EVERYTHING ELSE FLOWS UNDERNEATH */}
+            {/* BEZZLEPULSE PRESENTS: BEZZLE WAVE — ENGAGE · EARN · 2027 WEB3 BLOW-UP */}
+            <BezzleWaveBlowup
+              onLaunchBezzleWave={(initialView = 'feed') => {
+                setSocialInitialSubTab(initialView);
+                setActiveTab('social');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenPayouts={() => {
+                setActiveTab('payouts');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onTriggerGlobalBlast={() => setIsGlobalBlastModalOpen(true)}
+              onToast={showToast}
+              onTrackAnalytics={(targetId, label, val) =>
+                trackUserAnalytics('ad_action', targetId, label, val)
+              }
+            />
+
             {/* SMARTTRACKER V8 · BEZZLEPULSE · WHAT'S HAPPENING RIGHT NOW LIVE CONSOLE */}
             <WhatsHappeningRightNowHub
               bpPoints={effectiveXp}
@@ -6112,6 +6131,16 @@ function TerraPulseApp() {
                 >
                   <Sparkles className="w-3.5 h-3.5 text-[#021C16]" />
                   ⭐ Official Feed
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.getElementById('bezzlewave-2027-blowup')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-amber-300 text-[#05080F] shadow-[0_0_18px_rgba(34,211,238,0.5)] hover:scale-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Waves className="w-3.5 h-3.5 text-[#05080F]" />
+                  BeZzle Wave · 2027 Web3
                 </button>
                 <button
                   type="button"

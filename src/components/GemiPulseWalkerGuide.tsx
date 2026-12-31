@@ -38,6 +38,16 @@ export const GEMI_TOUR_STOPS: GemiTourStop[] = [
     ctaLabel: 'Show Me Zidan',
   },
   {
+    id: 'bezzlewave-2027-blowup',
+    label: 'BeZzle Wave · 2027 Web3',
+    narration:
+      "BezzlePulse Presents BeZzle Wave — Engage, Earn, 2027 Web3! Watch Waves, remix riddims, earn BP on every interaction, and keep 70 percent creator payouts!",
+    sectionId: 'bezzlewave-2027-blowup',
+    tab: 'scenes',
+    xPct: 14,
+    ctaLabel: 'Launch Wave',
+  },
+  {
     id: 'nora-vs-aru-ep-002',
     label: 'Nora vs ARU · Ep. 002',
     narration:

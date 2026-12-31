@@ -18,6 +18,12 @@ interface LiveNewsTickerProps {
 
 const CORE_PLATFORM_UPDATES: TickerItem[] = [
   {
+    id: 'n-bezzlewave-2027-web3-blowup',
+    category: 'Culture',
+    text: 'BEZZLEPULSE PRESENTS: BEZZLE WAVE — ENGAGE · EARN · 2027 WEB3! Watch vertical Jamaican Waves, remix riddims, earn BP on every Like (+2), Comment (+5), Share (+5), Tip (+10) & Remix (+25) with 70/30 creator payouts!',
+    time: '2027 WEB3',
+  },
+  {
     id: 'n-nora-vs-aru-ep-002',
     category: 'Culture',
     text: 'OUT NOW ON YOUTUBE SHORTS — @OGCircleOriginals drops "Nora vs ARU Ep. 002: A Who Tief Mi Name? 😂 | Meet Meta Trap 🇯🇲" (Yard Kings · Episode 002 · 777)! Watch & blast live on BezzlePulse!',
