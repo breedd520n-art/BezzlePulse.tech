@@ -122,7 +122,7 @@ const QUICK_TABS: Array<{ id: NavTab | 'radio'; label: string }> = [
 
 const TV_RADIO_COVER_URL =
   'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=1200&q=80';
-const BEZZLEPULSE_EMBLEM_URL = '/assets/aistudio/logo_dd1cb3d5.png';
+const BEZZLEPULSE_EMBLEM_URL = '/assets/aistudio/logo_neon_pulse.gif';
 
 interface MerchDropItem {
   id: string;

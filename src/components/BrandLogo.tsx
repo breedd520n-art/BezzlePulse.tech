@@ -33,11 +33,11 @@ export function BrandLogo({
         >
           {!imgFailed ? (
             <img
-              src="/assets/aistudio/logo_dd1cb3d5.png"
-              alt="BezzlePulse AI emblem"
+              src="/assets/aistudio/logo_neon_pulse.gif"
+              alt="BezzlePulse AI pulsing logo emblem"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
-              className="w-full h-full object-contain p-0.5 mix-blend-multiply"
+              className="w-full h-full object-cover shrink-0"
             />
           ) : (
             <svg
