@@ -6459,7 +6459,7 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSocialInitialSubTab('chats');
+                    setSocialInitialSubTab('feed');
                     setActiveTab('social');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
@@ -7767,7 +7767,7 @@ function TerraPulseApp() {
                 <button
                   type="button"
                   onClick={() => {
-                    setSocialInitialSubTab('chats');
+                    setSocialInitialSubTab('feed');
                     setActiveTab('social');
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B2523] text-white hover:bg-[#0F766E] transition-colors cursor-pointer"
@@ -8173,6 +8173,9 @@ function TerraPulseApp() {
             friendships={friendships}
             chatThreads={mergedChatThreads}
             initialSubTab={socialInitialSubTab}
+            bpBalance={effectiveXp}
+            rewardBalanceUsd={effectiveRewardBalance}
+            onAwardPoints={handleSmartTrackerLiveEarn}
             onOpenConnect={() => setIsWalletModalOpen(true)}
             onStartCall={handleStartCall}
             onBackHome={() => {
@@ -8788,7 +8791,7 @@ function TerraPulseApp() {
         <button
           type="button"
           onClick={() => {
-            setSocialInitialSubTab('chats');
+            setSocialInitialSubTab('feed');
             setActiveTab('social');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
