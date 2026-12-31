@@ -41,8 +41,9 @@ import type {
 } from '../types';
 import type { OutgoingCallTarget } from './CallOverlay';
 import { SocialConnectHub, type SocialSubTab } from './SocialConnectHub';
+import { BezzleWaveLiveStage } from './BezzleWaveLiveStage';
 
-type WaveScreen = 'wave' | 'earn' | 'create' | 'profile' | 'connect';
+type WaveScreen = 'wave' | 'live' | 'earn' | 'create' | 'profile' | 'connect';
 
 interface WaveItem {
   id: string;
@@ -576,6 +577,20 @@ export function BeZzleWaveApp({
 
           <button
             type="button"
+            onClick={() => setScreen((s) => (s === 'live' ? 'wave' : 'live'))}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] font-black border transition-all cursor-pointer ${
+              screen === 'live'
+                ? 'bg-[#fe2c55] text-white border-rose-300 shadow-[0_0_16px_rgba(254,44,85,0.65)]'
+                : 'bg-[#fe2c55]/90 hover:bg-[#fe2c55] text-white border-rose-400/60'
+            }`}
+            title="Go Live on BezzleWave"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span>LIVE</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setScreen((s) => (s === 'connect' ? 'wave' : 'connect'))}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
               screen === 'connect'
@@ -731,6 +746,17 @@ export function BeZzleWaveApp({
                       {mode === 'wave' ? 'Wave' : 'Pulse'}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPlayingEmbed(false);
+                      setScreen('live');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fe2c55] text-white text-[11px] font-black shadow-[0_0_14px_rgba(254,44,85,0.6)] hover:brightness-110 cursor-pointer"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                    LIVE
+                  </button>
                   {isPlayingEmbed && (
                     <button
                       type="button"
@@ -959,6 +985,17 @@ export function BeZzleWaveApp({
               </button>
             </div>
           </div>
+        )}
+
+        {/* SCREEN LIVE: BEZZLEWAVE LIVE CAMERA + GIFTS + SHARE */}
+        {screen === 'live' && (
+          <BezzleWaveLiveStage
+            fallbackPosterUrl={waves[0]?.posterUrl || '/assets/aistudio/logo_neon_pulse.gif'}
+            creatorName={myProfile?.displayName || 'Bezzle Pulse'}
+            onGift={(name, bp) => logEarning(`Live Gift: ${name}`, 'BezzleWave Live room', bp)}
+            onToast={onToast}
+            onClose={() => setScreen('wave')}
+          />
         )}
 
         {/* SCREEN 02: EARN WALLET */}

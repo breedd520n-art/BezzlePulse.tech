@@ -2662,45 +2662,86 @@ function TerraPulseApp() {
         contentType = res.headers.get('content-type') || '';
       }
       window.clearTimeout(timeout);
-      if (!res.ok || !contentType.includes('application/json')) return [];
-      const data = (await res.json()) as {
-        ok?: boolean;
-        previewUrl?: string;
-        artworkUrl?: string;
-        fallbackPreviews?: Array<{
+      if (res.ok && contentType.includes('application/json')) {
+        const data = (await res.json()) as {
+          ok?: boolean;
           previewUrl?: string;
           artworkUrl?: string;
-        }>;
-      };
-      if (data.ok && data.previewUrl) {
-        const candidates: Array<{ url: string; artworkUrl?: string }> = [
-          {
-            url: data.previewUrl,
-            artworkUrl: data.artworkUrl || undefined,
-          },
-        ];
-        if (Array.isArray(data.fallbackPreviews)) {
-          for (const fb of data.fallbackPreviews) {
-            if (fb?.previewUrl && !candidates.some((c) => c.url === fb.previewUrl)) {
-              candidates.push({
-                url: fb.previewUrl,
-                artworkUrl: fb.artworkUrl || undefined,
-              });
+          fallbackPreviews?: Array<{
+            previewUrl?: string;
+            artworkUrl?: string;
+          }>;
+        };
+        if (data.ok && data.previewUrl) {
+          const candidates: Array<{ url: string; artworkUrl?: string }> = [
+            {
+              url: data.previewUrl,
+              artworkUrl: data.artworkUrl || undefined,
+            },
+          ];
+          if (Array.isArray(data.fallbackPreviews)) {
+            for (const fb of data.fallbackPreviews) {
+              if (fb?.previewUrl && !candidates.some((c) => c.url === fb.previewUrl)) {
+                candidates.push({
+                  url: fb.previewUrl,
+                  artworkUrl: fb.artworkUrl || undefined,
+                });
+              }
             }
           }
+          previewLookupCacheRef.current[track.id] = { candidates };
+          return candidates;
         }
-        previewLookupCacheRef.current[track.id] = { candidates };
-        return candidates;
       }
-      return [];
     } catch {
-      return [];
+      // fall through to direct iTunes CORS search
     }
+
+    // Direct browser fallback via iTunes Search API when server preview finds no exact match
+    try {
+      const cleanArtist = track.artist
+        .replace(/\b(ft\.?|feat\.?|featuring)\b.*$/i, '')
+        .replace(/\(.*?\)/g, ' ')
+        .split(/[&,]/)[0]
+        .replace(/\s+/g, ' ')
+        .trim();
+      const cleanTitle = track.title
+        .replace(/\s*\(.*?\)\s*/g, ' ')
+        .replace(/\s*\[.*?\]\s*/g, ' ')
+        .replace(/\s*—\s*.*$/, ' ')
+        .trim();
+      const term = `${cleanArtist} ${cleanTitle}`.trim();
+      if (term) {
+        const itRes = await fetch(
+          `https://itunes.apple.com/search?media=music&entity=song&limit=5&term=${encodeURIComponent(term)}`,
+        );
+        if (itRes.ok) {
+          const itData = (await itRes.json()) as {
+            results?: Array<{ previewUrl?: string; artworkUrl100?: string }>;
+          };
+          const candidates = (itData.results || [])
+            .filter((item) => Boolean(item.previewUrl))
+            .map((item) => ({
+              url: String(item.previewUrl),
+              artworkUrl: item.artworkUrl100 ? String(item.artworkUrl100) : undefined,
+            }));
+          if (candidates.length > 0) {
+            previewLookupCacheRef.current[track.id] = { candidates };
+            return candidates;
+          }
+        }
+      }
+    } catch {
+      // ignore direct fallback error
+    }
+
+    return [];
   };
 
   const handleToggleTrack = async (track: SoundtrackItem) => {
-    // Synchronously unlock both HTMLAudioElement and Web Audio inside the click gesture
-    fieldSoundEngine.unlock();
+    const directUrl = track.customAudioUrl || track.previewUrl || '';
+    // Synchronously unlock audio inside the click gesture; skip silent WAV when directUrl plays right away
+    fieldSoundEngine.unlock(Boolean(directUrl));
 
     if (activeTrack?.id === track.id && isTrackPlaying) {
       trackSelectSeqRef.current += 1;
@@ -2722,45 +2763,6 @@ function TerraPulseApp() {
 
     setActiveTrack(track);
     setTrackProgress({ currentSec: 0, durationSec: 0 });
-    setIsTrackLoading(true);
-
-    const candidates = await fetchPreviewForTrack(track);
-    if (seq !== trackSelectSeqRef.current) return;
-    setIsTrackLoading(false);
-
-    // Prefer candidate URLs not already assigned elsewhere, but never discard valid playable audio
-    const usedElsewhere = new Set(
-      tracksRef.current
-        .filter((t) => t.id !== track.id && t.previewUrl)
-        .map((t) => t.previewUrl as string),
-    );
-    const filteredCandidates = track.customAudioUrl
-      ? candidates
-      : candidates.filter((c) => !usedElsewhere.has(c.url));
-    const uniqueCandidates = filteredCandidates.length > 0 ? filteredCandidates : candidates;
-    const chosen = uniqueCandidates[0] || null;
-
-    if (chosen && !track.customAudioUrl) {
-      setTracks((prev) =>
-        prev.map((item) =>
-          item.id === track.id
-            ? {
-                ...item,
-                previewUrl: chosen.url,
-                artworkUrl: chosen.artworkUrl || item.artworkUrl,
-              }
-            : item,
-        ),
-      );
-    }
-
-    const updatedTrack: SoundtrackItem = {
-      ...track,
-      previewUrl:
-        chosen && !track.customAudioUrl ? chosen.url : track.previewUrl,
-      artworkUrl: chosen?.artworkUrl || track.artworkUrl,
-    };
-    setActiveTrack(updatedTrack);
 
     const advanceToNextUnplayed = () => {
       if (seq !== trackSelectSeqRef.current) return;
@@ -2789,9 +2791,103 @@ function TerraPulseApp() {
       void handleToggleTrack(candidate);
     };
 
+    let fallbackStarted = false;
+    const startSynthFallback = (targetTrack: SoundtrackItem, reason?: string) => {
+      if (seq !== trackSelectSeqRef.current || fallbackStarted) return;
+      fallbackStarted = true;
+      const ok = fieldSoundEngine.playSynthesizedTrack(targetTrack, {
+        volume: songVolume,
+        onTimeUpdate: (currentSec: number, durationSec: number) => {
+          if (seq !== trackSelectSeqRef.current) return;
+          setTrackProgress({ currentSec, durationSec });
+        },
+        onEnded: advanceToNextUnplayed,
+      });
+      if (ok) {
+        setIsTrackPlaying(true);
+        if (reason) showToast(reason);
+      } else {
+        setIsTrackPlaying(false);
+        showToast(
+          targetTrack.listenUrl
+            ? `Audio stream unavailable for "${targetTrack.title}" — tap Watch/Listen for the full track.`
+            : `Audio stream unavailable for "${targetTrack.title}".`,
+        );
+      }
+    };
+
+    // Fast synchronous path: preserve mobile browser user-gesture permission for direct MP3/M4A/MP4 tracks!
+    if (directUrl) {
+      setIsTrackLoading(false);
+      let directPlayResolved = false;
+      const started = await fieldSoundEngine.playSongUrl(directUrl, {
+        volume: songVolume,
+        onTimeUpdate: (currentSec: number, durationSec: number) => {
+          if (seq !== trackSelectSeqRef.current) return;
+          setTrackProgress({ currentSec, durationSec });
+        },
+        onEnded: advanceToNextUnplayed,
+        onError: () => {
+          if (seq !== trackSelectSeqRef.current || !directPlayResolved) return;
+          startSynthFallback(
+            track,
+            `Live stream unavailable for "${track.title}" — playing studio riddim preview!`,
+          );
+        },
+      });
+      directPlayResolved = true;
+      if (seq !== trackSelectSeqRef.current) return;
+      if (started) {
+        setIsTrackPlaying(true);
+        return;
+      }
+      startSynthFallback(
+        track,
+        `Audio blocked on "${track.title}" — playing studio riddim beat preview!`,
+      );
+      return;
+    }
+
+    setIsTrackLoading(true);
+    const candidates = await fetchPreviewForTrack(track);
+    if (seq !== trackSelectSeqRef.current) return;
+    setIsTrackLoading(false);
+
+    // Prefer candidate URLs not already assigned elsewhere, but never discard valid playable audio
+    const usedElsewhere = new Set(
+      tracksRef.current
+        .filter((t) => t.id !== track.id && t.previewUrl)
+        .map((t) => t.previewUrl as string),
+    );
+    const filteredCandidates = candidates.filter((c) => !usedElsewhere.has(c.url));
+    const uniqueCandidates = filteredCandidates.length > 0 ? filteredCandidates : candidates;
+    const chosen = uniqueCandidates[0] || null;
+
+    if (chosen) {
+      setTracks((prev) =>
+        prev.map((item) =>
+          item.id === track.id
+            ? {
+                ...item,
+                previewUrl: chosen.url,
+                artworkUrl: chosen.artworkUrl || item.artworkUrl,
+              }
+            : item,
+        ),
+      );
+    }
+
+    const updatedTrack: SoundtrackItem = {
+      ...track,
+      previewUrl: chosen ? chosen.url : track.previewUrl,
+      artworkUrl: chosen?.artworkUrl || track.artworkUrl,
+    };
+    setActiveTrack(updatedTrack);
+
     const tryPlayCandidateList = async (startIdx: number): Promise<boolean> => {
       for (let i = startIdx; i < uniqueCandidates.length; i++) {
         const cand = uniqueCandidates[i];
+        let candPlayResolved = false;
         const started = await fieldSoundEngine.playSongUrl(cand.url, {
           volume: songVolume,
           onTimeUpdate: (currentSec: number, durationSec: number) => {
@@ -2800,23 +2896,21 @@ function TerraPulseApp() {
           },
           onEnded: advanceToNextUnplayed,
           onError: () => {
-            if (seq !== trackSelectSeqRef.current) return;
-            // Clear stale cached URL so next play fetches a fresh link
+            if (seq !== trackSelectSeqRef.current || !candPlayResolved) return;
             delete previewLookupCacheRef.current[track.id];
             void tryPlayCandidateList(i + 1).then((recovered) => {
               if (seq !== trackSelectSeqRef.current || recovered) return;
-              setIsTrackPlaying(false);
-              showToast(
-                track.listenUrl
-                  ? `Audio stream unavailable for "${track.title}" — open Watch/Listen for the full track.`
-                  : `Audio stream unavailable for "${track.title}".`,
+              startSynthFallback(
+                updatedTrack,
+                `Preview unavailable for "${track.title}" — playing studio riddim preview!`,
               );
             });
           },
         });
+        candPlayResolved = true;
         if (seq !== trackSelectSeqRef.current) return false;
         if (started) {
-          if (i > 0 && !track.customAudioUrl) {
+          if (i > 0) {
             setActiveTrack((prev) =>
               prev && prev.id === track.id
                 ? {
@@ -2841,11 +2935,9 @@ function TerraPulseApp() {
     }
 
     if (seq !== trackSelectSeqRef.current) return;
-    setIsTrackPlaying(false);
-    showToast(
-      track.listenUrl
-        ? `No audio preview found for "${track.title}" — open Watch/Listen for the full track.`
-        : `No audio preview found for "${track.title}".`,
+    startSynthFallback(
+      updatedTrack,
+      `Playing studio riddim beat for "${track.title}" — tap Watch/Listen for the full video!`,
     );
   };
 

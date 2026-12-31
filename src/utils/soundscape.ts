@@ -36,6 +36,7 @@ class FieldSoundEngine {
   private songVolume = 0.78;
   private activeCallbacks: SongPlaybackCallbacks = {};
   private playGeneration = 0;
+  private activeStreamGen = 0;
 
   private synthInterval: number | null = null;
   private synthGain: GainNode | null = null;
@@ -67,8 +68,9 @@ class FieldSoundEngine {
   /**
    * Call synchronously inside a click/tap handler before any async fetch
    * so browsers keep autoplay permission unlocked for both MP3/M4A previews and Web Audio.
+   * Pass skipSilentClip=true when immediately invoking playSongUrl() with a known URL.
    */
-  public unlock() {
+  public unlock(skipSilentClip = false) {
     this.ensureContext();
     this.ensureSongElement();
     try {
@@ -77,9 +79,10 @@ class FieldSoundEngine {
           // Ignore if browser rejects outside gesture
         });
       }
-      // Play a tiny silent WAV buffer once if the element has never been started yet
+      if (skipSilentClip) return;
       const el = this.songAudio;
       if (el && !el.getAttribute('src')) {
+        const unlockGen = this.playGeneration;
         el.muted = true;
         el.src =
           'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -87,10 +90,13 @@ class FieldSoundEngine {
         if (p && typeof p.then === 'function') {
           void p
             .then(() => {
+              // Never pause if a real song already took over the audio element
+              if (this.playGeneration !== unlockGen) return;
               el.pause();
               el.muted = false;
             })
             .catch(() => {
+              if (this.playGeneration !== unlockGen) return;
               el.muted = false;
             });
         } else {
@@ -106,20 +112,26 @@ class FieldSoundEngine {
     if (!this.songAudio) {
       const el = new Audio();
       el.preload = 'auto';
+      el.setAttribute('playsinline', '');
+      el.setAttribute('webkit-playsinline', '');
       el.volume = this.songVolume;
       el.addEventListener('timeupdate', () => {
+        if (this.activeStreamGen !== this.playGeneration) return;
         this.activeCallbacks.onTimeUpdate?.(
           el.currentTime || 0,
           Number.isFinite(el.duration) ? el.duration : 0,
         );
       });
       el.addEventListener('ended', () => {
-        if (!el.getAttribute('src') || el.getAttribute('src')?.startsWith('data:audio/wav')) {
+        if (this.activeStreamGen !== this.playGeneration) return;
+        const src = el.getAttribute('src') || '';
+        if (!src || src.startsWith('data:audio/wav')) {
           return;
         }
         this.activeCallbacks.onEnded?.();
       });
       el.addEventListener('error', () => {
+        if (this.activeStreamGen !== this.playGeneration) return;
         const src = el.getAttribute('src') || '';
         // Ignore spurious errors fired when src is empty, cleared, or silent unlock clip
         if (!src || src.startsWith('data:audio/wav')) return;
@@ -273,6 +285,7 @@ class FieldSoundEngine {
     callbacks: SongPlaybackCallbacks = {},
   ): Promise<boolean> {
     const gen = ++this.playGeneration;
+    this.activeStreamGen = gen;
     this.stopSynthTrack();
     const audio = this.ensureSongElement();
     this.activeCallbacks = callbacks;
@@ -282,9 +295,20 @@ class FieldSoundEngine {
     }
     audio.volume = this.songVolume;
 
-    if (audio.src !== url) {
+    const resolvedUrl = (() => {
+      try {
+        return new URL(url, window.location.href).href;
+      } catch {
+        return url;
+      }
+    })();
+
+    const needsReload =
+      audio.src !== resolvedUrl || Boolean(audio.error) || audio.ended;
+    if (needsReload) {
       audio.pause();
-      audio.src = url;
+      audio.src = resolvedUrl;
+      audio.load();
       try {
         audio.currentTime = 0;
       } catch {
@@ -299,7 +323,27 @@ class FieldSoundEngine {
         return false;
       }
       return true;
-    } catch {
+    } catch (err) {
+      if (gen !== this.playGeneration) return false;
+      const errName = (err as { name?: string } | null)?.name || '';
+      if (
+        errName !== 'AbortError' &&
+        errName !== 'NotAllowedError' &&
+        errName !== 'NotSupportedError' &&
+        !audio.error
+      ) {
+        try {
+          audio.load();
+          await audio.play();
+          if (gen !== this.playGeneration) {
+            audio.pause();
+            return false;
+          }
+          return true;
+        } catch {
+          return false;
+        }
+      }
       return false;
     }
   }
@@ -309,6 +353,7 @@ class FieldSoundEngine {
     callbacks: SongPlaybackCallbacks = {},
   ): boolean {
     this.playGeneration += 1;
+    this.activeStreamGen = 0;
     if (this.songAudio) {
       this.songAudio.pause();
     }
@@ -458,6 +503,7 @@ class FieldSoundEngine {
 
   public stopTrack() {
     this.playGeneration += 1;
+    this.activeStreamGen = 0;
     this.stopSynthTrack();
     if (this.songAudio) {
       this.songAudio.pause();
@@ -494,7 +540,8 @@ class FieldSoundEngine {
     this.stopAmbient();
     this.stopTrack();
     if (this.songAudio) {
-      this.songAudio.src = '';
+      this.songAudio.removeAttribute('src');
+      this.songAudio.load();
     }
   }
 
