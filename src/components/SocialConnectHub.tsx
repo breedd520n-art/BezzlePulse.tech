@@ -387,10 +387,59 @@ export function SocialConnectHub({
     return map;
   }, [publicProfiles]);
 
+const DEFAULT_SOCIAL_POSTS: SocialPost[] = [
+  {
+    id: 'default_post_pulsing_logo',
+    authorId: 'bezzlepulse_official',
+    authorName: 'BezzlePulse AI · Official',
+    authorAvatarUrl: '/assets/aistudio/logo_neon_pulse.gif',
+    caption: 'BezzlePulse AI Official Glowing Neon Logo 777 ✨ Experience our new pulsing neon emblem representing Jamaican excellence, Web3 royalties, and global diaspora unity across 195 countries! #BezzlePulse #777 #Bishmeezy',
+    mediaUrl: '/assets/aistudio/logo_neon_pulse.gif',
+    mediaType: 'photo',
+    locationLabel: 'Kingston, Jamaica',
+    visibility: 'public',
+    likesCount: 777,
+    commentsCount: 88,
+  },
+  {
+    id: 'default_post_nora_vs_aru',
+    authorId: 'og_circle_originals',
+    authorName: 'OG Circle Originals',
+    authorAvatarUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+    caption: 'Nora vs ARU Ep. 002: A Who Tief Mi Name? | Meet Meta Trap 🇯🇲 Yard Kings Episode 002 is officially live worldwide on YouTube Shorts and BezzlePulse TV! Watch now and join the movement. #YardKings #MetaTrap #OGCircleOriginals',
+    mediaUrl: '/assets/aistudio/Screenshot_20261230-132545_5cad4e26.png',
+    mediaType: 'photo',
+    locationLabel: 'Kingston, Jamaica',
+    visibility: 'public',
+    likesCount: 524,
+    commentsCount: 43,
+  },
+  {
+    id: 'default_post_dark_bloodline',
+    authorId: 'aruengo_originals',
+    authorName: 'ARUENGO Originals',
+    authorAvatarUrl: '/assets/aistudio/Screenshot_20261229-044456_eef67630.png',
+    caption: 'DARK: Bloodline 777 — First look at Mission 03 where EFF meets his brother Ugly Head (associated with Bishmeezy)! Same blood, same purpose. 777. 🇯🇲 #DARK777 #Bloodline777 #Trapaneur',
+    mediaUrl: '/assets/aistudio/Screenshot_20261229-044456_eef67630.png',
+    mediaType: 'photo',
+    locationLabel: 'Kingston, Jamaica',
+    visibility: 'public',
+    likesCount: 912,
+    commentsCount: 104,
+  },
+];
+
   const filteredPosts = useMemo(() => {
+    const combined = [...socialPosts];
+    const existingIds = new Set(combined.map((p) => p.id));
+    for (const dp of DEFAULT_SOCIAL_POSTS) {
+      if (!existingIds.has(dp.id)) {
+        combined.push(dp);
+      }
+    }
     const q = postSearch.trim().toLowerCase();
-    if (!q) return socialPosts;
-    return socialPosts.filter(
+    if (!q) return combined;
+    return combined.filter(
       (p) =>
         p.caption.toLowerCase().includes(q) ||
         p.authorName.toLowerCase().includes(q) ||
