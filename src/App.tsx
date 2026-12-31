@@ -65,6 +65,7 @@ import {
   VolumeX,
   X,
   Zap,
+  Waves,
 } from 'lucide-react';
 import { AdSenseSlot } from './components/AdSenseSlot';
 const AdSenseSplitView = lazy(() =>
@@ -244,6 +245,9 @@ import tropicalOceanLeavesBg from './assets/images/tropical_ocean_leaves_bg_1797
 import type { SocialSubTab } from './components/SocialConnectHub';
 const SocialConnectHub = lazy(() =>
   import('./components/SocialConnectHub').then((m) => ({ default: m.SocialConnectHub })),
+);
+const BeZzleWaveApp = lazy(() =>
+  import('./components/BeZzleWaveApp').then((m) => ({ default: m.BeZzleWaveApp })),
 );
 import type { TransportSubMode } from './components/TransportHubView';
 const TransportHubView = lazy(() =>
@@ -791,7 +795,7 @@ function TerraPulseApp() {
       artists: 'Dedicated Artist Pages',
       shorts: 'PulseReels',
       tv: 'TV & Videos',
-      social: 'Social & Video Calls',
+      social: '🌊 BeZzle Wave',
       shuttles: 'Island Shuttles',
       quests: 'VIP Passes',
       soundtrack: 'Sound System',
@@ -5545,7 +5549,7 @@ function TerraPulseApp() {
             { id: 'news', label: '📰 News' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
-            { id: 'social', label: 'Social' },
+            { id: 'social', label: '🌊 BeZzle Wave' },
             { id: 'soundtrack', label: 'Sound' },
             { id: 'arcade', label: 'GTA & Arcade' },
             { id: 'shuttles', label: 'Shuttles' },
@@ -8152,7 +8156,7 @@ function TerraPulseApp() {
         )}
 
         {activeTab === 'social' && (
-          <SocialConnectHub
+          <BeZzleWaveApp
             isFirebaseSignedIn={Boolean(firebaseUser)}
             currentUserId={firebaseUser?.uid || null}
             currentUserName={
@@ -8165,7 +8169,6 @@ function TerraPulseApp() {
             publicProfiles={publicProfiles}
             stories={stories}
             socialPosts={socialPosts}
-            friendships={friendships}
             chatThreads={mergedChatThreads}
             initialSubTab={socialInitialSubTab}
             onOpenConnect={() => setIsWalletModalOpen(true)}
@@ -8177,12 +8180,6 @@ function TerraPulseApp() {
             onNavigateTab={(tab) => {
               setActiveTab(tab);
               window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            onJumpToSection={(sectionId) => {
-              setActiveTab('scenes');
-              setTimeout(() => {
-                document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }, 120);
             }}
             onToast={showToast}
           />
@@ -8794,9 +8791,9 @@ function TerraPulseApp() {
           className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-3 sm:left-5 z-40 max-w-[calc(50vw-1rem)] inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-gradient-to-r from-[#0B2523] to-[#0F766E] hover:from-[#0F766E] hover:to-[#0D625B] text-white text-xs font-bold shadow-xl border border-emerald-400/40 cursor-pointer transition-transform hover:scale-105"
         >
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <Video className="w-4 h-4 text-amber-300 shrink-0" />
-          <span className="hidden sm:inline truncate">Social &amp; Live Video Calls</span>
-          <span className="sm:hidden truncate">Chat &amp; Call</span>
+          <Waves className="w-4 h-4 text-amber-300 shrink-0" />
+          <span className="hidden sm:inline truncate">BeZzle Wave Audio Hub</span>
+          <span className="sm:hidden truncate">BeZzle Wave</span>
         </button>
       )}
 
