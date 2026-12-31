@@ -18,6 +18,7 @@ import {
   ArrowLeft,
   Camera,
   Check,
+  Gamepad2,
   Hash,
   Heart,
   ImagePlus,
@@ -43,6 +44,7 @@ import type {
   ChatMessage,
   ChatThread,
   Friendship,
+  NavTab,
   PublicProfile,
   SocialComment,
   SocialPost,
@@ -52,7 +54,7 @@ import type {
 import { compressImageToDataUrl, formatTimeAgo } from '../utils/imageUpload';
 import type { OutgoingCallTarget } from './CallOverlay';
 
-export type SocialSubTab = 'feed' | 'chats' | 'friends' | 'profile';
+export type SocialSubTab = 'feed' | 'chats' | 'friends' | 'profile' | 'apps';
 
 interface SocialConnectHubProps {
   isFirebaseSignedIn: boolean;
@@ -69,6 +71,8 @@ interface SocialConnectHubProps {
   onStartCall: (target: OutgoingCallTarget) => void;
   onBackHome?: () => void;
   onToast: (msg: string) => void;
+  onNavigateTab?: (tab: NavTab) => void;
+  onJumpToSection?: (sectionId: string) => void;
 }
 
 const STORY_TONES: Record<StoryBackdropTone, string> = {
@@ -150,6 +154,8 @@ export function SocialConnectHub({
   onStartCall,
   onBackHome,
   onToast,
+  onNavigateTab,
+  onJumpToSection,
 }: SocialConnectHubProps) {
   const [subTab, setSubTab] = useState<SocialSubTab>(initialSubTab);
   const [previewTab, setPreviewTab] = useState<'rooms' | 'calls' | 'channels'>('calls');
@@ -1122,6 +1128,7 @@ const DEFAULT_SOCIAL_POSTS: SocialPost[] = [
                   icon: Users,
                 },
                 { id: 'profile', label: 'My Profile', icon: UserCheck },
+                { id: 'apps', label: 'App Center & Mini-Apps', icon: Gamepad2 },
               ] as const
             ).map(({ id, label, icon: Icon }) => {
               const active = subTab === id;
@@ -2388,6 +2395,137 @@ const DEFAULT_SOCIAL_POSTS: SocialPost[] = [
             {savingProfile ? 'Saving...' : 'Save Public Profile'}
           </button>
         </form>
+      )}
+
+      {/* TAB 5: BEZZLEPULSE APP CENTER & MINI-APPS */}
+      {subTab === 'apps' && (
+        <div className="space-y-6">
+          <div className="bg-gradient-to-br from-[#061C19] via-[#0B2E29] to-[#041412] text-white border border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl bg-amber-400 text-black flex items-center justify-center font-black shadow-lg">
+                <Gamepad2 className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-[11px] font-bold text-amber-300 uppercase tracking-widest">
+                  BEZZLEPULSE MINI-APP ECOSYSTEM
+                </span>
+                <h3 className="font-display text-2xl font-bold text-white">
+                  App Center &amp; Installed Experiences
+                </h3>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-emerald-100/85 leading-relaxed max-w-3xl">
+              Installed directly inside BezzlePulse Social. Launch interactive games, live radio stations, music distribution hubs, smart trackers, and YouTube premiere video players instantly!
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[
+              {
+                id: 'dark-bloodline-777',
+                title: 'DARK: Bloodline 777',
+                category: 'Action-Adventure Game',
+                desc: 'ARUENGO Originals · Mission 03 (Meet Ugly Head) with vehicle exploration & 777 purpose.',
+                badge: 'FEATURED GAME',
+                icon: Gamepad2,
+                gradient: 'from-amber-500 to-rose-600',
+                action: () => {
+                  if (onJumpToSection) onJumpToSection('dark-bloodline-777');
+                },
+              },
+              {
+                id: 'nora-vs-aru',
+                title: 'Nora vs ARU Ep. 002',
+                category: 'YouTube Short & Meta Trap',
+                desc: 'A Who Tief Mi Name? OG Circle Originals Episode 002 with live 9:16 vertical video player.',
+                badge: 'NEW DROP',
+                icon: Video,
+                gradient: 'from-emerald-500 to-teal-600',
+                action: () => {
+                  if (onJumpToSection) onJumpToSection('nora-vs-aru-ep-002');
+                },
+              },
+              {
+                id: 'og-radio',
+                title: 'OG Radio 24/7 Live',
+                category: 'Live Audio Station',
+                desc: 'Non-stop clean reggae & dancehall rotation spinning 24/7 with +$0.05 USDC earnings per stream.',
+                badge: 'LIVE ON AIR',
+                icon: Radio,
+                gradient: 'from-blue-600 to-indigo-700',
+                action: () => {
+                  if (onJumpToSection) onJumpToSection('og-radio-live-station');
+                },
+              },
+              {
+                id: 'smart-tracker',
+                title: 'Smart Tracker V8 Hub',
+                category: 'Global Partner & Signals',
+                desc: 'Live market signals, passive partner income, and Ref ST-PLGRPB-JOX2.',
+                badge: 'PINNED PARTNER',
+                icon: Users,
+                gradient: 'from-amber-400 to-yellow-600',
+                action: () => {
+                  if (onJumpToSection) onJumpToSection('smart-tracker-v8');
+                },
+              },
+              {
+                id: 'distribution',
+                title: '85/15 Music Distribution',
+                category: 'Artist Royalty Studio',
+                desc: 'Upload tracks free upfront, get ISRC codes, and keep 85%–90% of your royalties.',
+                badge: 'CREATOR TOOL',
+                icon: Heart,
+                gradient: 'from-teal-500 to-emerald-700',
+                action: () => {
+                  if (onNavigateTab) onNavigateTab('distribution');
+                },
+              },
+              {
+                id: 'tv-showcase',
+                title: 'BezzlePulse TV Hub',
+                category: 'Streaming & Documentaries',
+                desc: 'Watch 14 Shots & Back, Zidan Xqlusiv, and full Caribbean documentary catalogs.',
+                badge: 'VIDEOS',
+                icon: Video,
+                gradient: 'from-purple-600 to-pink-600',
+                action: () => {
+                  if (onNavigateTab) onNavigateTab('tv');
+                },
+              },
+            ].map((app) => (
+              <div
+                key={app.id}
+                className="bg-white border border-[#E3DAC9] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm hover:border-[#0F766E] transition-all"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#0F766E]/10 text-[#0F766E] text-[10px] font-bold">
+                      <app.icon className="w-3 h-3" />
+                      {app.badge}
+                    </span>
+                    <span className="text-[11px] font-semibold text-[#526562]">
+                      {app.category}
+                    </span>
+                  </div>
+                  <h4 className="font-display text-lg font-bold text-[#0B2523]">
+                    {app.title}
+                  </h4>
+                  <p className="text-xs text-[#526562] leading-relaxed">
+                    {app.desc}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={app.action}
+                  className={`w-full py-2.5 rounded-xl bg-gradient-to-r ${app.gradient} text-white text-xs font-bold shadow-md hover:scale-[1.02] transition-transform cursor-pointer`}
+                >
+                  Launch App →
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* Full-Screen Story Viewer Modal */}

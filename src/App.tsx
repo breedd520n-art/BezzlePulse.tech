@@ -8174,6 +8174,16 @@ function TerraPulseApp() {
               setActiveTab('scenes');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onNavigateTab={(tab) => {
+              setActiveTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onJumpToSection={(sectionId) => {
+              setActiveTab('scenes');
+              setTimeout(() => {
+                document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 120);
+            }}
             onToast={showToast}
           />
         )}
