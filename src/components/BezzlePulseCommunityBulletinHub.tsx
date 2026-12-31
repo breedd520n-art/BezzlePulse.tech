@@ -247,7 +247,7 @@ export function BezzlePulseCommunityBulletinHub({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111] border border-white/25 hover:border-[#ff2d55] focus:outline-none focus:ring-2 focus:ring-[#ff2d55] text-white text-xs sm:text-sm font-black transition-all cursor-pointer"
             >
               <PhoneCall className="w-4 h-4 text-[#f5c542]" />
-              <span>In-App Chat &amp; Call</span>
+              <span>BeZzle Wave Chat</span>
             </button>
             <button
               type="button"

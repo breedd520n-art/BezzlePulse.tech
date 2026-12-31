@@ -6,7 +6,7 @@
  * ============================================================================
  */
 
-const CACHE_NAME = 'bezzlepulse-v20261227-fast';
+const CACHE_NAME = 'bezzlepulse-v20261231-wave';
 const PRECACHE_SHELL = [
   '/',
   '/index.html',

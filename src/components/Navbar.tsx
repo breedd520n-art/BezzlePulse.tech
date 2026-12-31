@@ -1,4 +1,4 @@
-import { Flame, LayoutGrid, LogOut, MessageCircle, Pause, Play, Radio, Sparkles, Tv, Video, X } from 'lucide-react';
+import { Flame, LayoutGrid, LogOut, MessageCircle, Pause, Play, Radio, Sparkles, Tv, Video, Waves, X } from 'lucide-react';
 import type { NavTab, WalletConnection } from '../types';
 import { formatShortAddress } from '../utils/web3';
 import { BrandLogo } from './BrandLogo';
@@ -31,7 +31,7 @@ const NAV_ITEMS: { id: NavTab; label: string; alsoActiveFor?: NavTab[]; highligh
   { id: 'news', label: '📰 News & Sports', highlight: true },
   { id: 'shorts', label: 'PulseReels' },
   { id: 'tv', label: 'TV & Videos' },
-  { id: 'social', label: 'Social & Calls', highlight: true },
+  { id: 'social', label: 'BeZzle Wave', highlight: true },
   { id: 'soundtrack', label: 'Sound System' },
   { id: 'arcade', label: 'GTA & Arcade' },
   { id: 'analytics', label: '📊 Traffic & Data', highlight: true },
@@ -121,13 +121,15 @@ export function Navbar({
                       />
                       {item.id === 'freshair' ? (
                         <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                      ) : item.id === 'social' ? (
+                        <Waves className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       ) : (
                         <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                       )}
                     </span>
                   )}
                   {item.label}
-                  {item.highlight && !isActive && item.id !== 'freshair' && (
+                  {item.highlight && !isActive && item.id !== 'freshair' && item.id !== 'social' && (
                     <Video className="w-3.5 h-3.5 text-[#D97706] shrink-0 hidden xl:inline" />
                   )}
                 </button>

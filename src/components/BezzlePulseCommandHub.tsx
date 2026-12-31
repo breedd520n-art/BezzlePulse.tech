@@ -675,7 +675,7 @@ export function BezzlePulseCommandHub({
       onClick: onJumpToSpotlight,
     },
     {
-      label: 'Chat & Call',
+      label: 'BeZzle Wave',
       icon: MessageCircle,
       bgClass: 'bg-[#1db954]',
       iconColorClass: 'text-white',
@@ -1718,7 +1718,7 @@ export function BezzlePulseCommandHub({
               className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-[#1a3a28] text-white border border-[#f5c542]/70 text-sm font-black hover:bg-[#244e37] transition-colors cursor-pointer"
             >
               <MessageCircle className="w-4 h-4 text-[#f5c542]" />
-              Chat &amp; Call
+              BeZzle Wave
             </button>
             <button
               type="button"

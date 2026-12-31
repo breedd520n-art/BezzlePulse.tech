@@ -5549,7 +5549,7 @@ function TerraPulseApp() {
             { id: 'news', label: '📰 News' },
             { id: 'shorts', label: 'PulseReels' },
             { id: 'tv', label: 'TV' },
-            { id: 'social', label: '🌊 BeZzle Wave' },
+            { id: 'social', label: 'BeZzle Wave' },
             { id: 'soundtrack', label: 'Sound' },
             { id: 'arcade', label: 'GTA & Arcade' },
             { id: 'shuttles', label: 'Shuttles' },
@@ -5580,7 +5580,8 @@ function TerraPulseApp() {
                 }`}
               >
                 {tab.id === 'tv' && <Tv className="w-3.5 h-3.5 text-amber-500 shrink-0" />}
-                {tab.label}
+                {tab.id === 'social' && <Waves className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+                {tab.id === 'social' ? 'BeZzle Wave' : tab.label}
               </button>
 
               {tab.id === 'tv' && (
@@ -6464,8 +6465,8 @@ function TerraPulseApp() {
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/50 text-white transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Video className="w-3.5 h-3.5 text-amber-300" />
-                  Social &amp; Video Calls
+                  <Waves className="w-3.5 h-3.5 text-amber-300" />
+                  BeZzle Wave · Calls &amp; Audio
                 </button>
                 <button
                   type="button"
@@ -7756,10 +7757,10 @@ function TerraPulseApp() {
               <section className="modern-light-shell relative p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-medium text-[#0F766E]">
-                  BezzlePulse Social · Stories, DMs, Channels & Live Calls
+                  BeZzle Wave · Stories, Audio, DMs, Channels &amp; Live Calls
                 </p>
                 <p className="text-sm font-semibold text-[#0B2523]">
-                  Post photos & 24h stories, join community channels, add friends, and start voice or video calls.
+                  Open the BeZzle Wave soundwave studio, post 24h stories, join community channels, add friends, and start voice or video calls.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -7771,8 +7772,8 @@ function TerraPulseApp() {
                   }}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#0B2523] text-white hover:bg-[#0F766E] transition-colors cursor-pointer"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  Open Social &amp; Chats
+                  <Waves className="w-3.5 h-3.5 text-amber-300" />
+                  Open BeZzle Wave
                 </button>
                 <button
                   type="button"
@@ -8169,6 +8170,7 @@ function TerraPulseApp() {
             publicProfiles={publicProfiles}
             stories={stories}
             socialPosts={socialPosts}
+            friendships={friendships}
             chatThreads={mergedChatThreads}
             initialSubTab={socialInitialSubTab}
             onOpenConnect={() => setIsWalletModalOpen(true)}
@@ -8181,6 +8183,8 @@ function TerraPulseApp() {
               setActiveTab(tab);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onJumpToOgRadio={handleJumpToOgRadio}
+            isOgRadioPlaying={isPlayingOgRadioNow}
             onToast={showToast}
           />
         )}
@@ -8432,7 +8436,7 @@ function TerraPulseApp() {
                 artists: 'Dedicated Artist Pages',
                 shorts: 'PulseReels',
                 tv: 'BezzleTV & Videos',
-                social: 'Social & Live Video Calls',
+                social: 'BeZzle Wave — Audio & Live Calls',
                 shuttles: 'Island Shuttles',
                 quests: 'VIP Passes',
                 soundtrack: 'Jamaican Sound System',

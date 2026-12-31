@@ -870,7 +870,7 @@ export function WhatsHappeningRightNowHub({
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#111] hover:bg-white/10 text-white border border-[#f5c542] text-xs font-black transition-colors cursor-pointer whitespace-nowrap"
           >
             <MessageCircle className="w-3.5 h-3.5 text-[#f5c542]" />
-            <span>Chat &amp; Call</span>
+            <span>BeZzle Wave</span>
           </button>
 
           <button
