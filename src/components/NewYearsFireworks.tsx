@@ -416,7 +416,7 @@ export function NewYearsFireworks({ enabled }: NewYearsFireworksProps) {
         >
           <span className="text-sm">🎆</span>
           <span className="text-xs sm:text-sm font-black tracking-wide bg-gradient-to-r from-amber-200 via-yellow-300 to-cyan-300 bg-clip-text text-transparent">
-            Happy New Year 2027 · BezzlePulse
+            Happy New Year 2027 · Bliss Up!
           </span>
           <span className="text-sm">🥂</span>
         </div>
