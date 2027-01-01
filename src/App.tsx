@@ -326,6 +326,7 @@ import {
 import { deleteMp4Feed, loadAllMp4Feeds } from './utils/mediaStorage';
 import { fieldSoundEngine } from './utils/soundscape';
 import { formatShortAddress } from './utils/web3';
+import { NewYearsFireworks } from './components/NewYearsFireworks';
 
 const LOCAL_STORAGE_KEY = 'terrapulse_explorer_state_v1';
 const LOCAL_BOOKINGS_KEY = 'terrapulse_transport_bookings_v1';
@@ -960,6 +961,7 @@ function TerraPulseApp() {
     durationSec: 0,
   });
   const [songVolume, setSongVolume] = useState(0.8);
+  const [isFireworksOn, setIsFireworksOn] = useState(true);
   const [sessionImpressions, setSessionImpressions] = useState(1);
   const [frontStageReels, setFrontStageReels] = useState(() => PULSE_REELS_CATALOG);
   const [frontStageReelIndex, setFrontStageReelIndex] = useState(0);
@@ -9092,6 +9094,22 @@ function TerraPulseApp() {
             </aside>
           )}
 
+          {/* Compact New Year's Fireworks Toggle */}
+          <button
+            type="button"
+            onClick={() => setIsFireworksOn((prev) => !prev)}
+            aria-pressed={isFireworksOn}
+            title={isFireworksOn ? 'Pause New Year fireworks' : 'Launch New Year fireworks'}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-black shadow-lg border cursor-pointer transition-transform hover:scale-105 whitespace-nowrap ${
+              isFireworksOn
+                ? 'bg-gradient-to-r from-amber-400 via-yellow-300 to-cyan-300 text-[#071A18] border-amber-200 shadow-[0_0_20px_rgba(255,215,0,0.45)]'
+                : 'bg-[#071A18]/90 text-amber-200 border-amber-400/40 hover:bg-[#0D2E2A]'
+            }`}
+          >
+            <span>🎆</span>
+            <span>{isFireworksOn ? '2027 ON' : 'Fireworks'}</span>
+          </button>
+
           {/* Floating Worldwide Algorithm Blast Button */}
           <button
             type="button"
@@ -9155,6 +9173,8 @@ function TerraPulseApp() {
           {toastText}
         </div>
       )}
+
+      <NewYearsFireworks enabled={isFireworksOn} />
     </div>
   );
 }
